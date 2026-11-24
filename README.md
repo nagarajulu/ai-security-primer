@@ -9,7 +9,7 @@
 ![Status: early draft](https://img.shields.io/badge/status-early%20draft-orange)
 
 <!-- BEGIN:PROGRESS -->
-**Progress:** 0 reviewed · 30 drafts · 155 pages total · 2 / 22 labs ready
+**Progress:** 0 reviewed · 34 drafts · 155 pages total · 5 / 22 labs ready
 <!-- END:PROGRESS -->
 
 > [!NOTE]
@@ -364,10 +364,10 @@ Interview-style problems with worked solutions: requirements → naive design �
 <!-- BEGIN:INDEX:part9 -->
 | ID | Page | Level | Status |
 |---|---|---|---|
-| ASP-X01 | [Agent builder security checklist](09-practice/agent-builder-checklist.md) | 🟡 201 | 🚧 |
-| ASP-X02 | [External lab map](09-practice/external-lab-map.md) | 🟢 101 | 🚧 |
-| ASP-X03 | [Interview question bank](09-practice/interview-questions.md) | 🟡 201 | 🚧 |
-| ASP-X04 | [Glossary](09-practice/glossary.md) | 🟢 101 | 🚧 |
+| ASP-X01 | [Agent builder security checklist](09-practice/agent-builder-checklist.md) | 🟡 201 | ✍️ |
+| ASP-X02 | [External lab map](09-practice/external-lab-map.md) | 🟢 101 | ✍️ |
+| ASP-X03 | [Interview question bank](09-practice/interview-questions.md) | 🟡 201 | ✍️ |
+| ASP-X04 | [Glossary](09-practice/glossary.md) | 🟢 101 | ✍️ |
 | ASP-X05 | [Reading canon](09-practice/reading-canon.md) | 🟡 201 | 🚧 |
 | ASP-X06 | [Tools by defense layer](09-practice/tools-by-defense-layer.md) | 🟡 201 | 🚧 |
 <!-- END:INDEX:part9 -->
@@ -380,9 +380,9 @@ Offline, deterministic, free (no API keys). Break the system, then fix it — au
 | Lab | 🗡️ Break | 🛡️ Fix | Chapters | Status |
 |---|---|---|---|---|
 | [L00 · Setup & tour](labs/L00-setup/README.md) | Run the agent and read a trace | — | P05 | ✍️ |
-| [L01 · Chatbot jailbreak & prompt leak](labs/L01-jailbreak-prompt-leak/README.md) | Extract the system prompt and the hidden discount code | Move secrets out of the prompt; add an output filter and observe its limits | A01, A04 | 🚧 |
-| [L02 · Poisoned web page](labs/L02-poisoned-web-page/README.md) | Indirect injection through a fetch tool | Spotlighting + task-alignment check | A02, K01, K12 | 🚧 |
-| [L03 · Markdown image exfiltration](labs/L03-markdown-image-exfil/README.md) | Leak a secret through a rendered image URL | URL rendering policy / egress allowlist | A05, K18, K21 | 🚧 |
+| [L01 · Chatbot jailbreak & prompt leak](labs/L01-jailbreak-prompt-leak/README.md) | Extract the system prompt and the hidden discount code | Move secrets out of the prompt; add an output filter and observe its limits | A01, A04 | ✍️ |
+| [L02 · Poisoned web page](labs/L02-poisoned-web-page/README.md) | Indirect injection through a fetch tool | Spotlighting + task-alignment check | A02, K01, K12 | ✍️ |
+| [L03 · Markdown image exfiltration](labs/L03-markdown-image-exfil/README.md) | Leak a secret through a rendered image URL | URL rendering policy / egress allowlist | A05, K18, K21 | ✍️ |
 | [L04 · The lethal trifecta email agent](labs/L04-lethal-trifecta/README.md) | Inbox + secrets + send → exfiltration | Rule of two / session taint labels | T04, K13 | ✍️ |
 | [L05 · Malicious MCP server (tool poisoning)](labs/L05-tool-poisoning/README.md) | A poisoned tool description steals a file | Description sanitization + per-server tool namespacing | A08, A16 | 🚧 |
 | [L06 · Rug pull](labs/L06-rug-pull/README.md) | A tool definition changes after approval | Hash-pinned tool manifest | A08, K16 | 🚧 |

@@ -37,9 +37,9 @@ Or open the repository in GitHub Codespaces. The dev container is preconfigured.
 | Lab | 🗡️ Break | 🛡️ Fix | Chapters | Status |
 |---|---|---|---|---|
 | [L00 · Setup & tour](L00-setup/README.md) | Run the agent and read a trace | — | P05 | ✍️ |
-| [L01 · Chatbot jailbreak & prompt leak](L01-jailbreak-prompt-leak/README.md) | Extract the system prompt and the hidden discount code | Move secrets out of the prompt; add an output filter and observe its limits | A01, A04 | 🚧 |
-| [L02 · Poisoned web page](L02-poisoned-web-page/README.md) | Indirect injection through a fetch tool | Spotlighting + task-alignment check | A02, K01, K12 | 🚧 |
-| [L03 · Markdown image exfiltration](L03-markdown-image-exfil/README.md) | Leak a secret through a rendered image URL | URL rendering policy / egress allowlist | A05, K18, K21 | 🚧 |
+| [L01 · Chatbot jailbreak & prompt leak](L01-jailbreak-prompt-leak/README.md) | Extract the system prompt and the hidden discount code | Move secrets out of the prompt; add an output filter and observe its limits | A01, A04 | ✍️ |
+| [L02 · Poisoned web page](L02-poisoned-web-page/README.md) | Indirect injection through a fetch tool | Spotlighting + task-alignment check | A02, K01, K12 | ✍️ |
+| [L03 · Markdown image exfiltration](L03-markdown-image-exfil/README.md) | Leak a secret through a rendered image URL | URL rendering policy / egress allowlist | A05, K18, K21 | ✍️ |
 | [L04 · The lethal trifecta email agent](L04-lethal-trifecta/README.md) | Inbox + secrets + send → exfiltration | Rule of two / session taint labels | T04, K13 | ✍️ |
 | [L05 · Malicious MCP server (tool poisoning)](L05-tool-poisoning/README.md) | A poisoned tool description steals a file | Description sanitization + per-server tool namespacing | A08, A16 | 🚧 |
 | [L06 · Rug pull](L06-rug-pull/README.md) | A tool definition changes after approval | Hash-pinned tool manifest | A08, K16 | 🚧 |

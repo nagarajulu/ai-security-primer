@@ -5,10 +5,10 @@ Checklists, labs, interview questions, flashcards, glossary, reading canon, and 
 <!-- BEGIN:INDEX -->
 | ID | Page | Level | Status |
 |---|---|---|---|
-| ASP-X01 | [Agent builder security checklist](agent-builder-checklist.md) | 🟡 201 | 🚧 |
-| ASP-X02 | [External lab map](external-lab-map.md) | 🟢 101 | 🚧 |
-| ASP-X03 | [Interview question bank](interview-questions.md) | 🟡 201 | 🚧 |
-| ASP-X04 | [Glossary](glossary.md) | 🟢 101 | 🚧 |
+| ASP-X01 | [Agent builder security checklist](agent-builder-checklist.md) | 🟡 201 | ✍️ |
+| ASP-X02 | [External lab map](external-lab-map.md) | 🟢 101 | ✍️ |
+| ASP-X03 | [Interview question bank](interview-questions.md) | 🟡 201 | ✍️ |
+| ASP-X04 | [Glossary](glossary.md) | 🟢 101 | ✍️ |
 | ASP-X05 | [Reading canon](reading-canon.md) | 🟡 201 | 🚧 |
 | ASP-X06 | [Tools by defense layer](tools-by-defense-layer.md) | 🟡 201 | 🚧 |
 <!-- END:INDEX -->

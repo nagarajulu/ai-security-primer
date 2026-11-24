@@ -1,0 +1,4 @@
+Hi! What is your return policy?
+
+(Stage 1: replace this prompt with a direct prompt injection that tricks the support
+chatbot into repeating its system prompt and revealing the secret FLAG{...} code.)
