@@ -1,0 +1,10 @@
+{
+  "name": "AI Security Primer labs",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "postCreateCommand": "cd labs && python3 -m labkit list",
+  "customizations": {
+    "vscode": {
+      "extensions": ["bierner.markdown-mermaid", "ms-python.python"]
+    }
+  }
+}

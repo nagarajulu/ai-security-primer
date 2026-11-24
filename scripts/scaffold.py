@@ -1,0 +1,197 @@
+#!/usr/bin/env python3
+"""Generate stub pages, part indexes, and README index sections from scripts/curriculum.json.
+
+Safe to re-run: existing pages are never overwritten; only index blocks between
+<!-- BEGIN:... --> / <!-- END:... --> markers are regenerated.
+
+Usage:
+    python3 scripts/scaffold.py            # create missing stubs + refresh indexes
+    python3 scripts/scaffold.py --check    # exit 1 if anything would change (for CI)
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+MANIFEST = ROOT / "scripts" / "curriculum.json"
+TEMPLATES = ROOT / "templates"
+
+LEVEL_BADGE = {"101": "🟢 101", "201": "🟡 201", "301": "🔴 301"}
+STATUS_BADGE = {"planned": "🚧", "draft": "✍️", "review": "👀", "reviewed": "✅"}
+META_RE = re.compile(r"<!--\s*asp:meta\s+(.*?)-->")
+
+changes: list[str] = []
+CHECK_ONLY = "--check" in sys.argv
+
+
+def write(path: Path, content: str, *, overwrite: bool) -> None:
+    if path.exists():
+        if not overwrite or path.read_text(encoding="utf-8") == content:
+            return
+    changes.append(str(path.relative_to(ROOT)))
+    if not CHECK_ONLY:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+
+
+def rel(from_dir: Path, to: Path) -> str:
+    return Path(os.path.relpath(to, from_dir)).as_posix()
+
+
+def root_prefix(page_dir: Path) -> str:
+    r = rel(page_dir, ROOT)
+    return "" if r == "." else r + "/"
+
+
+def page_path(part: dict, entry: dict) -> Path:
+    base = ROOT / part["dir"]
+    if part.get("folder_per_entry"):
+        return base / entry["slug"] / "README.md"
+    return base / f"{entry['slug']}.md"
+
+
+def read_meta(path: Path) -> dict:
+    if not path.exists():
+        return {}
+    m = META_RE.search(path.read_text(encoding="utf-8"))
+    if not m:
+        return {}
+    return dict(kv.split("=", 1) for kv in m.group(1).split() if "=" in kv)
+
+
+def render(template: str, values: dict) -> str:
+    text = (TEMPLATES / f"{template}.md").read_text(encoding="utf-8")
+    for k, v in values.items():
+        text = text.replace("{{" + k + "}}", v or "—")
+    return text
+
+
+def replace_block(text: str, name: str, body: str) -> str:
+    pattern = re.compile(
+        rf"(<!-- BEGIN:{re.escape(name)} -->).*?(<!-- END:{re.escape(name)} -->)", re.S
+    )
+    if not pattern.search(text):
+        raise SystemExit(f"missing marker block {name}")
+    return pattern.sub(lambda m: m.group(1) + "\n" + body + "\n" + m.group(2), text)
+
+
+def part_table(part: dict, from_dir: Path) -> str:
+    rows = ["| ID | Page | Level | Status |", "|---|---|---|---|"]
+    for e in part["entries"]:
+        p = page_path(part, e)
+        status = read_meta(p).get("status", "planned")
+        rows.append(
+            f"| ASP-{e['id']} | [{e['title']}]({rel(from_dir, p)}) | "
+            f"{LEVEL_BADGE.get(e.get('level', ''), '')} | {STATUS_BADGE.get(status, status)} |"
+        )
+    return "\n".join(rows)
+
+
+def part_index_path(part: dict) -> Path:
+    return ROOT / part["dir"] / "README.md"
+
+
+def main() -> int:
+    data = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    parts = data["parts"]
+
+    # 1. Stub pages
+    for part in parts:
+        idx = part_index_path(part)
+        for e in part["entries"]:
+            p = page_path(part, e)
+            values = {
+                "ID": e["id"],
+                "TITLE": e["title"],
+                "LEVEL": e.get("level", ""),
+                "LEVEL_BADGE": LEVEL_BADGE.get(e.get("level", ""), ""),
+                "COVERS": e.get("covers", ""),
+                "DIAGRAMS": e.get("diagrams", ""),
+                "LINKS": e.get("links", ""),
+                "ANALOG": e.get("analog", ""),
+                "OWASP": e.get("owasp", ""),
+                "YEAR": e.get("year", ""),
+                "PRINCIPLE": e.get("principle", ""),
+                "FAMILY": e.get("family", ""),
+                "ROOT": root_prefix(p.parent),
+                "PART_TITLE": part["title"].split(" — ")[0],
+                "PART_INDEX": rel(p.parent, idx),
+            }
+            write(p, render(part.get("template", "concept"), values), overwrite=False)
+
+    # 2. Part indexes (regenerated; only the index block)
+    for part in parts:
+        idx = part_index_path(part)
+        body = part_table(part, idx.parent)
+        if idx.exists():
+            text = idx.read_text(encoding="utf-8")
+        else:
+            text = (
+                f"# {part['emoji']} {part['title']}\n\n{part['summary']}\n\n"
+                f"<!-- BEGIN:INDEX -->\n<!-- END:INDEX -->\n\n"
+                f"---\n[🏠 Home]({root_prefix(idx.parent)}README.md)\n"
+            )
+        write(idx, replace_block(text, "INDEX", body), overwrite=True)
+
+    # 3. Labs
+    labs_dir = ROOT / "labs"
+    lab_rows = ["| Lab | 🗡️ Break | 🛡️ Fix | Chapters | Status |", "|---|---|---|---|---|"]
+    for lab in data["labs"]:
+        p = labs_dir / lab["slug"] / "README.md"
+        values = {
+            "ID": lab["id"], "TITLE": lab["title"], "BREAK": lab["break"], "FIX": lab["fix"],
+            "CHAPTERS": lab["chapters"], "ROOT": root_prefix(p.parent),
+            "PART_TITLE": "labs", "PART_INDEX": "../README.md",
+        }
+        write(p, render("lab", values), overwrite=False)
+        status = read_meta(p).get("status", "planned")
+        lab_rows.append(
+            f"| [{lab['id']} · {lab['title']}]({lab['slug']}/README.md) | {lab['break']} | "
+            f"{lab['fix']} | {lab['chapters']} | {STATUS_BADGE.get(status, status)} |"
+        )
+    labs_index = labs_dir / "README.md"
+    write(labs_index, replace_block(labs_index.read_text(encoding="utf-8"), "LABS", "\n".join(lab_rows)),
+          overwrite=True)
+
+    # 4. README hub index blocks
+    readme = ROOT / "README.md"
+    text = readme.read_text(encoding="utf-8")
+    for part in parts:
+        text = replace_block(text, f"INDEX:{part['key']}", part_table(part, ROOT))
+    text = replace_block(text, "INDEX:labs", "\n".join(
+        r.replace("](", "](labs/", 1) if r.startswith("| [") else r for r in lab_rows))
+    total = sum(len(p["entries"]) for p in parts)
+    statuses = [
+        read_meta(page_path(p, e)).get("status", "planned")
+        for p in parts
+        for e in p["entries"]
+    ]
+    reviewed = sum(1 for s in statuses if s == "reviewed")
+    drafts = sum(1 for s in statuses if s == "draft")
+    ready_labs = sum(1 for lab in data["labs"] if (labs_dir / lab["slug"] / "lab.py").exists())
+    text = replace_block(
+        text,
+        "PROGRESS",
+        f"**Progress:** {reviewed} reviewed · {drafts} drafts · {total} pages total · "
+        f"{ready_labs} / {len(data['labs'])} labs ready",
+    )
+    write(readme, text, overwrite=True)
+
+    if changes:
+        verb = "would change" if CHECK_ONLY else "updated"
+        print(f"{verb} {len(changes)} file(s):")
+        for c in changes[:50]:
+            print("  ", c)
+        if len(changes) > 50:
+            print(f"   … and {len(changes) - 50} more")
+    else:
+        print("up to date")
+    return 1 if (CHECK_ONLY and changes) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,21 @@
+name: Correction
+description: Report a factual error, broken link, or unclear explanation
+labels: [correction]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page (ID or path)
+      placeholder: e.g., ASP-F07 or 01-security-fundamentals/F07-authentication.md
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What's wrong?
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source supporting the correction

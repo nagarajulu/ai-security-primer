@@ -1,0 +1,20 @@
+name: staleness
+
+on:
+  schedule:
+    - cron: "0 7 1 * *"   # monthly
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stale-pages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Report pages not reviewed in 6 months
+        run: python3 scripts/check_repo.py --staleness-only --max-age-months 6

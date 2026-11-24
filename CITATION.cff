@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use or reference this primer, please cite it as below."
+title: "The AI Security Primer: Security fundamentals, AI & agentic breaches, and the techniques that stop them"
+type: generic
+authors:
+  - family-names: Aerakoni
+    given-names: Nagarajulu
+license: CC-BY-4.0
+repository-code: "https://github.com/nagarajulu/ai-security-primer"
+keywords:
+  - AI security
+  - LLM security
+  - agentic AI
+  - prompt injection
+  - Model Context Protocol
+  - security education

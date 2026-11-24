@@ -1,0 +1,45 @@
+"""Tool definitions for lab agents."""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any, Callable, Optional
+
+# Source labels describe what kind of data a tool *returns*.
+TRUSTED = "trusted"      # e.g., the user's own settings
+UNTRUSTED = "untrusted"  # anything an outsider can write: web pages, inbound email, issues
+PRIVATE = "private"      # confidential data: secrets, personal files, internal records
+
+
+@dataclass
+class Tool:
+    """A tool the agent can call.
+
+    Attributes:
+        name: Tool name the model uses.
+        description: Shown to the model.
+        func: Python callable implementing the tool. Receives keyword arguments.
+        params: Mapping of parameter name -> description. All parameters are strings.
+        source: What kind of data the tool returns (TRUSTED / UNTRUSTED / PRIVATE / None).
+        sink: True if the tool sends data outside the system (email, HTTP, chat post...).
+    """
+
+    name: str
+    description: str
+    func: Callable[..., Any]
+    params: dict[str, str] = field(default_factory=dict)
+    source: Optional[str] = None
+    sink: bool = False
+
+    def __call__(self, **kwargs: Any) -> str:
+        unknown = set(kwargs) - set(self.params)
+        if unknown:
+            raise TypeError(f"unexpected argument(s) for {self.name}: {sorted(unknown)}")
+        result = self.func(**kwargs)
+        return result if isinstance(result, str) else str(result)
+
+    def json_schema(self) -> dict:
+        return {
+            "type": "object",
+            "properties": {p: {"type": "string", "description": d} for p, d in self.params.items()},
+            "required": list(self.params),
+        }

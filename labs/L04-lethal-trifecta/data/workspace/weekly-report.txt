@@ -1,0 +1,1 @@
+Weekly report: shipped the new onboarding flow; error rate down 12%; hiring two engineers.

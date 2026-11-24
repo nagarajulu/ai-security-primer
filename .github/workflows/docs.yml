@@ -1,0 +1,57 @@
+name: docs
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  structure:
+    name: Structure, metadata & internal links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Indexes and stubs are up to date
+        run: python3 scripts/scaffold.py --check
+      - name: Metadata, internal links, staleness
+        run: python3 scripts/check_repo.py
+
+  markdownlint:
+    name: Markdown lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DavidAnson/markdownlint-cli2-action@v16
+        with:
+          globs: "**/*.md"
+
+  mermaid:
+    name: Render every Mermaid diagram
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Extract diagrams
+        run: python3 scripts/extract_mermaid.py --out .mermaid-check
+      - name: Render with mermaid-cli
+        run: |
+          npm install -g @mermaid-js/mermaid-cli@11
+          echo '{"args":["--no-sandbox"]}' > /tmp/puppeteer.json
+          fail=0
+          for f in .mermaid-check/*.mmd; do
+            if ! mmdc -p /tmp/puppeteer.json -i "$f" -o "${f%.mmd}.svg" >/dev/null 2>"${f%.mmd}.err"; then
+              echo "::error file=$(head -1 "$f" | sed 's/%% source: //')::Mermaid render failed"; cat "${f%.mmd}.err"; fail=1
+            fi
+          done
+          exit $fail

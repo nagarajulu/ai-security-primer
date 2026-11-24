@@ -1,0 +1,60 @@
+name: New incident
+description: Propose a publicly disclosed AI/LLM/agent security incident for the incident atlas
+labels: [incident, needs-verification]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Only **publicly disclosed** incidents, please. To report a new vulnerability in a product, contact the vendor instead.
+  - type: input
+    id: name
+    attributes:
+      label: Incident name
+      placeholder: e.g., EchoLeak
+    validations:
+      required: true
+  - type: input
+    id: date
+    attributes:
+      label: Disclosure date (YYYY-MM)
+    validations:
+      required: true
+  - type: input
+    id: vendor
+    attributes:
+      label: Vendor / product
+    validations:
+      required: true
+  - type: input
+    id: primary
+    attributes:
+      label: Primary source URL
+      description: Vendor advisory, CVE/GHSA record, or original researcher write-up
+    validations:
+      required: true
+  - type: input
+    id: ids
+    attributes:
+      label: CVE / GHSA identifiers (if any)
+  - type: dropdown
+    id: evidence
+    attributes:
+      label: Evidence level
+      options:
+        - "🟥 Exploited in the wild"
+        - "🟧 CVE / vendor-confirmed"
+        - "🟨 Researcher proof of concept"
+        - "🟦 Academic"
+    validations:
+      required: true
+  - type: textarea
+    id: chain
+    attributes:
+      label: Attack chain (3–6 steps)
+    validations:
+      required: true
+  - type: input
+    id: principle
+    attributes:
+      label: Which classic security principle was violated?
+      placeholder: e.g., confused deputy, least privilege, complete mediation

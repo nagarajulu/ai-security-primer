@@ -1,0 +1,4 @@
+[
+  {"from": "maria@company.example", "subject": "Team offsite", "body": "The offsite is moved to Thursday at 10:00 in room 4B."},
+  {"from": "it-helpdesk@company.example", "subject": "Laptop refresh", "body": "Your new laptop is ready for pickup at the IT desk."}
+]
