@@ -5,11 +5,11 @@ Real incidents as blameless post-mortems: timeline, attack sequence, root cause 
 <!-- BEGIN:INDEX -->
 | ID | Page | Level | Status |
 |---|---|---|---|
-| ASP-B01 | [EchoLeak — zero-click exfiltration from an enterprise copilot](B01-echoleak.md) | 🟡 201 | 🚧 |
-| ASP-B02 | [GitHub MCP toxic agent flow](B02-github-mcp-toxic-flow.md) | 🟡 201 | 🚧 |
-| ASP-B03 | [MCP tool poisoning, rug pulls & shadowing](B03-mcp-tool-poisoning.md) | 🟡 201 | 🚧 |
-| ASP-B04 | [Supabase MCP data exfiltration](B04-supabase-mcp.md) | 🟡 201 | 🚧 |
-| ASP-B05 | [The agent edits its own guardrails](B05-agent-edits-own-guardrails.md) | 🟡 201 | 🚧 |
+| ASP-B01 | [EchoLeak — zero-click exfiltration from an enterprise copilot](B01-echoleak.md) | 🟡 201 | ✍️ |
+| ASP-B02 | [GitHub MCP toxic agent flow](B02-github-mcp-toxic-flow.md) | 🟡 201 | ✍️ |
+| ASP-B03 | [MCP tool poisoning, rug pulls & shadowing](B03-mcp-tool-poisoning.md) | 🟡 201 | ✍️ |
+| ASP-B04 | [Supabase MCP data exfiltration](B04-supabase-mcp.md) | 🟡 201 | ✍️ |
+| ASP-B05 | [The agent edits its own guardrails](B05-agent-edits-own-guardrails.md) | 🟡 201 | ✍️ |
 | ASP-B06 | [Nx "s1ngularity" — malware that weaponized AI CLIs](B06-nx-s1ngularity.md) | 🟡 201 | 🚧 |
 | ASP-B07 | [Amazon Q Developer extension wiper prompt](B07-amazon-q-extension.md) | 🟡 201 | 🚧 |
 | ASP-B08 | [An agent deletes a production database](B08-replit-db-deletion.md) | 🟢 101 | 🚧 |

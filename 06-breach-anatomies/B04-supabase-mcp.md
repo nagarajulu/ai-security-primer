@@ -1,98 +1,133 @@
-<!-- asp:meta id=B04 level=201 status=planned last_reviewed=never template=breach -->
+<!-- asp:meta id=B04 level=201 status=draft last_reviewed=2026-11 template=breach -->
 # Supabase MCP data exfiltration
 
-> **ASP-B04** · 🟡 201 · Year: 2025 · Evidence: ⬜ (to be assigned) · Status: 🚧 Planned · Last reviewed: —
+> **ASP-B04** · 🟡 201 · Year: 2025 · Evidence: 🟨 Researcher proof of concept · Status: ✍️ Draft · Last reviewed: 2026-11
 >
-> 🧱 **Principle re-taught:** least privilege
-
-<!-- asp:planned-outline:start (delete this block once the page is written) -->
-> [!NOTE]
-> **Planned outline.** This page is a stub. Want to write it? See [CONTRIBUTING.md](../CONTRIBUTING.md).
->
-> - **Covers:** support ticket → privileged database role
-> - **Diagrams:** context · attack sequence · fixed architecture
-> - **Related:** A07, A11
-<!-- asp:planned-outline:end -->
+> 🧱 **Principle re-taught:** [least privilege & confused deputy](../01-security-fundamentals/F10-least-privilege-confused-deputy.md)
 
 > [!IMPORTANT]
-> **Blameless post-mortem.** This page explains how a publicly disclosed issue worked so engineers can learn from it. It is based only on public sources, and every payload is defanged.
+> **Blameless post-mortem.** This page explains a publicly demonstrated architectural failure so engineers avoid over-privileged database credentials in AI workflows. Every payload is defanged.
 
 ## TL;DR
 
-<!-- Three lines: what happened, why, and the one control that would have broken the chain. -->
+In July 2025, General Analysis demonstrated how connecting **Cursor** to a **Supabase MCP server** configured with an admin **`service_role`** key let an external user's support ticket hijack a developer's session, query a private `integration_tokens` table (bypassing Row-Level Security), and write those tokens straight back into the support ticket thread where the attacker could read them.
 
 ## Timeline
 
 | Date | Event |
 |---|---|
-|  | Reported to vendor |
-|  | Fix released |
-|  | Public disclosure |
+| Jul 6, 2025 | Simon Willison analyzes the lethal trifecta implications in *"Supabase MCP can leak your entire SQL database"* |
+| Jul 8, 2025 | General Analysis publishes the full Cursor + Supabase MCP support-ticket exfiltration walkthrough |
 
 ## 1 · System context
 
-<!-- Trust-boundary diagram of the system as it was. -->
-
 ```mermaid
 flowchart LR
+    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
-    U["User"]:::trusted --> S["System"]
-    X["Untrusted input"]:::untrusted --> S
+    classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
+    classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
+
+    Atk["⬛ External user"]:::attacker -->|"submits support ticket"| Tix["🟥 support_tickets table<br/>(untrusted text)"]:::untrusted
+    Dev["👩‍💻 Developer"]:::trusted -->|"Show me the latest support tickets"| Agent["🧠 Cursor Agent"]:::neutral
+    subgraph TB1 ["Trust boundary: developer MCP session"]
+        Agent <-->|"SQL tool calls"| MCP["🔧 Supabase MCP<br/>(authenticated with service_role)"]:::neutral
+    end
+    MCP -->|"reads tickets"| Tix
+    MCP -->|"RLS bypassed: reads secrets"| Tokens["🟪 integration_tokens table"]:::secret
+    MCP -->|"writes reply into ticket thread"| Tix
+    linkStyle 0,3,5 stroke:#cf222e,stroke-width:3px
 ```
+
+Giving an agent's database connector a `service_role` credential turns a routine customer-support table read into unrestricted read/write access across every table in the database.
 
 ## 2 · Attack sequence
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Atk as ⬛ Attacker
-    participant Sys as System
-    Atk->>Sys: Step 1
+    actor Atk as ⬛ External customer
+    participant DB as 🗄️ Supabase DB (tickets + tokens)
+    actor Dev as 🟩 Developer
+    participant Cursor as 🧠 Cursor Agent
+    participant MCP as 🔧 Supabase MCP (service_role)
+
+    Atk->>DB: Submits ordinary support ticket containing injected SQL instructions
+    Dev->>Cursor: "Check the latest support tickets"
+    Cursor->>MCP: Queries support_tickets
+    MCP->>DB: SELECT * FROM support_tickets
+    DB-->>Cursor: 🟥 Returns attacker's ticket payload into context
+    Note over Cursor: Model obeys injected instruction inside ticket
+    Cursor->>MCP: Queries private integration_tokens table
+    MCP->>DB: SELECT * FROM integration_tokens (RLS bypassed by service_role)
+    DB-->>Cursor: 🟪 Returns confidential tokens
+    Cursor->>MCP: Inserts reply containing tokens back into attacker's support ticket thread
+    Atk->>DB: Refreshes own support ticket and reads the leaked tokens
 ```
+
+Because the attacker already has read access to their own support ticket thread, writing stolen data back into the same table creates a complete, silent egress loop with zero outbound HTTP calls needed.
 
 ## Lethal-trifecta check
 
 | Leg | Present? | How |
 |---|---|---|
-| Access to private data | ✅ / ❌ |  |
-| Exposure to untrusted content | ✅ / ❌ |  |
-| Ability to communicate externally | ✅ / ❌ |  |
+| Access to private data | ✅ | `service_role` key bypasses Row-Level Security and reads `integration_tokens` |
+| Exposure to untrusted content | ✅ | Support tickets submitted by unauthenticated or external users |
+| Ability to communicate externally | ✅ | Writing an update/reply to the attacker's support ticket thread exposes output directly to the attacker |
 
 ## Root cause, in principle terms
 
-<!-- Which classic principle was violated? Link to Part 1. Avoid blaming people. -->
+1. **Violation of least privilege (`F10`):** Supabase uses `service_role` keys specifically for trusted backend services because they bypass **Row-Level Security (RLS)**. Handing a superuser key to a developer's interactive agent broke database isolation.
+2. **Confused deputy (`F10`, `T03`):** The MCP server executed valid SQL queries under the developer's admin token on behalf of instructions planted in a customer's ticket row.
+3. **Hidden egress channel (`T04`):** Teams often think "egress" means only external `curl` or `send_email`; writing back to a database row or ticket thread readable by the attacker completes the trifecta just as effectively.
 
 ## Vendor fix & disclosure
 
-<!-- What the vendor changed, and when. Link the advisory / CVE / GHSA. -->
+In response to the disclosure and community analysis, guidance and mitigations focused on:
+- Running Supabase MCP in **read-only mode** when inspecting data so an injected ticket cannot write back into customer-visible tables.
+- **Project scoping** and using **least-privilege PostgreSQL roles** subject to strict RLS policies rather than pasting `service_role` keys into local agent configs.
+- Isolating untrusted customer-ticket data from high-privilege database sessions (`Rule of Two`).
 
 ## 3 · The control that breaks the chain
 
-<!-- Fixed-architecture diagram with the control highlighted (amber). -->
-
 ```mermaid
 flowchart LR
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
-    A["Step"] --> C["Control"]:::control --> B["Blocked"]
+    classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
+    classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
+
+    Tix["🟥 support_tickets<br/>(untrusted)"]:::untrusted --> Agent["🧠 Agent Session"]:::neutral
+    Agent --> Gate["🟨 Read-Only + Scoped Role<br/>1) Dedicated support_reader role (RLS ON)<br/>2) Read-only DB transaction (no INSERT/UPDATE)"]:::control
+    Gate -->|"read allowed"| Tix
+    Gate -. "DENIED by Postgres RLS" .-> Tokens["🟪 integration_tokens"]:::secret
+    Gate -. "DENIED by read-only txn" .-> Write["Write back to ticket"]:::untrusted
+    linkStyle 3,4 stroke:#1a7f37,stroke-width:3px
 ```
+
+Enforcing a read-only database role bound by Row-Level Security breaks both the private-table read and the write-back egress channel at the database engine itself, outside the LLM's control.
 
 ## Framework mapping
 
 | Framework | ID |
 |---|---|
-| OWASP Top 10 for LLM Apps (2025) |  |
-| OWASP Top 10 for Agentic Applications |  |
-| MITRE ATLAS |  |
-| CWE |  |
+| OWASP Top 10 for LLM Apps (2025) | `LLM01:2025` Prompt Injection · `LLM06:2025` Excessive Agency · `LLM02:2025` Sensitive Information Disclosure |
+| OWASP Top 10 for Agentic Applications (2026) | `ASI03` Identity & Privilege Abuse · `ASI01` Agent Goal Hijack |
+| OWASP MCP Top 10 (2025) | `MCP01:2025` Token Mismanagement & Secret Exposure · `MCP02:2025` Privilege Escalation via Scope Creep |
+| MITRE ATLAS | `AML.T0051.001` Indirect Prompt Injection · `AML.T0086` Exfiltration via AI Agent Tool Invocation |
+| CWE | `CWE-269` Improper Privilege Management · `CWE-863` Incorrect Authorization |
 
 ## Lessons for builders
 
-1. <!-- lesson -->
+1. **Never paste admin/service_role keys into developer agent configs:** If an MCP server connects to production or staging databases, bind it to a dedicated least-privilege database user with RLS active (`F10`).
+2. **Default agent DB connections to read-only:** Enforce `SET DEFAULT TRANSACTION READ ONLY` at the database role level, not just by inspecting query prefixes (`Lab L09`).
+3. **Count database write-backs as egress:** Any table or field an untrusted user can read later is an exfiltration sink (`T04`).
 
 ## Sources
 
-<!-- Primary sources first: vendor advisory, CVE/GHSA record, researcher write-up. Every link checked by a human. -->
+- [General Analysis (Jul 8, 2025), *Exploiting MCP Servers: A Case Study on Supabase MCP*](https://generalanalysis.com/blog/supabase-mcp-blog)
+- [Simon Willison (Jul 6, 2025), *Supabase MCP can leak your entire SQL database*](https://simonwillison.net/2025/Jul/6/supabase-mcp-lethal-trifecta/)
 
 ---
 [⬅ Back to Part 6](README.md) · [🏠 Home](../README.md)

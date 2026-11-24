@@ -9,7 +9,7 @@
 ![Status: early draft](https://img.shields.io/badge/status-early%20draft-orange)
 
 <!-- BEGIN:PROGRESS -->
-**Progress:** 0 reviewed · 25 drafts · 155 pages total · 2 / 22 labs ready
+**Progress:** 0 reviewed · 30 drafts · 155 pages total · 2 / 22 labs ready
 <!-- END:PROGRESS -->
 
 > [!NOTE]
@@ -247,11 +247,11 @@ Real incidents as blameless post-mortems: timeline, attack sequence, root cause 
 <!-- BEGIN:INDEX:part6 -->
 | ID | Page | Level | Status |
 |---|---|---|---|
-| ASP-B01 | [EchoLeak — zero-click exfiltration from an enterprise copilot](06-breach-anatomies/B01-echoleak.md) | 🟡 201 | 🚧 |
-| ASP-B02 | [GitHub MCP toxic agent flow](06-breach-anatomies/B02-github-mcp-toxic-flow.md) | 🟡 201 | 🚧 |
-| ASP-B03 | [MCP tool poisoning, rug pulls & shadowing](06-breach-anatomies/B03-mcp-tool-poisoning.md) | 🟡 201 | 🚧 |
-| ASP-B04 | [Supabase MCP data exfiltration](06-breach-anatomies/B04-supabase-mcp.md) | 🟡 201 | 🚧 |
-| ASP-B05 | [The agent edits its own guardrails](06-breach-anatomies/B05-agent-edits-own-guardrails.md) | 🟡 201 | 🚧 |
+| ASP-B01 | [EchoLeak — zero-click exfiltration from an enterprise copilot](06-breach-anatomies/B01-echoleak.md) | 🟡 201 | ✍️ |
+| ASP-B02 | [GitHub MCP toxic agent flow](06-breach-anatomies/B02-github-mcp-toxic-flow.md) | 🟡 201 | ✍️ |
+| ASP-B03 | [MCP tool poisoning, rug pulls & shadowing](06-breach-anatomies/B03-mcp-tool-poisoning.md) | 🟡 201 | ✍️ |
+| ASP-B04 | [Supabase MCP data exfiltration](06-breach-anatomies/B04-supabase-mcp.md) | 🟡 201 | ✍️ |
+| ASP-B05 | [The agent edits its own guardrails](06-breach-anatomies/B05-agent-edits-own-guardrails.md) | 🟡 201 | ✍️ |
 | ASP-B06 | [Nx "s1ngularity" — malware that weaponized AI CLIs](06-breach-anatomies/B06-nx-s1ngularity.md) | 🟡 201 | 🚧 |
 | ASP-B07 | [Amazon Q Developer extension wiper prompt](06-breach-anatomies/B07-amazon-q-extension.md) | 🟡 201 | 🚧 |
 | ASP-B08 | [An agent deletes a production database](06-breach-anatomies/B08-replit-db-deletion.md) | 🟢 101 | 🚧 |
