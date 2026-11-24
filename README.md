@@ -9,7 +9,7 @@
 ![Status: early draft](https://img.shields.io/badge/status-early%20draft-orange)
 
 <!-- BEGIN:PROGRESS -->
-**Progress:** 0 reviewed · 0 drafts · 155 pages total · 2 / 22 labs ready
+**Progress:** 0 reviewed · 13 drafts · 155 pages total · 2 / 22 labs ready
 <!-- END:PROGRESS -->
 
 > [!NOTE]
@@ -105,11 +105,11 @@ Full method with a worked example: [ASP-004](00-start-here/004-design-review-met
 <!-- BEGIN:INDEX:part0 -->
 | ID | Page | Level | Status |
 |---|---|---|---|
-| ASP-001 | [How to use this primer](00-start-here/001-how-to-use.md) | 🟢 101 | 🚧 |
-| ASP-002 | [Study plans](00-start-here/002-study-plans.md) | 🟢 101 | 🚧 |
-| ASP-003 | [The whole field in one picture](00-start-here/003-the-whole-field.md) | 🟢 101 | 🚧 |
-| ASP-004 | [How to approach an AI security design review](00-start-here/004-design-review-method.md) | 🟡 201 | 🚧 |
-| ASP-005 | [The Rosetta Stone (crosswalk)](00-start-here/005-rosetta-stone-crosswalk.md) | 🟡 201 | 🚧 |
+| ASP-001 | [How to use this primer](00-start-here/001-how-to-use.md) | 🟢 101 | ✍️ |
+| ASP-002 | [Study plans](00-start-here/002-study-plans.md) | 🟢 101 | ✍️ |
+| ASP-003 | [The whole field in one picture](00-start-here/003-the-whole-field.md) | 🟢 101 | ✍️ |
+| ASP-004 | [How to approach an AI security design review](00-start-here/004-design-review-method.md) | 🟡 201 | ✍️ |
+| ASP-005 | [The Rosetta Stone (crosswalk)](00-start-here/005-rosetta-stone-crosswalk.md) | 🟡 201 | ✍️ |
 <!-- END:INDEX:part0 -->
 
 ## 🧱 Part 1 — Security Fundamentals
@@ -151,16 +151,16 @@ Just enough ML, LLM, RAG, agent, and protocol internals for a security person to
 | ID | Page | Level | Status |
 |---|---|---|---|
 | ASP-P01 | [Machine learning in 10 minutes](02-how-ai-and-agents-work/P01-ml-in-10-minutes.md) | 🟢 101 | 🚧 |
-| ASP-P02 | [How LLMs work](02-how-ai-and-agents-work/P02-how-llms-work.md) | 🟢 101 | 🚧 |
+| ASP-P02 | [How LLMs work](02-how-ai-and-agents-work/P02-how-llms-work.md) | 🟢 101 | ✍️ |
 | ASP-P03 | [How LLMs are trained](02-how-ai-and-agents-work/P03-how-llms-are-trained.md) | 🟢 101 | 🚧 |
 | ASP-P04 | [Embeddings & retrieval-augmented generation (RAG)](02-how-ai-and-agents-work/P04-embeddings-and-rag.md) | 🟢 101 | 🚧 |
-| ASP-P05 | [Tool calling & the agent loop](02-how-ai-and-agents-work/P05-tool-calling-and-agent-loop.md) | 🟢 101 | 🚧 |
+| ASP-P05 | [Tool calling & the agent loop](02-how-ai-and-agents-work/P05-tool-calling-and-agent-loop.md) | 🟢 101 | ✍️ |
 | ASP-P06 | [Memory & state](02-how-ai-and-agents-work/P06-memory-and-state.md) | 🟡 201 | 🚧 |
-| ASP-P07 | [The Model Context Protocol (MCP)](02-how-ai-and-agents-work/P07-model-context-protocol.md) | 🟡 201 | 🚧 |
+| ASP-P07 | [The Model Context Protocol (MCP)](02-how-ai-and-agents-work/P07-model-context-protocol.md) | 🟡 201 | ✍️ |
 | ASP-P08 | [Multi-agent systems & agent-to-agent protocols](02-how-ai-and-agents-work/P08-multi-agent-and-a2a.md) | 🟡 201 | 🚧 |
 | ASP-P09 | [Browser & computer-use agents](02-how-ai-and-agents-work/P09-browser-and-computer-use-agents.md) | 🟡 201 | 🚧 |
 | ASP-P10 | [Coding agents & AI in the SDLC](02-how-ai-and-agents-work/P10-coding-agents-and-sdlc.md) | 🟡 201 | 🚧 |
-| ASP-P11 | [Where the trust boundaries are in an AI system](02-how-ai-and-agents-work/P11-trust-boundaries-in-ai-systems.md) | 🟢 101 | 🚧 |
+| ASP-P11 | [Where the trust boundaries are in an AI system](02-how-ai-and-agents-work/P11-trust-boundaries-in-ai-systems.md) | 🟢 101 | ✍️ |
 <!-- END:INDEX:part2 -->
 
 ## 💥 Part 3 — Why AI Breaks Security
@@ -185,10 +185,10 @@ flowchart TB
 <!-- BEGIN:INDEX:part3 -->
 | ID | Page | Level | Status |
 |---|---|---|---|
-| ASP-T01 | [The code/data collapse](03-why-ai-breaks-security/T01-code-data-collapse.md) | 🟢 101 | 🚧 |
-| ASP-T02 | [A model is not a security boundary](03-why-ai-breaks-security/T02-model-is-not-a-boundary.md) | 🟢 101 | 🚧 |
-| ASP-T03 | [The confused deputy at scale](03-why-ai-breaks-security/T03-confused-deputy-at-scale.md) | 🟢 101 | 🚧 |
-| ASP-T04 | [The lethal trifecta & the agents rule of two](03-why-ai-breaks-security/T04-lethal-trifecta-rule-of-two.md) | 🟢 101 | 🚧 |
+| ASP-T01 | [The code/data collapse](03-why-ai-breaks-security/T01-code-data-collapse.md) | 🟢 101 | ✍️ |
+| ASP-T02 | [A model is not a security boundary](03-why-ai-breaks-security/T02-model-is-not-a-boundary.md) | 🟢 101 | ✍️ |
+| ASP-T03 | [The confused deputy at scale](03-why-ai-breaks-security/T03-confused-deputy-at-scale.md) | 🟢 101 | ✍️ |
+| ASP-T04 | [The lethal trifecta & the agents rule of two](03-why-ai-breaks-security/T04-lethal-trifecta-rule-of-two.md) | 🟢 101 | ✍️ |
 | ASP-T05 | [Excessive agency & blast radius](03-why-ai-breaks-security/T05-excessive-agency-blast-radius.md) | 🟡 201 | 🚧 |
 | ASP-T06 | [The AI attack-surface atlas](03-why-ai-breaks-security/T06-attack-surface-atlas.md) | 🟡 201 | 🚧 |
 <!-- END:INDEX:part3 -->

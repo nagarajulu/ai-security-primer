@@ -1,70 +1,123 @@
-<!-- asp:meta id=002 level=101 status=planned last_reviewed=never template=concept -->
+<!-- asp:meta id=002 level=101 status=draft last_reviewed=2026-11 template=concept -->
 # Study plans
 
-> **ASP-002** · 🟢 101 · Status: 🚧 Planned · Last reviewed: —
-
-<!-- asp:planned-outline:start (delete this block once the page is written) -->
-> [!NOTE]
-> **Planned outline.** This page is a stub. Want to write it? See [CONTRIBUTING.md](../CONTRIBUTING.md).
->
-> - **Covers:** refresher / 1-week / 1-month / 3-month / interview tracks with checkboxes
-> - **Diagrams:** timeline table
-> - **Related:** —
-<!-- asp:planned-outline:end -->
+> **ASP-002** · 🟢 101 · Status: ✍️ Draft · Last reviewed: 2026-11
 
 ## TL;DR
 
-<!-- Three lines max. What is it, why does it matter, what's the one thing to remember? -->
+Pick the track that matches your role and calendar. Every track mixes **why systems fail** (principles and breaches) with **how to verify or build defenses** (labs and design reviews).
 
 ## 🧠 Everyday analogy
 
-<!-- One short analogy a non-engineer would understand. -->
+Trying to read a 150-chapter reference book straight through before touching any exercise is like reading an entire cookbook before boiling water. Use the tracks below like curated menus for your specific goal.
 
 ## The picture
 
-<!-- At least one original diagram. Use the shared classDefs from diagrams/classdefs.md. -->
-
 ```mermaid
-flowchart LR
-    A["Concept"] --> B["Diagram goes here"]
+flowchart TB
+    classDef start fill:#ddf4ff,stroke:#0969da,color:#0a3069
+    classDef fast fill:#dafbe1,stroke:#1a7f37,color:#116329
+    classDef build fill:#fff8c5,stroke:#9a6700,color:#4d2d00
+    classDef deep fill:#fbefff,stroke:#8250df,color:#512a97
+
+    Q["What is your goal?"]:::start
+    Q -->|"Refresh classic security"| R["Track A · 2-3 days<br/>Part 1 + L00"]:::fast
+    Q -->|"Big picture in a hurry"| C["Track B · 1 week<br/>Core mental models + 4 breaches"]:::fast
+    Q -->|"Build safer AI agents"| B["Track C · 1 month<br/>AI internals + attacks + labs + checklist"]:::build
+    Q -->|"Security engineer / interviews"| I["Track D · 2-4 weeks<br/>Design method + breaches + crosswalk"]:::deep
 ```
+
+Pick one track and check off chapters as you go; every track meets at the same defense principles in Part 3 and Part 7.
 
 ## How it works
 
-<!-- The explanation. Short paragraphs, concrete examples, defanged code where useful. -->
+### Track A · Security fundamentals refresher (2–3 days)
 
-## 🔁 Classic analog · 🤖 Why it matters for AI
+For software engineers or AI builders who want a crisp refresher on core security concepts without wading through jargon.
 
-<!-- Fundamentals pages: "Why it matters for AI" with forward links.
-     AI pages: "Classic analog" with backward links to Part 1. -->
+- [ ] [F01 · Security vocabulary](../01-security-fundamentals/F01-security-vocabulary.md)
+- [ ] [F02 · The vulnerability ecosystem](../01-security-fundamentals/F02-vulnerability-ecosystem.md)
+- [ ] [F03 · CIA triad, AAA & friends](../01-security-fundamentals/F03-cia-aaa.md)
+- [ ] [F04 · Trust boundaries & data-flow diagrams](../01-security-fundamentals/F04-trust-boundaries-dfd.md)
+- [ ] [F05 · Threat modeling](../01-security-fundamentals/F05-threat-modeling.md)
+- [ ] [F06 · Secure design principles](../01-security-fundamentals/F06-secure-design-principles.md)
+- [ ] [F07 · Authentication](../01-security-fundamentals/F07-authentication.md) & [F08 · Authorization models](../01-security-fundamentals/F08-authorization-models.md)
+- [ ] [F09 · OAuth 2.x & OIDC](../01-security-fundamentals/F09-oauth-oidc.md)
+- [ ] [F10 · Least privilege & the confused deputy](../01-security-fundamentals/F10-least-privilege-confused-deputy.md)
+- [ ] [F11 · Reference monitors & TOCTOU](../01-security-fundamentals/F11-reference-monitors-toctou.md)
+- [ ] [F12 · The injection family tree](../01-security-fundamentals/F12-injection-family-tree.md)
+- [ ] Bridge into AI: [T01 · Code/data collapse](../03-why-ai-breaks-security/T01-code-data-collapse.md) & [T04 · Lethal trifecta](../03-why-ai-breaks-security/T04-lethal-trifecta-rule-of-two.md)
+
+### Track B · Curious reader / executive overview (~1 week, 30 min/day)
+
+No security or ML background required. Understand why AI agents get hacked and what real breaches look like.
+
+- [ ] Day 1: [003 · The whole field in one picture](003-the-whole-field.md) + [P02 · How LLMs work](../02-how-ai-and-agents-work/P02-how-llms-work.md)
+- [ ] Day 2: [F03 · CIA triad](../01-security-fundamentals/F03-cia-aaa.md) + [F10 · Confused deputy](../01-security-fundamentals/F10-least-privilege-confused-deputy.md)
+- [ ] Day 3: [T01 · Code/data collapse](../03-why-ai-breaks-security/T01-code-data-collapse.md) + [T02 · Model is not a boundary](../03-why-ai-breaks-security/T02-model-is-not-a-boundary.md)
+- [ ] Day 4: [T04 · The lethal trifecta](../03-why-ai-breaks-security/T04-lethal-trifecta-rule-of-two.md) + run [L00 · Tour](../labs/L00-setup/README.md)
+- [ ] Day 5: [B01 · EchoLeak](../06-breach-anatomies/B01-echoleak.md) + [B02 · GitHub MCP toxic flow](../06-breach-anatomies/B02-github-mcp-toxic-flow.md)
+- [ ] Day 6: [B05 · Agent edits its own guardrails](../06-breach-anatomies/B05-agent-edits-own-guardrails.md) + browse the [Incident Atlas](../06-breach-anatomies/incident-atlas.md)
+- [ ] Day 7: [004 · Design review method](004-design-review-method.md) + [Agent builder checklist](../09-practice/agent-builder-checklist.md)
+
+### Track C · Engineer building AI apps & agents (~1 month)
+
+Hands-on path for developers shipping tool-using agents, RAG apps, or MCP servers.
+
+- [ ] Week 1 — Foundations & Trust Boundaries: `F04`, `F09`, `F10`, `F11`, `F12`, `P02`, `P05`, `P07`, `P11`
+- [ ] Week 2 — Core Failure Modes & Break-and-Fix Labs: `T01`–`T04`, plus complete [L00](../labs/L00-setup/README.md), [L01](../labs/L01-jailbreak-prompt-leak/README.md), [L02](../labs/L02-poisoned-web-page/README.md), [L03](../labs/L03-markdown-image-exfil/README.md), and [L04](../labs/L04-lethal-trifecta/README.md)
+- [ ] Week 3 — Real Breaches & Crosswalk: `B01`–`B05` and [005 · The Rosetta Stone](005-rosetta-stone-crosswalk.md)
+- [ ] Week 4 — Apply to Your System: run [004 · Design review method](004-design-review-method.md) on your own product and audit against [Agent builder checklist](../09-practice/agent-builder-checklist.md)
+
+### Track D · Security engineer / interview preparation (2–4 weeks)
+
+Focused on architecture reviews, threat modeling, framework fluency, and explaining trade-offs clearly.
+
+- [ ] Phase 1 — Mental Models & Frameworks: `P07`, `P11`, `T01`–`T04`, [005 · Rosetta Stone](005-rosetta-stone-crosswalk.md)
+- [ ] Phase 2 — All Flagship Breaches: `B01`–`B05` + scan the full [Incident Atlas](../06-breach-anatomies/incident-atlas.md) (focus on root-cause principles)
+- [ ] Phase 3 — Design Reviews: master [004 · Design review method](004-design-review-method.md) and practice [System Design Problems](../08-system-design/README.md)
+- [ ] Phase 4 — Drill & Labs: pass Stage 2 (`--stage defend`) on `L01`–`L04` and drill [Interview questions](../09-practice/interview-questions.md) + [Glossary](../09-practice/glossary.md)
+
+### Track E · Technical leader / GRC (~1 day)
+
+- [ ] Read [T02 · Model is not a boundary](../03-why-ai-breaks-security/T02-model-is-not-a-boundary.md) and [T04 · The lethal trifecta](../03-why-ai-breaks-security/T04-lethal-trifecta-rule-of-two.md)
+- [ ] Skim [B01 · EchoLeak](../06-breach-anatomies/B01-echoleak.md) and [B04 · Supabase MCP](../06-breach-anatomies/B04-supabase-mcp.md) to see how non-bugs become breaches
+- [ ] Review [005 · The Rosetta Stone](005-rosetta-stone-crosswalk.md) and [Agent builder checklist](../09-practice/agent-builder-checklist.md) for engineering gate criteria
+
+## 🔁 Classic analog · 🤖 Why tracks work better than reading linearly
+
+Just like `system-design-primer` provides 1-week, 1-month, and 3-month interview schedules, security skills stick best when concepts are paired immediately with a concrete breach and a hands-on lab.
 
 ## Common misconceptions
 
-- <!-- misconception → correction -->
+- **Misconception:** You must read all 22 fundamentals pages before running a lab. **Correction:** You can run `L00` and `L04` on Day 1 — doing the Break stage makes the fundamentals click immediately.
+- **Misconception:** Once you pass a lab with `ToyLLM`, real LLMs behave identically. **Correction:** Real LLMs are probabilistic (`T02`); always review why deterministic controls outside the model are required.
 
 ## ✅ Check yourself
 
-<details><summary>Question 1</summary>
+<details><summary>Question 1: Which pages should an engineer shipping an MCP integration read first?</summary>
 
-Answer.
-
-</details>
-
-<details><summary>Question 2</summary>
-
-Answer.
+Start with `P07` (MCP architecture & authorization spec), `P11` (canonical agent DFD), `T04` (lethal trifecta), `B02` (GitHub MCP toxic flow), `B03` (tool poisoning & rug pulls), and complete Lab `L04`.
 
 </details>
 
-<details><summary>Question 3</summary>
+<details><summary>Question 2: Where should a non-security developer start if classic security terms like "confused deputy" or "CVE" feel fuzzy?</summary>
 
-Answer.
+Start with Track A (`F01`, `F02`, `F03`, `F06`, `F10`, `F12`) before diving into agentic breaches.
+
+</details>
+
+<details><summary>Question 3: How should you practice for an AI security design interview?</summary>
+
+Internalize the 6-step method in `ASP-004`, walk through the breach anatomies to see which classic principles failed, and practice drawing naive vs. hardened DFDs on blank paper before checking solutions.
 
 </details>
 
 ## Further reading
 
-<!-- Primary sources first. Every link must be opened and checked by a human. -->
+- [How to use this primer](001-how-to-use.md)
+- [The whole field in one picture](003-the-whole-field.md)
+- [How to approach an AI security design review](004-design-review-method.md)
 
 ---
 [⬅ Back to Part 0](README.md) · [🏠 Home](../README.md)

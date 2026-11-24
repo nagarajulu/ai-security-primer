@@ -1,70 +1,97 @@
-<!-- asp:meta id=P05 level=101 status=planned last_reviewed=never template=concept -->
+<!-- asp:meta id=P05 level=101 status=draft last_reviewed=2026-11 template=concept -->
 # Tool calling & the agent loop
 
-> **ASP-P05** · 🟢 101 · Status: 🚧 Planned · Last reviewed: —
-
-<!-- asp:planned-outline:start (delete this block once the page is written) -->
-> [!NOTE]
-> **Planned outline.** This page is a stub. Want to write it? See [CONTRIBUTING.md](../CONTRIBUTING.md).
->
-> - **Covers:** function calling, ReAct loop, planner/executor, autonomy levels
-> - **Diagrams:** agent loop
-> - **Related:** A07, L00
-<!-- asp:planned-outline:end -->
+> **ASP-P05** · 🟢 101 · Status: ✍️ Draft · Last reviewed: 2026-11
 
 ## TL;DR
 
-<!-- Three lines max. What is it, why does it matter, what's the one thing to remember? -->
+An LLM cannot execute code or touch files itself; **tool calling** lets the model emit structured JSON asking a host application (the **harness**) to run a function and feed the text output back into the model's context. Putting that cycle in a `while` loop turns a passive text generator into an **agent** — and places the **only deterministic enforcement point** inside the harness, *between* the model's request and tool execution.
 
 ## 🧠 Everyday analogy
 
-<!-- One short analogy a non-engineer would understand. -->
+Think of the LLM as a navigator locked inside a submarine who can only talk over an intercom, and the **harness** as the crew member holding the levers. Every time the navigator says `"Pull the periscope lever"`, the crew can check a rulebook before pulling it — or blindly obey whatever the navigator shouts.
 
 ## The picture
 
-<!-- At least one original diagram. Use the shared classDefs from diagrams/classdefs.md. -->
-
 ```mermaid
-flowchart LR
-    A["Concept"] --> B["Diagram goes here"]
+sequenceDiagram
+    autonumber
+    actor User as 🟩 User
+    participant Harness as 🟨 Harness + Policy Gate
+    participant LLM as 🧠 Model (stateless)
+    participant Tool as 🔧 Tool / External Data
+
+    User->>Harness: "Summarize my latest email"
+    Harness->>LLM: System prompt + tool schemas + user task
+    LLM-->>Harness: tool_call: read_email(id="latest")
+    Note over Harness: Deterministic check BEFORE execution
+    Harness->>Tool: Execute read_email(id="latest")
+    Tool-->>Harness: 🟥 Email body (may contain injection)
+    Harness->>LLM: Append tool result into shared context
+    LLM-->>Harness: Next decision: tool_call OR final answer
+    Harness-->>User: Rendered response
 ```
+
+Every tool call and every tool result passes through the harness, making the harness — not the model — the sole place where hard security checks can live.
 
 ## How it works
 
-<!-- The explanation. Short paragraphs, concrete examples, defanged code where useful. -->
+### 1 · What "tool calling" actually is
 
-## 🔁 Classic analog · 🤖 Why it matters for AI
+1. At startup, the harness sends **tool schemas** (name, natural-language description, JSON parameter schema) inside the model's prompt context.
+2. Instead of generating plain prose, the model predicts a structured `tool_call` object (`{"name": "read_file", "arguments": {"path": "README.md"}}`).
+3. **Crucial insight:** The model does not execute `read_file`. The host harness receives that JSON, optionally runs validation or policy checks, invokes the real function, and appends the returned text back into the conversation as a `tool` message.
 
-<!-- Fundamentals pages: "Why it matters for AI" with forward links.
-     AI pages: "Classic analog" with backward links to Part 1. -->
+### 2 · The ReAct (Reason + Act) loop
+
+Agents repeat `observe → reason → emit tool_call → execute → append tool result` until the model stops requesting tools or hits a maximum step count. Because **step `N+1` reads the raw tool output from step `N`**, any untrusted text returned by a tool immediately becomes part of the prompt steering the next decision.
+
+### 3 · Spectrum of autonomy
+
+| Level | Description | Example | Risk profile |
+|---|---|---|---|
+| **Single-turn assistant** | User approves or triggers each tool manually | "Draft this reply" | Low blast radius |
+| **Interactive agent** | Multi-step loop with approval prompts on sensitive tools | IDE coding assistant | Approval fatigue (`F21`), config tampering (`A10`) |
+| **Autonomous / background agent** | Runs on webhooks, emails, or CRON with no human present | Support triage bot, CI PR bot | Silent exfiltration (`B01`, `B04`), runaway loops (`A21`) |
+
+### 4 · Where security must sit
+
+Because the harness parses every `tool_call` before execution and inspects every `tool_result` before feeding it back to the LLM, the harness is the **Reference Monitor** ([F11](../01-security-fundamentals/F11-reference-monitors-toctou.md)). Everything inside `labs/labkit/` works this exact way (`Agent` calls `Policy.check(call, tool, state)` before running any tool).
+
+## 🔁 Classic analog · 🤖 Why this loop matters for security
+
+In web applications, the browser is untrusted client code; the **backend server** enforces authorization before writing to a database. In an agent, the **LLM is the untrusted planner**, and the **harness / policy gate is the backend server** enforcing what tools, arguments, and data flows are permitted.
 
 ## Common misconceptions
 
-- <!-- misconception → correction -->
+- **Misconception:** "Tools run inside the AI provider's cloud, so we don't control them." **Correction:** Except for vendor-hosted tools, *your* application harness executes local/MCP tools and decides what data enters the prompt and which tool calls are executed.
+- **Misconception:** "Tool descriptions are just documentation for humans." **Correction:** Tool descriptions are injected straight into the LLM's system context every turn — making poisoned tool descriptions a direct attack vector ([B03](../06-breach-anatomies/B03-mcp-tool-poisoning.md)).
 
 ## ✅ Check yourself
 
-<details><summary>Question 1</summary>
+<details><summary>Question 1: Does the LLM execute Python functions or shell commands directly during tool calling?</summary>
 
-Answer.
-
-</details>
-
-<details><summary>Question 2</summary>
-
-Answer.
+No. The LLM only generates structured text requesting a tool name and arguments. The host harness validates and executes the function, then returns the output to the model.
 
 </details>
 
-<details><summary>Question 3</summary>
+<details><summary>Question 2: Why does an indirect prompt injection happen across loop iterations rather than only on turn 1?</summary>
 
-Answer.
+Because the harness appends each tool's output back into the model's context window before asking for the next action, giving external data read in turn 1 control over which tools get called in turn 2.
+
+</details>
+
+<details><summary>Question 3: Where is the right place to block `send_email` after an agent reads untrusted web text?</summary>
+
+Inside the harness's deterministic policy gate (tracking session state outside the context window), before `send_email` executes — as practiced in [Lab L04](../labs/L04-lethal-trifecta/README.md).
 
 </details>
 
 ## Further reading
 
-<!-- Primary sources first. Every link must be opened and checked by a human. -->
+- [Lab L00 · Setup & tour](../labs/L00-setup/README.md) (see a live loop trace in 60 seconds)
+- [P07 · The Model Context Protocol (MCP)](P07-model-context-protocol.md)
+- [P11 · Trust boundaries in an AI system](P11-trust-boundaries-in-ai-systems.md)
 
 ---
 [⬅ Back to Part 2](README.md) · [🏠 Home](../README.md)
