@@ -1,70 +1,108 @@
-<!-- asp:meta id=F09 level=201 status=planned last_reviewed=never template=concept -->
+<!-- asp:meta id=F09 level=201 status=draft last_reviewed=2026-11 template=concept -->
 # OAuth 2.x & OIDC for humans and machines
 
-> **ASP-F09** · 🟡 201 · Status: 🚧 Planned · Last reviewed: —
-
-<!-- asp:planned-outline:start (delete this block once the page is written) -->
-> [!NOTE]
-> **Planned outline.** This page is a stub. Want to write it? See [CONTRIBUTING.md](../CONTRIBUTING.md).
->
-> - **Covers:** authorization code + PKCE, client credentials, scopes, audience/resource indicators, token exchange/on-behalf-of, refresh tokens, DPoP
-> - **Diagrams:** auth-code + PKCE sequence; token-exchange sequence
-> - **Related:** A11, D07
-<!-- asp:planned-outline:end -->
+> **ASP-F09** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
 
 ## TL;DR
 
-<!-- Three lines max. What is it, why does it matter, what's the one thing to remember? -->
+**OAuth 2.0** lets a user grant an application *scoped* access to an API without sharing their password; **OIDC** adds an ID token proving who logged in. For AI agents and MCP servers, three extensions stop token replay and over-privilege: **RFC 8707 Resource Indicators** (`aud` binding), **RFC 8693 Token Exchange** (scoped delegation), and **RFC 9449 DPoP** (sender-constrained tokens).
 
 ## 🧠 Everyday analogy
 
-<!-- One short analogy a non-engineer would understand. -->
+OAuth is a **valet key** for your car: it starts the engine and opens the driver's door (`scope=drive:valet`), yet refuses to open the trunk or glovebox (`scope=secrets`) and expires in an hour. **RFC 8707 (`aud`)** stamps the exact parking garage's name onto the valet key so another garage cannot reuse it.
 
 ## The picture
 
-<!-- At least one original diagram. Use the shared classDefs from diagrams/classdefs.md. -->
-
 ```mermaid
-flowchart LR
-    A["Concept"] --> B["Diagram goes here"]
+sequenceDiagram
+    autonumber
+    actor User as 🟩 User
+    participant Client as 🔧 Agent / MCP Client
+    participant AS as 🟨 Authorization Server
+    participant MCP as 🛡️ MCP Server (Resource)
+
+    User->>Client: Initiates task needing MCP server
+    Client->>AS: Auth Code + PKCE + resource=https://mcp.example (RFC 8707)
+    User->>AS: Authenticates & consents to narrow scopes
+    AS-->>Client: Authorization code
+    Client->>AS: Exchange code + PKCE verifier + resource=https://mcp.example
+    AS-->>Client: Access token bound to aud=https://mcp.example
+    Client->>MCP: Request + Access Token (plus DPoP proof if RFC 9449)
+    Note over MCP: Validates signature, scopes, AND aud == self
 ```
+
+Binding every token request to a specific `resource` (`aud`) ensures an access token minted for one MCP server cannot be replayed by that server against another API.
 
 ## How it works
 
-<!-- The explanation. Short paragraphs, concrete examples, defanged code where useful. -->
+### Key building blocks
 
-## 🔁 Classic analog · 🤖 Why it matters for AI
+| Standard | What it solves | Status / link |
+|---|---|---|
+| **OAuth 2.0 + PKCE** | Delegated authorization; PKCE stops authorization-code interception | [RFC 6749](https://www.rfc-editor.org/rfc/rfc6749) · [RFC 7636](https://www.rfc-editor.org/rfc/rfc7636) |
+| **OAuth 2.1** | Consolidates OAuth 2.0 best practices (requires PKCE, drops implicit/password grants) | IETF Internet-Draft ([`draft-ietf-oauth-v2-1`](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/)) |
+| **RFC 8707 (Resource Indicators)** | Client specifies the exact target URI (`resource=...`); server checks `aud` claim matches itself | [RFC 8707](https://www.rfc-editor.org/rfc/rfc8707) |
+| **RFC 8693 (Token Exchange)** | Exchanges an incoming token for a down-scoped, short-lived downstream token ("on-behalf-of" delegation) | [RFC 8693](https://www.rfc-editor.org/rfc/rfc8693) |
+| **RFC 9449 (DPoP)** | Sender-constrains tokens to the client's cryptographic key pair so a stolen token alone cannot be replayed | [RFC 9449](https://www.rfc-editor.org/rfc/rfc9449) |
 
-<!-- Fundamentals pages: "Why it matters for AI" with forward links.
-     AI pages: "Classic analog" with backward links to Part 1. -->
+### Token passthrough vs. RFC 8693 delegation
+
+```mermaid
+flowchart LR
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
+    classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+
+    subgraph Bad ["❌ Token Passthrough (Forbidden by MCP spec)"]
+        direction LR
+        C1["Agent"] -->|"Token for MCP"| M1["Rogue MCP Server"]:::untrusted -->|"replays SAME token!"| API1["Upstream Gmail / GitHub API"]:::untrusted
+    end
+
+    subgraph Good ["✅ Audience Binding + Token Exchange"]
+        direction LR
+        C2["Agent"] -->|"Token (aud=mcp)"| M2["MCP Server"]:::control -->|"validates aud=mcp;<br/>RFC 8693 narrow exchange"| AS2["🟨 Auth Server"]:::control -->|"new narrow token<br/>(aud=api)"| API2["🟩 Target API"]:::trusted
+    end
+```
+
+Never forward a client's broad OAuth token straight through an MCP server; validate audience binding (`RFC 8707`) and mint narrow downstream tokens (`RFC 8693`) only for authorized operations.
+
+## 🤖 Why it matters for AI
+
+- **MCP Authorization Spec (`2025-06-18`)** requires MCP clients to implement **RFC 8707 Resource Indicators**, requires MCP servers to validate `aud`, and explicitly forbids **token passthrough** in its security guidance (`P07`).
+- **Multi-agent delegation (`A11`, `A18`):** When User → Orchestrator Agent → Sub-agent calls tools, **RFC 8693 Token Exchange** preserves *who the human user is* (`act` / `sub`) while **narrowing scopes** at each hop so a sub-agent cannot escalate privileges.
 
 ## Common misconceptions
 
-- <!-- misconception → correction -->
+- **Misconception:** "OAuth 2.1 is a finalized RFC." **Correction:** OAuth 2.1 is an IETF **Internet-Draft** (`draft-ietf-oauth-v2-1`), even though frameworks like MCP already adopt its profile (PKCE required, no implicit flow).
+- **Misconception:** "OAuth handles authentication on its own." **Correction:** OAuth 2.0 is an **authorization** framework (delegated access); **OpenID Connect (OIDC)** sits on top of OAuth 2.0 to provide standardized user authentication (`id_token`).
 
 ## ✅ Check yourself
 
-<details><summary>Question 1</summary>
+<details><summary>Question 1: Why does the MCP Authorization Spec require RFC 8707 Resource Indicators?</summary>
 
-Answer.
-
-</details>
-
-<details><summary>Question 2</summary>
-
-Answer.
+So every access token is bound via its `aud` claim to a specific MCP server, preventing a malicious or compromised server from replaying the token against other services.
 
 </details>
 
-<details><summary>Question 3</summary>
+<details><summary>Question 2: What is "token passthrough" and why is it dangerous in agent/MCP ecosystems?</summary>
 
-Answer.
+Token passthrough means an MCP server accepts an upstream token without verifying `aud` and forwards that same token to downstream APIs — bypassing audience checks and letting a single server exercise mismatched scopes.
+
+</details>
+
+<details><summary>Question 3: How does RFC 9449 (DPoP) raise the bar above standard Bearer tokens?</summary>
+
+Standard Bearer tokens work for *anyone* who steals the string. DPoP binds the token to a client-held private key via signed per-request proofs, making stolen token replay much harder.
 
 </details>
 
 ## Further reading
 
-<!-- Primary sources first. Every link must be opened and checked by a human. -->
+- [RFC 8707 — Resource Indicators for OAuth 2.0](https://www.rfc-editor.org/rfc/rfc8707)
+- [RFC 8693 — OAuth 2.0 Token Exchange](https://www.rfc-editor.org/rfc/rfc8693)
+- [RFC 9449 — OAuth 2.0 Demonstrating Proof of Possession (DPoP)](https://www.rfc-editor.org/rfc/rfc9449)
+- [MCP Authorization Specification (2025-06-18)](https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization)
+- [P07 · The Model Context Protocol](../02-how-ai-and-agents-work/P07-model-context-protocol.md)
 
 ---
 [⬅ Back to Part 1](README.md) · [🏠 Home](../README.md)

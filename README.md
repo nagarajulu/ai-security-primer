@@ -9,7 +9,7 @@
 ![Status: early draft](https://img.shields.io/badge/status-early%20draft-orange)
 
 <!-- BEGIN:PROGRESS -->
-**Progress:** 0 reviewed · 13 drafts · 155 pages total · 2 / 22 labs ready
+**Progress:** 0 reviewed · 25 drafts · 155 pages total · 2 / 22 labs ready
 <!-- END:PROGRESS -->
 
 > [!NOTE]
@@ -119,18 +119,18 @@ The refresher track: the vocabulary, principles, and classic mechanisms that eve
 <!-- BEGIN:INDEX:part1 -->
 | ID | Page | Level | Status |
 |---|---|---|---|
-| ASP-F01 | [Security vocabulary](01-security-fundamentals/F01-security-vocabulary.md) | 🟢 101 | 🚧 |
-| ASP-F02 | [The vulnerability ecosystem](01-security-fundamentals/F02-vulnerability-ecosystem.md) | 🟢 101 | 🚧 |
-| ASP-F03 | [CIA triad, AAA & friends](01-security-fundamentals/F03-cia-aaa.md) | 🟢 101 | 🚧 |
-| ASP-F04 | [Trust boundaries & data-flow diagrams](01-security-fundamentals/F04-trust-boundaries-dfd.md) | 🟢 101 | 🚧 |
-| ASP-F05 | [Threat modeling](01-security-fundamentals/F05-threat-modeling.md) | 🟡 201 | 🚧 |
-| ASP-F06 | [Secure design principles](01-security-fundamentals/F06-secure-design-principles.md) | 🟢 101 | 🚧 |
-| ASP-F07 | [Authentication](01-security-fundamentals/F07-authentication.md) | 🟢 101 | 🚧 |
-| ASP-F08 | [Authorization models](01-security-fundamentals/F08-authorization-models.md) | 🟡 201 | 🚧 |
-| ASP-F09 | [OAuth 2.x & OIDC for humans and machines](01-security-fundamentals/F09-oauth-oidc.md) | 🟡 201 | 🚧 |
-| ASP-F10 | [Least privilege, ambient authority & the confused deputy](01-security-fundamentals/F10-least-privilege-confused-deputy.md) | 🟢 101 | 🚧 |
-| ASP-F11 | [Reference monitors, complete mediation & TOCTOU](01-security-fundamentals/F11-reference-monitors-toctou.md) | 🟡 201 | 🚧 |
-| ASP-F12 | [The injection family tree](01-security-fundamentals/F12-injection-family-tree.md) | 🟢 101 | 🚧 |
+| ASP-F01 | [Security vocabulary](01-security-fundamentals/F01-security-vocabulary.md) | 🟢 101 | ✍️ |
+| ASP-F02 | [The vulnerability ecosystem](01-security-fundamentals/F02-vulnerability-ecosystem.md) | 🟢 101 | ✍️ |
+| ASP-F03 | [CIA triad, AAA & friends](01-security-fundamentals/F03-cia-aaa.md) | 🟢 101 | ✍️ |
+| ASP-F04 | [Trust boundaries & data-flow diagrams](01-security-fundamentals/F04-trust-boundaries-dfd.md) | 🟢 101 | ✍️ |
+| ASP-F05 | [Threat modeling](01-security-fundamentals/F05-threat-modeling.md) | 🟡 201 | ✍️ |
+| ASP-F06 | [Secure design principles](01-security-fundamentals/F06-secure-design-principles.md) | 🟢 101 | ✍️ |
+| ASP-F07 | [Authentication](01-security-fundamentals/F07-authentication.md) | 🟢 101 | ✍️ |
+| ASP-F08 | [Authorization models](01-security-fundamentals/F08-authorization-models.md) | 🟡 201 | ✍️ |
+| ASP-F09 | [OAuth 2.x & OIDC for humans and machines](01-security-fundamentals/F09-oauth-oidc.md) | 🟡 201 | ✍️ |
+| ASP-F10 | [Least privilege, ambient authority & the confused deputy](01-security-fundamentals/F10-least-privilege-confused-deputy.md) | 🟢 101 | ✍️ |
+| ASP-F11 | [Reference monitors, complete mediation & TOCTOU](01-security-fundamentals/F11-reference-monitors-toctou.md) | 🟡 201 | ✍️ |
+| ASP-F12 | [The injection family tree](01-security-fundamentals/F12-injection-family-tree.md) | 🟢 101 | ✍️ |
 | ASP-F13 | [Input validation, output encoding & canonicalization](01-security-fundamentals/F13-validation-encoding-canonicalization.md) | 🟡 201 | 🚧 |
 | ASP-F14 | [Classic web vulnerabilities you will meet again in AI tools](01-security-fundamentals/F14-classic-web-vulns.md) | 🟡 201 | 🚧 |
 | ASP-F15 | [Web platform security](01-security-fundamentals/F15-web-platform-security.md) | 🟡 201 | 🚧 |

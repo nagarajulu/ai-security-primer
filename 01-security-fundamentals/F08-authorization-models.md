@@ -1,70 +1,88 @@
-<!-- asp:meta id=F08 level=201 status=planned last_reviewed=never template=concept -->
+<!-- asp:meta id=F08 level=201 status=draft last_reviewed=2026-11 template=concept -->
 # Authorization models
 
-> **ASP-F08** · 🟡 201 · Status: 🚧 Planned · Last reviewed: —
-
-<!-- asp:planned-outline:start (delete this block once the page is written) -->
-> [!NOTE]
-> **Planned outline.** This page is a stub. Want to write it? See [CONTRIBUTING.md](../CONTRIBUTING.md).
->
-> - **Covers:** ACLs, RBAC, ABAC, ReBAC (Zanzibar), capabilities, policy engines (OPA, Cedar), PEP/PDP
-> - **Diagrams:** model comparison; PEP/PDP flow
-> - **Related:** D10
-<!-- asp:planned-outline:end -->
+> **ASP-F08** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
 
 ## TL;DR
 
-<!-- Three lines max. What is it, why does it matter, what's the one thing to remember? -->
+Authentication asks *who you are*; **authorization** decides *whether this specific action on this specific object is allowed right now*. Moving enforcement out of application prompts into a dedicated **Policy Decision Point (PDP)** such as **OPA** or **Cedar** gives AI agents deterministic, auditable boundaries (`PEP / PDP`).
 
 ## 🧠 Everyday analogy
 
-<!-- One short analogy a non-engineer would understand. -->
+At a hospital, **RBAC** says "Doctors can write prescriptions." **ABAC** adds "only during an active shift in the ICU." **ReBAC** says "only for patients currently assigned to them." **Capabilities** hand the doctor a single locked prescription slip good for *one specific patient and drug*, useless anywhere else.
 
 ## The picture
 
-<!-- At least one original diagram. Use the shared classDefs from diagrams/classdefs.md. -->
-
 ```mermaid
 flowchart LR
-    A["Concept"] --> B["Diagram goes here"]
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
+    classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
+    classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
+    classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
+
+    Agent["🧠 Agent / LLM<br/>(untrusted planner)"]:::neutral -->|"proposes: refund($5000)"| PEP["🟨 PEP: Tool Harness / Proxy<br/>(intercepts every call)"]:::control
+    PEP -->|"Who, What, Resource, Session Labels"| PDP["🟨 PDP: Policy Engine<br/>(OPA / Cedar / Rules)"]:::control
+    PDP -->|"ALLOW or DENY"| PEP
+    PEP -->|"only if ALLOW"| Tool["🗄️ Billing API / DB"]:::secret
+    style Agent stroke:#cf222e,stroke-width:2px
 ```
+
+Separating the Policy Enforcement Point (the harness intercepting tool calls) from the Policy Decision Point (deterministic rules outside the model) guarantees the LLM can never authorize its own requests.
 
 ## How it works
 
-<!-- The explanation. Short paragraphs, concrete examples, defanged code where useful. -->
+### Five authorization models compared
 
-## 🔁 Classic analog · 🤖 Why it matters for AI
+| Model | Core rule | Strength | Weakness for AI agents |
+|---|---|---|---|
+| **ACL** | Per-object list of allowed users | Simple to inspect on a single file | Hard to manage across thousands of dynamic documents in RAG |
+| **RBAC** | Permissions attach to *roles* (`admin`, `reader`) | Easy to reason about org charts | Too coarse: `developer` role gives an agent power over *every* repo (`B02`) |
+| **ABAC** | Evaluates attributes of user, resource, action, and environment (`amount < 50`, `env == "staging"`) | Expressive; great for tool parameter guards | Needs clean attribute sources (`session.taint`, `repo.visibility`) |
+| **ReBAC** | Permissions follow relationship graphs (`user -> team -> doc`, Zanzibar-style) | Ideal for multi-tenant docs, Google Drive, Slack, RAG filtering | Retrieval queries must enforce graph checks *before* chunks hit context (`D08`) |
+| **Capabilities** | Unforgeable token granting a narrow action on one object | Eliminates ambient authority and confused deputies (`F10`) | Requires architectures that pass handles instead of raw credentials (`K07`) |
 
-<!-- Fundamentals pages: "Why it matters for AI" with forward links.
-     AI pages: "Classic analog" with backward links to Part 1. -->
+### PEP and PDP outside the LLM
+
+- **Policy Enforcement Point (PEP):** Code wrapped right in front of tool execution (`app/policy.py` in the Break-and-Fix labs!). It **must** sit in the deterministic path so no tool runs without asking it (`complete mediation`, `F11`).
+- **Policy Decision Point (PDP):** Evaluates declarative rules — e.g., **Open Policy Agent (OPA)** or **Cedar** — against the proposed tool call, caller identity, target resource, and session integrity/confidentiality labels.
+
+## 🤖 Why it matters for AI
+
+- **Coarse RBAC fails agents (`B04`):** Giving an agent a `service_role` or `admin` role lets one indirect prompt injection dump an entire database or wipe production (`B08`).
+- **ReBAC protects RAG:** Before stuffing retrieved chunks into an LLM prompt, the retriever must filter documents using the *requesting user's* authorization relationships — otherwise User B's prompt pulls User A's private docs (`A12`, `B01`, `incident-atlas`).
+- **Session state is an authorization attribute:** Classic ABAC checks user/resource attributes; agentic ABAC also checks *session taint* (`"untrusted" in session.labels` → deny external sinks).
 
 ## Common misconceptions
 
-- <!-- misconception → correction -->
+- **Misconception:** "Writing `You may only issue refunds under $50` in the system prompt is an authorization policy." **Correction:** System prompts are advisory hints (`T02`); authorization policies must run deterministically in the PEP/PDP before the payment API is called.
+- **Misconception:** "If the human user is an org admin, their agent should inherit full admin rights." **Correction:** A human admin reads untrusted PRs and emails with their coding agent; running with full admin rights violates least privilege (`F10`) and turns one untrusted email into total org compromise.
 
 ## ✅ Check yourself
 
-<details><summary>Question 1</summary>
+<details><summary>Question 1: What is the difference between a PEP and a PDP?</summary>
 
-Answer.
-
-</details>
-
-<details><summary>Question 2</summary>
-
-Answer.
+The **Policy Enforcement Point (PEP)** sits inline on the request path, pauses execution, queries the PDP, and enforces the answer; the **Policy Decision Point (PDP)** evaluates the rules and attributes and returns `ALLOW` or `DENY`.
 
 </details>
 
-<details><summary>Question 3</summary>
+<details><summary>Question 2: Why is ReBAC particularly important for enterprise RAG systems?</summary>
 
-Answer.
+Enterprise documents inherit permissions dynamically through folders, teams, and shares; ReBAC ensures semantic search only retrieves chunks the current user actually has a relationship path to read.
+
+</details>
+
+<details><summary>Question 3: Why do capabilities resist confused-deputy attacks better than coarse RBAC?</summary>
+
+Coarse RBAC checks whether a process *has a role*; capabilities require presenting a specific scoped token for the exact target object and action, preventing an attacker from redirecting ambient authority to a different file or repository.
 
 </details>
 
 ## Further reading
 
-<!-- Primary sources first. Every link must be opened and checked by a human. -->
+- [Open Policy Agent (OPA)](https://www.openpolicyagent.org/) · [Cedar Policy](https://www.cedarpolicy.com/)
+- [F09 · OAuth 2.x & OIDC](F09-oauth-oidc.md)
+- [F10 · Least privilege & the confused deputy](F10-least-privilege-confused-deputy.md)
+- [K14 · Deterministic policy engines](../07-defenses/techniques/K14-policy-engines.md)
 
 ---
 [⬅ Back to Part 1](README.md) · [🏠 Home](../README.md)
