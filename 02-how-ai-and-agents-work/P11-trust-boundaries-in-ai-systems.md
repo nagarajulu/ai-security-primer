@@ -103,7 +103,7 @@ Amber (`control` class) — representing policy gates, argument validators, egre
 ## Further reading
 
 - [F04 · Trust boundaries & data-flow diagrams](../01-security-fundamentals/F04-trust-boundaries-dfd.md)
-- [004 · How to approach an AI security design review](../00-start-here/004-design-review-method.md)
+- [S00 · How to approach an AI security design review](../08-system-design/S00-design-review-method.md)
 - [T04 · The lethal trifecta & the agents rule of two](../03-why-ai-breaks-security/T04-lethal-trifecta-rule-of-two.md)
 
 ---

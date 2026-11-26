@@ -1,7 +1,7 @@
-<!-- asp:meta id=005 level=201 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=004 level=201 status=draft last_reviewed=2026-11 template=concept -->
 # The Rosetta Stone (crosswalk)
 
-> **ASP-005** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-004** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
 
 ## TL;DR
 

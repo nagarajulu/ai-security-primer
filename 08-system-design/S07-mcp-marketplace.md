@@ -12,7 +12,7 @@
 > - **Related:** A16, K16
 <!-- asp:planned-outline:end -->
 
-> Work through it yourself first, using the [design review method](../00-start-here/004-design-review-method.md). Then compare with the solution.
+> Work through it yourself first, using the [design review method](S00-design-review-method.md). Then compare with the solution.
 
 ## Step 1 · Requirements & capabilities
 

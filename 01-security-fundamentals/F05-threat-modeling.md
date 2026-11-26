@@ -48,12 +48,12 @@ Once you draw a DFD ([F04](F04-trust-boundaries-dfd.md)), walk every element wit
 ### 2 · Attack trees, kill chains, and ATT&CK → ATLAS
 
 - **Attack trees:** Root goal at top, `OR` branches for alternative paths, `AND` branches for prerequisites (e.g., an `AND` node between `private data` + `untrusted input` + `egress` means blocking *any one* child breaks the whole branch!).
-- **Kill chain & MITRE ATT&CK / ATLAS:** ATT&CK catalogs adversary tactics from Reconnaissance to Impact; **MITRE ATLAS** extends that matrix specifically for AI systems (`AML.T0051` Prompt Injection, `AML.T0110` Tool Poisoning, `AML.T0070` RAG Poisoning — see [005](../00-start-here/005-rosetta-stone-crosswalk.md)).
+- **Kill chain & MITRE ATT&CK / ATLAS:** ATT&CK catalogs adversary tactics from Reconnaissance to Impact; **MITRE ATLAS** extends that matrix specifically for AI systems (`AML.T0051` Prompt Injection, `AML.T0110` Tool Poisoning, `AML.T0070` RAG Poisoning — see [004](../00-start-here/004-rosetta-stone-crosswalk.md)).
 - **Other methods (in brief):** **LINDDUN** focuses systematically on privacy threats (useful for PII leakage and training data); **PASTA** links technical threats quantitatively to business risk.
 
 ## 🤖 Why it matters for AI
 
-- **Stop guessing prompts during design reviews:** Pair STRIDE with the **Lethal Trifecta / Rule of Two** (`T04`) inside the 6-step method ([004](../00-start-here/004-design-review-method.md)).
+- **Stop guessing prompts during design reviews:** Pair STRIDE with the **Lethal Trifecta / Rule of Two** (`T04`) inside the 6-step method ([S00](../08-system-design/S00-design-review-method.md)).
 - **AND-node thinking saves engineering effort:** When an attack path requires `untrusted issue AND broad PAT AND public PR`, dropping any single prerequisite prevents the breach without needing a "100% accurate AI detector".
 
 ## Common misconceptions
@@ -83,7 +83,7 @@ To block an `OR` branch you must block *every* child path; to break an `AND` bra
 
 ## Further reading
 
-- [004 · How to approach an AI security design review](../00-start-here/004-design-review-method.md)
+- [S00 · How to approach an AI security design review](../08-system-design/S00-design-review-method.md)
 - [MITRE ATLAS](https://atlas.mitre.org/)
 - [OWASP AI Exchange](https://owaspai.org/)
 

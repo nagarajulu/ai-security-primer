@@ -2,14 +2,13 @@
   "parts": [
     {
       "key": "part0", "dir": "00-start-here", "emoji": "🧭", "title": "Part 0 — Start Here",
-      "summary": "How to use this primer, study plans, the whole field in one picture, a repeatable method for AI security design reviews, and the crosswalk that ties every framework together.",
+      "summary": "How to use this primer, study plans, the whole field in one picture, and the crosswalk that ties every framework together.",
       "template": "concept",
       "entries": [
         {"id": "001", "title": "How to use this primer", "level": "101", "slug": "001-how-to-use", "covers": "levels, badges, page templates, evidence levels, how parts connect", "diagrams": "reading-flow map", "links": ""},
         {"id": "002", "title": "Study plans", "level": "101", "slug": "002-study-plans", "covers": "refresher / 1-week / 1-month / architect / leader tracks with checkboxes", "diagrams": "timeline table", "links": ""},
         {"id": "003", "title": "The whole field in one picture", "level": "101", "slug": "003-the-whole-field", "covers": "fundamentals → AI stack → attack surface → breaches → defenses", "diagrams": "hero map (Excalidraw)", "links": "T06"},
-        {"id": "004", "title": "How to approach an AI security design review", "level": "201", "slug": "004-design-review-method", "covers": "6-step method: capabilities, assets, trust boundaries, threats, controls, residual risk; worked mini-example", "diagrams": "method loop", "links": "F04, F05, T04, Part 8"},
-        {"id": "005", "title": "The Rosetta Stone (crosswalk)", "level": "201", "slug": "005-rosetta-stone-crosswalk", "covers": "attack ↔ classic analog ↔ OWASP LLM/ASI/MCP ↔ MITRE ATLAS ↔ NIST AI 100-2 ↔ techniques ↔ breaches ↔ labs", "diagrams": "crosswalk matrix", "links": "Parts 4–7"}
+        {"id": "004", "title": "The Rosetta Stone (crosswalk)", "level": "201", "slug": "004-rosetta-stone-crosswalk", "covers": "attack ↔ classic analog ↔ OWASP LLM/ASI/MCP ↔ MITRE ATLAS ↔ NIST AI 100-2 ↔ techniques ↔ breaches ↔ labs", "diagrams": "crosswalk matrix", "links": "Parts 4–7"}
       ]
     },
     {
@@ -21,7 +20,7 @@
         {"id": "F02", "title": "The vulnerability ecosystem", "level": "101", "slug": "F02-vulnerability-ecosystem", "covers": "CVE, CWE, CVSS vectors, GHSA, CISA KEV, EPSS, coordinated disclosure, bug bounties, embargoes", "diagrams": "CVE lifecycle timeline; disclosure sequence", "links": "Part 6 sources"},
         {"id": "F03", "title": "CIA triad, AAA & friends", "level": "101", "slug": "F03-cia-aaa", "covers": "confidentiality, integrity, availability; authentication, authorization, accounting; non-repudiation; privacy vs security", "diagrams": "triad with AI examples on each vertex", "links": "A14, A21"},
         {"id": "F04", "title": "Trust boundaries & data-flow diagrams", "level": "101", "slug": "F04-trust-boundaries-dfd", "covers": "DFD notation (process, store, external entity, flow), trust boundaries, where data changes hands", "diagrams": "DFD legend; web-app DFD → agent DFD", "links": "P11, Part 8"},
-        {"id": "F05", "title": "Threat modeling", "level": "201", "slug": "F05-threat-modeling", "covers": "STRIDE per element, attack trees, kill chain, MITRE ATT&CK → ATLAS, abuse cases; LINDDUN and PASTA in brief", "diagrams": "STRIDE grid; attack tree example", "links": "004"},
+        {"id": "F05", "title": "Threat modeling", "level": "201", "slug": "F05-threat-modeling", "covers": "STRIDE per element, attack trees, kill chain, MITRE ATT&CK → ATLAS, abuse cases; LINDDUN and PASTA in brief", "diagrams": "STRIDE grid; attack tree example", "links": "S00"},
         {"id": "F06", "title": "Secure design principles", "level": "101", "slug": "F06-secure-design-principles", "covers": "Saltzer & Schroeder principles, defense in depth, secure by default, zero trust", "diagrams": "periodic table of principles, each paired with an AI incident", "links": "incident atlas"},
         {"id": "F07", "title": "Authentication", "level": "101", "slug": "F07-authentication", "covers": "passwords → MFA → passkeys/WebAuthn, sessions vs tokens, JWT anatomy & pitfalls, mTLS, workload identity (SPIFFE)", "diagrams": "auth-factor ladder; JWT anatomy", "links": "A11"},
         {"id": "F08", "title": "Authorization models", "level": "201", "slug": "F08-authorization-models", "covers": "ACLs, RBAC, ABAC, ReBAC (Zanzibar), capabilities, policy engines (OPA, Cedar), PEP/PDP", "diagrams": "model comparison; PEP/PDP flow", "links": "D10"},
@@ -69,7 +68,7 @@
         {"id": "T03", "title": "The confused deputy at scale", "level": "101", "slug": "T03-confused-deputy-at-scale", "covers": "the agent wields the user's authority while reading an attacker's text", "diagrams": "deputy diagram", "links": "F10, B02"},
         {"id": "T04", "title": "The lethal trifecta & the agents rule of two", "level": "101", "slug": "T04-lethal-trifecta-rule-of-two", "covers": "private data + untrusted content + external communication; choose at most two per session", "diagrams": "trifecta Venn (hero); rule-of-two diagram", "links": "D04, L04"},
         {"id": "T05", "title": "Excessive agency & blast radius", "level": "201", "slug": "T05-excessive-agency-blast-radius", "covers": "autonomy × permissions × reversibility; non-adversarial failures", "diagrams": "agency/blast-radius matrix", "links": "A07, B08"},
-        {"id": "T06", "title": "The AI attack-surface atlas", "level": "201", "slug": "T06-attack-surface-atlas", "covers": "eight-plane teaching map (context, protocol, composition, tools, memory, identity, infrastructure & supply chain, real-world actuation) crosswalked to OWASP, ATLAS, NIST", "diagrams": "attack-surface atlas (hero)", "links": "005"}
+        {"id": "T06", "title": "The AI attack-surface atlas", "level": "201", "slug": "T06-attack-surface-atlas", "covers": "eight-plane teaching map (context, protocol, composition, tools, memory, identity, infrastructure & supply chain, real-world actuation) crosswalked to OWASP, ATLAS, NIST", "diagrams": "attack-surface atlas (hero)", "links": "004"}
       ]
     },
     {
@@ -200,18 +199,19 @@
       "summary": "Running AI systems safely over time: lifecycle, detection and response, supply chain, data governance, and the standards landscape.",
       "template": "concept",
       "entries": [
-        {"id": "D12", "title": "Secure AI development lifecycle", "level": "201", "slug": "D12-secure-ai-sdlc", "covers": "threat model → design review → evals → red team → release gates → monitoring", "diagrams": "lifecycle loop", "links": "004, K29"},
+        {"id": "D12", "title": "Secure AI development lifecycle", "level": "201", "slug": "D12-secure-ai-sdlc", "covers": "threat model → design review → evals → red team → release gates → monitoring", "diagrams": "lifecycle loop", "links": "S00, K29"},
         {"id": "D13", "title": "Detection & incident response for AI systems", "level": "201", "slug": "D13-detection-and-ir", "covers": "what to log, detections, AI-specific playbooks, kill switches", "diagrams": "AI incident playbook", "links": "F20, K30"},
         {"id": "D14", "title": "AI supply-chain program", "level": "201", "slug": "D14-ai-supply-chain-program", "covers": "model/MCP server/skill intake, AI bill of materials, scanning, pinning", "diagrams": "intake pipeline", "links": "F19, A16"},
         {"id": "D15", "title": "Data governance for AI", "level": "201", "slug": "D15-data-governance", "covers": "classification, retention, training-data opt-out, tenant isolation", "diagrams": "data classification flow", "links": "A14"},
-        {"id": "D16", "title": "Standards & governance map", "level": "101", "slug": "D16-standards-map", "covers": "NIST AI RMF & AI 600-1, ISO/IEC 42001, EU AI Act, OWASP (LLM, Agentic, MCP, AI Exchange), MITRE ATLAS, Google SAIF, CoSAI — what each is for", "diagrams": "standards landscape map", "links": "005"}
+        {"id": "D16", "title": "Standards & governance map", "level": "101", "slug": "D16-standards-map", "covers": "NIST AI RMF & AI 600-1, ISO/IEC 42001, EU AI Act, OWASP (LLM, Agentic, MCP, AI Exchange), MITRE ATLAS, Google SAIF, CoSAI — what each is for", "diagrams": "standards landscape map", "links": "004"}
       ]
     },
     {
       "key": "part8", "dir": "08-system-design", "emoji": "🏗️", "title": "Part 8 — Secure Architecture Case Studies",
-      "summary": "Illustrative agentic architectures, each focused on a distinct threat model: requirements, naive design, what breaks, ideal hardened design, and trade-offs.",
+      "summary": "A repeatable 6-step security design review method followed by illustrative agentic architectures, each focused on a distinct threat model: requirements, naive design, what breaks, ideal hardened design, and trade-offs.",
       "template": "design",
       "entries": [
+        {"id": "S00", "title": "How to approach an AI security design review", "level": "201", "slug": "S00-design-review-method", "covers": "6-step method: capabilities, assets, trust boundaries, threats, controls, residual risk; worked mini-example", "diagrams": "method loop", "links": "F04, F05, T04, S01–S12"},
         {"id": "S01", "title": "Design a secure email & calendar assistant", "level": "201", "slug": "S01-email-assistant", "covers": "indirect injection, exfiltration channels, rule of two", "diagrams": "naive · hardened", "links": "A02, A05, T04"},
         {"id": "S02", "title": "Design a secure coding agent for the IDE", "level": "201", "slug": "S02-ide-coding-agent", "covers": "sandboxing, protected paths, approvals", "diagrams": "naive · hardened", "links": "D09, A10"},
         {"id": "S03", "title": "Design a coding agent that runs in CI", "level": "301", "slug": "S03-ci-coding-agent", "covers": "untrusted pull requests, token scoping, workflow triggers", "diagrams": "naive · hardened", "links": "F19, B06, B07"},

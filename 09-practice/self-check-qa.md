@@ -257,7 +257,7 @@ Checking only the starting command prefix missed shell chaining (`grep ... ; env
 
 <details><summary>36. Walk through the 6-step method you would follow at the start of an AI security design review.</summary>
 
-1) Inventory capabilities (read/act/reach), 2) classify asset Confidentiality & Integrity, 3) draw trust boundaries (Agent DFD), 4) enumerate STRIDE + Lethal Trifecta / Rule of Two threats, 5) design deterministic controls by layer (break a leg, scope tokens, sandboxes, egress/render gates), and 6) plan telemetry & kill switches for residual risk ([004](../00-start-here/004-design-review-method.md)).
+1) Inventory capabilities (read/act/reach), 2) classify asset Confidentiality & Integrity, 3) draw trust boundaries (Agent DFD), 4) enumerate STRIDE + Lethal Trifecta / Rule of Two threats, 5) design deterministic controls by layer (break a leg, scope tokens, sandboxes, egress/render gates), and 6) plan telemetry & kill switches for residual risk ([S00](../08-system-design/S00-design-review-method.md)).
 
 </details>
 
@@ -310,13 +310,13 @@ GitHub Copilot / VS Code `CVE-2025-53773` (`chat.tools.autoApprove`) and Cursor 
 
 <details><summary>Question 3: How do you test yourself practically on these questions?</summary>
 
-Run through the Break-and-Fix labs (`L00`–`L04`) and walk a peer through the worked PR-bot review in `ASP-004`.
+Run through the Break-and-Fix labs (`L00`–`L04`) and walk a peer through the worked PR-bot review in `ASP-S00`.
 
 </details>
 
 ## Further reading
 
-- [004 · How to approach an AI security design review](../00-start-here/004-design-review-method.md)
+- [S00 · How to approach an AI security design review](../08-system-design/S00-design-review-method.md)
 - [Part 8 · Secure architecture case studies](../08-system-design/README.md)
 - [Break-and-Fix labs](../labs/README.md)
 

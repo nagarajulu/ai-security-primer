@@ -84,7 +84,7 @@ A 0-day is unknown to the vendor or lacks an available patch when discovered/exp
 
 - [F02 · The vulnerability ecosystem](F02-vulnerability-ecosystem.md)
 - [F05 · Threat modeling](F05-threat-modeling.md)
-- [005 · The Rosetta Stone (crosswalk)](../00-start-here/005-rosetta-stone-crosswalk.md)
+- [004 · The Rosetta Stone (crosswalk)](../00-start-here/004-rosetta-stone-crosswalk.md)
 
 ---
 [⬅ Back to Part 1](README.md) · [🏠 Home](../README.md)

@@ -57,7 +57,7 @@ In a classic web app, the backend API separates untrusted browsers from the data
 
 ## 🤖 Why it matters for AI
 
-- **Design reviews start here:** Step 3 of [ASP-004](../00-start-here/004-design-review-method.md) draws the DFD before discussing mitigations.
+- **Design reviews start here:** Step 3 of [ASP-S00](../08-system-design/S00-design-review-method.md) draws the DFD before discussing mitigations.
 - **Canonical template:** [P11 · Where the trust boundaries are in an AI system](../02-how-ai-and-agents-work/P11-trust-boundaries-in-ai-systems.md) gives the exact five-boundary diagram reused across every breach anatomy and secure architecture case study in this primer.
 
 ## Common misconceptions
@@ -89,7 +89,7 @@ Cloned repositories contain untrusted third-party code, issues, READMEs, and con
 
 - [P11 · Where the trust boundaries are in an AI system](../02-how-ai-and-agents-work/P11-trust-boundaries-in-ai-systems.md)
 - [F05 · Threat modeling](F05-threat-modeling.md)
-- [004 · How to approach an AI security design review](../00-start-here/004-design-review-method.md)
+- [S00 · How to approach an AI security design review](../08-system-design/S00-design-review-method.md)
 
 ---
 [⬅ Back to Part 1](README.md) · [🏠 Home](../README.md)

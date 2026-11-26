@@ -9,7 +9,7 @@
 >
 > - **Covers:** NIST AI RMF & AI 600-1, ISO/IEC 42001, EU AI Act, OWASP (LLM, Agentic, MCP, AI Exchange), MITRE ATLAS, Google SAIF, CoSAI — what each is for
 > - **Diagrams:** standards landscape map
-> - **Related:** 005
+> - **Related:** 004
 <!-- asp:planned-outline:end -->
 
 ## TL;DR

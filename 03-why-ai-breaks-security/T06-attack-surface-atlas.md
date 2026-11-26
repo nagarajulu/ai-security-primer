@@ -9,7 +9,7 @@ Before reading 29 attack classes in Parts 4–5, hold the entire attack surface 
 
 ## 🧠 Everyday analogy
 
-When emergency responders arrive at an airport, they don't memorize a flat list of 500 individual hazards; they slice the airport into **zones** (perimeter fence, baggage screening, fuel farm, air traffic control, cockpit, passenger cabin). Splitting an AI architecture into **eight concrete planes** makes threat modeling during design reviews (`ASP-004`) fast and exhaustive.
+When emergency responders arrive at an airport, they don't memorize a flat list of 500 individual hazards; they slice the airport into **zones** (perimeter fence, baggage screening, fuel farm, air traffic control, cockpit, passenger cabin). Splitting an AI architecture into **eight concrete planes** makes threat modeling during design reviews (`ASP-S00`) fast and exhaustive.
 
 ## The picture
 
@@ -47,11 +47,11 @@ Every AI attack enters through one of the upper/left **input & state planes** (`
 | **7 · Infra, Endpoints & Supply Chain** | Model weights (`pickle`), PyPI/npm/skills, `localhost` ports, inference APIs | `A15`, `A16`, `A17`, `M01`–`M06` | `LLM03:2025`, `LLM04:2025`, `ASI04`, `ASI05`, `MCP04`, `MCP09` | `AML.T0010`, `AML.T0049`, `AML.T0060`, `AML.T0078`; NIST Evasion/Poison/Privacy | `B06`, `B12`, `B13` · `D14`, `K25`–`K28`, `L15`, `L16` |
 | **8 · Human & Real-World Actuation** | Chat UI image/link rendering, agentic browsers, approval fatigue, budgets, offense | `A05`, `A19`, `A20`, `A21`, `A22`, `A23` | `LLM09:2025`, `LLM10:2025`, `ASI01`, `ASI08`, `ASI09`, `ASI10` | `AML.T0034`, `AML.T0048`, `AML.T0077`, `AML.T0100`, `AML.T0108`; NIST Availability/Misuse | `B08`, `B09`, `B11`, `B14`, `B15` · `D06`, `K18`, `K21`, `K23`, `K30` |
 
-### How to use this atlas during an architecture review (`ASP-004`)
+### How to use this atlas during an architecture review (`ASP-S00`)
 
 1. Draw your system's Data-Flow Diagram (`P11`).
 2. Walk top-to-bottom across **all eight planes**: check whether any plane touches untrusted inputs while sharing credentials or sinks with another (`T04`).
-3. Look up exact framework IDs and deeper reading via [005 · The Rosetta Stone (crosswalk)](../00-start-here/005-rosetta-stone-crosswalk.md).
+3. Look up exact framework IDs and deeper reading via [004 · The Rosetta Stone (crosswalk)](../00-start-here/004-rosetta-stone-crosswalk.md).
 
 ## 🔁 Classic analog · OSI Layers / STRIDE per trust boundary
 
@@ -60,7 +60,7 @@ Just as network engineers avoid overlooking transport or physical flaws by stepp
 ## Common misconceptions
 
 - **Misconception:** "Securing Plane 1 (prompt injection filters) protects all eight planes." **Correction:** Even with zero prompt injection, Plane 4 suffers SSRF/path traversal (`B16`, `B17`), Plane 6 fails via cross-tenant bugs (`Asana MCP`) or over-scoped keys (`B04`), and Plane 7 falls to backdoored skills/weights (`B06`, `B12`).
-- **Misconception:** "OWASP LLM Top 10 alone covers every agent plane." **Correction:** Plane 2 (MCP), Plane 3 (Inter-Agent), and Plane 8 (Rogue Agents / Human Trust) require combining `OWASP LLM 2025`, `OWASP Agentic (2026)`, `OWASP MCP 2025`, and `MITRE ATLAS` (`005`).
+- **Misconception:** "OWASP LLM Top 10 alone covers every agent plane." **Correction:** Plane 2 (MCP), Plane 3 (Inter-Agent), and Plane 8 (Rogue Agents / Human Trust) require combining `OWASP LLM 2025`, `OWASP Agentic (2026)`, `OWASP MCP 2025`, and `MITRE ATLAS` (`004`).
 
 ## ✅ Check yourself
 
@@ -84,7 +84,7 @@ Jump straight to the mapped **Part 4 (`A01`–`A23`)** attack page for variants 
 
 ## Further reading
 
-- [005 · The Rosetta Stone (crosswalk)](../00-start-here/005-rosetta-stone-crosswalk.md)
+- [004 · The Rosetta Stone (crosswalk)](../00-start-here/004-rosetta-stone-crosswalk.md)
 - [Part 4 · LLM & Agent Attack Classes](../04-attack-classes/README.md) · [Part 5 · Classic ML Attacks](../05-classic-ml-attacks/README.md)
 - [D01 · The defense-in-depth stack for AI systems](../07-defenses/patterns/D01-defense-in-depth-stack.md)
 

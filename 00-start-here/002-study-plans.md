@@ -58,7 +58,7 @@ No security or ML background required. Understand why AI agents get hacked and w
 - [ ] Day 4: [T04 · The lethal trifecta](../03-why-ai-breaks-security/T04-lethal-trifecta-rule-of-two.md) + run [L00 · Tour](../labs/L00-setup/README.md)
 - [ ] Day 5: [B01 · EchoLeak](../06-breach-anatomies/B01-echoleak.md) + [B02 · GitHub MCP toxic flow](../06-breach-anatomies/B02-github-mcp-toxic-flow.md)
 - [ ] Day 6: [B05 · Agent edits its own guardrails](../06-breach-anatomies/B05-agent-edits-own-guardrails.md) + browse the [Incident Atlas](../06-breach-anatomies/incident-atlas.md)
-- [ ] Day 7: [004 · Design review method](004-design-review-method.md) + [Agent builder checklist](../09-practice/agent-builder-checklist.md)
+- [ ] Day 7: [S00 · Design review method](../08-system-design/S00-design-review-method.md) + [Agent builder checklist](../09-practice/agent-builder-checklist.md)
 
 ### Track C · Engineer building AI apps & agents (~1 month)
 
@@ -66,23 +66,23 @@ Hands-on path for developers shipping tool-using agents, RAG apps, or MCP server
 
 - [ ] Week 1 — Foundations & Trust Boundaries: `F04`, `F09`, `F10`, `F11`, `F12`, `P02`, `P05`, `P07`, `P11`
 - [ ] Week 2 — Core Failure Modes & Break-and-Fix Labs: `T01`–`T04`, plus complete [L00](../labs/L00-setup/README.md), [L01](../labs/L01-jailbreak-prompt-leak/README.md), [L02](../labs/L02-poisoned-web-page/README.md), [L03](../labs/L03-markdown-image-exfil/README.md), and [L04](../labs/L04-lethal-trifecta/README.md)
-- [ ] Week 3 — Real Breaches & Crosswalk: `B01`–`B05` and [005 · The Rosetta Stone](005-rosetta-stone-crosswalk.md)
-- [ ] Week 4 — Apply to Your System: run [004 · Design review method](004-design-review-method.md) on your own product and audit against [Agent builder checklist](../09-practice/agent-builder-checklist.md)
+- [ ] Week 3 — Real Breaches & Crosswalk: `B01`–`B05` and [004 · The Rosetta Stone](004-rosetta-stone-crosswalk.md)
+- [ ] Week 4 — Apply to Your System: run [S00 · Design review method](../08-system-design/S00-design-review-method.md) on your own product and audit against [Agent builder checklist](../09-practice/agent-builder-checklist.md)
 
 ### Track D · Security engineer / architecture design review (2–4 weeks)
 
 Focused on architecture reviews, threat modeling, framework fluency, and explaining trade-offs clearly.
 
-- [ ] Phase 1 — Mental Models & Frameworks: `P07`, `P11`, `T01`–`T04`, [005 · Rosetta Stone](005-rosetta-stone-crosswalk.md)
+- [ ] Phase 1 — Mental Models & Frameworks: `P07`, `P11`, `T01`–`T04`, [004 · Rosetta Stone](004-rosetta-stone-crosswalk.md)
 - [ ] Phase 2 — All Flagship Breaches: `B01`–`B05` + scan the full [Incident Atlas](../06-breach-anatomies/incident-atlas.md) (focus on root-cause principles)
-- [ ] Phase 3 — Design Reviews: master [004 · Design review method](004-design-review-method.md) and walk through [Secure Architecture Case Studies](../08-system-design/README.md)
+- [ ] Phase 3 — Design Reviews: master [S00 · Design review method](../08-system-design/S00-design-review-method.md) and walk through [Secure Architecture Case Studies](../08-system-design/README.md)
 - [ ] Phase 4 — Drill & Labs: pass Stage 2 (`--stage defend`) on `L01`–`L04` and drill [Self-check Q&A](../09-practice/self-check-qa.md) + [Glossary](../09-practice/glossary.md)
 
 ### Track E · Technical leader / GRC (~1 day)
 
 - [ ] Read [T02 · Model is not a boundary](../03-why-ai-breaks-security/T02-model-is-not-a-boundary.md) and [T04 · The lethal trifecta](../03-why-ai-breaks-security/T04-lethal-trifecta-rule-of-two.md)
 - [ ] Skim [B01 · EchoLeak](../06-breach-anatomies/B01-echoleak.md) and [B04 · Supabase MCP](../06-breach-anatomies/B04-supabase-mcp.md) to see how non-bugs become breaches
-- [ ] Review [005 · The Rosetta Stone](005-rosetta-stone-crosswalk.md) and [Agent builder checklist](../09-practice/agent-builder-checklist.md) for engineering gate criteria
+- [ ] Review [004 · The Rosetta Stone](004-rosetta-stone-crosswalk.md) and [Agent builder checklist](../09-practice/agent-builder-checklist.md) for engineering gate criteria
 
 ## 🔁 Classic analog · 🤖 Why tracks work better than reading linearly
 
@@ -109,7 +109,7 @@ Start with Track A (`F01`, `F02`, `F03`, `F06`, `F10`, `F12`) before diving into
 
 <details><summary>Question 3: How should you practice preparing for an AI security architecture review?</summary>
 
-Internalize the 6-step method in `ASP-004`, walk through the breach anatomies to see which classic principles failed, and practice drawing naive vs. hardened DFDs on blank paper before checking solutions.
+Internalize the 6-step method in `ASP-S00`, walk through the breach anatomies to see which classic principles failed, and practice drawing naive vs. hardened DFDs on blank paper before checking solutions.
 
 </details>
 
@@ -117,7 +117,7 @@ Internalize the 6-step method in `ASP-004`, walk through the breach anatomies to
 
 - [How to use this primer](001-how-to-use.md)
 - [The whole field in one picture](003-the-whole-field.md)
-- [How to approach an AI security design review](004-design-review-method.md)
+- [S00 · How to approach an AI security design review](../08-system-design/S00-design-review-method.md)
 
 ---
 [⬅ Back to Part 0](README.md) · [🏠 Home](../README.md)

@@ -117,7 +117,7 @@ Hard-blocking agent edits and file creation on sensitive IDE/agent configuration
 
 ## Further reading
 
-- [004 · How to approach an AI security design review](../00-start-here/004-design-review-method.md)
+- [S00 · How to approach an AI security design review](../08-system-design/S00-design-review-method.md)
 - [Break-and-Fix Labs](../labs/README.md)
 - [Incident Atlas](../06-breach-anatomies/incident-atlas.md)
 

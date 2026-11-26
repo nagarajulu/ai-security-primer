@@ -74,29 +74,12 @@ flowchart LR
 | 🧑‍🎓 **Curious, no security background** | [Part 0](00-start-here/README.md) → [F01](01-security-fundamentals/F01-security-vocabulary.md)–[F06](01-security-fundamentals/F06-secure-design-principles.md) → [P02](02-how-ai-and-agents-work/P02-how-llms-work.md), [P05](02-how-ai-and-agents-work/P05-tool-calling-and-agent-loop.md) → [T01](03-why-ai-breaks-security/T01-code-data-collapse.md)–[T04](03-why-ai-breaks-security/T04-lethal-trifecta-rule-of-two.md) → [B01](06-breach-anatomies/B01-echoleak.md), [B02](06-breach-anatomies/B02-github-mcp-toxic-flow.md), [B08](06-breach-anatomies/B08-replit-db-deletion.md), [B15](06-breach-anatomies/B15-your-agent-speaks-for-you.md) | ~1 week |
 | 👩‍💻 **Building AI apps or agents** | [Part 2](02-how-ai-and-agents-work/README.md) → [Part 3](03-why-ai-breaks-security/README.md) → [A01–A12](04-attack-classes/README.md) → [Part 7](07-defenses/patterns/README.md) → [checklist](09-practice/agent-builder-checklist.md) → [labs L01–L08](labs/README.md) | ~1 month |
 | 🛡️ **Security engineer new to AI** | [Part 2](02-how-ai-and-agents-work/README.md) → [Part 3](03-why-ai-breaks-security/README.md) → [Parts 4](04-attack-classes/README.md)–[6](06-breach-anatomies/README.md) → [techniques catalog](07-defenses/techniques/README.md) → [all labs](labs/README.md) | ~1 month |
-| 🏗️ **Designing & reviewing agentic architectures** | [Design review method](00-start-here/004-design-review-method.md) → [Part 8](08-system-design/README.md) → [Self-check Q&A](09-practice/self-check-qa.md) | 2–4 weeks |
+| 🏗️ **Designing & reviewing agentic architectures** | [Design review method (S00)](08-system-design/S00-design-review-method.md) → [Part 8](08-system-design/README.md) → [Self-check Q&A](09-practice/self-check-qa.md) | 2–4 weeks |
 | 🏛️ **Leader / GRC** | [Part 3](03-why-ai-breaks-security/README.md) → [incident atlas](06-breach-anatomies/incident-atlas.md) → [standards map](07-defenses/operating/D16-standards-map.md) | ~1 day |
 
 Detailed, checkbox-style plans: [Study plans](00-start-here/002-study-plans.md).
 
 **Levels:** 🟢 101 (no background needed) · 🟡 201 (engineers building with AI) · 🔴 301 (security engineers & architects)
-
----
-
-## 🧭 How to approach an AI security design review
-
-```mermaid
-flowchart LR
-    classDef s fill:#0969da,color:#fff
-    A["1 · Capabilities<br/>What can it read / do / reach?"]:::s --> B["2 · Assets & data<br/>label C / I"]:::s
-    B --> C["3 · Trust boundaries<br/>draw the DFD"]:::s
-    C --> D["4 · Threats<br/>STRIDE + trifecta + rule of two"]:::s
-    D --> E["5 · Controls by layer<br/>patterns + techniques"]:::s
-    E --> F["6 · Residual risk<br/>monitor + kill switch"]:::s
-    F -. iterate .-> A
-```
-
-Full method with a worked example: [ASP-004](00-start-here/004-design-review-method.md).
 
 ---
 
@@ -108,8 +91,7 @@ Full method with a worked example: [ASP-004](00-start-here/004-design-review-met
 | ASP-001 | [How to use this primer](00-start-here/001-how-to-use.md) | 🟢 101 | ✍️ |
 | ASP-002 | [Study plans](00-start-here/002-study-plans.md) | 🟢 101 | ✍️ |
 | ASP-003 | [The whole field in one picture](00-start-here/003-the-whole-field.md) | 🟢 101 | ✍️ |
-| ASP-004 | [How to approach an AI security design review](00-start-here/004-design-review-method.md) | 🟡 201 | ✍️ |
-| ASP-005 | [The Rosetta Stone (crosswalk)](00-start-here/005-rosetta-stone-crosswalk.md) | 🟡 201 | ✍️ |
+| ASP-004 | [The Rosetta Stone (crosswalk)](00-start-here/004-rosetta-stone-crosswalk.md) | 🟡 201 | ✍️ |
 <!-- END:INDEX:part0 -->
 
 ## 🧱 Part 1 — Security Fundamentals
@@ -340,11 +322,25 @@ Each technique: the intuition, a diagram, what it stops, what it does **not** st
 
 ## 🏗️ Part 8 — Secure Architecture Case Studies
 
-Illustrative agentic architectures, each focused on a distinct threat model: requirements → naive design → threat model → ideal hardened design → trade-offs.
+Start with the repeatable 6-step AI security design review method, then walk through illustrative agentic architectures focused on distinct threat models: requirements → naive design → threat model → ideal hardened design → trade-offs.
+
+```mermaid
+flowchart LR
+    classDef s fill:#0969da,color:#fff
+    A["1 · Capabilities<br/>What can it read / do / reach?"]:::s --> B["2 · Assets & data<br/>label C / I"]:::s
+    B --> C["3 · Trust boundaries<br/>draw the DFD"]:::s
+    C --> D["4 · Threats<br/>STRIDE + trifecta + rule of two"]:::s
+    D --> E["5 · Controls by layer<br/>patterns + techniques"]:::s
+    E --> F["6 · Residual risk<br/>monitor + kill switch"]:::s
+    F -. iterate .-> A
+```
+
+Full 6-step method with a worked example: [ASP-S00](08-system-design/S00-design-review-method.md).
 
 <!-- BEGIN:INDEX:part8 -->
 | ID | Page | Level | Status |
 |---|---|---|---|
+| ASP-S00 | [How to approach an AI security design review](08-system-design/S00-design-review-method.md) | 🟡 201 | ✍️ |
 | ASP-S01 | [Design a secure email & calendar assistant](08-system-design/S01-email-assistant.md) | 🟡 201 | 🚧 |
 | ASP-S02 | [Design a secure coding agent for the IDE](08-system-design/S02-ide-coding-agent.md) | 🟡 201 | 🚧 |
 | ASP-S03 | [Design a coding agent that runs in CI](08-system-design/S03-ci-coding-agent.md) | 🔴 301 | 🚧 |

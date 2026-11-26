@@ -33,8 +33,8 @@ Use this workflow whenever a new AI CVE drops: locate the classic principle it b
 
 | Classic page | Core idea | How AI / agents break it | Documented breach / incident | Primary defense & lab |
 |---|---|---|---|---|
-| [F01 · Security vocabulary](F01-security-vocabulary.md) | Threat, vulnerability, exploit, blast radius | "Prompt" vs "system" bugs confuse engineers about threat actors and assets | [EchoLeak (`B01`)](../06-breach-anatomies/B01-echoleak.md) | [ASP-004 review method](../00-start-here/004-design-review-method.md) |
-| [F02 · Vulnerability ecosystem](F02-vulnerability-ecosystem.md) | CVE, CWE, CVSS, coordinated disclosure | Rapidly evolving MCP/framework CVEs + "intended behavior" non-CVEs | [Incident Atlas](../06-breach-anatomies/incident-atlas.md) | [Crosswalk (`005`)](../00-start-here/005-rosetta-stone-crosswalk.md) |
+| [F01 · Security vocabulary](F01-security-vocabulary.md) | Threat, vulnerability, exploit, blast radius | "Prompt" vs "system" bugs confuse engineers about threat actors and assets | [EchoLeak (`B01`)](../06-breach-anatomies/B01-echoleak.md) | [ASP-S00 review method](../08-system-design/S00-design-review-method.md) |
+| [F02 · Vulnerability ecosystem](F02-vulnerability-ecosystem.md) | CVE, CWE, CVSS, coordinated disclosure | Rapidly evolving MCP/framework CVEs + "intended behavior" non-CVEs | [Incident Atlas](../06-breach-anatomies/incident-atlas.md) | [Crosswalk (`004`)](../00-start-here/004-rosetta-stone-crosswalk.md) |
 | [F03 · CIA triad & AAA](F03-cia-aaa.md) | Confidentiality, Integrity, Availability, Accounting | Confidential PII leaked via summaries; availability hit by token loops (`A21`) | [ChatGPT outage / Asana (`A14`)](../04-attack-classes/A14-sensitive-information-disclosure/README.md) | [D01 stack](../07-defenses/patterns/D01-defense-in-depth-stack.md) · [L19](../labs/L19-denial-of-wallet/README.md) |
 | [F04 · Trust boundaries & DFDs](F04-trust-boundaries-dfd.md) | Separating trusted code from untrusted input stores | Retrieved docs, emails, and issues flow directly into the reasoning core | [GitHub MCP (`B02`)](../06-breach-anatomies/B02-github-mcp-toxic-flow.md) | [P11 Canonical DFD](../02-how-ai-and-agents-work/P11-trust-boundaries-in-ai-systems.md) |
 | [F05 · Threat modeling](F05-threat-modeling.md) | STRIDE, attack trees, kill chains | Attackers chain indirect injection → tool bug → exfiltration | [GTG-1002 (`B14`)](../06-breach-anatomies/B14-gtg-1002.md) | [T06 Atlas](../03-why-ai-breaks-security/T06-attack-surface-atlas.md) |
@@ -91,7 +91,7 @@ Once you recognize these 21 patterns, brand-new AI security advisories stop feel
 
 - [Part 2 · How AI, LLMs & Agents Work](../02-how-ai-and-agents-work/README.md)
 - [Part 3 · Why AI Breaks Security](../03-why-ai-breaks-security/README.md)
-- [005 · The Rosetta Stone (crosswalk)](../00-start-here/005-rosetta-stone-crosswalk.md)
+- [004 · The Rosetta Stone (crosswalk)](../00-start-here/004-rosetta-stone-crosswalk.md)
 
 ---
 [⬅ Back to Part 1](README.md) · [🏠 Home](../README.md)

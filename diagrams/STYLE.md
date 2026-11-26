@@ -103,10 +103,10 @@ flowchart LR
 2. **Label edges with verbs** (`reads`, `fetches`, `calls`, `sends`), not nouns.
 3. **≤ 12 nodes** for flowcharts and **≤ 10 participants** for sequence diagrams.
 4. **Use Part numbers on overview maps and step numbers on ordered flows:**
-   - **Navigation & overview maps** (`README.md`, `001`, `003`, `005`): label boxes with `Part 1 ·`, `Part 2 ·`, … so readers can correlate overview diagrams directly to Parts.
+   - **Navigation & overview maps** (`README.md`, `001`, `003`, `004`): label boxes with `Part 1 ·`, `Part 2 ·`, … so readers can correlate overview diagrams directly to Parts.
    - **Sequential workflows, timelines & sequences**: use `autonumber` in sequence diagrams and `1 ·`, `2 ·`, … in ordered workflows so prose can cross-reference each step.
    - **Unordered parallel branches** (such as attack-tree `OR` leaves): omit artificial numbers unless prose correlates them 1:1.
-5. **Keep concept diagrams self-contained in plain English** — avoid internal cross-reference codes like `(B04)` or `(F21)` inside concept diagram boxes so diagrams work standalone in slides and blog posts; put clickable links in the caption or table directly below. Reserve Part numbers and section ID ranges strictly for navigation roadmaps (`README.md`, `001`, `003`, `005`).
+5. **Keep concept diagrams self-contained in plain English** — avoid internal cross-reference codes like `(B04)` or `(F21)` inside concept diagram boxes so diagrams work standalone in slides and blog posts; put clickable links in the caption or table directly below. Reserve Part numbers and section ID ranges strictly for navigation roadmaps (`README.md`, `001`, `003`, `004`).
 6. **Use emoji sparingly** as icons for actors (👩‍💻 user, ⬛ attacker, 🧠 model, 🗄️ data, 📤 egress, 🛡️ control).
 7. **Quote labels** that contain punctuation: `A["fetch(url)"]`.
 8. **No vendor logos.** Name products in text only where the incident requires it.

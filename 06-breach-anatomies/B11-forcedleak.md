@@ -115,7 +115,7 @@ Combining **data-only UI rendering** (zero attacker-steerable remote images or q
 
 1. **Public web forms feeding internal CRMs are indirect-injection inputs (`A02`, `A12`):** Tag external submission fields `UNTRUSTED` at ingestion time and restrict external URL rendering when querying them (`D08`).
 2. **Audit CSP / `img-src` / Trusted URL allowlists continuously (`F15`, `K18`):** Monitor domain ownership and expiration across every hostname allowed in enterprise security policies — one $5 lapsed registration defeats an entire egress blocklist.
-3. **Render structured templates instead of raw Markdown (`K21`):** Return typed CRM field JSON to fixed frontend components so the model cannot compose arbitrary hyperlinks or image beacons (`004`).
+3. **Render structured templates instead of raw Markdown (`K21`):** Return typed CRM field JSON to fixed frontend components so the model cannot compose arbitrary hyperlinks or image beacons (`S00`).
 
 ## Sources
 

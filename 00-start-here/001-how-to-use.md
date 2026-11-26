@@ -27,7 +27,7 @@ flowchart LR
     P3 --> P6["Part 6 · Breach anatomies<br/>(B01-B18)"]:::untrusted
     P4 --> P7["Part 7 · Defenses & techniques<br/>(D01-D16, K01-K30)"]:::control
     P6 --> P7
-    P7 --> P8["Part 8 · Secure architectures<br/>(S01-S12)"]:::external
+    P7 --> P8["Part 8 · Secure architectures<br/>(S00-S12)"]:::external
     P7 --> P9["Part 9 · Labs & practice<br/>(L00-L21)"]:::external
 ```
 

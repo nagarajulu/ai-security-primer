@@ -9,7 +9,7 @@
 >
 > - **Covers:** threat model → design review → evals → red team → release gates → monitoring
 > - **Diagrams:** lifecycle loop
-> - **Related:** 004, K29
+> - **Related:** S00, K29
 <!-- asp:planned-outline:end -->
 
 ## TL;DR

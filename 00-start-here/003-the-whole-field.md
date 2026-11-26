@@ -116,7 +116,7 @@ Outside the LLM, in deterministic code (the harness, tool proxy, policy engine, 
 
 - [Part 1 · Security fundamentals](../01-security-fundamentals/README.md)
 - [Part 3 · Why AI breaks security](../03-why-ai-breaks-security/README.md)
-- [The Rosetta Stone (crosswalk)](005-rosetta-stone-crosswalk.md)
+- [The Rosetta Stone (crosswalk)](004-rosetta-stone-crosswalk.md)
 - [Incident Atlas](../06-breach-anatomies/incident-atlas.md)
 
 ---

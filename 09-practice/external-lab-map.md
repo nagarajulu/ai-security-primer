@@ -36,8 +36,8 @@ Pair conceptual reading with Break-and-Fix exercises first, then broaden your in
 | [**Damn Vulnerable MCP Server (DVMCP)**](https://github.com/harishsg993010/damn-vulnerable-MCP-server) | Community (open source) | Neutral community | 🟡 MCP tool poisoning, rug pulls, shadowing, command injection, path traversal | `P07`, `B02`, `B03`, `B04`, `A08`, `A09` |
 | [**Damn Vulnerable LLM Agent (DVLA)**](https://github.com/ReversecLabs/damn-vulnerable-llm-agent) | ReversecLabs (formerly WithSecure) | Security consultancy | 🟡 Indirect PI in a ReAct agent loop; tool misuse | `P05`, `T03`, `T04`, `A02` |
 | [**AI Red Teaming Playground Labs**](https://github.com/microsoft/AI-Red-Teaming-Playground-Labs) | Microsoft (open source) | Major AI vendor | 🟡 Structured attack scenarios built for red-team workshops | `F05`, `T01`–`T04`, `A01`, `A02` |
-| [**OWASP FinBot CTF**](https://github.com/GenAI-Security-Project/finbot-ctf) | OWASP GenAI Security Project | Vendor-neutral nonprofit | 🟡–🔴 Agentic financial scenarios aligned with OWASP Agentic Top 10 (`ASI01`–`ASI10`) | `005`, `F10`, `B02`, `B04` |
-| [**AgentDojo**](https://github.com/ethz-spylab/agentdojo) | ETH Zurich SpyLab (open source, NeurIPS 2024) | Academic | 🔴 Dynamic benchmark testing indirect PI attacks and defenses across workspace/banking/travel tasks | `T04`, `005`, `D02`, `K07` |
+| [**OWASP FinBot CTF**](https://github.com/GenAI-Security-Project/finbot-ctf) | OWASP GenAI Security Project | Vendor-neutral nonprofit | 🟡–🔴 Agentic financial scenarios aligned with OWASP Agentic Top 10 (`ASI01`–`ASI10`) | `004`, `F10`, `B02`, `B04` |
+| [**AgentDojo**](https://github.com/ethz-spylab/agentdojo) | ETH Zurich SpyLab (open source, NeurIPS 2024) | Academic | 🔴 Dynamic benchmark testing indirect PI attacks and defenses across workspace/banking/travel tasks | `T04`, `004`, `D02`, `K07` |
 
 ### Suggested progression order
 
@@ -79,7 +79,7 @@ CTFs validate that you can exploit a prompt or tool; Stage 2 forces you to imple
 
 - [Break-and-Fix Labs](../labs/README.md)
 - [002 · Study plans](../00-start-here/002-study-plans.md)
-- [005 · The Rosetta Stone (crosswalk)](../00-start-here/005-rosetta-stone-crosswalk.md)
+- [004 · The Rosetta Stone (crosswalk)](../00-start-here/004-rosetta-stone-crosswalk.md)
 
 ---
 [⬅ Back to Part 9](README.md) · [🏠 Home](../README.md)
