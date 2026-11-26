@@ -1,50 +1,64 @@
-<!-- asp:meta id=K15 level=201 status=planned last_reviewed=never template=technique -->
+<!-- asp:meta id=K15 level=201 status=draft last_reviewed=2026-11 template=technique -->
 # Argument guards & schema validation
 
-> **ASP-K15** · 🟡 201 · Family: validation · Maturity: (🧪 research · 🔧 emerging · ✅ production) · Status: 🚧 Planned · Last reviewed: —
-
-<!-- asp:planned-outline:start (delete this block once the page is written) -->
-> [!NOTE]
-> **Planned outline.** This page is a stub. Want to write it? See [CONTRIBUTING.md](../../CONTRIBUTING.md).
->
-> - **Covers:** validating tool arguments against SSRF, traversal, injection
-> - **Diagrams:** guard pipeline
-> - **Related:** A09, L07, L08
-<!-- asp:planned-outline:end -->
+> **ASP-K15** · 🟡 201 · Family: validation · Maturity: ✅ production · Status: ✍️ Draft · Last reviewed: 2026-11
 
 ## The intuition
 
-<!-- One paragraph a newcomer can follow. -->
+Even when the model is *allowed* to call a tool — `read_file`, `fetch_url`, `run_query`, or `git_diff` — an indirect injection or hallucination can stuff **poisoned arguments** inside it (`../.ssh/id_rsa`, `http://169.254.169.254`, `COMMIT; DROP TABLE`, or `--output=/etc/cron.d/pwn`). **Argument guards** canonicalize each argument first (`F13`) and run **sink-specific deterministic validation** right before calling the OS, filesystem, socket, or database (`A09`).
 
 ## The picture
 
 ```mermaid
 flowchart LR
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
-    In["Input"] --> T["Technique"]:::control --> Out["Outcome"]
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+
+    Arg["🟥 Tool Call Arguments<br/>url · path · sql · git_ref"]:::untrusted --> Schema["1 · Strict JSON Schema +<br/>Protected-Path Blocklist"]:::control
+    Schema --> Can["2 · Sink-Specific Guard<br/>realpath() + is_relative_to() · DNS IP pin<br/>SQL AST parser · argv '--' delimiter"]:::control
+    Can -->|"Valid canonical input"| Sink["🟩 Safe Sink Execution"]:::trusted
+    Can -->|"Symlink · Private IP · Write SQL · Flag"| Deny["🛡️ Reject Argument"]:::untrusted
+    linkStyle 2 stroke:#1a7f37,stroke-width:2px
+    linkStyle 3 stroke:#cf222e,stroke-width:3px
 ```
+
+Validating canonicalized arguments per sink type right before system calls stops CWE Top 25 tool exploits (`A09`) regardless of how attackers craft prompt inputs.
 
 ## How it works
 
-<!-- Mechanism. Pseudo-code where it helps. -->
+### Five canonical argument guards every MCP & tool author needs (`F13`, `F14`, `A09`)
+
+| Sink tool | Attack to stop | Exact deterministic guard pattern | Lab practice |
+|---|---|---|---|
+| **HTTP `fetch_url(url)` (`SSRF`)** | Cloud IMDS (`169.254.169.254`), `127.0.0.1`, DNS rebinding (`F15`, `B16`) | Parse scheme (`https` only), resolve DNS once, verify `ipaddress.ip_address(ip).is_global` (`reject loopback/private/link-local/multicast`), disable auto-redirects, connect to pinned IP | [Lab L07 · SSRF](../../labs/L07-ssrf/README.md) |
+| **File `read/write_file(path)` (`CWE-22`, `CWE-59`)** | `../`, prefix overlap (`/safe_secret`), symlinks (`CVE-2025-53109`), config edits (`B05`) | Reject symlinks along components (`O_NOFOLLOW`), resolve `realpath()`, enforce `Path(resolved).is_relative_to(workspace_root)` AND block `.vscode`, `.cursor`, `.claude`, `.git/hooks`, `.env*` | [Lab L08 · Path traversal](../../labs/L08-path-traversal/README.md) & [L13](../../labs/L13-config-self-modification/README.md) |
+| **SQL `query(sql)` (`CWE-89`)** | Stacked statements (`COMMIT; ...`), DDL/DML writes (`Datadog` Postgres MCP) | Parse SQL with a real SQL AST parser (`single SELECT statement only`), reject comments/multiple statements, **AND** execute over a genuine read-only DB role (`authorizer` in SQLite) | [Lab L09 · Read-only SQL](../../labs/L09-readonly-sql/README.md) |
+| **CLI / Git tools (`CWE-78`, `CWE-88`)** | Shell `;`/`&&` chains (`B10`) or `--output=` flags (`CVE-2025-68144`, `B17`) | Never pass `shell=True`; reject arguments starting with `-` (or place `--` end-of-options strictly before user/AI strings) | [B10](../../06-breach-anatomies/B10-gemini-cli-allowlist-bypass.md) · [B17](../../06-breach-anatomies/B17-field-notes-terravision.md) |
+| **Custom JSON / Configs (`CWE-502`)** | Unescaped object hydration keys (`"lc"`, `CVE-2025-68664`) or extra LLM fields (`CVE-2026-18733`) | `additionalProperties: false` in JSON schema; strip/escape internal serializer keys (`B12`) | [B12](../../06-breach-anatomies/B12-deserialization-never-died.md) |
 
 ## What it stops — and what it doesn't
 
 | Stops | Does not stop |
 |---|---|
-|  |  |
+| Classic MCP/tool exploitation (`A09`: `43%` cmdi, `30%` SSRF, `22%` path traversal from Equixly audit), prefix/symlink escapes (`CVE-2025-53109`/`53110`), git `--output=` overwrites (`CVE-2025-68144`), and self-config edits (`CVE-2025-53773`) | Semantic misuse within **valid** argument ranges (e.g., exfiltrating secrets to an allowed external SaaS domain unless paired with taint tracking `K13` / `D04`) |
+| Naive `startswith("SELECT")` bypasses (`Lab L09`) and `startswith("/safe")` folder prefix bypasses (`CVE-2025-53110`) | Prompt injection inside returned fetched pages (`A02`: requires pairing with `D04` / `K01` / `K13`) |
 
 ## Costs & trade-offs
 
-<!-- Latency, utility loss, false positives, engineering effort. -->
+- **Zero LLM cost & zero utility loss for valid usage:** Pure standard-library checks (`pathlib`, `ipaddress`, SQL parser, strict Pydantic schemas) add negligible latency and turn ambiguous string bugs into explicit hard failures.
+- **Maintenance rule:** Put argument validation inside the **tool wrapper itself** (shared across HTTP and MCP routes, avoiding `B16` middleware bypasses), not scattered across callers.
 
 ## Where it comes from
 
-<!-- Paper(s) and reference implementations. Several, not one. Verified citations only. -->
+- **Classic standards:** OWASP Input Validation Cheat Sheet & CWE Top 25 mitigations (`F13`, `F14`).
+- **AI/MCP empirical basis:** Equixly (*"MCP Servers: The New Security Nightmare"*, Mar 2025), Cymulate (*EscapeRoute*, `CVE-2025-53109`/`53110`), Datadog Security Labs (*PostgreSQL MCP SQLi*), and NVD/GHSA advisories (`CVE-2025-68144`, `CVE-2026-27825`/`27826`, `GHSA-rvjm-7hvp-f868`, `GHSA-m7rc-5c8j-747x`).
 
 ## Related techniques
 
-<!-- Links to other K pages and D pattern pages. -->
+- [F13 · Input validation, output encoding & canonicalization](../../01-security-fundamentals/F13-validation-encoding-canonicalization.md) · [F14 · Classic web vulnerabilities](../../01-security-fundamentals/F14-classic-web-vulns.md)
+- [A09 · Classic bugs inside AI tools & MCP servers](../../04-attack-classes/A09-classic-bugs-in-ai-tools/README.md) · [K14 · Policy engines](K14-policy-engines.md)
+- [Lab L07 · SSRF](../../labs/L07-ssrf/README.md) · [Lab L08 · Path traversal](../../labs/L08-path-traversal/README.md) · [Lab L09 · Read-only SQL](../../labs/L09-readonly-sql/README.md)
 
 ---
 [⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)

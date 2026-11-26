@@ -1,50 +1,65 @@
-<!-- asp:meta id=D02 level=201 status=planned last_reviewed=never template=technique -->
+<!-- asp:meta id=D02 level=201 status=draft last_reviewed=2026-11 template=technique -->
 # Design patterns for injection-resistant agents
 
-> **ASP-D02** · 🟡 201 · Family: — · Maturity: (🧪 research · 🔧 emerging · ✅ production) · Status: 🚧 Planned · Last reviewed: —
-
-<!-- asp:planned-outline:start (delete this block once the page is written) -->
-> [!NOTE]
-> **Planned outline.** This page is a stub. Want to write it? See [CONTRIBUTING.md](../../CONTRIBUTING.md).
->
-> - **Covers:** action-selector, plan-then-execute, LLM map-reduce, dual LLM, code-then-execute, context minimization
-> - **Diagrams:** six pattern diagrams + trade-off table
-> - **Related:** K06, K07, L17
-<!-- asp:planned-outline:end -->
+> **ASP-D02** · 🟡 201 · Family: architecture · Maturity: 🔧 emerging · Status: ✍️ Draft · Last reviewed: 2026-11
 
 ## The intuition
 
-<!-- One paragraph a newcomer can follow. -->
+You defeat prompt injection **architecturally** whenever the component reading untrusted text **cannot decide or execute arbitrary subsequent tool calls**. Beurer-Kellner et al. (June 2025) codified **six composable design patterns** — from simple action selectors up to Dual LLM and Code-Then-Execute — that trade open-ended flexibility for provable control-flow integrity (`K06`, `K07`).
 
 ## The picture
 
 ```mermaid
-flowchart LR
+flowchart TB
+    classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
-    In["Input"] --> T["Technique"]:::control --> Out["Outcome"]
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+
+    User["🟩 User Task"]:::trusted --> Plan["1 · Plan-Then-Execute /<br/>Code-Then-Execute Plan"]:::control
+    Data["🟥 Untrusted Content"]:::untrusted --> Quar["2 · Quarantined / Map-Reduce LLM<br/>(ZERO privileged tool access)"]:::control
+    Quar -->|"typed JSON / handles ONLY"| Exec["3 · Deterministic Executor<br/>Runs fixed plan without reprompting<br/>over untrusted instructions"]:::trusted
+    Plan --> Exec
+    linkStyle 2,3 stroke:#1a7f37,stroke-width:2px
 ```
+
+Separating **planning** (which decides which tools run) and **untrusted data parsing** (inside a tool-less quarantined worker) keeps injected instructions in data from altering the agent's control flow.
 
 ## How it works
 
-<!-- Mechanism. Pseudo-code where it helps. -->
+### The Six Injection-Resistant Agent Patterns (`arXiv:2506.08837`)
+
+| Pattern | How control flow is constrained | Best fit | Main trade-off |
+|---|---|---|---|
+| **1 · Action-Selector** | Model maps user prompt into a tiny fixed menu of pre-approved tool actions (no feedback loop back from untrusted results) | Customer-support routing, FAQ triggers | Zero open-ended multi-step reasoning over returned data |
+| **2 · Plan-Then-Execute** | Before touching untrusted sources, planner emits a fixed sequence of tool calls; subsequent tool outputs can fill data args *or* answer text, never inject new tool steps | Fixed workflows (`fetch invoice → format CSV`) | Cannot adapt plan dynamically if an unexpected sub-task arises mid-run |
+| **3 · LLM Map-Reduce** | Each untrusted item (`email_1..N`) is summarized independently inside an isolated tool-less **Map LLM**, then combined strictly over typed fields by a **Reduce step** | Summarizing search results, email threads, PR lists | One poisoned item cannot hijack cross-item tools, though poisoned prose can still mislead the summary text |
+| **4 · Dual LLM (`K06`)** | A **Privileged LLM** (holds tools, never reads untrusted raw text) coordinates a **Quarantined LLM** (no tools, returns opaque `$VAR` memory references) | Assistant workflows passing untrusted blobs into known tools | Needs careful variable-substitution hygiene so raw values don't bypass downstream guards |
+| **5 · Code-Then-Execute (`CaMeL`, `K07`)** | Privileged planner generates a formal program in Python-like code; runtime executes statements, calling a Quarantined LLM solely for typed string extraction | Rich conditional logic & loops over untrusted data | Higher engineering complexity; control-flow branches can still leak bits unless STRICT mode tracks dependencies |
+| **6 · Context Minimization** | Prompt strips earlier untrusted turns or intermediate tool blobs immediately after extracting structured answers before continuing user chat | Multi-turn chatbots combining web search + user memory | Discards conversational nuance that wasn't captured in extracted structure |
 
 ## What it stops — and what it doesn't
 
 | Stops | Does not stop |
 |---|---|
-|  |  |
+| Control-flow hijacking (`A02`): untrusted emails or webpages forcing new tool invocations (`send_email`, `bash`, `write_file`) | Misleading textual claims inside a legitimately returned summary (`PoisonedRAG` false answer, `A12`) |
+| Arbitrary cross-tool pivots when reading external sources (`B02`, `B04`) | Direct tool-implementation vulnerabilities (`CWE-22`, `CWE-918` SSRF in allowed parameters, `A09`) unless paired with `K15` |
 
 ## Costs & trade-offs
 
-<!-- Latency, utility loss, false positives, engineering effort. -->
+- **Pattern choice matches complexity:** Do not build a full `CaMeL` interpreter (`Pattern 5`) when an **Action-Selector** (`Pattern 1`) or **LLM Map-Reduce** (`Pattern 3`) solves the product cleanly in 50 lines of Python!
+- **LLM cost & latency:** Dual LLM and Map-Reduce increase model calls (`Map` per document), though smaller/faster quarantined models keep cost and latency low.
 
 ## Where it comes from
 
-<!-- Paper(s) and reference implementations. Several, not one. Verified citations only. -->
+- **Primary paper:** Luca Beurer-Kellner, Beat Buesser, Ana-Maria Creţu, Edoardo Debenedetti, Daniel Dobos, Daniel Fabian, Marc Fischer, David Froelicher, Kathrin Grosse, Daniel Naeff, Ezinwanne Ozoani, Andrew Paverd, et al., *"Design Patterns for Securing LLM Agents against Prompt Injections"*, `arXiv:2506.08837`, Jun 2025 (`https://arxiv.org/abs/2506.08837`).
+- **Dual LLM origin:** Simon Willison, *"The Dual LLM pattern for building AI assistants that can resist prompt injection"*, Apr 25, 2023.
 
 ## Related techniques
 
-<!-- Links to other K pages and D pattern pages. -->
+- [K06 · Dual LLM pattern](../techniques/K06-dual-llm.md) · [K07 · CaMeL](../techniques/K07-camel.md)
+- [D03 · Capability & information-flow-based agents](D03-capability-ifc-agents.md) · [D04 · Rule of Two](D04-breaking-the-trifecta.md)
+- [Lab L17 · Build a dual-LLM agent](../../labs/L17-build-dual-llm/README.md)
 
 ---
 [⬅ Back to Part 7A](README.md) · [🏠 Home](../../README.md)

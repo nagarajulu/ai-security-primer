@@ -9,7 +9,7 @@
 ![Status: early draft](https://img.shields.io/badge/status-early%20draft-orange)
 
 <!-- BEGIN:PROGRESS -->
-**Progress:** 0 reviewed · 73 drafts · 155 pages total · 5 / 22 labs ready
+**Progress:** 0 reviewed · 94 drafts · 155 pages total · 5 / 22 labs ready
 <!-- END:PROGRESS -->
 
 > [!NOTE]
@@ -274,12 +274,12 @@ Real incidents as blameless post-mortems: timeline, attack sequence, root cause 
 <!-- BEGIN:INDEX:part7a -->
 | ID | Page | Level | Status |
 |---|---|---|---|
-| ASP-D01 | [The defense-in-depth stack for AI systems](07-defenses/patterns/D01-defense-in-depth-stack.md) | 🟢 101 | 🚧 |
-| ASP-D02 | [Design patterns for injection-resistant agents](07-defenses/patterns/D02-injection-resistant-patterns.md) | 🟡 201 | 🚧 |
-| ASP-D03 | [Capability & information-flow-based agents](07-defenses/patterns/D03-capability-ifc-agents.md) | 🔴 301 | 🚧 |
-| ASP-D04 | [Breaking the trifecta & applying the rule of two](07-defenses/patterns/D04-breaking-the-trifecta.md) | 🟢 101 | 🚧 |
-| ASP-D05 | [Least-privilege tool design](07-defenses/patterns/D05-least-privilege-tool-design.md) | 🟡 201 | 🚧 |
-| ASP-D06 | [Human-in-the-loop that works](07-defenses/patterns/D06-human-in-the-loop.md) | 🟡 201 | 🚧 |
+| ASP-D01 | [The defense-in-depth stack for AI systems](07-defenses/patterns/D01-defense-in-depth-stack.md) | 🟢 101 | ✍️ |
+| ASP-D02 | [Design patterns for injection-resistant agents](07-defenses/patterns/D02-injection-resistant-patterns.md) | 🟡 201 | ✍️ |
+| ASP-D03 | [Capability & information-flow-based agents](07-defenses/patterns/D03-capability-ifc-agents.md) | 🔴 301 | ✍️ |
+| ASP-D04 | [Breaking the trifecta & applying the rule of two](07-defenses/patterns/D04-breaking-the-trifecta.md) | 🟢 101 | ✍️ |
+| ASP-D05 | [Least-privilege tool design](07-defenses/patterns/D05-least-privilege-tool-design.md) | 🟡 201 | ✍️ |
+| ASP-D06 | [Human-in-the-loop that works](07-defenses/patterns/D06-human-in-the-loop.md) | 🟡 201 | ✍️ |
 | ASP-D07 | [Securing MCP](07-defenses/patterns/D07-securing-mcp.md) | 🟡 201 | 🚧 |
 | ASP-D08 | [Securing RAG & memory](07-defenses/patterns/D08-securing-rag-and-memory.md) | 🟡 201 | 🚧 |
 | ASP-D09 | [Securing coding agents & AI in CI](07-defenses/patterns/D09-securing-coding-agents.md) | 🟡 201 | 🚧 |
@@ -294,21 +294,21 @@ Each technique: the intuition, a diagram, what it stops, what it does **not** st
 <!-- BEGIN:INDEX:part7b -->
 | ID | Page | Level | Status |
 |---|---|---|---|
-| ASP-K01 | [Spotlighting (delimiting, datamarking, encoding)](07-defenses/techniques/K01-spotlighting.md) | 🟡 201 | 🚧 |
-| ASP-K02 | [Instruction hierarchy](07-defenses/techniques/K02-instruction-hierarchy.md) | 🟡 201 | 🚧 |
-| ASP-K03 | [Structured queries & preference-optimized robustness (StruQ, SecAlign)](07-defenses/techniques/K03-struq-secalign.md) | 🔴 301 | 🚧 |
-| ASP-K04 | [Prompt-injection detectors & classifiers](07-defenses/techniques/K04-injection-detectors.md) | 🟡 201 | 🚧 |
-| ASP-K05 | [Known-answer detection & DataSentinel](07-defenses/techniques/K05-known-answer-detection.md) | 🔴 301 | 🚧 |
-| ASP-K06 | [Dual LLM pattern](07-defenses/techniques/K06-dual-llm.md) | 🟡 201 | 🚧 |
-| ASP-K07 | [CaMeL](07-defenses/techniques/K07-camel.md) | 🔴 301 | 🚧 |
-| ASP-K08 | [FIDES — information-flow control for agents](07-defenses/techniques/K08-fides.md) | 🔴 301 | 🚧 |
-| ASP-K09 | [Progent — programmable privilege control](07-defenses/techniques/K09-progent.md) | 🔴 301 | 🚧 |
-| ASP-K10 | [IsolateGPT — hub-and-spoke isolation](07-defenses/techniques/K10-isolategpt.md) | 🔴 301 | 🚧 |
-| ASP-K11 | [MELON — masked re-execution](07-defenses/techniques/K11-melon.md) | 🔴 301 | 🚧 |
-| ASP-K12 | [Task-alignment checks (e.g., Task Shield)](07-defenses/techniques/K12-task-alignment-checks.md) | 🔴 301 | 🚧 |
-| ASP-K13 | [Taint tracking & session labels](07-defenses/techniques/K13-taint-tracking.md) | 🟡 201 | 🚧 |
-| ASP-K14 | [Deterministic policy engines at the tool boundary](07-defenses/techniques/K14-policy-engines.md) | 🟡 201 | 🚧 |
-| ASP-K15 | [Argument guards & schema validation](07-defenses/techniques/K15-argument-guards.md) | 🟡 201 | 🚧 |
+| ASP-K01 | [Spotlighting (delimiting, datamarking, encoding)](07-defenses/techniques/K01-spotlighting.md) | 🟡 201 | ✍️ |
+| ASP-K02 | [Instruction hierarchy](07-defenses/techniques/K02-instruction-hierarchy.md) | 🟡 201 | ✍️ |
+| ASP-K03 | [Structured queries & preference-optimized robustness (StruQ, SecAlign)](07-defenses/techniques/K03-struq-secalign.md) | 🔴 301 | ✍️ |
+| ASP-K04 | [Prompt-injection detectors & classifiers](07-defenses/techniques/K04-injection-detectors.md) | 🟡 201 | ✍️ |
+| ASP-K05 | [Known-answer detection & DataSentinel](07-defenses/techniques/K05-known-answer-detection.md) | 🔴 301 | ✍️ |
+| ASP-K06 | [Dual LLM pattern](07-defenses/techniques/K06-dual-llm.md) | 🟡 201 | ✍️ |
+| ASP-K07 | [CaMeL](07-defenses/techniques/K07-camel.md) | 🔴 301 | ✍️ |
+| ASP-K08 | [FIDES — information-flow control for agents](07-defenses/techniques/K08-fides.md) | 🔴 301 | ✍️ |
+| ASP-K09 | [Progent — programmable privilege control](07-defenses/techniques/K09-progent.md) | 🔴 301 | ✍️ |
+| ASP-K10 | [IsolateGPT — hub-and-spoke isolation](07-defenses/techniques/K10-isolategpt.md) | 🔴 301 | ✍️ |
+| ASP-K11 | [MELON — masked re-execution](07-defenses/techniques/K11-melon.md) | 🔴 301 | ✍️ |
+| ASP-K12 | [Task-alignment checks (e.g., Task Shield)](07-defenses/techniques/K12-task-alignment-checks.md) | 🔴 301 | ✍️ |
+| ASP-K13 | [Taint tracking & session labels](07-defenses/techniques/K13-taint-tracking.md) | 🟡 201 | ✍️ |
+| ASP-K14 | [Deterministic policy engines at the tool boundary](07-defenses/techniques/K14-policy-engines.md) | 🟡 201 | ✍️ |
+| ASP-K15 | [Argument guards & schema validation](07-defenses/techniques/K15-argument-guards.md) | 🟡 201 | ✍️ |
 | ASP-K16 | [Tool-definition pinning & signing](07-defenses/techniques/K16-tool-definition-pinning.md) | 🟡 201 | 🚧 |
 | ASP-K17 | [Sandboxing agents](07-defenses/techniques/K17-sandboxing.md) | 🟡 201 | 🚧 |
 | ASP-K18 | [Egress allowlists, DNS filtering & URL rendering policies](07-defenses/techniques/K18-egress-control.md) | 🟡 201 | 🚧 |

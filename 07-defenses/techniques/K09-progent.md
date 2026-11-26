@@ -1,50 +1,57 @@
-<!-- asp:meta id=K09 level=301 status=planned last_reviewed=never template=technique -->
+<!-- asp:meta id=K09 level=301 status=draft last_reviewed=2026-11 template=technique -->
 # Progent — programmable privilege control
 
-> **ASP-K09** · 🔴 301 · Family: policy · Maturity: (🧪 research · 🔧 emerging · ✅ production) · Status: 🚧 Planned · Last reviewed: —
-
-<!-- asp:planned-outline:start (delete this block once the page is written) -->
-> [!NOTE]
-> **Planned outline.** This page is a stub. Want to write it? See [CONTRIBUTING.md](../../CONTRIBUTING.md).
->
-> - **Covers:** task-scoped tool policies, monotonic confinement
-> - **Diagrams:** policy narrowing
-> - **Related:** D05
-<!-- asp:planned-outline:end -->
+> **ASP-K09** · 🔴 301 · Family: policy · Maturity: 🧪 research · Status: ✍️ Draft · Last reviewed: 2026-11
 
 ## The intuition
 
-<!-- One paragraph a newcomer can follow. -->
+Even when an agent genuinely needs dozens of MCP tools across its lifetime, **a single user request (`"Summarize PDF A"`) never needs write/delete/email privileges for that entire lifetime**. **Progent** lets builders attach **programmable, task-scoped privilege policies** at the tool boundary that dynamically narrow permissions as a task runs (**monotonic confinement**) and check tool calls deterministically using **formal/SMT constraint rules** before execution.
 
 ## The picture
 
 ```mermaid
 flowchart LR
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
-    In["Input"] --> T["Technique"]:::control --> Out["Outcome"]
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
+
+    Full["Initial Toolset<br/>read · search · email · bash · sql"] -->|"User task scopes policy DOWN"| Narrow["🟨 Progent Task-Scoped Policy<br/>(Monotonic: can shrink ONLY!)"]:::control
+    Narrow -->|"Tool call + args checked<br/>via policy & SMT constraints"| Check{"Allows call?"}:::control
+    Check -->|"Matches narrow rule"| Safe["🟩 Permitted Tool Call"]:::trusted
+    Check -->|"Violates arg constraint or scope"| Block["🛡️ Denied Deterministically"]:::untrusted
+    linkStyle 2 stroke:#1a7f37,stroke-width:2px
+    linkStyle 3 stroke:#cf222e,stroke-width:3px
 ```
+
+By scoping permitted tools and argument constraints strictly to the current user request and enforcing **monotonic confinement** (privileges can tighten during execution, never widen), Progent stops hijacked multi-step tool escalation deterministically.
 
 ## How it works
 
-<!-- Mechanism. Pseudo-code where it helps. -->
+### Three core mechanisms inside Progent (`arXiv:2504.11703`)
+
+1. **Programmable Tool Policies:** Fine-grained rules expressed in structured code/JSON schemas constrain not only *which tools* may run (`send_email`), but *exact parameter constraints* (`recipient endswith "@company.invalid"`, `path inside "/workspace/reports"`).
+2. **Task-Driven Policy Synthesis + Human/Static Rules:** Policies can be pre-authored deterministically or synthesized specifically for the user's initial clean query *before* untrusted tool outputs enter context — pinning the task's ceiling from turn 0.
+3. **Monotonic Confinement & Formal Checks:** An **SMT solver / policy verifier** evaluates tool predicates cleanly and ensures subsequent turns inside the session can **only narrow** privilege further (for example, once untrusted files are read, dropping outbound sinks cleanly) and **never expand privilege** back upward.
 
 ## What it stops — and what it doesn't
 
 | Stops | Does not stop |
 |---|---|
-|  |  |
+| Confused-deputy scope creep (`A07`: read task hijacked into calling arbitrary `bash`, `delete`, or external recipients) | Attacks utilizing **arguments explicitly permitted inside the task's own narrowed policy** (e.g., if the user explicitly allowed emailing `bob@partner.invalid` untrusted text) |
+| Argument constraint violations across email domains, paths, and SQL verbs (`A09`) | Flaws inside non-parameterized binary tools or client rendering bugs if responses output unsafe Markdown links without `K21` |
 
 ## Costs & trade-offs
 
-<!-- Latency, utility loss, false positives, engineering effort. -->
+- **Policy authoring / synthesis correctness:** Synthesizing rules dynamically from natural-language tasks introduces potential over-blocking if rules are too tight, or residual gaps if synthesized too loosely (static developer policies avoid ambiguity for sensitive sinks).
+- **Negligible runtime latency:** Checking policy predicates / SMT constraints at tool call boundaries adds milliseconds relative to LLM inference.
 
 ## Where it comes from
 
-<!-- Paper(s) and reference implementations. Several, not one. Verified citations only. -->
+- **Primary paper:** Tianneng Shi, Jingxuan He, Zhun Wang, Hongwei Li, Linyu Wu, Wenbo Guo, Dawn Song (UC Berkeley et al.), *"Progent: Securing AI Agents with Privilege Control"* (`arXiv:2504.11703`, Apr 2025; v1 originally titled *"Progent: Programmable Privilege Control for LLM Agents"*), `https://arxiv.org/abs/2504.11703`.
 
 ## Related techniques
 
-<!-- Links to other K pages and D pattern pages. -->
+- [D05 · Least-privilege tool design](../patterns/D05-least-privilege-tool-design.md) · [K14 · Deterministic policy engines](K14-policy-engines.md) · [K15 · Argument guards](K15-argument-guards.md)
 
 ---
 [⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)

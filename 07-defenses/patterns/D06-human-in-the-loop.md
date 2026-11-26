@@ -1,50 +1,62 @@
-<!-- asp:meta id=D06 level=201 status=planned last_reviewed=never template=technique -->
+<!-- asp:meta id=D06 level=201 status=draft last_reviewed=2026-11 template=technique -->
 # Human-in-the-loop that works
 
-> **ASP-D06** · 🟡 201 · Family: — · Maturity: (🧪 research · 🔧 emerging · ✅ production) · Status: 🚧 Planned · Last reviewed: —
-
-<!-- asp:planned-outline:start (delete this block once the page is written) -->
-> [!NOTE]
-> **Planned outline.** This page is a stub. Want to write it? See [CONTRIBUTING.md](../../CONTRIBUTING.md).
->
-> - **Covers:** content-bound approvals, scoped leases, risk-tiered prompts, explain-the-diff, avoiding fatigue
-> - **Diagrams:** approval decision tree
-> - **Related:** A20, F21
-<!-- asp:planned-outline:end -->
+> **ASP-D06** · 🟡 201 · Family: human factors · Maturity: ✅ production · Status: ✍️ Draft · Last reviewed: 2026-11
 
 ## The intuition
 
-<!-- One paragraph a newcomer can follow. -->
+Saying *"we ask the user before running tools"* usually fails in practice: prompting on routine reads causes **approval fatigue** (`F21`), while showing confusing raw JSON or truncated markdown lets attackers disguise malicious parameters (**UI deception**, `B03`). **Human-in-the-Loop (HITL) that works** keeps prompts **rare** (high-risk sinks only), **legible** (clear unified diffs and exact destinations), and **tamper-bound** (the exact approved arguments execute unchanged, `F11`).
 
 ## The picture
 
 ```mermaid
-flowchart LR
+flowchart TB
+    classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
-    In["Input"] --> T["Technique"]:::control --> Out["Outcome"]
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
+
+    Call["🧠 Agent Proposes Action"] --> Tier{"🟨 Deterministic Risk Tiering"}
+    Tier -->|"Low risk & sandboxed<br/>(read docs · grep · math)"| Auto["🟩 Auto-Allow Silently<br/>(zero fatigue!)"]:::trusted
+    Tier -->|"Config · Prod · Auth ·<br/>Shell outside sandbox"| Gate["🟨 Content-Bound HITL Dialog<br/>1 · Plain diff + exact target host<br/>2 · Highlight UNTRUSTED taint<br/>3 · Bind signature to canonical args"]:::control
+    Gate -->|"User clicks Approve"| Exec["🟩 Execute Exact Approved Hash Only"]:::trusted
+    Gate -->|"Cancel / mismatch"| Deny["🛡️ Abort Action"]:::untrusted
+    linkStyle 1,3 stroke:#1a7f37,stroke-width:2px
 ```
+
+Auto-allowing genuinely safe sandboxed reads eliminates modal spam so human reviewers only pause when crossing irreversible, privileged, or cross-origin boundaries — seeing immutable diffs and provenance indicators.
 
 ## How it works
 
-<!-- Mechanism. Pseudo-code where it helps. -->
+### Four engineering rules for trustworthy HITL (`F11`, `F21`)
+
+1. **Risk-tier aggressively (never prompt on reads inside safe scopes):** Keep modals reserved for **irreversible mutations**, **outbound egress during tainted runs**, **protected config edits (`B05`)**, and **credential/billing actions** so humans actually read them.
+2. **Display exact canonical facts, not model-written summaries:** Never let the untrusted LLM author the confirmation dialog title or hide fields beneath `"Show parameters"` folds (`WhatsApp MCP` confirmation hiding, `B03`). Render the resolved filesystem path, exact recipient/domain, SQL verb, or full unified diff deterministically from tool parameters.
+3. **Surface provenance / taint status visibly:** If untrusted web pages, external emails, or third-party MCP `tools/list` metadata entered the current session (`K13`), highlight a visible caution banner (*"Session read external content from `issue#42`"*).
+4. **Bind approval to a canonical digest + scope lease (`F11`, `K16`):** Clicking `"Allow"` once for `read_file("README.md")` must never grant blank future approval across `.cursor/mcp.json` (`MCPoison`, `CVE-2025-54136`), nor permit arguments to change between prompt display and execution (`TOCTOU`). Never expose an LLM argument to disable HITL (`CVE-2026-18733`).
 
 ## What it stops — and what it doesn't
 
 | Stops | Does not stop |
 |---|---|
-|  |  |
+| Silent zero-click attacks across destructive writes, outbound transfers, or config tampering (`B01`, `B05`, `B08`) | Social-engineered humans (`ASI09` / `A20`) who knowingly approve a convincing deceptive action shown cleanly in UI (`F21`) |
+| Modal-bypass parameter hiding (`B03`) & stale shared-config approvals (`CVE-2025-54136`) | Long latency gaps during unattended batch/CI runs where no human is online to respond (use `D04` / sandboxes instead) |
 
 ## Costs & trade-offs
 
-<!-- Latency, utility loss, false positives, engineering effort. -->
+- **Friction vs. unattended automation:** Truly autonomous background agents (`CI` / webhook bots) have no human sitting at a keyboard — forcing interactive HITL breaks unattended loops, whereas removing Trifecta legs (`D04`) and sandboxing (`K17`) secures them without human blocking.
+- **UX engineering investment:** Rendering clean diffs, domain badges, and provenance indicators takes real UI work compared to printing a raw JSON dump modal.
 
 ## Where it comes from
 
-<!-- Paper(s) and reference implementations. Several, not one. Verified citations only. -->
+- **Classic origin:** Reference monitor binding (`F11`, Anderson 1972) and usable security warnings against habituation / alert fatigue (`F21`).
+- **Agentic specification & risk mapping:** OWASP `ASI09` (*Human-Agent Trust Exploitation*), `MCP Specification (2025-03-26)` human-in-the-loop guidance on sampling & tool execution, and Invariant Labs (*WhatsApp MCP Exploited*, Apr 2025).
 
 ## Related techniques
 
-<!-- Links to other K pages and D pattern pages. -->
+- [F21 · Human factors & social engineering](../../01-security-fundamentals/F21-human-factors.md)
+- [A20 · Human–agent trust exploitation](../../04-attack-classes/A20-human-agent-trust/README.md) · [B03 · Tool poisoning & confirmation hiding](../../06-breach-anatomies/B03-mcp-tool-poisoning.md)
+- [D04 · Rule of Two](D04-breaking-the-trifecta.md) · [K16 · Tool-definition pinning](../techniques/K16-tool-definition-pinning.md)
 
 ---
 [⬅ Back to Part 7A](README.md) · [🏠 Home](../../README.md)

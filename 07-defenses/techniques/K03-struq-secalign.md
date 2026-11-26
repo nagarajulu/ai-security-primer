@@ -1,50 +1,61 @@
-<!-- asp:meta id=K03 level=301 status=planned last_reviewed=never template=technique -->
+<!-- asp:meta id=K03 level=301 status=draft last_reviewed=2026-11 template=technique -->
 # Structured queries & preference-optimized robustness (StruQ, SecAlign)
 
-> **ASP-K03** · 🔴 301 · Family: model training · Maturity: (🧪 research · 🔧 emerging · ✅ production) · Status: 🚧 Planned · Last reviewed: —
-
-<!-- asp:planned-outline:start (delete this block once the page is written) -->
-> [!NOTE]
-> **Planned outline.** This page is a stub. Want to write it? See [CONTRIBUTING.md](../../CONTRIBUTING.md).
->
-> - **Covers:** separating instruction and data channels at training time
-> - **Diagrams:** structured query format
-> - **Related:** T01
-<!-- asp:planned-outline:end -->
+> **ASP-K03** · 🔴 301 · Family: model training · Maturity: 🧪 research · Status: ✍️ Draft · Last reviewed: 2026-11
 
 ## The intuition
 
-<!-- One paragraph a newcomer can follow. -->
+Standard LLMs treat special delimiter tokens identically across prompts and data, leaving naive delimiting fragile. **StruQ** builds an architectural analog to SQL prepared statements right into LLM fine-tuning (**reserved separator tokens** stripped from untrusted inputs + structured instruction tuning), while its successor **SecAlign** goes further — applying **Direct Preference Optimization (`DPO`)** over attack-vs-clean pairs so models strongly prefer ignoring injected commands even under strong optimization attacks.
 
 ## The picture
 
 ```mermaid
 flowchart LR
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
-    In["Input"] --> T["Technique"]:::control --> Out["Outcome"]
+
+    Inst["🟩 Trusted Instruction"]:::trusted --> Front["🟨 Reserved Delimiter Frontend<br/>(Strips reserved markers from Data!)"]:::control
+    Data["🟥 Untrusted Data / Tool Text"]:::untrusted --> Front
+    Front -->|"Explicit [INST] / [DATA] token channel"| Tuned["🟨 StruQ / SecAlign Model<br/>(DPO-trained to prefer safe response)"]:::control
+    Tuned --> Safe["🟩 Obeys Trusted Instruction ONLY"]:::trusted
+    linkStyle 2,3 stroke:#1a7f37,stroke-width:2px
 ```
+
+Enforcing reserved token channels in the input frontend while training the model via adversarial preference optimization (`SecAlign`) drops indirect prompt-injection attack success rates dramatically compared to vanilla SFT models.
 
 ## How it works
 
-<!-- Mechanism. Pseudo-code where it helps. -->
+### 1 · StruQ (`arXiv:2402.06363`, USENIX Security 2025)
+
+1. **Reserved Special Tokens (Front-End Filter):** Dedicated special delimiter embeddings (`[MARK]`, `[INST]`, `[DATA]`) mark boundaries between trusted prompt and untrusted data; the front-end deterministically strips or escapes those exact reserved tokens from incoming external text (`no fake closing tags`).
+2. **Structured Instruction Tuning:** Fine-tunes the model on paired datasets containing simulated attacks placed *inside* `[DATA]`, rewarding ignoring embedded instructions while solving the real instruction in `[INST]`.
+
+### 2 · SecAlign (`arXiv:2410.05451`, ACM CCS 2025)
+
+1. **Preference Dataset Pairs `(clean_response, injected_response)`:** Instead of standard supervised next-token loss alone, constructs contrast pairs where the desired response solves the user's `[INST]` task and the rejected response follows an injection inside `[DATA]`.
+2. **DPO Robustness Alignment:** Applies **Direct Preference Optimization** across those contrast pairs, sharpening the probabilistic margin against optimization-based and unseen attacks without degrading general benchmark accuracy.
 
 ## What it stops — and what it doesn't
 
 | Stops | Does not stop |
 |---|---|
-|  |  |
+| Optimization, completion, and formatting-based indirect prompt injections (`A02`) targeting custom or open-weight enterprise models | **Zero-guarantee probabilistic limits (`T02`):** High-budget adaptive attacks or out-of-distribution inputs cannot be eliminated with 100% certainty via weight tuning alone |
+| Fake-role delimiter injection (`### System:`) inside untrusted text via reserved-token frontend sanitization | Proprietary closed-weights API models (cannot retrain weights unless provider applies it upstream) or classic CWEs in MCP handlers (`A09`) |
 
 ## Costs & trade-offs
 
-<!-- Latency, utility loss, false positives, engineering effort. -->
+- **Requires model fine-tuning access:** Applicable when self-hosting / fine-tuning open-weight models (`Llama`, `Qwen`, `Mistral`) rather than calling closed third-party APIs.
+- **Must still pair with harness isolation:** Even single-digit or sub-1% residual bypass rates require [D04 · Rule of Two](../patterns/D04-breaking-the-trifecta.md) or [K14 · Deterministic policy engines](K14-policy-engines.md) for sensitive sinks.
 
 ## Where it comes from
 
-<!-- Paper(s) and reference implementations. Several, not one. Verified citations only. -->
+- **StruQ:** Sizhe Chen, Julien Piet, Chawin Sitawarin, David Wagner (UC Berkeley), *"StruQ: Defending Against Prompt Injection with Structured Queries"*, `arXiv:2402.06363`, Feb 2024; **USENIX Security 2025** (`https://arxiv.org/abs/2402.06363`).
+- **SecAlign:** Sizhe Chen, Arman Zharmagambetov, Saeed Mahloujifar, Kamalika Chaudhuri, David Wagner, Chuan Guo (UC Berkeley / Meta FAIR), *"SecAlign: Defending Against Prompt Injection with Preference Optimization"*, `arXiv:2410.05451`, Oct 2024; **ACM CCS 2025** (`https://arxiv.org/abs/2410.05451`).
 
 ## Related techniques
 
-<!-- Links to other K pages and D pattern pages. -->
+- [T01 · The code/data collapse](../../03-why-ai-breaks-security/T01-code-data-collapse.md) · [K01 · Spotlighting](K01-spotlighting.md) · [K02 · Instruction hierarchy](K02-instruction-hierarchy.md)
 
 ---
 [⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)

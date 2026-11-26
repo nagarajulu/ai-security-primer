@@ -5,21 +5,21 @@ Every major defense technique: the intuition, a diagram, what it stops, what it 
 <!-- BEGIN:INDEX -->
 | ID | Page | Level | Status |
 |---|---|---|---|
-| ASP-K01 | [Spotlighting (delimiting, datamarking, encoding)](K01-spotlighting.md) | 🟡 201 | 🚧 |
-| ASP-K02 | [Instruction hierarchy](K02-instruction-hierarchy.md) | 🟡 201 | 🚧 |
-| ASP-K03 | [Structured queries & preference-optimized robustness (StruQ, SecAlign)](K03-struq-secalign.md) | 🔴 301 | 🚧 |
-| ASP-K04 | [Prompt-injection detectors & classifiers](K04-injection-detectors.md) | 🟡 201 | 🚧 |
-| ASP-K05 | [Known-answer detection & DataSentinel](K05-known-answer-detection.md) | 🔴 301 | 🚧 |
-| ASP-K06 | [Dual LLM pattern](K06-dual-llm.md) | 🟡 201 | 🚧 |
-| ASP-K07 | [CaMeL](K07-camel.md) | 🔴 301 | 🚧 |
-| ASP-K08 | [FIDES — information-flow control for agents](K08-fides.md) | 🔴 301 | 🚧 |
-| ASP-K09 | [Progent — programmable privilege control](K09-progent.md) | 🔴 301 | 🚧 |
-| ASP-K10 | [IsolateGPT — hub-and-spoke isolation](K10-isolategpt.md) | 🔴 301 | 🚧 |
-| ASP-K11 | [MELON — masked re-execution](K11-melon.md) | 🔴 301 | 🚧 |
-| ASP-K12 | [Task-alignment checks (e.g., Task Shield)](K12-task-alignment-checks.md) | 🔴 301 | 🚧 |
-| ASP-K13 | [Taint tracking & session labels](K13-taint-tracking.md) | 🟡 201 | 🚧 |
-| ASP-K14 | [Deterministic policy engines at the tool boundary](K14-policy-engines.md) | 🟡 201 | 🚧 |
-| ASP-K15 | [Argument guards & schema validation](K15-argument-guards.md) | 🟡 201 | 🚧 |
+| ASP-K01 | [Spotlighting (delimiting, datamarking, encoding)](K01-spotlighting.md) | 🟡 201 | ✍️ |
+| ASP-K02 | [Instruction hierarchy](K02-instruction-hierarchy.md) | 🟡 201 | ✍️ |
+| ASP-K03 | [Structured queries & preference-optimized robustness (StruQ, SecAlign)](K03-struq-secalign.md) | 🔴 301 | ✍️ |
+| ASP-K04 | [Prompt-injection detectors & classifiers](K04-injection-detectors.md) | 🟡 201 | ✍️ |
+| ASP-K05 | [Known-answer detection & DataSentinel](K05-known-answer-detection.md) | 🔴 301 | ✍️ |
+| ASP-K06 | [Dual LLM pattern](K06-dual-llm.md) | 🟡 201 | ✍️ |
+| ASP-K07 | [CaMeL](K07-camel.md) | 🔴 301 | ✍️ |
+| ASP-K08 | [FIDES — information-flow control for agents](K08-fides.md) | 🔴 301 | ✍️ |
+| ASP-K09 | [Progent — programmable privilege control](K09-progent.md) | 🔴 301 | ✍️ |
+| ASP-K10 | [IsolateGPT — hub-and-spoke isolation](K10-isolategpt.md) | 🔴 301 | ✍️ |
+| ASP-K11 | [MELON — masked re-execution](K11-melon.md) | 🔴 301 | ✍️ |
+| ASP-K12 | [Task-alignment checks (e.g., Task Shield)](K12-task-alignment-checks.md) | 🔴 301 | ✍️ |
+| ASP-K13 | [Taint tracking & session labels](K13-taint-tracking.md) | 🟡 201 | ✍️ |
+| ASP-K14 | [Deterministic policy engines at the tool boundary](K14-policy-engines.md) | 🟡 201 | ✍️ |
+| ASP-K15 | [Argument guards & schema validation](K15-argument-guards.md) | 🟡 201 | ✍️ |
 | ASP-K16 | [Tool-definition pinning & signing](K16-tool-definition-pinning.md) | 🟡 201 | 🚧 |
 | ASP-K17 | [Sandboxing agents](K17-sandboxing.md) | 🟡 201 | 🚧 |
 | ASP-K18 | [Egress allowlists, DNS filtering & URL rendering policies](K18-egress-control.md) | 🟡 201 | 🚧 |

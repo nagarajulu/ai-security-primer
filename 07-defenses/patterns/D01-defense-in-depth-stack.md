@@ -1,50 +1,71 @@
-<!-- asp:meta id=D01 level=101 status=planned last_reviewed=never template=technique -->
+<!-- asp:meta id=D01 level=101 status=draft last_reviewed=2026-11 template=technique -->
 # The defense-in-depth stack for AI systems
 
-> **ASP-D01** · 🟢 101 · Family: — · Maturity: (🧪 research · 🔧 emerging · ✅ production) · Status: 🚧 Planned · Last reviewed: —
-
-<!-- asp:planned-outline:start (delete this block once the page is written) -->
-> [!NOTE]
-> **Planned outline.** This page is a stub. Want to write it? See [CONTRIBUTING.md](../../CONTRIBUTING.md).
->
-> - **Covers:** model → prompt → harness → tool → identity → sandbox/egress → human → monitoring
-> - **Diagrams:** layered stack (hero)
-> - **Related:** all K pages
-<!-- asp:planned-outline:end -->
+> **ASP-D01** · 🟢 101 · Family: architecture · Maturity: ✅ production · Status: ✍️ Draft · Last reviewed: 2026-11
 
 ## The intuition
 
-<!-- One paragraph a newcomer can follow. -->
+Because **no single guardrail around an LLM stops every attack** (`T02`), secure AI systems are built like an onion: inner probabilistic layers (model alignment, prompt spotlighting, classifier triage) reduce routine mistakes cleanly, while **outer deterministic engineering layers** (harness taint rules, argument guards, scoped OAuth tokens, OS sandboxes, egress allowlists, human diff checks, and telemetry) ensure a successful prompt injection still cannot steal secrets or trigger damage.
 
 ## The picture
 
 ```mermaid
 flowchart LR
+    classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
-    In["Input"] --> T["Technique"]:::control --> Out["Outcome"]
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+
+    L1["1 · Model & Prompt<br/>(Probabilistic: Alignment · Spotlighting)"]:::neutral --> L2["2 · Harness / IFC Gate<br/>(Deterministic: Rule of Two · Taint)"]:::control
+    L2 --> L3["3 · Tool & Arg Guards<br/>(Canonical paths · SQL AST · Hash pins)"]:::control
+    L3 --> L4["4 · Scoped Identity<br/>(Secret broker · Short-lived RFC 8707)"]:::control
+    L4 --> L5["5 · Sandbox & Egress<br/>(MicroVM · Deny-by-default IP/CSP)"]:::trusted
+    L5 --> L6["6 · Human & Monitoring<br/>(Diff HITL · Canary tokens · Kill switch)"]:::trusted
+    linkStyle 0,1,2,3,4 stroke:#1a7f37,stroke-width:2px
 ```
+
+Probabilistic model-level controls sit inside layer 1 as speed bumps, while layers 2 through 6 enforce deterministic containment outside the model before secrets, networks, or irreversible actions are touched.
 
 ## How it works
 
-<!-- Mechanism. Pseudo-code where it helps. -->
+### Eight defense-in-depth layers mapped to concrete controls
+
+| Layer | Security property | Deterministic or probabilistic? | Concrete controls in Part 7B |
+|---|---|---|---|
+| **1 · Model training** | Prioritizes system instructions over untrusted data | Probabilistic (`T02`) | `K02` Instruction Hierarchy, `K03` StruQ / SecAlign |
+| **2 · Prompt & input formatting** | Marks untrusted inputs; strips hidden bytes | Mixed (`K22` deterministic) | `K01` Spotlighting, `K22` Invisible-char canonicalization |
+| **3 · Runtime harness / IFC** | Breaks Lethal Trifecta & propagates taint | **Deterministic** | `D04` Rule of Two, `K06` Dual LLM, `K07` CaMeL, `K08` FIDES, `K13` Session taint |
+| **4 · Tool boundary & schema** | Validates arguments, SQL/shell ASTs, pinned schemas | **Deterministic** | `K09` Progent, `K14` Policy engines, `K15` Arg guards, `K16` Hash pinning |
+| **5 · Identity & secrets** | Keeps raw keys out of context; narrows audience scopes | **Deterministic** | `K19` Secret brokering, `K20` OAuth/RFC 8707/RFC 8693 |
+| **6 · Sandbox & network egress** | Confines OS/filesystem execution & outbound HTTP/UI links | **Deterministic** | `K17` Landlock/gVisor/Firecracker, `K18` Egress allowlists, `K21` Safe rendering |
+| **7 · Human-in-the-loop** | Requires rare, readable, content-bound diff approval | Human (`D06`) | `D06` Risk-tiered diff modals (zero approval fatigue) |
+| **8 · Observability & IR** | Detects escapes rapidly & fires kill switches | **Deterministic alerts** | `K24` Canary tokens, `K30` Trace logs, `D13` Incident playbooks |
+
+### Core engineering rule
+
+Always design **from the outside in**: build layers 3–6 first so that if layers 1–2 fail 100% against a zero-day jailbreak, **no unauthorized action or secret leak occurs**.
 
 ## What it stops — and what it doesn't
 
 | Stops | Does not stop |
 |---|---|
-|  |  |
+| Single-point failures (e.g., prompt jailbreak bypasses classifier → stopped by session taint, arg guard, and egress proxy) | Uncontrolled excessive permissions intentionally granted directly to untrusted flows (`B04` if `service_role` + open egress coexist intentionally) |
+| Classic CWE exploitation inside MCP tool wrappers alongside indirect injection (`B16`) | Unbounded business-logic risk if legitimate human operators repeatedly approve deceptive actions without inspection (`F21`) |
 
 ## Costs & trade-offs
 
-<!-- Latency, utility loss, false positives, engineering effort. -->
+- **Engineering effort:** Concentrating first on layers 3–6 (capability/taint gates, read-only DB roles, sandboxed containers, CSP/render hygiene) gives dramatically higher security return per hour than endlessly tuning classifier thresholds at layer 1.
+- **Latency & UX:** Deterministic policy checks add sub-millisecond overhead; only optional secondary LLM judges (`K12`) or sandboxes (`K17`) add noticeable latency.
 
 ## Where it comes from
 
-<!-- Paper(s) and reference implementations. Several, not one. Verified citations only. -->
+- **Classic origin:** Saltzer & Schroeder (*The Protection of Information in Computer Systems*, 1975, `doi:10.1109/PROC.1975.9939`) and traditional layered defense-in-depth (`F06`).
+- **Modern agent synthesis:** OWASP GenAI Security Project (*OWASP Top 10 for LLM Apps 2025*, *Agentic Top 10 for 2026*), Meta AI (*Agents Rule of Two*, Oct 2025), and Beurer-Kellner et al. (*Design Patterns for Securing LLM Agents*, `arXiv:2506.08837`).
 
 ## Related techniques
 
-<!-- Links to other K pages and D pattern pages. -->
+- [D02 · Design patterns for injection-resistant agents](D02-injection-resistant-patterns.md)
+- [D04 · Breaking the trifecta & applying the rule of two](D04-breaking-the-trifecta.md)
+- [T02 · A model is not a security boundary](../../03-why-ai-breaks-security/T02-model-is-not-a-boundary.md) · [Techniques catalog (`K01`–`K30`)](../techniques/README.md)
 
 ---
 [⬅ Back to Part 7A](README.md) · [🏠 Home](../../README.md)

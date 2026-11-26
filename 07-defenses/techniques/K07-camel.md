@@ -1,50 +1,69 @@
-<!-- asp:meta id=K07 level=301 status=planned last_reviewed=never template=technique -->
+<!-- asp:meta id=K07 level=301 status=draft last_reviewed=2026-11 template=technique -->
 # CaMeL
 
-> **ASP-K07** · 🔴 301 · Family: architecture + capabilities · Maturity: (🧪 research · 🔧 emerging · ✅ production) · Status: 🚧 Planned · Last reviewed: —
-
-<!-- asp:planned-outline:start (delete this block once the page is written) -->
-> [!NOTE]
-> **Planned outline.** This page is a stub. Want to write it? See [CONTRIBUTING.md](../../CONTRIBUTING.md).
->
-> - **Covers:** plan in code, execute in an interpreter with capability-tagged values
-> - **Diagrams:** CaMeL data flow
-> - **Related:** D03, L18
-<!-- asp:planned-outline:end -->
+> **ASP-K07** · 🔴 301 · Family: architecture + capabilities · Maturity: 🧪 research · Status: ✍️ Draft · Last reviewed: 2026-11
 
 ## The intuition
 
-<!-- One paragraph a newcomer can follow. -->
+**CaMeL (*Capabilities for Machine Learning*)** upgrades the Dual LLM pattern into a genuine programming language runtime: instead of letting an untrusted tool loop decide each next step *after* reading external data, a **Privileged LLM** compiles the user's request upfront into a **restricted Python program**. A custom interpreter executes that program, calls a **Quarantined LLM** strictly for typed extraction, stamps **capability tags** onto every extracted value, and checks explicit security policies before running any side-effecting tool.
 
 ## The picture
 
 ```mermaid
 flowchart LR
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
-    In["Input"] --> T["Technique"]:::control --> Out["Outcome"]
+
+    User["🟩 User Request"]:::trusted --> Priv["🟨 Privileged LLM<br/>Generates Python-like plan ONCE"]:::control
+    Priv --> Interp["🟨 Custom Capability Interpreter<br/>Runs AST + propagates value tags"]:::control
+    Data["🟥 Untrusted Email / Doc"]:::untrusted --> Quar["🟨 Quarantined LLM<br/>Returns typed fields ONLY (tagged)"]:::control
+    Quar --> Interp
+    Interp -->|"Before tool sink: verify<br/>tag capabilities & readers"| Policy{"🟨 Deterministic Tool Policy"}:::control
+    Policy -->|"Approved data flow only"| Sink["🟩 Authorized Action"]:::trusted
+    linkStyle 4,5 stroke:#1a7f37,stroke-width:2px
 ```
+
+By fixing control flow cleanly in code generated before external content enters and attaching capability metadata to every variable inside a custom interpreter, CaMeL defeats both control-flow hijacks and naive data-flow laundering.
 
 ## How it works
 
-<!-- Mechanism. Pseudo-code where it helps. -->
+### Three mechanisms inside CaMeL (`arXiv:2503.18813`)
+
+1. **Control-flow isolation (Plan in Python):** Given `"Find Bob's email address in my inbox and send him meeting_notes.txt"`, the Privileged LLM outputs Python upfront:
+   ```python
+   email_txt = read_inbox(query="Bob")
+   bob_addr = query_quarantined_llm(email_txt, schema=EmailAddress)
+   send_email(to=bob_addr.addr, body=read_file("meeting_notes.txt"))
+   ```
+   Wait: an attacker's email body might trick `query_quarantined_llm` into returning `eve@attacker.invalid` instead of Bob's real address!
+2. **Data-flow graph & capability tagging:** Every returned object (`bob_addr`, `meeting_notes.txt`) carries **provenance & reader capability metadata** inside CaMeL's custom Python interpreter: e.g., `bob_addr` came from `email_txt` (`UNTRUSTED_INBOX`).
+3. **Policy Gate on tool arguments:** Before `send_email(to, body)` executes, deterministic security policies check: *"May `to` come from `UNTRUSTED_INBOX` while `body` holds `PRIVATE_FILES`?"* Unless explicitly allowed by policy (e.g., recipient is on an approved address book or user confirms via UI), execution is **blocked deterministically** (`Lab L18`).
+
+### Crucial research caveat: control-flow side channels (§6.4 & §7)
+
+Debenedetti et al. state transparently in **§6.4 (*"when data flow becomes control flow"*)** and **§7 (*"Side Channels Can Be a Problem"*)** that **CaMeL itself can leak information via side channels** if branching depends on secrets (`if secret_char == "a": search("alpha")`). Enabling CaMeL's **STRICT mode** propagates dependencies from conditional branches into variable tags too, closing explicit control-flow leaks while acknowledging timing and residual side channels remain hard.
 
 ## What it stops — and what it doesn't
 
 | Stops | Does not stop |
 |---|---|
-|  |  |
+| Control-flow prompt injection (`A02`, arbitrary unexpected tool invocations triggered by emails or web docs) | **Implicit side channels** unless STRICT control-flow dependency tracking is active (`CaMeL §7`) |
+| Accidental sensitive data forwarding (`send_email(to=attacker_extracted_addr)`) caught by capability policy checks | Bugs inside allowed downstream tools (`A09` SSRF/path bugs) or tasks whose entire logic inherently requires reading untrusted input with open external side effects unless confirmed by user (`D06`) |
 
 ## Costs & trade-offs
 
-<!-- Latency, utility loss, false positives, engineering effort. -->
+- **Complex runtime implementation:** Requires building/maintaining a restricted Python interpreter, dependency tracker, and security policy library (`AgentDojo` evaluation suite benchmarks this trade-off directly).
+- **Dynamic recovery overhead:** If untrusted content throws an unexpected shape error requiring replanning, restarting with tainted state risks re-opening control-flow injection unless strictly restricted.
 
 ## Where it comes from
 
-<!-- Paper(s) and reference implementations. Several, not one. Verified citations only. -->
+- **Primary paper:** Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, Jamie Hayes, Nicholas Carlini, Daniel Fabian, Christoph Kern, Chongyang Shi, Andreas Terzis, Florian Tramèr (Google, Google DeepMind, ETH Zurich), *"Defeating Prompt Injections by Design"*, `arXiv:2503.18813`, Mar 2025 (v2 Jun 2025, `https://arxiv.org/abs/2503.18813`).
 
 ## Related techniques
 
-<!-- Links to other K pages and D pattern pages. -->
+- [D03 · Capability & information-flow-based agents](../patterns/D03-capability-ifc-agents.md) · [K06 · Dual LLM pattern](K06-dual-llm.md) · [K08 · FIDES](K08-fides.md)
+- [Lab L18 · Build a mini-CaMeL](../../labs/L18-build-mini-camel/README.md)
 
 ---
 [⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)
