@@ -9,7 +9,7 @@
 ![Status: early draft](https://img.shields.io/badge/status-early%20draft-orange)
 
 <!-- BEGIN:PROGRESS -->
-**Progress:** 0 reviewed · 53 drafts · 155 pages total · 5 / 22 labs ready
+**Progress:** 0 reviewed · 65 drafts · 155 pages total · 5 / 22 labs ready
 <!-- END:PROGRESS -->
 
 > [!NOTE]
@@ -200,18 +200,18 @@ One page per attack class: how it works, its classic analog, real incidents, def
 <!-- BEGIN:INDEX:part4 -->
 | ID | Page | Level | Status |
 |---|---|---|---|
-| ASP-A01 | [Direct prompt injection & jailbreaks](04-attack-classes/A01-direct-prompt-injection/README.md) | 🟢 101 | 🚧 |
-| ASP-A02 | [Indirect prompt injection](04-attack-classes/A02-indirect-prompt-injection/README.md) | 🟢 101 | 🚧 |
-| ASP-A03 | [Hidden-channel injection](04-attack-classes/A03-hidden-channel-injection/README.md) | 🟡 201 | 🚧 |
-| ASP-A04 | [System-prompt leakage & secrets in prompts](04-attack-classes/A04-system-prompt-leakage/README.md) | 🟢 101 | 🚧 |
-| ASP-A05 | [Data exfiltration channels](04-attack-classes/A05-exfiltration-channels/README.md) | 🟡 201 | 🚧 |
-| ASP-A06 | [Improper output handling](04-attack-classes/A06-improper-output-handling/README.md) | 🟡 201 | 🚧 |
-| ASP-A07 | [Excessive agency & tool misuse](04-attack-classes/A07-excessive-agency-tool-misuse/README.md) | 🟢 101 | 🚧 |
-| ASP-A08 | [Tool poisoning, shadowing & rug pulls](04-attack-classes/A08-tool-poisoning-rug-pulls/README.md) | 🟡 201 | 🚧 |
-| ASP-A09 | [Classic bugs inside AI tools & MCP servers](04-attack-classes/A09-classic-bugs-in-ai-tools/README.md) | 🟡 201 | 🚧 |
-| ASP-A10 | [Agent configuration tampering & self-modification](04-attack-classes/A10-agent-config-tampering/README.md) | 🟡 201 | 🚧 |
-| ASP-A11 | [Identity & privilege abuse](04-attack-classes/A11-identity-privilege-abuse/README.md) | 🟡 201 | 🚧 |
-| ASP-A12 | [RAG poisoning](04-attack-classes/A12-rag-poisoning/README.md) | 🟡 201 | 🚧 |
+| ASP-A01 | [Direct prompt injection & jailbreaks](04-attack-classes/A01-direct-prompt-injection/README.md) | 🟢 101 | ✍️ |
+| ASP-A02 | [Indirect prompt injection](04-attack-classes/A02-indirect-prompt-injection/README.md) | 🟢 101 | ✍️ |
+| ASP-A03 | [Hidden-channel injection](04-attack-classes/A03-hidden-channel-injection/README.md) | 🟡 201 | ✍️ |
+| ASP-A04 | [System-prompt leakage & secrets in prompts](04-attack-classes/A04-system-prompt-leakage/README.md) | 🟢 101 | ✍️ |
+| ASP-A05 | [Data exfiltration channels](04-attack-classes/A05-exfiltration-channels/README.md) | 🟡 201 | ✍️ |
+| ASP-A06 | [Improper output handling](04-attack-classes/A06-improper-output-handling/README.md) | 🟡 201 | ✍️ |
+| ASP-A07 | [Excessive agency & tool misuse](04-attack-classes/A07-excessive-agency-tool-misuse/README.md) | 🟢 101 | ✍️ |
+| ASP-A08 | [Tool poisoning, shadowing & rug pulls](04-attack-classes/A08-tool-poisoning-rug-pulls/README.md) | 🟡 201 | ✍️ |
+| ASP-A09 | [Classic bugs inside AI tools & MCP servers](04-attack-classes/A09-classic-bugs-in-ai-tools/README.md) | 🟡 201 | ✍️ |
+| ASP-A10 | [Agent configuration tampering & self-modification](04-attack-classes/A10-agent-config-tampering/README.md) | 🟡 201 | ✍️ |
+| ASP-A11 | [Identity & privilege abuse](04-attack-classes/A11-identity-privilege-abuse/README.md) | 🟡 201 | ✍️ |
+| ASP-A12 | [RAG poisoning](04-attack-classes/A12-rag-poisoning/README.md) | 🟡 201 | ✍️ |
 | ASP-A13 | [Memory & context poisoning](04-attack-classes/A13-memory-context-poisoning/README.md) | 🟡 201 | 🚧 |
 | ASP-A14 | [Sensitive information disclosure](04-attack-classes/A14-sensitive-information-disclosure/README.md) | 🟢 101 | 🚧 |
 | ASP-A15 | [Package hallucination (slopsquatting)](04-attack-classes/A15-package-hallucination/README.md) | 🟡 201 | 🚧 |
