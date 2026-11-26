@@ -9,7 +9,7 @@
 ![Status: early draft](https://img.shields.io/badge/status-early%20draft-orange)
 
 <!-- BEGIN:PROGRESS -->
-**Progress:** 0 reviewed · 34 drafts · 155 pages total · 5 / 22 labs ready
+**Progress:** 0 reviewed · 53 drafts · 155 pages total · 5 / 22 labs ready
 <!-- END:PROGRESS -->
 
 > [!NOTE]
@@ -131,16 +131,16 @@ The refresher track: the vocabulary, principles, and classic mechanisms that eve
 | ASP-F10 | [Least privilege, ambient authority & the confused deputy](01-security-fundamentals/F10-least-privilege-confused-deputy.md) | 🟢 101 | ✍️ |
 | ASP-F11 | [Reference monitors, complete mediation & TOCTOU](01-security-fundamentals/F11-reference-monitors-toctou.md) | 🟡 201 | ✍️ |
 | ASP-F12 | [The injection family tree](01-security-fundamentals/F12-injection-family-tree.md) | 🟢 101 | ✍️ |
-| ASP-F13 | [Input validation, output encoding & canonicalization](01-security-fundamentals/F13-validation-encoding-canonicalization.md) | 🟡 201 | 🚧 |
-| ASP-F14 | [Classic web vulnerabilities you will meet again in AI tools](01-security-fundamentals/F14-classic-web-vulns.md) | 🟡 201 | 🚧 |
-| ASP-F15 | [Web platform security](01-security-fundamentals/F15-web-platform-security.md) | 🟡 201 | 🚧 |
-| ASP-F16 | [Isolation & sandboxing](01-security-fundamentals/F16-isolation-sandboxing.md) | 🟡 201 | 🚧 |
-| ASP-F17 | [Information-flow control, made intuitive](01-security-fundamentals/F17-information-flow-control.md) | 🟡 201 | 🚧 |
-| ASP-F18 | [Cryptography & secrets essentials](01-security-fundamentals/F18-crypto-secrets.md) | 🟢 101 | 🚧 |
-| ASP-F19 | [Software supply-chain security](01-security-fundamentals/F19-supply-chain.md) | 🟡 201 | 🚧 |
-| ASP-F20 | [Logging, detection & incident response](01-security-fundamentals/F20-logging-detection-ir.md) | 🟢 101 | 🚧 |
-| ASP-F21 | [Human factors & social engineering](01-security-fundamentals/F21-human-factors.md) | 🟢 101 | 🚧 |
-| ASP-F22 | [Fundamentals → AI cheat sheet](01-security-fundamentals/F22-fundamentals-to-ai-cheatsheet.md) | 🟢 101 | 🚧 |
+| ASP-F13 | [Input validation, output encoding & canonicalization](01-security-fundamentals/F13-validation-encoding-canonicalization.md) | 🟡 201 | ✍️ |
+| ASP-F14 | [Classic web vulnerabilities you will meet again in AI tools](01-security-fundamentals/F14-classic-web-vulns.md) | 🟡 201 | ✍️ |
+| ASP-F15 | [Web platform security](01-security-fundamentals/F15-web-platform-security.md) | 🟡 201 | ✍️ |
+| ASP-F16 | [Isolation & sandboxing](01-security-fundamentals/F16-isolation-sandboxing.md) | 🟡 201 | ✍️ |
+| ASP-F17 | [Information-flow control, made intuitive](01-security-fundamentals/F17-information-flow-control.md) | 🟡 201 | ✍️ |
+| ASP-F18 | [Cryptography & secrets essentials](01-security-fundamentals/F18-crypto-secrets.md) | 🟢 101 | ✍️ |
+| ASP-F19 | [Software supply-chain security](01-security-fundamentals/F19-supply-chain.md) | 🟡 201 | ✍️ |
+| ASP-F20 | [Logging, detection & incident response](01-security-fundamentals/F20-logging-detection-ir.md) | 🟢 101 | ✍️ |
+| ASP-F21 | [Human factors & social engineering](01-security-fundamentals/F21-human-factors.md) | 🟢 101 | ✍️ |
+| ASP-F22 | [Fundamentals → AI cheat sheet](01-security-fundamentals/F22-fundamentals-to-ai-cheatsheet.md) | 🟢 101 | ✍️ |
 <!-- END:INDEX:part1 -->
 
 ## 🤖 Part 2 — How AI, LLMs & Agents Work
@@ -150,16 +150,16 @@ Just enough ML, LLM, RAG, agent, and protocol internals for a security person to
 <!-- BEGIN:INDEX:part2 -->
 | ID | Page | Level | Status |
 |---|---|---|---|
-| ASP-P01 | [Machine learning in 10 minutes](02-how-ai-and-agents-work/P01-ml-in-10-minutes.md) | 🟢 101 | 🚧 |
+| ASP-P01 | [Machine learning in 10 minutes](02-how-ai-and-agents-work/P01-ml-in-10-minutes.md) | 🟢 101 | ✍️ |
 | ASP-P02 | [How LLMs work](02-how-ai-and-agents-work/P02-how-llms-work.md) | 🟢 101 | ✍️ |
-| ASP-P03 | [How LLMs are trained](02-how-ai-and-agents-work/P03-how-llms-are-trained.md) | 🟢 101 | 🚧 |
-| ASP-P04 | [Embeddings & retrieval-augmented generation (RAG)](02-how-ai-and-agents-work/P04-embeddings-and-rag.md) | 🟢 101 | 🚧 |
+| ASP-P03 | [How LLMs are trained](02-how-ai-and-agents-work/P03-how-llms-are-trained.md) | 🟢 101 | ✍️ |
+| ASP-P04 | [Embeddings & retrieval-augmented generation (RAG)](02-how-ai-and-agents-work/P04-embeddings-and-rag.md) | 🟢 101 | ✍️ |
 | ASP-P05 | [Tool calling & the agent loop](02-how-ai-and-agents-work/P05-tool-calling-and-agent-loop.md) | 🟢 101 | ✍️ |
-| ASP-P06 | [Memory & state](02-how-ai-and-agents-work/P06-memory-and-state.md) | 🟡 201 | 🚧 |
+| ASP-P06 | [Memory & state](02-how-ai-and-agents-work/P06-memory-and-state.md) | 🟡 201 | ✍️ |
 | ASP-P07 | [The Model Context Protocol (MCP)](02-how-ai-and-agents-work/P07-model-context-protocol.md) | 🟡 201 | ✍️ |
-| ASP-P08 | [Multi-agent systems & agent-to-agent protocols](02-how-ai-and-agents-work/P08-multi-agent-and-a2a.md) | 🟡 201 | 🚧 |
-| ASP-P09 | [Browser & computer-use agents](02-how-ai-and-agents-work/P09-browser-and-computer-use-agents.md) | 🟡 201 | 🚧 |
-| ASP-P10 | [Coding agents & AI in the SDLC](02-how-ai-and-agents-work/P10-coding-agents-and-sdlc.md) | 🟡 201 | 🚧 |
+| ASP-P08 | [Multi-agent systems & agent-to-agent protocols](02-how-ai-and-agents-work/P08-multi-agent-and-a2a.md) | 🟡 201 | ✍️ |
+| ASP-P09 | [Browser & computer-use agents](02-how-ai-and-agents-work/P09-browser-and-computer-use-agents.md) | 🟡 201 | ✍️ |
+| ASP-P10 | [Coding agents & AI in the SDLC](02-how-ai-and-agents-work/P10-coding-agents-and-sdlc.md) | 🟡 201 | ✍️ |
 | ASP-P11 | [Where the trust boundaries are in an AI system](02-how-ai-and-agents-work/P11-trust-boundaries-in-ai-systems.md) | 🟢 101 | ✍️ |
 <!-- END:INDEX:part2 -->
 
@@ -189,8 +189,8 @@ flowchart TB
 | ASP-T02 | [A model is not a security boundary](03-why-ai-breaks-security/T02-model-is-not-a-boundary.md) | 🟢 101 | ✍️ |
 | ASP-T03 | [The confused deputy at scale](03-why-ai-breaks-security/T03-confused-deputy-at-scale.md) | 🟢 101 | ✍️ |
 | ASP-T04 | [The lethal trifecta & the agents rule of two](03-why-ai-breaks-security/T04-lethal-trifecta-rule-of-two.md) | 🟢 101 | ✍️ |
-| ASP-T05 | [Excessive agency & blast radius](03-why-ai-breaks-security/T05-excessive-agency-blast-radius.md) | 🟡 201 | 🚧 |
-| ASP-T06 | [The AI attack-surface atlas](03-why-ai-breaks-security/T06-attack-surface-atlas.md) | 🟡 201 | 🚧 |
+| ASP-T05 | [Excessive agency & blast radius](03-why-ai-breaks-security/T05-excessive-agency-blast-radius.md) | 🟡 201 | ✍️ |
+| ASP-T06 | [The AI attack-surface atlas](03-why-ai-breaks-security/T06-attack-surface-atlas.md) | 🟡 201 | ✍️ |
 <!-- END:INDEX:part3 -->
 
 ## 🗡️ Part 4 — LLM & Agent Attack Classes

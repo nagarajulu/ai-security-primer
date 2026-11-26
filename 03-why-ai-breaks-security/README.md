@@ -9,8 +9,8 @@ The conceptual core: why LLM-based systems re-open problems classic security had
 | ASP-T02 | [A model is not a security boundary](T02-model-is-not-a-boundary.md) | 🟢 101 | ✍️ |
 | ASP-T03 | [The confused deputy at scale](T03-confused-deputy-at-scale.md) | 🟢 101 | ✍️ |
 | ASP-T04 | [The lethal trifecta & the agents rule of two](T04-lethal-trifecta-rule-of-two.md) | 🟢 101 | ✍️ |
-| ASP-T05 | [Excessive agency & blast radius](T05-excessive-agency-blast-radius.md) | 🟡 201 | 🚧 |
-| ASP-T06 | [The AI attack-surface atlas](T06-attack-surface-atlas.md) | 🟡 201 | 🚧 |
+| ASP-T05 | [Excessive agency & blast radius](T05-excessive-agency-blast-radius.md) | 🟡 201 | ✍️ |
+| ASP-T06 | [The AI attack-surface atlas](T06-attack-surface-atlas.md) | 🟡 201 | ✍️ |
 <!-- END:INDEX -->
 
 ---

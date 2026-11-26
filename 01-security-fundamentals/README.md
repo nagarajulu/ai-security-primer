@@ -17,16 +17,16 @@ The refresher track: the vocabulary, principles, and classic mechanisms that eve
 | ASP-F10 | [Least privilege, ambient authority & the confused deputy](F10-least-privilege-confused-deputy.md) | 🟢 101 | ✍️ |
 | ASP-F11 | [Reference monitors, complete mediation & TOCTOU](F11-reference-monitors-toctou.md) | 🟡 201 | ✍️ |
 | ASP-F12 | [The injection family tree](F12-injection-family-tree.md) | 🟢 101 | ✍️ |
-| ASP-F13 | [Input validation, output encoding & canonicalization](F13-validation-encoding-canonicalization.md) | 🟡 201 | 🚧 |
-| ASP-F14 | [Classic web vulnerabilities you will meet again in AI tools](F14-classic-web-vulns.md) | 🟡 201 | 🚧 |
-| ASP-F15 | [Web platform security](F15-web-platform-security.md) | 🟡 201 | 🚧 |
-| ASP-F16 | [Isolation & sandboxing](F16-isolation-sandboxing.md) | 🟡 201 | 🚧 |
-| ASP-F17 | [Information-flow control, made intuitive](F17-information-flow-control.md) | 🟡 201 | 🚧 |
-| ASP-F18 | [Cryptography & secrets essentials](F18-crypto-secrets.md) | 🟢 101 | 🚧 |
-| ASP-F19 | [Software supply-chain security](F19-supply-chain.md) | 🟡 201 | 🚧 |
-| ASP-F20 | [Logging, detection & incident response](F20-logging-detection-ir.md) | 🟢 101 | 🚧 |
-| ASP-F21 | [Human factors & social engineering](F21-human-factors.md) | 🟢 101 | 🚧 |
-| ASP-F22 | [Fundamentals → AI cheat sheet](F22-fundamentals-to-ai-cheatsheet.md) | 🟢 101 | 🚧 |
+| ASP-F13 | [Input validation, output encoding & canonicalization](F13-validation-encoding-canonicalization.md) | 🟡 201 | ✍️ |
+| ASP-F14 | [Classic web vulnerabilities you will meet again in AI tools](F14-classic-web-vulns.md) | 🟡 201 | ✍️ |
+| ASP-F15 | [Web platform security](F15-web-platform-security.md) | 🟡 201 | ✍️ |
+| ASP-F16 | [Isolation & sandboxing](F16-isolation-sandboxing.md) | 🟡 201 | ✍️ |
+| ASP-F17 | [Information-flow control, made intuitive](F17-information-flow-control.md) | 🟡 201 | ✍️ |
+| ASP-F18 | [Cryptography & secrets essentials](F18-crypto-secrets.md) | 🟢 101 | ✍️ |
+| ASP-F19 | [Software supply-chain security](F19-supply-chain.md) | 🟡 201 | ✍️ |
+| ASP-F20 | [Logging, detection & incident response](F20-logging-detection-ir.md) | 🟢 101 | ✍️ |
+| ASP-F21 | [Human factors & social engineering](F21-human-factors.md) | 🟢 101 | ✍️ |
+| ASP-F22 | [Fundamentals → AI cheat sheet](F22-fundamentals-to-ai-cheatsheet.md) | 🟢 101 | ✍️ |
 <!-- END:INDEX -->
 
 ---
