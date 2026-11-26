@@ -20,12 +20,12 @@ flowchart LR
     classDef atk fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef def fill:#fff8c5,stroke:#9a6700,color:#4d2d00
 
-    CL["🧱 Classic analog<br/>(F01-F22)"]:::cls --> ATK["🗡️ Attack class<br/>(A01-A23)"]:::atk
+    CL["🧱 Part 1 · Classic analog<br/>(F01-F22)"]:::cls --> ATK["🗡️ Part 4 · Attack class<br/>(A01-A23)"]:::atk
     ATK <--> OW["🏷️ OWASP LLM / ASI / MCP"]:::std
     ATK <--> AT["🧭 MITRE ATLAS & NIST 100-2"]:::std
-    ATK --> BR["🔬 Breaches (B01-B18)"]:::atk
-    ATK --> DEF["🛡️ Techniques (K01-K30)"]:::def
-    DEF --> LAB["🧪 Labs (L01-L21)"]:::cls
+    ATK --> BR["🔬 Part 6 · Breaches (B01-B18)"]:::atk
+    ATK --> DEF["🛡️ Part 7B · Techniques (K01-K30)"]:::def
+    DEF --> LAB["🧪 Part 9 · Labs (L01-L21)"]:::cls
 ```
 
 Every attack class sits at the center of this map: pointing backward to the classic principle violated, sideways to standard framework IDs, and forward to real breaches, techniques, and labs.

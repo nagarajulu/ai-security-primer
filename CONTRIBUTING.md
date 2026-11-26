@@ -33,7 +33,7 @@ Thank you for helping. This primer aims to be the resource engineers trust, so t
 | [attack](templates/attack.md) | Attack classes (Part 4) |
 | [breach](templates/breach.md) | Breach anatomies (Part 6) |
 | [technique](templates/technique.md) | Design patterns and techniques (Part 7A/7B) |
-| [design](templates/design.md) | System design problems (Part 8) |
+| [design](templates/design.md) | Secure architecture case studies (Part 8) |
 | [lab](templates/lab.md) | Break-and-Fix labs |
 
 ## Evidence policy

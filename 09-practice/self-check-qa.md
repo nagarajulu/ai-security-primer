@@ -317,7 +317,7 @@ Run through the Break-and-Fix labs (`L00`–`L04`) and walk a peer through the w
 ## Further reading
 
 - [004 · How to approach an AI security design review](../00-start-here/004-design-review-method.md)
-- [Part 8 · System design problems](../08-system-design/README.md)
+- [Part 8 · Secure architecture case studies](../08-system-design/README.md)
 - [Break-and-Fix labs](../labs/README.md)
 
 ---

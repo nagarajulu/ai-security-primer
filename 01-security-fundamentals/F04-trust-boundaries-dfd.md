@@ -58,7 +58,7 @@ In a classic web app, the backend API separates untrusted browsers from the data
 ## 🤖 Why it matters for AI
 
 - **Design reviews start here:** Step 3 of [ASP-004](../00-start-here/004-design-review-method.md) draws the DFD before discussing mitigations.
-- **Canonical template:** [P11 · Where the trust boundaries are in an AI system](../02-how-ai-and-agents-work/P11-trust-boundaries-in-ai-systems.md) gives the exact five-boundary diagram reused across every breach anatomy and system design problem in this primer.
+- **Canonical template:** [P11 · Where the trust boundaries are in an AI system](../02-how-ai-and-agents-work/P11-trust-boundaries-in-ai-systems.md) gives the exact five-boundary diagram reused across every breach anatomy and secure architecture case study in this primer.
 
 ## Common misconceptions
 

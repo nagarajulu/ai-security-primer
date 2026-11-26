@@ -138,7 +138,7 @@ No system has zero risk — an attacker may still mislead the user via benign-lo
 
 ## Further reading
 
-- [Part 8 · System design problems](../08-system-design/README.md)
+- [Part 8 · Secure architecture case studies](../08-system-design/README.md)
 - [F04 · Trust boundaries & data-flow diagrams](../01-security-fundamentals/F04-trust-boundaries-dfd.md)
 - [T04 · The lethal trifecta & the agents rule of two](../03-why-ai-breaks-security/T04-lethal-trifecta-rule-of-two.md)
 - [Agent builder security checklist](../09-practice/agent-builder-checklist.md)

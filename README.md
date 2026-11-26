@@ -25,11 +25,11 @@ AI systems — chatbots, RAG apps, coding agents, MCP-connected tools, multi-age
 
 This primer teaches it in that order:
 
-1. **Fundamentals first**: the security concepts every later page builds on (useful as a standalone refresher).
-2. **How AI systems work**: just enough to see where the trust boundaries are.
-3. **Why AI breaks security**: the handful of ideas that explain most incidents.
-4. **Attacks, real breaches, and defenses**: every attack mapped to its classic analog, real incidents dissected step by step, and the techniques and algorithms that prevent them.
-5. **Practice**: illustrative architecture case studies, Break-and-Fix labs, flashcards, and self-check review Q&A.
+1. **Part 1 — Security fundamentals**: the security concepts every later page builds on (useful as a standalone refresher).
+2. **Part 2 — How AI, LLMs & agents work**: just enough internals to see where the trust boundaries are.
+3. **Part 3 — Why AI breaks security**: the handful of ideas that explain most incidents.
+4. **Parts 4–7 — Attacks, real breaches, and defenses**: every attack mapped to its classic analog, real incidents dissected step by step, and the techniques and algorithms that stop them.
+5. **Parts 8–9 — Secure architectures & hands-on practice**: illustrative secure architecture case studies, Break-and-Fix labs, checklists, and self-check review Q&A.
 
 **What makes it different:** one original diagram per concept · breach post-mortems with attack-sequence diagrams · a crosswalk across OWASP, MITRE ATLAS and NIST · labs where you *fix* the system, not just break it · evidence levels on every claim · no vendor pitches.
 
@@ -45,14 +45,14 @@ flowchart LR
     classDef def fill:#bf8700,color:#fff,stroke:#7d4e00
     classDef prac fill:#0969da,color:#fff,stroke:#0a3069
 
-    F["🧱 Fundamentals<br/>CIA · threat modeling · least privilege<br/>confused deputy · IFC · sandboxing"]:::fnd
-    P["🤖 How AI works<br/>LLMs · RAG · tools · agents · MCP"]:::ai
-    T["💥 Why AI breaks security<br/>code/data collapse · lethal trifecta<br/>model ≠ boundary · excessive agency"]:::core
-    A["🗡️ Attacks<br/>LLM & agent · classic ML"]:::core
-    B["🔬 Breach anatomies<br/>real incidents, step by step"]:::core
-    D["🛡️ Defenses<br/>patterns · techniques · operations"]:::def
-    S["🏗️ Secure architectures<br/>case studies"]:::prac
-    L["🎯 Practice<br/>labs · checklists · review Q&A"]:::prac
+    F["🧱 Part 1 · Fundamentals<br/>CIA · threat modeling · least privilege<br/>confused deputy · IFC · sandboxing"]:::fnd
+    P["🤖 Part 2 · How AI works<br/>LLMs · RAG · tools · agents · MCP"]:::ai
+    T["💥 Part 3 · Why AI breaks security<br/>code/data collapse · lethal trifecta<br/>model ≠ boundary · excessive agency"]:::core
+    A["🗡️ Parts 4 & 5 · Attacks<br/>LLM & agent · classic ML"]:::core
+    B["🔬 Part 6 · Breach anatomies<br/>real incidents, step by step"]:::core
+    D["🛡️ Part 7 · Defenses<br/>patterns · techniques · operations"]:::def
+    S["🏗️ Part 8 · Secure architectures<br/>case studies"]:::prac
+    L["🎯 Part 9 · Practice<br/>labs · checklists · review Q&A"]:::prac
 
     F --> T
     P --> T
@@ -70,12 +70,12 @@ flowchart LR
 
 | You are… | Suggested path | Time |
 |---|---|---|
-| 🔄 **Refreshing security fundamentals** | Part 1 → [F22 cheat sheet](01-security-fundamentals/F22-fundamentals-to-ai-cheatsheet.md) → flashcards | 2–3 days |
-| 🧑‍🎓 **Curious, no security background** | Part 0 → F01–F06 → P02, P05 → T01–T04 → B01, B02, B08, B15 | ~1 week |
-| 👩‍💻 **Building AI apps or agents** | Part 2 → Part 3 → A01–A12 → Part 7 → [checklist](09-practice/agent-builder-checklist.md) → labs L01–L08 | ~1 month |
-| 🛡️ **Security engineer new to AI** | Part 2 → Part 3 → Parts 4–6 → techniques catalog → all labs | ~1 month |
-| 🏗️ **Designing & reviewing agentic architectures** | [Design review method](00-start-here/004-design-review-method.md) → Part 8 → [Self-check Q&A](09-practice/self-check-qa.md) | 2–4 weeks |
-| 🏛️ **Leader / GRC** | Part 3 → incident atlas → [standards map](07-defenses/operating/D16-standards-map.md) | ~1 day |
+| 🔄 **Refreshing security fundamentals** | [Part 1](01-security-fundamentals/README.md) → [F22 cheat sheet](01-security-fundamentals/F22-fundamentals-to-ai-cheatsheet.md) → [self-check Q&A](09-practice/self-check-qa.md) | 2–3 days |
+| 🧑‍🎓 **Curious, no security background** | [Part 0](00-start-here/README.md) → [F01](01-security-fundamentals/F01-security-vocabulary.md)–[F06](01-security-fundamentals/F06-secure-design-principles.md) → [P02](02-how-ai-and-agents-work/P02-how-llms-work.md), [P05](02-how-ai-and-agents-work/P05-tool-calling-and-agent-loop.md) → [T01](03-why-ai-breaks-security/T01-code-data-collapse.md)–[T04](03-why-ai-breaks-security/T04-lethal-trifecta-rule-of-two.md) → [B01](06-breach-anatomies/B01-echoleak.md), [B02](06-breach-anatomies/B02-github-mcp-toxic-flow.md), [B08](06-breach-anatomies/B08-replit-db-deletion.md), [B15](06-breach-anatomies/B15-your-agent-speaks-for-you.md) | ~1 week |
+| 👩‍💻 **Building AI apps or agents** | [Part 2](02-how-ai-and-agents-work/README.md) → [Part 3](03-why-ai-breaks-security/README.md) → [A01–A12](04-attack-classes/README.md) → [Part 7](07-defenses/patterns/README.md) → [checklist](09-practice/agent-builder-checklist.md) → [labs L01–L08](labs/README.md) | ~1 month |
+| 🛡️ **Security engineer new to AI** | [Part 2](02-how-ai-and-agents-work/README.md) → [Part 3](03-why-ai-breaks-security/README.md) → [Parts 4](04-attack-classes/README.md)–[6](06-breach-anatomies/README.md) → [techniques catalog](07-defenses/techniques/README.md) → [all labs](labs/README.md) | ~1 month |
+| 🏗️ **Designing & reviewing agentic architectures** | [Design review method](00-start-here/004-design-review-method.md) → [Part 8](08-system-design/README.md) → [Self-check Q&A](09-practice/self-check-qa.md) | 2–4 weeks |
+| 🏛️ **Leader / GRC** | [Part 3](03-why-ai-breaks-security/README.md) → [incident atlas](06-breach-anatomies/incident-atlas.md) → [standards map](07-defenses/operating/D16-standards-map.md) | ~1 day |
 
 Detailed, checkbox-style plans: [Study plans](00-start-here/002-study-plans.md).
 

@@ -22,11 +22,11 @@ flowchart LR
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
 
-    F["🧱 Classic principles<br/>code/data separation · least privilege<br/>confused deputy · IFC · sandboxing"]:::trusted
-    AI["🤖 AI mechanics<br/>context window · RAG · tool loop<br/>MCP · coding & browser agents"]:::neutral
-    WHY["💥 Core failures<br/>code/data collapse · model ≠ boundary<br/>lethal trifecta · excessive agency"]:::untrusted
-    BREACH["🔬 Real incidents<br/>EchoLeak · GitHub/Supabase MCP<br/>Copilot/Cursor · Nx · Replit"]:::untrusted
-    DEF["🛡️ Structural defenses<br/>rule of two · capability/IFC · pinning<br/>scoped OAuth · sandboxes · egress control"]:::control
+    F["🧱 Part 1 · Classic principles<br/>code/data separation · least privilege<br/>confused deputy · IFC · sandboxing"]:::trusted
+    AI["🤖 Part 2 · AI mechanics<br/>context window · RAG · tool loop<br/>MCP · coding & browser agents"]:::neutral
+    WHY["💥 Part 3 · Core failures<br/>code/data collapse · model ≠ boundary<br/>lethal trifecta · excessive agency"]:::untrusted
+    BREACH["🔬 Parts 4–6 · Attacks & real incidents<br/>EchoLeak · GitHub/Supabase MCP<br/>Copilot/Cursor · Nx · Replit"]:::untrusted
+    DEF["🛡️ Part 7 · Structural defenses<br/>rule of two · capability/IFC · pinning<br/>scoped OAuth · sandboxes · egress control"]:::control
 
     F --> WHY
     AI --> WHY
