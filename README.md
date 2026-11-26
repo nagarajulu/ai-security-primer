@@ -9,7 +9,7 @@
 ![Status: early draft](https://img.shields.io/badge/status-early%20draft-orange)
 
 <!-- BEGIN:PROGRESS -->
-**Progress:** 0 reviewed · 65 drafts · 155 pages total · 5 / 22 labs ready
+**Progress:** 0 reviewed · 73 drafts · 155 pages total · 5 / 22 labs ready
 <!-- END:PROGRESS -->
 
 > [!NOTE]
@@ -252,18 +252,18 @@ Real incidents as blameless post-mortems: timeline, attack sequence, root cause 
 | ASP-B03 | [MCP tool poisoning, rug pulls & shadowing](06-breach-anatomies/B03-mcp-tool-poisoning.md) | 🟡 201 | ✍️ |
 | ASP-B04 | [Supabase MCP data exfiltration](06-breach-anatomies/B04-supabase-mcp.md) | 🟡 201 | ✍️ |
 | ASP-B05 | [The agent edits its own guardrails](06-breach-anatomies/B05-agent-edits-own-guardrails.md) | 🟡 201 | ✍️ |
-| ASP-B06 | [Nx "s1ngularity" — malware that weaponized AI CLIs](06-breach-anatomies/B06-nx-s1ngularity.md) | 🟡 201 | 🚧 |
-| ASP-B07 | [Amazon Q Developer extension wiper prompt](06-breach-anatomies/B07-amazon-q-extension.md) | 🟡 201 | 🚧 |
-| ASP-B08 | [An agent deletes a production database](06-breach-anatomies/B08-replit-db-deletion.md) | 🟢 101 | 🚧 |
-| ASP-B09 | [Agentic browser prompt injection](06-breach-anatomies/B09-agentic-browser-injection.md) | 🟡 201 | 🚧 |
-| ASP-B10 | [Gemini CLI allowlist bypass](06-breach-anatomies/B10-gemini-cli-allowlist-bypass.md) | 🟡 201 | 🚧 |
-| ASP-B11 | [ForcedLeak — a $5 expired-domain CSP bypass](06-breach-anatomies/B11-forcedleak.md) | 🟡 201 | 🚧 |
+| ASP-B06 | [Nx "s1ngularity" — malware that weaponized AI CLIs](06-breach-anatomies/B06-nx-s1ngularity.md) | 🟡 201 | ✍️ |
+| ASP-B07 | [Amazon Q Developer extension wiper prompt](06-breach-anatomies/B07-amazon-q-extension.md) | 🟡 201 | ✍️ |
+| ASP-B08 | [An agent deletes a production database](06-breach-anatomies/B08-replit-db-deletion.md) | 🟢 101 | ✍️ |
+| ASP-B09 | [Agentic browser prompt injection](06-breach-anatomies/B09-agentic-browser-injection.md) | 🟡 201 | ✍️ |
+| ASP-B10 | [Gemini CLI allowlist bypass](06-breach-anatomies/B10-gemini-cli-allowlist-bypass.md) | 🟡 201 | ✍️ |
+| ASP-B11 | [ForcedLeak — a $5 expired-domain CSP bypass](06-breach-anatomies/B11-forcedleak.md) | 🟡 201 | ✍️ |
 | ASP-B12 | [Deserialization never died](06-breach-anatomies/B12-deserialization-never-died.md) | 🟡 201 | 🚧 |
 | ASP-B13 | [Localhost is not a boundary](06-breach-anatomies/B13-localhost-is-not-a-boundary.md) | 🟡 201 | 🚧 |
 | ASP-B14 | [GTG-1002 — an AI-orchestrated espionage campaign](06-breach-anatomies/B14-gtg-1002.md) | 🟡 201 | 🚧 |
 | ASP-B15 | [Your agent speaks for you](06-breach-anatomies/B15-your-agent-speaks-for-you.md) | 🟢 101 | 🚧 |
-| ASP-B16 | [Field notes #1 — SSRF and middleware bypass in a Jupyter MCP server](06-breach-anatomies/B16-field-notes-jupyter-mcp.md) | 🟡 201 | 🚧 |
-| ASP-B17 | [Field notes #2 — git argument injection and token leak](06-breach-anatomies/B17-field-notes-terravision.md) | 🟡 201 | 🚧 |
+| ASP-B16 | [Field notes #1 — SSRF and middleware bypass in a Jupyter MCP server](06-breach-anatomies/B16-field-notes-jupyter-mcp.md) | 🟡 201 | ✍️ |
+| ASP-B17 | [Field notes #2 — git argument injection and token leak](06-breach-anatomies/B17-field-notes-terravision.md) | 🟡 201 | ✍️ |
 | ASP-B18 | [Second-order injection between enterprise agents](06-breach-anatomies/B18-second-order-inter-agent.md) | 🔴 301 | 🚧 |
 <!-- END:INDEX:part6 -->
 

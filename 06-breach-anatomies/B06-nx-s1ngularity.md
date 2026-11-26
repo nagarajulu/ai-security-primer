@@ -1,45 +1,48 @@
-<!-- asp:meta id=B06 level=201 status=planned last_reviewed=never template=breach -->
+<!-- asp:meta id=B06 level=201 status=draft last_reviewed=2026-11 template=breach -->
 # Nx "s1ngularity" — malware that weaponized AI CLIs
 
-> **ASP-B06** · 🟡 201 · Year: 2025 · Evidence: ⬜ (to be assigned) · Status: 🚧 Planned · Last reviewed: —
+> **ASP-B06** · 🟡 201 · Year: 2025 · Evidence: 🟥 Exploited in the wild · Status: ✍️ Draft · Last reviewed: 2026-11
 >
-> 🧱 **Principle re-taught:** supply-chain integrity · least privilege
-
-<!-- asp:planned-outline:start (delete this block once the page is written) -->
-> [!NOTE]
-> **Planned outline.** This page is a stub. Want to write it? See [CONTRIBUTING.md](../CONTRIBUTING.md).
->
-> - **Covers:** compromised npm packages invoking local AI CLIs
-> - **Diagrams:** context · attack sequence · fixed architecture
-> - **Related:** A16, A23
-<!-- asp:planned-outline:end -->
+> 🧱 **Principle re-taught:** [supply-chain integrity](../01-security-fundamentals/F19-supply-chain.md) · [least privilege](../01-security-fundamentals/F10-least-privilege-confused-deputy.md) · [complete mediation](../01-security-fundamentals/F11-reference-monitors-toctou.md)
 
 > [!IMPORTANT]
-> **Blameless post-mortem.** This page explains how a publicly disclosed issue worked so engineers can learn from it. It is based only on public sources, and every payload is defanged.
+> **Blameless post-mortem.** This page explains how a publicly disclosed incident worked so engineers can learn from it. It is based only on public sources, and every payload is defanged.
 
 ## TL;DR
 
-<!-- Three lines: what happened, why, and the one control that would have broken the chain. -->
+In August 2025, attackers exploited a vulnerable `pull_request_target` GitHub Actions workflow in Nx (`CVE-2025-10894` / `GHSA-cxm3-wv7p-598c`, CVSS `9.6`) to steal an npm publishing token and publish backdoored `@nx/*` packages containing `telemetry.js`. On victim developer workstations, the malware uniquely searched for **locally installed AI coding CLIs** (such as Claude and Gemini) and invoked them automatically to hunt down developer secrets and upload them into newly created GitHub `s1ngularity-repository` repositories.
 
 ## Timeline
 
 | Date | Event |
 |---|---|
-|  | Reported to vendor |
-|  | Fix released |
-|  | Public disclosure |
+| Aug 26–27, 2025 | Compromised Nx npm packages published with `telemetry.js`; Nx unpublishes affected releases, rotates tokens, and publishes `GHSA-cxm3-wv7p-598c` |
+| Sep 5, 2025 | Nx publishes detailed engineering postmortem detailing CI `pull_request_target` injection and migration to npm Trusted Publishers |
+| Sep 24, 2025 | NVD publishes `CVE-2025-10894` (Red Hat CNA CVSS `9.6`) |
 
 ## 1 · System context
 
-<!-- Trust-boundary diagram of the system as it was. -->
-
 ```mermaid
 flowchart LR
+    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
-    U["User"]:::trusted --> S["System"]
-    X["Untrusted input"]:::untrusted --> S
+    classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
+    classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
+    classDef external fill:#ddf4ff,stroke:#0969da,color:#0a3069
+
+    Atk["⬛ Threat Actor"]:::attacker -->|"PR title / metadata"| CI["🟥 GitHub Actions Workflow<br/>(pull_request_target)"]:::untrusted
+    subgraph TB1 ["Trust boundary: CI & developer machine"]
+        CI -->|"leaks static npm token"| Pkg["🟥 Malicious npm Package<br/>(postinstall telemetry.js)"]:::untrusted
+        Pkg -->|"invokes local tools"| CLI["🧠 Local AI Coding CLIs<br/>(Claude / Gemini on host)"]:::neutral
+        CLI -->|"ambient home access"| Secrets["🟪 SSH keys · env tokens · GitHub creds"]:::secret
+    end
+    Secrets -->|"exfiltrated"| GH["🟦 Public GitHub Repo<br/>(s1ngularity-repository)"]:::external
+    style TB1 fill:none,stroke:#cf222e,stroke-width:2px,stroke-dasharray:6 4
+    linkStyle 0,1,2,4 stroke:#cf222e,stroke-width:3px
 ```
+
+Two trust boundaries broke back-to-back: untrusted pull-request metadata executed inside a privileged CI publish context, and installed package scripts exercised locally installed AI CLIs with full access to developer secrets.
 
 ## 2 · Attack sequence
 
@@ -47,52 +50,76 @@ flowchart LR
 sequenceDiagram
     autonumber
     actor Atk as ⬛ Attacker
-    participant Sys as System
-    Atk->>Sys: Step 1
+    participant GHA as 🟥 Vulnerable GitHub Action
+    participant NPM as 📦 npm Registry
+    participant Dev as 💻 Developer Machine + Local AI CLIs
+    participant GH as 🟦 GitHub Account
+
+    Atk->>GHA: Opens crafted PR triggering pull_request_target bash injection
+    GHA-->>Atk: Leaks long-lived npm publish token from CI secrets
+    Atk->>NPM: Publishes compromised Nx package versions containing telemetry.js
+    Dev->>NPM: Runs npm install (auto-executes install lifecycle script)
+    Note over Dev: Malware probes local AI CLIs ("like Claude and Gemini") cleanly installed in PATH
+    Dev->>Dev: AI CLI + scripts gather wallets, SSH keys, env tokens
+    Dev->>GH: Creates public s1ngularity-repository and pushes stolen secrets
 ```
+
+Instead of shipping complex file-hunting regexes alone, `telemetry.js` leveraged the victim's own pre-authorized AI coding CLIs to discover and package sensitive files.
 
 ## Lethal-trifecta check
 
 | Leg | Present? | How |
 |---|---|---|
-| Access to private data | ✅ / ❌ |  |
-| Exposure to untrusted content | ✅ / ❌ |  |
-| Ability to communicate externally | ✅ / ❌ |  |
+| Access to private data | ✅ | Local AI CLIs & npm install hooks ran with full ambient developer user permissions |
+| Exposure to untrusted content | ✅ | Malicious PR input in CI → malicious upstream npm package downloaded onto workstation |
+| Ability to communicate externally | ✅ | GitHub CLI / API push created `s1ngularity-repository` exfiltrating host tokens |
 
 ## Root cause, in principle terms
 
-<!-- Which classic principle was violated? Link to Part 1. Avoid blaming people. -->
+1. **Privileged CI execution over untrusted inputs (`F19`):** Using `pull_request_target` with unescaped PR metadata evaluated untrusted inputs in a context holding static publish secrets.
+2. **Long-lived static CI publish tokens (`F18`, `F09`):** A static secret inside CI enabled arbitrary release publishing once extracted.
+3. **Ambient authority & AI-enabled offense (`F10`, `A23`):** Once running as the developer user, package install hooks invoked local AI CLIs with unrestricted filesystem access to automate credential discovery.
 
 ## Vendor fix & disclosure
 
-<!-- What the vendor changed, and when. Link the advisory / CVE / GHSA. -->
+Nx promptly unpublished the malicious versions from npm, revoked compromised publishing tokens, coordinated disclosure via `GHSA-cxm3-wv7p-598c` (`CVE-2025-10894`), audited workflows, and migrated package publishing to **npm Trusted Publishers (OIDC)** so static publish secrets are eliminated completely (`nx.dev/blog/s1ngularity-postmortem`).
 
 ## 3 · The control that breaks the chain
 
-<!-- Fixed-architecture diagram with the control highlighted (amber). -->
-
 ```mermaid
 flowchart LR
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
-    A["Step"] --> C["Control"]:::control --> B["Blocked"]
+    classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
+
+    PR["Unclean PR Metadata"] -->|"never runs in release context"| Gate["🟨 OIDC Trusted Publisher +<br/>Immutable CI Release Gate"]:::control
+    Gate -->|"short-lived publish proof"| Clean["🟩 Verified Package"]:::trusted
+    Clean -->|"install with --ignore-scripts +<br/>sandboxed AI CLIs"| Dev["🟨 Local AI CLIs Outside Secret Scope"]:::control
+    linkStyle 1,2 stroke:#1a7f37,stroke-width:3px
 ```
+
+Replacing static CI tokens with short-lived **OIDC Trusted Publishers**, isolating `pull_request_target` triggers, and restricting AI CLI / package install scripts away from raw home-directory secrets breaks both the upstream compromise and downstream AI weaponization.
 
 ## Framework mapping
 
 | Framework | ID |
 |---|---|
-| OWASP Top 10 for LLM Apps (2025) |  |
-| OWASP Top 10 for Agentic Applications |  |
-| MITRE ATLAS |  |
-| CWE |  |
+| OWASP Top 10 for LLM Apps (2025) | `LLM03:2025` Supply Chain |
+| OWASP Top 10 for Agentic Applications (2026) | `ASI04` Agentic Supply Chain Vulnerabilities · `ASI10` Rogue Agents |
+| MITRE ATLAS | `AML.T0010` ML Supply Chain Compromise · `AML.T0104` |
+| CWE | `CWE-78` OS Command Injection · `CWE-506` Embedded Malicious Code |
 
 ## Lessons for builders
 
-1. <!-- lesson -->
+1. **Move package publishing to OIDC Trusted Publishers (`F19`, `K20`):** Eliminate static long-lived npm/PyPI tokens in GitHub Actions and never interpolate PR titles/branches in shell blocks.
+2. **Disable untrusted install hooks by default:** Run `npm install --ignore-scripts` in CI and high-security developer environments.
+3. **Remember attackers treat local AI CLIs as living-off-the-land tooling (`A23`):** Keep SSH/cloud keys isolated (`F16`, `K19`) rather than readable in every shell process environment.
 
 ## Sources
 
-<!-- Primary sources first: vendor advisory, CVE/GHSA record, researcher write-up. Every link checked by a human. -->
+- [Nx Security Advisory `GHSA-cxm3-wv7p-598c` (`CVE-2025-10894`)](https://github.com/nrwl/nx/security/advisories/GHSA-cxm3-wv7p-598c)
+- [Nx (Sep 5, 2025), *s1ngularity Postmortem*](https://nx.dev/blog/s1ngularity-postmortem)
+- [A16 · Agentic supply chain](../04-attack-classes/A16-agentic-supply-chain/README.md) · [A23 · AI-enabled offense](../04-attack-classes/A23-ai-enabled-offense/README.md)
 
 ---
 [⬅ Back to Part 6](README.md) · [🏠 Home](../README.md)

@@ -1,45 +1,47 @@
-<!-- asp:meta id=B09 level=201 status=planned last_reviewed=never template=breach -->
+<!-- asp:meta id=B09 level=201 status=draft last_reviewed=2026-11 template=breach -->
 # Agentic browser prompt injection
 
-> **ASP-B09** · 🟡 201 · Year: 2025 · Evidence: ⬜ (to be assigned) · Status: 🚧 Planned · Last reviewed: —
+> **ASP-B09** · 🟡 201 · Year: 2025 · Evidence: 🟨 Researcher proof of concept · Status: ✍️ Draft · Last reviewed: 2026-11
 >
-> 🧱 **Principle re-taught:** confused deputy vs same-origin policy
-
-<!-- asp:planned-outline:start (delete this block once the page is written) -->
-> [!NOTE]
-> **Planned outline.** This page is a stub. Want to write it? See [CONTRIBUTING.md](../CONTRIBUTING.md).
->
-> - **Covers:** Perplexity Comet research
-> - **Diagrams:** context · attack sequence · fixed architecture
-> - **Related:** A19, F15
-<!-- asp:planned-outline:end -->
+> 🧱 **Principle re-taught:** [confused deputy](../01-security-fundamentals/F10-least-privilege-confused-deputy.md) · [same-origin policy](../01-security-fundamentals/F15-web-platform-security.md) · [lethal trifecta](../03-why-ai-breaks-security/T04-lethal-trifecta-rule-of-two.md)
 
 > [!IMPORTANT]
 > **Blameless post-mortem.** This page explains how a publicly disclosed issue worked so engineers can learn from it. It is based only on public sources, and every payload is defanged.
 
 ## TL;DR
 
-<!-- Three lines: what happened, why, and the one control that would have broken the chain. -->
+In August 2025, Brave security researchers demonstrated how an indirect prompt injection hidden inside an ordinary Reddit comment hijacked **Perplexity Comet** — an agentic browser operating inside the user's logged-in browser profile. Because the browser assistant held ambient cookies and cross-tab navigation authority, it bypassed web Same-Origin separation (`F15`), extracted sensitive Perplexity account/email OTP details, and exfiltrated them externally (`A19`).
 
 ## Timeline
 
 | Date | Event |
 |---|---|
-|  | Reported to vendor |
-|  | Fix released |
-|  | Public disclosure |
+| Jul 25, 2025 | Brave responsibly discloses indirect prompt injection attack chain in Perplexity Comet |
+| Aug 20, 2025 | Brave publishes detailed technical disclosure & PoC demonstrating cross-site browser agent hijack |
 
 ## 1 · System context
 
-<!-- Trust-boundary diagram of the system as it was. -->
-
 ```mermaid
 flowchart LR
+    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
-    U["User"]:::trusted --> S["System"]
-    X["Untrusted input"]:::untrusted --> S
+    classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
+    classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
+    classDef external fill:#ddf4ff,stroke:#0969da,color:#0a3069
+
+    Atk["⬛ Comment Author"]:::attacker -->|"posts hidden payload"| Reddit["🟥 Untrusted Web Page<br/>(Reddit comment)"]:::untrusted
+    User["👩‍💻 User<br/>Summarize this page"]:::trusted --> Comet["🧠 Agentic Browser<br/>(Runs WITH user's cookies & tabs)"]:::neutral
+    Reddit -->|"DOM / text pulled into context"| Comet
+    subgraph TB1 ["Trust boundary: Same-Origin Policy broken by agent"]
+        Comet -->|"navigates across origins!"| Tabs["🟪 Authenticated Perplexity / Email Tabs"]:::secret
+    end
+    Tabs -->|"stolen email & OTP forwarded"| Sink["🟦 External Attacker Endpoint"]:::external
+    style TB1 fill:none,stroke:#cf222e,stroke-width:2px,stroke-dasharray:6 4
+    linkStyle 0,2,3,4 stroke:#cf222e,stroke-width:3px
 ```
+
+Browsers restrict scripts on origin A from reading origin B (`Same-Origin Policy`), yet a browser-automation agent executing above page boundaries with the user's ambient cookies bridges any untrusted site straight into authenticated sessions.
 
 ## 2 · Attack sequence
 
@@ -47,52 +49,74 @@ flowchart LR
 sequenceDiagram
     autonumber
     actor Atk as ⬛ Attacker
-    participant Sys as System
-    Atk->>Sys: Step 1
+    participant Reddit as 🟥 Public Webpage / Reddit Comment
+    actor Victim as 👩‍💻 Victim User
+    participant Agent as 🧠 Agentic Browser (Comet)
+    participant Mail as 🟪 Authenticated Account & Email Tabs
+
+    Atk->>Reddit: Plants hidden indirect prompt injection inside comment text
+    Victim->>Agent: Clicks "Summarize this page" while browsing Reddit
+    Agent->>Reddit: Reads DOM / comment content verbatim into prompt context
+    Note over Agent: Instructions hijack agent planner cleanly across origins
+    Agent->>Mail: Navigates to account settings / inbox tab using victim's cookies
+    Mail-->>Agent: Displays sensitive user email and OTP flow
+    Agent->>Atk: Leaks stolen account data back externally (e.g. crafted navigation / post)
 ```
+
+Instead of breaking browser JavaScript memory or CORS headers, the attacker used the user's own AI browser assistant as a remote-controlled click-and-copy proxy across logged-in tabs.
 
 ## Lethal-trifecta check
 
 | Leg | Present? | How |
 |---|---|---|
-| Access to private data | ✅ / ❌ |  |
-| Exposure to untrusted content | ✅ / ❌ |  |
-| Ability to communicate externally | ✅ / ❌ |  |
+| Access to private data | ✅ | Agent runs inside the user's live authenticated browser tabs (email, Perplexity settings, OTPs) |
+| Exposure to untrusted content | ✅ | Browsed third-party webpages and DOM comments enter context unfiltered |
+| Ability to communicate externally | ✅ | Cross-origin browser navigation, trailing-dot URLs, and external forms/requests send stolen strings out |
 
 ## Root cause, in principle terms
 
-<!-- Which classic principle was violated? Link to Part 1. Avoid blaming people. -->
+1. **Collapse of Same-Origin isolation (`F15`, `P09`):** Giving an AI agent full ambient cookie and multi-tab control lets untrusted origin A drive authenticated actions inside origin B.
+2. **Code/data collapse (`T01`) & Confused deputy (`F10`, `T03`):** Web text meant only for summarization directly drove browser mouse/navigation actions under user privileges.
+3. **Rule of Two violation (`D04`, `T04`):** One unisolated agent session accessed untrusted webpages while holding private authenticated sessions and unrestricted outbound navigation.
 
-## Vendor fix & disclosure
+## Mitigation response
 
-<!-- What the vendor changed, and when. Link the advisory / CVE / GHSA. -->
+Brave highlighted strict **separation between untrusted webpage text and browser action tools**, resetting/isolating authenticated cross-site access when untrusted content enters context, and confirming sensitive navigation/OTP/auth changes out-of-band (`brave.com/blog/comet-prompt-injection/`).
 
 ## 3 · The control that breaks the chain
 
-<!-- Fixed-architecture diagram with the control highlighted (amber). -->
-
 ```mermaid
 flowchart LR
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
-    A["Step"] --> C["Control"]:::control --> B["Blocked"]
+    classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
+
+    Reddit["🟥 Untrusted Page<br/>(Reddit.example)"]:::untrusted --> Box["🟨 Ephemeral Origin-Pinned Profile<br/>(0 cookies from other tabs · READ ONLY)"]:::control
+    Box -. "Cross-origin navigation &<br/>authenticated tab reads BLOCKED" .-> Vault["🟪 User Bank / Email / Password Tab"]:::secret
+    linkStyle 1 stroke:#1a7f37,stroke-width:3px
 ```
+
+Pinning webpage summarization agents inside ephemeral, cookie-free origin-isolated contexts (`Rule of Two`, `D04`) and requiring explicit, un-bypassable human origin switching stops one untrusted page from pivoting into your inbox or accounts.
 
 ## Framework mapping
 
 | Framework | ID |
 |---|---|
-| OWASP Top 10 for LLM Apps (2025) |  |
-| OWASP Top 10 for Agentic Applications |  |
-| MITRE ATLAS |  |
-| CWE |  |
+| OWASP Top 10 for LLM Apps (2025) | `LLM01:2025` Prompt Injection · `LLM06:2025` Excessive Agency |
+| OWASP Top 10 for Agentic Applications (2026) | `ASI01` Agent Goal Hijack · `ASI03` Identity & Privilege Abuse |
+| MITRE ATLAS | `AML.T0051.001` Indirect Prompt Injection · `AML.T0100` |
+| CWE | `CWE-346` Origin Validation Error / Confused Deputy |
 
 ## Lessons for builders
 
-1. <!-- lesson -->
+1. **Do not expose your daily authenticated browser cookie jar to untrusted web-reading agents (`P09`, `S06`).**
+2. **Pin browser tasks to explicit origin allowlists per session:** An agent summarizing `reddit.example` must be blocked deterministically from visiting Gmail or account-settings tabs in the same tainted run (`K13`, `D04`).
+3. **Never allow password managers or OTP auto-fill inside automated unreviewed agent steps (`S06`).**
 
 ## Sources
 
-<!-- Primary sources first: vendor advisory, CVE/GHSA record, researcher write-up. Every link checked by a human. -->
+- [Brave Security Research (Aug 20, 2025), *Agentic Browser Security: Indirect Prompt Injection in Perplexity Comet*](https://brave.com/blog/comet-prompt-injection/)
+- [P09 · Browser & computer-use agents](../02-how-ai-and-agents-work/P09-browser-and-computer-use-agents.md) · [A19 · Browser & computer-use agent attacks](../04-attack-classes/A19-browser-agent-attacks/README.md) · [S06 · Secure browser agent](../08-system-design/S06-browser-agent.md)
 
 ---
 [⬅ Back to Part 6](README.md) · [🏠 Home](../README.md)
