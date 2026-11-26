@@ -29,7 +29,7 @@ This primer teaches it in that order:
 2. **How AI systems work**: just enough to see where the trust boundaries are.
 3. **Why AI breaks security**: the handful of ideas that explain most incidents.
 4. **Attacks, real breaches, and defenses**: every attack mapped to its classic analog, real incidents dissected step by step, and the techniques and algorithms that prevent them.
-5. **Practice**: system design problems, Break-and-Fix labs, flashcards, and interview questions.
+5. **Practice**: illustrative architecture case studies, Break-and-Fix labs, flashcards, and self-check review Q&A.
 
 **What makes it different:** one original diagram per concept · breach post-mortems with attack-sequence diagrams · a crosswalk across OWASP, MITRE ATLAS and NIST · labs where you *fix* the system, not just break it · evidence levels on every claim · no vendor pitches.
 
@@ -51,8 +51,8 @@ flowchart LR
     A["🗡️ Attacks<br/>LLM & agent · classic ML"]:::core
     B["🔬 Breach anatomies<br/>real incidents, step by step"]:::core
     D["🛡️ Defenses<br/>patterns · techniques · operations"]:::def
-    S["🏗️ System design<br/>worked problems"]:::prac
-    L["🎯 Practice<br/>labs · flashcards · interview Qs"]:::prac
+    S["🏗️ Secure architectures<br/>case studies"]:::prac
+    L["🎯 Practice<br/>labs · checklists · review Q&A"]:::prac
 
     F --> T
     P --> T
@@ -74,7 +74,7 @@ flowchart LR
 | 🧑‍🎓 **Curious, no security background** | Part 0 → F01–F06 → P02, P05 → T01–T04 → B01, B02, B08, B15 | ~1 week |
 | 👩‍💻 **Building AI apps or agents** | Part 2 → Part 3 → A01–A12 → Part 7 → [checklist](09-practice/agent-builder-checklist.md) → labs L01–L08 | ~1 month |
 | 🛡️ **Security engineer new to AI** | Part 2 → Part 3 → Parts 4–6 → techniques catalog → all labs | ~1 month |
-| 🎯 **Preparing for interviews** | [Design review method](00-start-here/004-design-review-method.md) → Part 8 → [question bank](09-practice/interview-questions.md) | 2–4 weeks |
+| 🏗️ **Designing & reviewing agentic architectures** | [Design review method](00-start-here/004-design-review-method.md) → Part 8 → [Self-check Q&A](09-practice/self-check-qa.md) | 2–4 weeks |
 | 🏛️ **Leader / GRC** | Part 3 → incident atlas → [standards map](07-defenses/operating/D16-standards-map.md) | ~1 day |
 
 Detailed, checkbox-style plans: [Study plans](00-start-here/002-study-plans.md).
@@ -338,9 +338,9 @@ Each technique: the intuition, a diagram, what it stops, what it does **not** st
 | ASP-D16 | [Standards & governance map](07-defenses/operating/D16-standards-map.md) | 🟢 101 | 🚧 |
 <!-- END:INDEX:part7c -->
 
-## 🏗️ Part 8 — System Design Problems
+## 🏗️ Part 8 — Secure Architecture Case Studies
 
-Interview-style problems with worked solutions: requirements → naive design → threat model → hardened design → trade-offs.
+Illustrative agentic architectures, each focused on a distinct threat model: requirements → naive design → threat model → ideal hardened design → trade-offs.
 
 <!-- BEGIN:INDEX:part8 -->
 | ID | Page | Level | Status |
@@ -366,7 +366,7 @@ Interview-style problems with worked solutions: requirements → naive design �
 |---|---|---|---|
 | ASP-X01 | [Agent builder security checklist](09-practice/agent-builder-checklist.md) | 🟡 201 | ✍️ |
 | ASP-X02 | [External lab map](09-practice/external-lab-map.md) | 🟢 101 | ✍️ |
-| ASP-X03 | [Interview question bank](09-practice/interview-questions.md) | 🟡 201 | ✍️ |
+| ASP-X03 | [Self-check review Q&A](09-practice/self-check-qa.md) | 🟡 201 | ✍️ |
 | ASP-X04 | [Glossary](09-practice/glossary.md) | 🟢 101 | ✍️ |
 | ASP-X05 | [Reading canon](09-practice/reading-canon.md) | 🟡 201 | 🚧 |
 | ASP-X06 | [Tools by defense layer](09-practice/tools-by-defense-layer.md) | 🟡 201 | 🚧 |

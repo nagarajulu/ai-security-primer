@@ -21,14 +21,14 @@ flowchart LR
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef external fill:#ddf4ff,stroke:#0969da,color:#0a3069
 
-    P1["1 · Security fundamentals<br/>(F01-F22)"]:::trusted --> P3["3 · Why AI breaks security<br/>(T01-T06)"]:::untrusted
-    P2["2 · How AI & agents work<br/>(P01-P11)"]:::neutral --> P3
-    P3 --> P4["4 & 5 · Attacks<br/>(A01-A23, M01-M06)"]:::untrusted
-    P3 --> P6["6 · Breach anatomies<br/>(B01-B18)"]:::untrusted
-    P4 --> P7["7 · Defenses & techniques<br/>(D01-D16, K01-K30)"]:::control
+    P1["Part 1 · Security fundamentals<br/>(F01-F22)"]:::trusted --> P3["Part 3 · Why AI breaks security<br/>(T01-T06)"]:::untrusted
+    P2["Part 2 · How AI & agents work<br/>(P01-P11)"]:::neutral --> P3
+    P3 --> P4["Parts 4 & 5 · Attacks<br/>(A01-A23, M01-M06)"]:::untrusted
+    P3 --> P6["Part 6 · Breach anatomies<br/>(B01-B18)"]:::untrusted
+    P4 --> P7["Part 7 · Defenses & techniques<br/>(D01-D16, K01-K30)"]:::control
     P6 --> P7
-    P7 --> P8["8 · System design<br/>(S01-S12)"]:::external
-    P7 --> P9["9 · Labs & flashcards<br/>(L00-L21)"]:::external
+    P7 --> P8["Part 8 · Secure architectures<br/>(S01-S12)"]:::external
+    P7 --> P9["Part 9 · Labs & practice<br/>(L00-L21)"]:::external
 ```
 
 Parts 1 and 2 build the mental model so that Parts 3 through 9 fit together cleanly instead of feeling like unrelated lists of bugs.
@@ -76,7 +76,7 @@ Pages follow consistent templates in [`templates/`](../templates/) so you always
 - **Attack classes** (Part 4): Classic analog → Trust-boundary DFD & sequence diagram → Variants → Real incidents → Defenses by layer → Framework IDs → Lab link.
 - **Breach anatomies** (Part 6): Blameless post-mortem → Timeline → 3 diagrams (system context, attack sequence, fixed architecture) → Root cause in classic principles → Control that breaks the chain.
 - **Defenses & techniques** (Part 7): Intuition → Diagram → Mechanism → What it stops vs. what it misses → Costs → Verified citations & maturity.
-- **System design problems** (Part 8): Requirements → Naive design → Threat model → Collapsible hardened design → Follow-ups.
+- **Secure architecture case studies** (Part 8): Requirements → Naive design → Threat model → Collapsible hardened design → Hard edge cases & trade-offs.
 - **Break-and-Fix labs** (Part 9 / `labs/`): Offline Python exercises where you exploit a toy agent first and then patch it so automated tests block the attack while preserving normal features.
 
 ### Diagram color convention

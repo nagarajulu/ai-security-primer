@@ -102,10 +102,11 @@ flowchart LR
 1. **One idea per diagram.** If you need two legends, split it.
 2. **Label edges with verbs** (`reads`, `fetches`, `calls`, `sends`), not nouns.
 3. **≤ 12 nodes** for flowcharts and **≤ 10 participants** for sequence diagrams.
-4. **Number attack steps** (`autonumber` in sequence diagrams) so the prose can refer to them.
-5. **Use emoji sparingly** as icons for actors (👩‍💻 user, ⬛ attacker, 🧠 model, 🗄️ data, 📤 egress, 🛡️ control).
-6. **Quote labels** that contain punctuation: `A["fetch(url)"]`.
-7. **No vendor logos.** Name products in text only where the incident requires it.
-8. **Accessibility:** every diagram is followed by one sentence of prose that states its takeaway, so screen-reader users get the point.
+4. **Number steps only when order matters** — use `autonumber` in sequence diagrams, and number steps in sequential workflows or ordered checklists. Do **not** number parallel or unordered branches (such as attack-tree `OR` branches or parallel principles).
+5. **Keep concept diagrams self-contained in plain English** — avoid internal cross-reference codes like `(B04)` or `(F21)` inside concept diagram boxes so diagrams work standalone in slides and blog posts; put clickable links in the caption or table directly below. Reserve section ID ranges strictly for navigation roadmaps (`001`, `005`).
+6. **Use emoji sparingly** as icons for actors (👩‍💻 user, ⬛ attacker, 🧠 model, 🗄️ data, 📤 egress, 🛡️ control).
+7. **Quote labels** that contain punctuation: `A["fetch(url)"]`.
+8. **No vendor logos.** Name products in text only where the incident requires it.
+9. **Accessibility:** every diagram is followed by one sentence of prose that states its takeaway, so screen-reader users get the point.
 
 CI renders every Mermaid block on each pull request, so syntax errors are caught before merge.

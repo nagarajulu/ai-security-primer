@@ -18,12 +18,12 @@ flowchart LR
     classDef p fill:#dafbe1,stroke:#1a7f37,color:#116329
     classDef i fill:#ffebe9,stroke:#cf222e,color:#82071e
 
-    LP["1 · Least privilege"]:::p --> B4["Supabase service_role (B04)"]:::i
-    FS["2 · Fail-safe defaults"]:::p --> B13["No-auth localhost / Ray (B13)"]:::i
-    CM["3 · Complete mediation"]:::p --> B10["Gemini CLI prefix check (B10)"]:::i
-    SP["4 · Separation of privilege"]:::p --> B8["Replit prod DB deletion (B08)"]:::i
-    LM["5 · Least common mechanism"]:::p --> B2["Shared context window (B02)"]:::i
-    PA["6 · Psychological acceptability"]:::p --> F21["Approval fatigue -> auto-click"]:::i
+    LP["Least privilege"]:::p --> B4["Supabase service_role leak"]:::i
+    FS["Fail-safe defaults"]:::p --> B13["No-auth localhost / Ray"]:::i
+    CM["Complete mediation"]:::p --> B10["CLI prefix-only check"]:::i
+    SP["Separation of privilege"]:::p --> B8["Production DB wiped"]:::i
+    LM["Least common mechanism"]:::p --> B2["Shared context window"]:::i
+    PA["Psychological acceptability"]:::p --> F21["Approval fatigue -> auto-click"]:::i
 ```
 
 Six of Saltzer & Schroeder's 1975 design principles map directly to documented modern AI failures.

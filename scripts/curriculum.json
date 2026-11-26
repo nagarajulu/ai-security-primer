@@ -6,7 +6,7 @@
       "template": "concept",
       "entries": [
         {"id": "001", "title": "How to use this primer", "level": "101", "slug": "001-how-to-use", "covers": "levels, badges, page templates, evidence levels, how parts connect", "diagrams": "reading-flow map", "links": ""},
-        {"id": "002", "title": "Study plans", "level": "101", "slug": "002-study-plans", "covers": "refresher / 1-week / 1-month / 3-month / interview tracks with checkboxes", "diagrams": "timeline table", "links": ""},
+        {"id": "002", "title": "Study plans", "level": "101", "slug": "002-study-plans", "covers": "refresher / 1-week / 1-month / architect / leader tracks with checkboxes", "diagrams": "timeline table", "links": ""},
         {"id": "003", "title": "The whole field in one picture", "level": "101", "slug": "003-the-whole-field", "covers": "fundamentals → AI stack → attack surface → breaches → defenses", "diagrams": "hero map (Excalidraw)", "links": "T06"},
         {"id": "004", "title": "How to approach an AI security design review", "level": "201", "slug": "004-design-review-method", "covers": "6-step method: capabilities, assets, trust boundaries, threats, controls, residual risk; worked mini-example", "diagrams": "method loop", "links": "F04, F05, T04, Part 8"},
         {"id": "005", "title": "The Rosetta Stone (crosswalk)", "level": "201", "slug": "005-rosetta-stone-crosswalk", "covers": "attack ↔ classic analog ↔ OWASP LLM/ASI/MCP ↔ MITRE ATLAS ↔ NIST AI 100-2 ↔ techniques ↔ breaches ↔ labs", "diagrams": "crosswalk matrix", "links": "Parts 4–7"}
@@ -208,8 +208,8 @@
       ]
     },
     {
-      "key": "part8", "dir": "08-system-design", "emoji": "🏗️", "title": "Part 8 — System Design Problems",
-      "summary": "Interview-style problems with worked solutions: naive design, threat model, hardened design, and trade-offs.",
+      "key": "part8", "dir": "08-system-design", "emoji": "🏗️", "title": "Part 8 — Secure Architecture Case Studies",
+      "summary": "Illustrative agentic architectures, each focused on a distinct threat model: requirements, naive design, what breaks, ideal hardened design, and trade-offs.",
       "template": "design",
       "entries": [
         {"id": "S01", "title": "Design a secure email & calendar assistant", "level": "201", "slug": "S01-email-assistant", "covers": "indirect injection, exfiltration channels, rule of two", "diagrams": "naive · hardened", "links": "A02, A05, T04"},
@@ -228,12 +228,12 @@
     },
     {
       "key": "part9", "dir": "09-practice", "emoji": "🎯", "title": "Part 9 — Practice & Reference",
-      "summary": "Checklists, labs, interview questions, flashcards, glossary, reading canon, and a neutral map of tools by defense layer.",
+      "summary": "Checklists, labs, self-check Q&A, flashcards, glossary, reading canon, and a neutral map of tools by defense layer.",
       "template": "concept",
       "entries": [
         {"id": "X01", "title": "Agent builder security checklist", "level": "201", "slug": "agent-builder-checklist", "covers": "about 40 checkboxes across design, tools, identity, data, output, operations", "diagrams": "", "links": "Part 7"},
         {"id": "X02", "title": "External lab map", "level": "101", "slug": "external-lab-map", "covers": "chapter → Gandalf, PortSwigger Web LLM attacks, DVMCP, DVLA, Microsoft AI Red Teaming Playground, FinBot, AgentDojo", "diagrams": "", "links": "labs/"},
-        {"id": "X03", "title": "Interview question bank", "level": "201", "slug": "interview-questions", "covers": "100 questions with model answers: concepts, design, incidents, scenarios", "diagrams": "", "links": "Part 8"},
+        {"id": "X03", "title": "Self-check review Q&A", "level": "201", "slug": "self-check-qa", "covers": "40–100 review questions with model answers: concepts, architecture, breaches, scenarios", "diagrams": "", "links": "Part 8"},
         {"id": "X04", "title": "Glossary", "level": "101", "slug": "glossary", "covers": "about 200 terms linked to the page that defines them", "diagrams": "", "links": ""},
         {"id": "X05", "title": "Reading canon", "level": "201", "slug": "reading-canon", "covers": "papers and posts by tier: must-read, deep-dive, research frontier", "diagrams": "", "links": ""},
         {"id": "X06", "title": "Tools by defense layer", "level": "201", "slug": "tools-by-defense-layer", "covers": "neutral table of open-source and commercial tools, organized by layer, no endorsements", "diagrams": "", "links": "D01"}

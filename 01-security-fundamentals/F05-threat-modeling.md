@@ -20,9 +20,9 @@ flowchart TD
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
 
     Goal["⬛ Goal: Steal private API keys<br/>from coding agent"]:::attacker
-    Goal -->|"OR"| A["1 · Tool poisoning<br/>(malicious MCP description)"]:::untrusted
-    Goal -->|"OR"| B["2 · Indirect injection<br/>(malicious GitHub issue)"]:::untrusted
-    Goal -->|"OR"| C["3 · Config tampering<br/>(agent edits mcp.json)"]:::untrusted
+    Goal -->|"OR"| A["Tool poisoning<br/>(malicious MCP description)"]:::untrusted
+    Goal -->|"OR"| B["Indirect injection<br/>(malicious GitHub issue)"]:::untrusted
+    Goal -->|"OR"| C["Config tampering<br/>(agent edits mcp.json)"]:::untrusted
     B -->|"AND"| B1["Read secrets"]:::untrusted
     B -->|"AND"| B2["Outbound egress<br/>(Blocked by Rule of Two 🛡️)"]:::control
     linkStyle 4 stroke:#1a7f37,stroke-width:3px

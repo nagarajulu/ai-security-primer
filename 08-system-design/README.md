@@ -1,6 +1,6 @@
-# 🏗️ Part 8 — System Design Problems
+# 🏗️ Part 8 — Secure Architecture Case Studies
 
-Interview-style problems with worked solutions: naive design, threat model, hardened design, and trade-offs.
+Illustrative agentic architectures, each focused on a distinct threat model: requirements, naive design, what breaks, ideal hardened design, and trade-offs.
 
 <!-- BEGIN:INDEX -->
 | ID | Page | Level | Status |

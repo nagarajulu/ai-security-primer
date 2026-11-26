@@ -58,9 +58,9 @@ flowchart LR
 
 </details>
 
-## Interviewer follow-ups
+## Hard edge cases & design trade-offs
 
-1. <!-- follow-up question -->
+1. <!-- Production edge cases, failure modes, and what-if variations -->
 
 ---
 [⬅ Back to {{PART_TITLE}}]({{PART_INDEX}}) · [🏠 Home]({{ROOT}}README.md)

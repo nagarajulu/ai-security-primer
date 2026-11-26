@@ -24,7 +24,7 @@ flowchart TB
     Q -->|"Refresh classic security"| R["Track A · 2-3 days<br/>Part 1 + L00"]:::fast
     Q -->|"Big picture in a hurry"| C["Track B · 1 week<br/>Core mental models + 4 breaches"]:::fast
     Q -->|"Build safer AI agents"| B["Track C · 1 month<br/>AI internals + attacks + labs + checklist"]:::build
-    Q -->|"Security engineer / interviews"| I["Track D · 2-4 weeks<br/>Design method + breaches + crosswalk"]:::deep
+    Q -->|"Design & review agent systems"| I["Track D · 2-4 weeks<br/>Design method + breaches + crosswalk"]:::deep
 ```
 
 Pick one track and check off chapters as you go; every track meets at the same defense principles in Part 3 and Part 7.
@@ -69,14 +69,14 @@ Hands-on path for developers shipping tool-using agents, RAG apps, or MCP server
 - [ ] Week 3 — Real Breaches & Crosswalk: `B01`–`B05` and [005 · The Rosetta Stone](005-rosetta-stone-crosswalk.md)
 - [ ] Week 4 — Apply to Your System: run [004 · Design review method](004-design-review-method.md) on your own product and audit against [Agent builder checklist](../09-practice/agent-builder-checklist.md)
 
-### Track D · Security engineer / interview preparation (2–4 weeks)
+### Track D · Security engineer / architecture design review (2–4 weeks)
 
 Focused on architecture reviews, threat modeling, framework fluency, and explaining trade-offs clearly.
 
 - [ ] Phase 1 — Mental Models & Frameworks: `P07`, `P11`, `T01`–`T04`, [005 · Rosetta Stone](005-rosetta-stone-crosswalk.md)
 - [ ] Phase 2 — All Flagship Breaches: `B01`–`B05` + scan the full [Incident Atlas](../06-breach-anatomies/incident-atlas.md) (focus on root-cause principles)
-- [ ] Phase 3 — Design Reviews: master [004 · Design review method](004-design-review-method.md) and practice [System Design Problems](../08-system-design/README.md)
-- [ ] Phase 4 — Drill & Labs: pass Stage 2 (`--stage defend`) on `L01`–`L04` and drill [Interview questions](../09-practice/interview-questions.md) + [Glossary](../09-practice/glossary.md)
+- [ ] Phase 3 — Design Reviews: master [004 · Design review method](004-design-review-method.md) and walk through [Secure Architecture Case Studies](../08-system-design/README.md)
+- [ ] Phase 4 — Drill & Labs: pass Stage 2 (`--stage defend`) on `L01`–`L04` and drill [Self-check Q&A](../09-practice/self-check-qa.md) + [Glossary](../09-practice/glossary.md)
 
 ### Track E · Technical leader / GRC (~1 day)
 
@@ -86,7 +86,7 @@ Focused on architecture reviews, threat modeling, framework fluency, and explain
 
 ## 🔁 Classic analog · 🤖 Why tracks work better than reading linearly
 
-Just like `system-design-primer` provides 1-week, 1-month, and 3-month interview schedules, security skills stick best when concepts are paired immediately with a concrete breach and a hands-on lab.
+Just like `system-design-primer` provides 1-week, 1-month, and 3-month study schedules, security skills stick best when concepts are paired immediately with a concrete breach and a hands-on lab.
 
 ## Common misconceptions
 
@@ -107,7 +107,7 @@ Start with Track A (`F01`, `F02`, `F03`, `F06`, `F10`, `F12`) before diving into
 
 </details>
 
-<details><summary>Question 3: How should you practice for an AI security design interview?</summary>
+<details><summary>Question 3: How should you practice preparing for an AI security architecture review?</summary>
 
 Internalize the 6-step method in `ASP-004`, walk through the breach anatomies to see which classic principles failed, and practice drawing naive vs. hardened DFDs on blank paper before checking solutions.
 

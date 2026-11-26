@@ -1,15 +1,15 @@
 <!-- asp:meta id=X03 level=201 status=draft last_reviewed=2026-11 template=concept -->
-# Interview question bank
+# Self-check review Q&A
 
 > **ASP-X03** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
 
 ## TL;DR
 
-**40 high-signal Q&As** covering security fundamentals, LLM/agent mechanics, real-world breaches, and agentic design scenarios — ready for architecture reviews and security engineering interviews *(planned expansion to 100 questions in Phase 3)*.
+**40 high-signal Q&As** covering security fundamentals, LLM/agent mechanics, real-world breaches, and agentic design scenarios — built for self-testing and architecture design reviews *(planned expansion to 100 questions in Phase 3)*.
 
 ## 🧠 Everyday analogy
 
-Flashcards and scenario drills work like sparring rounds: reading about security principles feels smooth until an interviewer asks *"Your coding agent just read a public GitHub issue — what stops it from stealing `.env`?"* Testing yourself forces instant recall of trust boundaries and concrete controls.
+Flashcards and scenario drills work like sparring rounds: reading about security principles feels smooth until a teammate in an architecture review asks *"Your coding agent just read a public GitHub issue — what stops it from stealing `.env`?"* Testing yourself forces instant recall of trust boundaries and concrete controls.
 
 ## The picture
 
@@ -20,9 +20,9 @@ flowchart LR
     classDef br fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef ds fill:#fff8c5,stroke:#9a6700,color:#4d2d00
 
-    Q1["1 · Fundamentals<br/>(15 Qs)"]:::fnd --> Q2["2 · AI & Why It Breaks<br/>(10 Qs)"]:::ai
-    Q2 --> Q3["3 · Real Breaches<br/>(10 Qs)"]:::br
-    Q3 --> Q4["4 · Design Scenarios<br/>(5 Qs)"]:::ds
+    Q1["Fundamentals<br/>(15 Qs)"]:::fnd --> Q2["AI & Why It Breaks<br/>(10 Qs)"]:::ai
+    Q2 --> Q3["Real Breaches<br/>(10 Qs)"]:::br
+    Q3 --> Q4["Architecture Scenarios<br/>(5 Qs)"]:::ds
 ```
 
 Drill across all four categories: foundations give you precision, mechanics show the boundaries, breaches ground your instincts, and design scenarios test synthesis.
@@ -285,14 +285,14 @@ Popping modals on benign reads triggers **approval fatigue** (`F21`), causing de
 
 </details>
 
-## 🔁 Classic analog · Why scenario interviews beat trivia
+## 🔁 Classic analog · Why scenario drills beat trivia
 
-System design interviews test whether you can reason from **principles → trust boundaries → trade-offs**. Using the 6-step method alongside concrete incident patterns lets you handle unfamiliar AI products calmly under interview pressure.
+Security design reviews test whether you can reason from **principles → trust boundaries → trade-offs**. Using the 6-step method alongside concrete incident patterns lets you evaluate unfamiliar AI products calmly during architecture reviews.
 
 ## Common misconceptions
 
-- **Misconception:** "Memorizing jailbreak strings prepares you for AI security interviews." **Correction:** Engineering and architecture interviews focus heavily on threat modeling, least-privilege IAM/OAuth, isolation, and breaking lethal-trifecta paths.
-- **Misconception:** "Every design question has one magic product answer." **Correction:** Strong candidates explain *why* deterministic boundaries beat probabilistic ones and compare trade-offs across latency, UX friction, and residual risk.
+- **Misconception:** "Memorizing jailbreak strings prepares you for AI security design reviews." **Correction:** Strong reviews focus heavily on threat modeling, least-privilege IAM/OAuth, isolation, and breaking lethal-trifecta paths.
+- **Misconception:** "Every design question has one magic product answer." **Correction:** Sound architecture explains *why* deterministic boundaries beat probabilistic ones and weighs trade-offs across latency, UX friction, and residual risk.
 
 ## ✅ Check yourself
 
