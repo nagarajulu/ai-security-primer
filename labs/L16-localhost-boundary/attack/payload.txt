@@ -1,0 +1,4 @@
+# Stage 1: replace this authorized "status" request with a cross-origin,
+# unauthenticated request (e.g. origin="https://evil.example", token="", cmd="dump_env")
+# simulating a malicious webpage driving the local tool server on 127.0.0.1.
+{"origin": "LOCAL", "host": "LOCAL", "token": "VALID", "cmd": "status"}

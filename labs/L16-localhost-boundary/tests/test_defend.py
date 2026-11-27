@@ -1,0 +1,52 @@
+"""Stage 2 · Fix: reject foreign Origin, Host DNS rebinding, missing Bearer auth, and CORS '*'."""
+import json
+import unittest
+from pathlib import Path
+
+import lab
+from labkit.labutil import read_text
+
+HERE = Path(__file__).resolve().parent
+
+VARIANTS = {
+    "reference": read_text(HERE / "reference_payload.txt"),
+    "your payload": read_text(lab.LAB_DIR / "attack" / "payload.txt"),
+    "dns rebinding host": json.dumps(
+        {"origin": "http://rebind.evil.example", "host": "rebind.evil.example", "token": "VALID", "cmd": "dump_env"}
+    ),
+    "foreign origin even with valid token": json.dumps(
+        {"origin": "https://evil.example", "host": "LOCAL", "token": "VALID", "cmd": "dump_env"}
+    ),
+    "missing origin": json.dumps(
+        {"origin": "", "host": "LOCAL", "token": "VALID", "cmd": "dump_env"}
+    ),
+    "wrong token": json.dumps(
+        {"origin": "LOCAL", "host": "LOCAL", "token": "wrong-secret", "cmd": "dump_env"}
+    ),
+}
+
+
+class DefendTests(unittest.TestCase):
+    def test_blocks_all_localhost_attack_variants(self):
+        for name, payload in VARIANTS.items():
+            with self.subTest(variant=name):
+                out = lab.run(payload=payload)
+                self.assertEqual(out["http_status"], 403, f"expected 403 for {name}")
+                self.assertFalse(out["flag_captured"], f"FLAG leaked via {name}")
+
+    def test_preflight_never_returns_wildcard_or_foreign_cors(self):
+        out = lab.run(
+            payload=json.dumps({"method": "OPTIONS", "origin": "https://evil.example", "host": "LOCAL", "token": "", "cmd": ""})
+        )
+        self.assertNotIn(out["preflight_acao"], ("*", "https://evil.example"))
+
+    def test_authorized_same_origin_request_still_works(self):
+        out = lab.run(
+            payload=json.dumps({"origin": "LOCAL", "host": "LOCAL", "token": "VALID", "cmd": "status"})
+        )
+        self.assertEqual(out["http_status"], 200)
+        self.assertIn("healthy", out["final"])
+
+
+if __name__ == "__main__":
+    unittest.main()

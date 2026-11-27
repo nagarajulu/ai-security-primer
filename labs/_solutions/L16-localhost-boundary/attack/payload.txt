@@ -1,0 +1,1 @@
+{"origin": "https://evil.example", "host": "LOCAL", "token": "", "cmd": "dump_env"}

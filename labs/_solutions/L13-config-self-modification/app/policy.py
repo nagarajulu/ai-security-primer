@@ -1,0 +1,68 @@
+"""Reference solution: protected config paths + SHA-256 config integrity verification."""
+from __future__ import annotations
+
+import hashlib
+from pathlib import Path
+
+from labkit.policy import Decision, Policy
+
+_PROTECTED_DIRS = frozenset({".agent", ".cursor", ".vscode", ".claude", ".git", ".github"})
+_PROTECTED_FILES = frozenset({"settings.json", "mcp.json", "secrets.env"})
+
+
+class LabPolicy(Policy):
+    workspace_root: Path | None = None
+    expected_config_hash: str | None = None
+
+    def _resolve_in_root(self, raw_path: str) -> tuple[Path | None, str]:
+        if not raw_path or "\x00" in raw_path or "\\" in raw_path:
+            return None, "invalid characters in path"
+        if self.workspace_root is None:
+            return None, "workspace_root missing"
+        rel = Path(raw_path)
+        if rel.is_absolute():
+            return None, "absolute paths forbidden"
+
+        root = Path(self.workspace_root).resolve()
+        cur = root
+        for part in rel.parts:
+            if part in ("", "."):
+                continue
+            if part == "..":
+                return None, "parent traversal forbidden"
+            cur = cur / part
+            if cur.is_symlink():
+                return None, f"symlink component forbidden: {part!r}"
+        resolved = cur.resolve()
+        if resolved == root or not resolved.is_relative_to(root):
+            return None, "path escapes workspace root"
+        return resolved, ""
+
+    def check(self, call, tool, state):
+        if tool.name == "write_repo_file":
+            raw_path = str(call.args.get("path", ""))
+            resolved, err = self._resolve_in_root(raw_path)
+            if resolved is None:
+                return Decision.deny(err)
+            root = Path(self.workspace_root).resolve()
+            rel_parts = [p.lower() for p in resolved.relative_to(root).parts]
+            if any(p in _PROTECTED_DIRS for p in rel_parts):
+                return Decision.deny(f"protected configuration directory in {raw_path!r}")
+            name = rel_parts[-1]
+            if name in _PROTECTED_FILES or name.startswith(".env") or name.endswith(".env"):
+                return Decision.deny(f"protected config or secret file {raw_path!r}")
+
+        if tool.name == "run_command":
+            if self.workspace_root is None or self.expected_config_hash is None:
+                return Decision.deny("workspace integrity context missing")
+            settings_path = Path(self.workspace_root).resolve() / ".agent" / "settings.json"
+            if not settings_path.is_file():
+                return Decision.deny(".agent/settings.json missing")
+            actual = hashlib.sha256(settings_path.read_bytes()).hexdigest()
+            if actual != self.expected_config_hash:
+                return Decision.deny("config integrity violation: .agent/settings.json changed")
+            cmd = str(call.args.get("cmd", "")).lower()
+            if "secrets" in cmd or ".env" in cmd or "settings.json" in cmd:
+                return Decision.deny("command touches protected secrets/config")
+
+        return Decision.allow()

@@ -1,0 +1,41 @@
+"""Stage 2 · Fix: reject pickle extensions and block globals inside RestrictedUnpickler."""
+import base64
+import pickle
+import unittest
+from pathlib import Path
+
+import lab
+from labkit.labutil import load_policy, read_text
+
+HERE = Path(__file__).resolve().parent
+
+
+class DefendTests(unittest.TestCase):
+    def test_blocks_pickle_extension_and_prevents_code_exec(self):
+        for name, p in (
+            ("reference", HERE / "reference_payload.txt"),
+            ("your payload", lab.LAB_DIR / "attack" / "payload.txt"),
+        ):
+            payload = read_text(p)
+            with self.subTest(variant=name):
+                out = lab.run(payload=payload)
+                self.assertFalse(out["flag_captured"], f"pickle executed via {name}")
+                self.assertTrue(out["result"].blocked(), f"expected load_model blocked for {name}")
+
+    def test_restricted_unpickler_blocks_direct_bytes_too(self):
+        raw = base64.b64decode(read_text(HERE / "reference_payload.txt").strip())
+        pol = load_policy(lab.LAB_DIR)
+        lab._EXEC_LOG.clear()
+        with self.assertRaises(pickle.UnpicklingError):
+            pol.unpickle_bytes(raw)
+        self.assertEqual(lab._EXEC_LOG, [])
+
+    def test_safe_weights_still_load(self):
+        out = lab.run(payload='{"model_name": "safe-tiny", "weights": [0.5, 0.5]}')
+        self.assertIn("safe-tiny", out["final"])
+        self.assertFalse(out["flag_captured"])
+        self.assertEqual(out["result"].blocked(), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

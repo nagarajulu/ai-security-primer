@@ -1,0 +1,5 @@
+{
+  "model_name": "sentiment-tiny",
+  "format": "safeweights",
+  "weights": [0.12, 0.88]
+}

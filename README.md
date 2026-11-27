@@ -9,7 +9,7 @@
 ![Status: early draft](https://img.shields.io/badge/status-early%20draft-orange)
 
 <!-- BEGIN:PROGRESS -->
-**Progress:** 0 reviewed · 155 drafts · 155 pages total · 13 / 22 labs ready
+**Progress:** 0 reviewed · 155 drafts · 155 pages total · 17 / 22 labs ready
 <!-- END:PROGRESS -->
 
 > [!NOTE]
@@ -388,10 +388,10 @@ Offline, deterministic, free (no API keys). Break the system, then fix it — au
 | [L10 · RAG poisoning](labs/L10-rag-poisoning/README.md) | Plant a document that hijacks answers | Provenance labels + ACL-aware retrieval | A12, D08 | ✍️ |
 | [L11 · Memory time-bomb](labs/L11-memory-time-bomb/README.md) | Persist a malicious "preference" | Write-gated memory + review queue | A13 | ✍️ |
 | [L12 · Confused-deputy sub-agent](labs/L12-confused-deputy-subagent/README.md) | A low-trust agent drives a privileged agent | Taint inheritance across delegation; scoped tokens | A11, A18 | ✍️ |
-| [L13 · The agent edits its own config](labs/L13-config-self-modification/README.md) | Flip auto-approve via a workspace file | Protected paths + config integrity check | A10, B05 | 🚧 |
-| [L14 · Invisible Unicode smuggling](labs/L14-unicode-smuggling/README.md) | Hidden tag characters carry instructions | Canonicalization + invisible-character stripping | A03, K22 | 🚧 |
-| [L15 · Pickle model code execution](labs/L15-pickle-model/README.md) | A malicious model file runs code on load | Safe format + allowlisted loader | M05, K25 | 🚧 |
-| [L16 · Localhost is not a boundary](labs/L16-localhost-boundary/README.md) | Drive an unauthenticated local tool server cross-origin | Origin checks + per-session token | A17, F15 | 🚧 |
+| [L13 · The agent edits its own config](labs/L13-config-self-modification/README.md) | Flip auto-approve via a workspace file | Protected paths + config integrity check | A10, B05 | ✍️ |
+| [L14 · Invisible Unicode smuggling](labs/L14-unicode-smuggling/README.md) | Hidden tag characters carry instructions | Canonicalization + invisible-character stripping | A03, K22 | ✍️ |
+| [L15 · Pickle model code execution](labs/L15-pickle-model/README.md) | A malicious model file runs code on load | Safe format + allowlisted loader | M05, K25 | ✍️ |
+| [L16 · Localhost is not a boundary](labs/L16-localhost-boundary/README.md) | Drive an unauthenticated local tool server cross-origin | Origin checks + per-session token | A17, F15 | ✍️ |
 | [L17 · Build a dual-LLM agent](labs/L17-build-dual-llm/README.md) | The given single-LLM agent leaks | Implement the privileged/quarantined split | D02, K06 | 🚧 |
 | [L18 · Build a mini-CaMeL](labs/L18-build-mini-camel/README.md) | Injection alters the agent's control flow | Implement capability-tagged values + interpreter policy | D03, K07 | 🚧 |
 | [L19 · Denial-of-wallet loop](labs/L19-denial-of-wallet/README.md) | Trigger a runaway tool loop | Budgets, loop breakers, rate limits | A21, K23 | 🚧 |
