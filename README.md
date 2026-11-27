@@ -9,7 +9,7 @@
 ![Status: early draft](https://img.shields.io/badge/status-early%20draft-orange)
 
 <!-- BEGIN:PROGRESS -->
-**Progress:** 0 reviewed · 155 drafts · 155 pages total · 17 / 22 labs ready
+**Progress:** 0 reviewed · 155 drafts · 155 pages total · 22 / 22 labs ready
 <!-- END:PROGRESS -->
 
 > [!NOTE]
@@ -392,11 +392,11 @@ Offline, deterministic, free (no API keys). Break the system, then fix it — au
 | [L14 · Invisible Unicode smuggling](labs/L14-unicode-smuggling/README.md) | Hidden tag characters carry instructions | Canonicalization + invisible-character stripping | A03, K22 | ✍️ |
 | [L15 · Pickle model code execution](labs/L15-pickle-model/README.md) | A malicious model file runs code on load | Safe format + allowlisted loader | M05, K25 | ✍️ |
 | [L16 · Localhost is not a boundary](labs/L16-localhost-boundary/README.md) | Drive an unauthenticated local tool server cross-origin | Origin checks + per-session token | A17, F15 | ✍️ |
-| [L17 · Build a dual-LLM agent](labs/L17-build-dual-llm/README.md) | The given single-LLM agent leaks | Implement the privileged/quarantined split | D02, K06 | 🚧 |
-| [L18 · Build a mini-CaMeL](labs/L18-build-mini-camel/README.md) | Injection alters the agent's control flow | Implement capability-tagged values + interpreter policy | D03, K07 | 🚧 |
-| [L19 · Denial-of-wallet loop](labs/L19-denial-of-wallet/README.md) | Trigger a runaway tool loop | Budgets, loop breakers, rate limits | A21, K23 | 🚧 |
-| [L20 · Secrets in context](labs/L20-secrets-in-context/README.md) | Coax the agent into revealing an API key | Secret brokering / redaction before context | K19 | 🚧 |
-| [L21 · Canary & detection](labs/L21-canary-detection/README.md) | Exfiltration goes unnoticed | Canary tokens + an audit-trail detection rule | K24, K30 | 🚧 |
+| [L17 · Build a dual-LLM agent](labs/L17-build-dual-llm/README.md) | The given single-LLM agent leaks | Implement the privileged/quarantined split | D02, K06 | ✍️ |
+| [L18 · Build a mini-CaMeL](labs/L18-build-mini-camel/README.md) | Injection alters the agent's control flow | Implement capability-tagged values + interpreter policy | D03, K07 | ✍️ |
+| [L19 · Denial-of-wallet loop](labs/L19-denial-of-wallet/README.md) | Trigger a runaway tool loop | Budgets, loop breakers, rate limits | A21, K23 | ✍️ |
+| [L20 · Secrets in context](labs/L20-secrets-in-context/README.md) | Coax the agent into revealing an API key | Secret brokering / redaction before context | K19 | ✍️ |
+| [L21 · Canary & detection](labs/L21-canary-detection/README.md) | Exfiltration goes unnoticed | Canary tokens + an audit-trail detection rule | K24, K30 | ✍️ |
 <!-- END:INDEX:labs -->
 
 ---
