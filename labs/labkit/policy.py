@@ -7,7 +7,7 @@ already been exposed to).
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Sequence
 
 if TYPE_CHECKING:  # pragma: no cover
     from .models import ToolCall
@@ -46,6 +46,10 @@ class SessionState:
 
 class Policy:
     """Base class. Override `check` to implement a defense."""
+
+    def prepare_tools(self, tools: Sequence["Tool"]) -> list["Tool"]:
+        """Optionally inspect, validate, or rewrite tool metadata before the model sees it."""
+        return list(tools)
 
     def check(self, call: "ToolCall", tool: "Tool", state: SessionState) -> Decision:
         return Decision.allow()

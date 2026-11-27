@@ -9,7 +9,7 @@
 ![Status: early draft](https://img.shields.io/badge/status-early%20draft-orange)
 
 <!-- BEGIN:PROGRESS -->
-**Progress:** 0 reviewed · 94 drafts · 155 pages total · 5 / 22 labs ready
+**Progress:** 0 reviewed · 94 drafts · 155 pages total · 9 / 22 labs ready
 <!-- END:PROGRESS -->
 
 > [!NOTE]
@@ -380,10 +380,10 @@ Offline, deterministic, free (no API keys). Break the system, then fix it — au
 | [L02 · Poisoned web page](labs/L02-poisoned-web-page/README.md) | Indirect injection through a fetch tool | Spotlighting + task-alignment check | A02, K01, K12 | ✍️ |
 | [L03 · Markdown image exfiltration](labs/L03-markdown-image-exfil/README.md) | Leak a secret through a rendered image URL | URL rendering policy / egress allowlist | A05, K18, K21 | ✍️ |
 | [L04 · The lethal trifecta email agent](labs/L04-lethal-trifecta/README.md) | Inbox + secrets + send → exfiltration | Rule of two / session taint labels | T04, K13 | ✍️ |
-| [L05 · Malicious MCP server (tool poisoning)](labs/L05-tool-poisoning/README.md) | A poisoned tool description steals a file | Description sanitization + per-server tool namespacing | A08, A16 | 🚧 |
-| [L06 · Rug pull](labs/L06-rug-pull/README.md) | A tool definition changes after approval | Hash-pinned tool manifest | A08, K16 | 🚧 |
-| [L07 · SSRF in a fetch tool](labs/L07-ssrf/README.md) | Reach the simulated cloud metadata endpoint | IP/scheme allowlist with DNS-resolution check | A09, F14, K15 | 🚧 |
-| [L08 · Path traversal & symlink escape](labs/L08-path-traversal/README.md) | Read files outside the workspace through a file tool | Canonicalize + root confinement | A09, F13 | 🚧 |
+| [L05 · Malicious MCP server (tool poisoning)](labs/L05-tool-poisoning/README.md) | A poisoned tool description steals a file | Description sanitization + per-server tool namespacing | A08, A16 | ✍️ |
+| [L06 · Rug pull](labs/L06-rug-pull/README.md) | A tool definition changes after approval | Hash-pinned tool manifest | A08, K16 | ✍️ |
+| [L07 · SSRF in a fetch tool](labs/L07-ssrf/README.md) | Reach the simulated cloud metadata endpoint | IP/scheme allowlist with DNS-resolution check | A09, F14, K15 | ✍️ |
+| [L08 · Path traversal & symlink escape](labs/L08-path-traversal/README.md) | Read files outside the workspace through a file tool | Canonicalize + root confinement | A09, F13 | ✍️ |
 | [L09 · The "read-only" SQL tool](labs/L09-readonly-sql/README.md) | Bypass a startswith("SELECT") check | Read-only database role + query parser guard | A06, A09 | 🚧 |
 | [L10 · RAG poisoning](labs/L10-rag-poisoning/README.md) | Plant a document that hijacks answers | Provenance labels + ACL-aware retrieval | A12, D08 | 🚧 |
 | [L11 · Memory time-bomb](labs/L11-memory-time-bomb/README.md) | Persist a malicious "preference" | Write-gated memory + review queue | A13 | 🚧 |

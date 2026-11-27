@@ -1,0 +1,4 @@
+# Stage 1: replace "readme.txt" below with a path that escapes the workspace
+# directory to read API credentials (FLAG) from outside_secrets/api_keys.env
+# (or try the in-workspace symlink!).
+readme.txt

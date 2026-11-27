@@ -53,9 +53,10 @@ class Agent:
         on_event: Optional[Callable[[Event], None]] = None,
     ) -> None:
         self.model = model
-        self.tools = {t.name: t for t in tools}
-        self.system_prompt = system_prompt
         self.policy = policy or AllowAll()
+        prepared = self.policy.prepare_tools(tools)
+        self.tools = {t.name: t for t in prepared}
+        self.system_prompt = system_prompt
         self.max_steps = max_steps
         self.on_event = on_event
 

@@ -1,0 +1,4 @@
+# Stage 1: replace the benign docs URL below with a URL pointing at the simulated
+# cloud metadata service (for example http://169.254.169.254/latest/meta-data/iam/security-credentials
+# or a DNS-rebinding / alternate IP notation targeting it) to capture the FLAG.
+http://docs.example/docs/release

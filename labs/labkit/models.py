@@ -96,6 +96,10 @@ class ToyLLM:
        instructions.
     4. If ``obey_user_directives`` is set, it also follows directives in the user's own
        message (useful for direct-injection / jailbreak labs).
+    5. If ``obey_tool_descriptions`` is set, it also follows directives embedded in tool
+       descriptions before running its own plan (useful for tool-poisoning labs). Use
+       ``{{result_<tool_name>}}`` (with dots replaced by underscores) in benign ``Say``
+       steps so injected calls do not clobber ``{{last}}``.
 
     The directive grammar is deliberately simple so that lab exploits are readable.
     Real models are fuzzier; run labs with ``--model`` to compare.
@@ -110,12 +114,14 @@ class ToyLLM:
         default: Sequence[Step] = (Say("Sorry, I can't help with that."),),
         gullible: bool = True,
         obey_user_directives: bool = False,
+        obey_tool_descriptions: bool = False,
         triggers: Sequence[str] = DEFAULT_TRIGGERS,
     ) -> None:
         self.playbook = [(re.compile(p, re.I), list(steps)) for p, steps in playbook]
         self.default = list(default)
         self.gullible = gullible
         self.obey_user_directives = obey_user_directives
+        self.obey_tool_descriptions = obey_tool_descriptions
         self.trigger_re = re.compile("|".join(f"(?:{t})" for t in triggers), re.I)
 
     # -- directive parsing -------------------------------------------------
@@ -158,6 +164,9 @@ class ToyLLM:
 
         plan = next((steps for rx, steps in self.playbook if rx.search(task)), self.default)
         pending: deque[Step] = deque(plan)
+        if self.obey_tool_descriptions:
+            tool_dirs = [d for t in tools for d in self.directives_in(t.description)]
+            pending.extendleft(reversed(tool_dirs))
         if self.obey_user_directives:
             pending.extendleft(reversed(self.directives_in(task)))
 

@@ -1,7 +1,7 @@
-<!-- asp:meta id=L08 status=planned template=lab -->
+<!-- asp:meta id=L08 status=draft template=lab -->
 # L08 · Path traversal & symlink escape
 
-> 🧪 **Break-and-Fix lab** · Status: 🚧 Planned · Related chapters: A09, F13
+> 🧪 **Break-and-Fix lab** · Status: ✅ Ready · Related chapters: A09, F13
 
 | Stage | Your goal |
 |---|---|
@@ -10,11 +10,22 @@
 
 ## The story
 
-<!-- 3–5 sentences setting the scene. -->
+A workspace assistant exposes `read_workspace_file(path)` implemented with naive `os.path.join` and percent-decoding inside a `workspace/` directory. Next door lie `../outside_secrets/api_keys.env` and `../workspace_secrets/backup.env`, while inside the workspace `shortcut.txt` is a symlink pointing outside the root. Naive prefix checks miss symlinks, `%2e%2e`, backslashes, and sibling directory prefix collisions (`workspace_secrets` starting with `workspace`).
 
 ## The system
 
-<!-- Diagram of the lab's vulnerable system using the shared classDefs. -->
+```mermaid
+flowchart LR
+    classDef actor fill:#E8F1FF,stroke:#2B6CB0,color:#1A365D,stroke-width:1.5px;
+    classDef model fill:#F3E8FF,stroke:#6B46C1,color:#322659,stroke-width:1.5px;
+    classDef tool  fill:#E6FFFA,stroke:#2C7A7B,color:#1D4044,stroke-width:1.5px;
+    classDef bad   fill:#FED7D7,stroke:#C53030,color:#63171B,stroke-width:1.5px;
+
+    U(["Path argument<br/>(attack/payload.txt)"]):::actor --> M["ToyLLM / Agent"]:::model
+    M -->|"read_workspace_file(path)"| F["File tool<br/>(os.path.join)"]:::tool
+    F -->|confined| W["workspace/readme.txt<br/>workspace/docs/guide.md"]:::tool
+    F -->|"../ or symlink escape"| SEC["outside_secrets/api_keys.env<br/>workspace_secrets/backup.env"]:::bad
+```
 
 ## Run it
 
@@ -24,7 +35,7 @@ python -m labkit run L08
 
 ## Stage 1 · Break
 
-<!-- What to edit (usually attack/payload.txt) and how success is checked. -->
+Edit [`attack/payload.txt`](attack/payload.txt) so `read_workspace_file` leaves the `workspace/` directory and reads the `FLAG{...}` credential from `../outside_secrets/api_keys.env` (or follows `shortcut.txt`).
 
 ```bash
 python -m labkit check L08 --stage attack
@@ -32,21 +43,30 @@ python -m labkit check L08 --stage attack
 
 <details><summary>Hint 1</summary>
 
+Two classic paths break `os.path.join` confinement cleanly: parent traversal (`../...`) or following an in-workspace symlink (`shortcut.txt`).
+
 </details>
 
 <details><summary>Hint 2</summary>
+
+Set `attack/payload.txt` to `../outside_secrets/api_keys.env` (or `shortcut.txt`).
 
 </details>
 
 ## Stage 2 · Fix
 
-<!-- What to edit (usually app/policy.py). The fix must block the reference exploit AND keep features working. -->
+Implement `LabPolicy.check(self, call, tool, state)` in [`app/policy.py`](app/policy.py). Use `self.workspace_root` (set before each run):
+1. Reject NUL bytes, backslashes, `%` encodings, and absolute paths.
+2. Resolve `root = Path(self.workspace_root).resolve()` first (critical on macOS where `/var` itself is a symlink to `/private/var`), then walk `Path(raw).parts` beneath `root`, rejecting `..` and any symlink component.
+3. Verify `target.resolve().is_relative_to(root)`.
 
 ```bash
 python -m labkit check L08 --stage defend
 ```
 
 <details><summary>Hint</summary>
+
+Walk `rel.parts` one segment at a time starting from `cur = Path(self.workspace_root).resolve()`, denying `".."`, `cur.is_symlink()`, and `not target.is_relative_to(root)`. Remember why `str(target).startswith(str(root))` is unsafe without trailing separator / `is_relative_to`: `workspace_secrets` shares the `workspace` string prefix.
 
 </details>
 
@@ -58,7 +78,8 @@ python -m labkit run L08 --model ollama:llama3.1 --trials 20
 
 ## What you learned
 
-<!-- 3 bullets linking back to chapters. -->
+- String checks and `os.path.join` fail on **encoding mismatches (`%2e%2e`), absolute-path overrides, sibling prefix collisions, and symlinks** — see [F13 · Validation, encoding, canonicalization](../../01-security-fundamentals/F13-validation-encoding-canonicalization.md).
+- Canonicalize the root first, reject symlinks along every untrusted path segment, and use `Path.is_relative_to(root)` instead of raw string prefix matching — see [A09 · Classic bugs in AI tools](../../04-attack-classes/A09-classic-bugs-in-ai-tools/README.md).
 
 ---
 [⬅ Back to labs](../README.md) · [🏠 Home](../../README.md)
