@@ -9,7 +9,7 @@
 ![Status: early draft](https://img.shields.io/badge/status-early%20draft-orange)
 
 <!-- BEGIN:PROGRESS -->
-**Progress:** 0 reviewed · 94 drafts · 155 pages total · 13 / 22 labs ready
+**Progress:** 0 reviewed · 105 drafts · 155 pages total · 13 / 22 labs ready
 <!-- END:PROGRESS -->
 
 > [!NOTE]
@@ -194,17 +194,17 @@ One page per attack class: how it works, its classic analog, real incidents, def
 | ASP-A10 | [Agent configuration tampering & self-modification](04-attack-classes/A10-agent-config-tampering/README.md) | 🟡 201 | ✍️ |
 | ASP-A11 | [Identity & privilege abuse](04-attack-classes/A11-identity-privilege-abuse/README.md) | 🟡 201 | ✍️ |
 | ASP-A12 | [RAG poisoning](04-attack-classes/A12-rag-poisoning/README.md) | 🟡 201 | ✍️ |
-| ASP-A13 | [Memory & context poisoning](04-attack-classes/A13-memory-context-poisoning/README.md) | 🟡 201 | 🚧 |
-| ASP-A14 | [Sensitive information disclosure](04-attack-classes/A14-sensitive-information-disclosure/README.md) | 🟢 101 | 🚧 |
-| ASP-A15 | [Package hallucination (slopsquatting)](04-attack-classes/A15-package-hallucination/README.md) | 🟡 201 | 🚧 |
-| ASP-A16 | [Agentic supply chain](04-attack-classes/A16-agentic-supply-chain/README.md) | 🟡 201 | 🚧 |
-| ASP-A17 | [Insecure-by-default AI infrastructure](04-attack-classes/A17-insecure-default-infrastructure/README.md) | 🟡 201 | 🚧 |
-| ASP-A18 | [Inter-agent trust & cascading failures](04-attack-classes/A18-inter-agent-trust/README.md) | 🔴 301 | 🚧 |
-| ASP-A19 | [Browser & computer-use agent attacks](04-attack-classes/A19-browser-agent-attacks/README.md) | 🟡 201 | 🚧 |
-| ASP-A20 | [Human–agent trust exploitation](04-attack-classes/A20-human-agent-trust/README.md) | 🟢 101 | 🚧 |
-| ASP-A21 | [Unbounded consumption & denial of wallet](04-attack-classes/A21-unbounded-consumption/README.md) | 🟢 101 | 🚧 |
-| ASP-A22 | [Rogue & misaligned agent behavior](04-attack-classes/A22-rogue-agents/README.md) | 🔴 301 | 🚧 |
-| ASP-A23 | [AI-enabled offense](04-attack-classes/A23-ai-enabled-offense/README.md) | 🟡 201 | 🚧 |
+| ASP-A13 | [Memory & context poisoning](04-attack-classes/A13-memory-context-poisoning/README.md) | 🟡 201 | ✍️ |
+| ASP-A14 | [Sensitive information disclosure](04-attack-classes/A14-sensitive-information-disclosure/README.md) | 🟢 101 | ✍️ |
+| ASP-A15 | [Package hallucination (slopsquatting)](04-attack-classes/A15-package-hallucination/README.md) | 🟡 201 | ✍️ |
+| ASP-A16 | [Agentic supply chain](04-attack-classes/A16-agentic-supply-chain/README.md) | 🟡 201 | ✍️ |
+| ASP-A17 | [Insecure-by-default AI infrastructure](04-attack-classes/A17-insecure-default-infrastructure/README.md) | 🟡 201 | ✍️ |
+| ASP-A18 | [Inter-agent trust & cascading failures](04-attack-classes/A18-inter-agent-trust/README.md) | 🔴 301 | ✍️ |
+| ASP-A19 | [Browser & computer-use agent attacks](04-attack-classes/A19-browser-agent-attacks/README.md) | 🟡 201 | ✍️ |
+| ASP-A20 | [Human–agent trust exploitation](04-attack-classes/A20-human-agent-trust/README.md) | 🟢 101 | ✍️ |
+| ASP-A21 | [Unbounded consumption & denial of wallet](04-attack-classes/A21-unbounded-consumption/README.md) | 🟢 101 | ✍️ |
+| ASP-A22 | [Rogue & misaligned agent behavior](04-attack-classes/A22-rogue-agents/README.md) | 🔴 301 | ✍️ |
+| ASP-A23 | [AI-enabled offense](04-attack-classes/A23-ai-enabled-offense/README.md) | 🟡 201 | ✍️ |
 <!-- END:INDEX:part4 -->
 
 ## 🧪 Part 5 — Classic ML Attacks

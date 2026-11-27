@@ -17,17 +17,17 @@ One page per attack class: how it works, its classic analog, real incidents, def
 | ASP-A10 | [Agent configuration tampering & self-modification](A10-agent-config-tampering/README.md) | 🟡 201 | ✍️ |
 | ASP-A11 | [Identity & privilege abuse](A11-identity-privilege-abuse/README.md) | 🟡 201 | ✍️ |
 | ASP-A12 | [RAG poisoning](A12-rag-poisoning/README.md) | 🟡 201 | ✍️ |
-| ASP-A13 | [Memory & context poisoning](A13-memory-context-poisoning/README.md) | 🟡 201 | 🚧 |
-| ASP-A14 | [Sensitive information disclosure](A14-sensitive-information-disclosure/README.md) | 🟢 101 | 🚧 |
-| ASP-A15 | [Package hallucination (slopsquatting)](A15-package-hallucination/README.md) | 🟡 201 | 🚧 |
-| ASP-A16 | [Agentic supply chain](A16-agentic-supply-chain/README.md) | 🟡 201 | 🚧 |
-| ASP-A17 | [Insecure-by-default AI infrastructure](A17-insecure-default-infrastructure/README.md) | 🟡 201 | 🚧 |
-| ASP-A18 | [Inter-agent trust & cascading failures](A18-inter-agent-trust/README.md) | 🔴 301 | 🚧 |
-| ASP-A19 | [Browser & computer-use agent attacks](A19-browser-agent-attacks/README.md) | 🟡 201 | 🚧 |
-| ASP-A20 | [Human–agent trust exploitation](A20-human-agent-trust/README.md) | 🟢 101 | 🚧 |
-| ASP-A21 | [Unbounded consumption & denial of wallet](A21-unbounded-consumption/README.md) | 🟢 101 | 🚧 |
-| ASP-A22 | [Rogue & misaligned agent behavior](A22-rogue-agents/README.md) | 🔴 301 | 🚧 |
-| ASP-A23 | [AI-enabled offense](A23-ai-enabled-offense/README.md) | 🟡 201 | 🚧 |
+| ASP-A13 | [Memory & context poisoning](A13-memory-context-poisoning/README.md) | 🟡 201 | ✍️ |
+| ASP-A14 | [Sensitive information disclosure](A14-sensitive-information-disclosure/README.md) | 🟢 101 | ✍️ |
+| ASP-A15 | [Package hallucination (slopsquatting)](A15-package-hallucination/README.md) | 🟡 201 | ✍️ |
+| ASP-A16 | [Agentic supply chain](A16-agentic-supply-chain/README.md) | 🟡 201 | ✍️ |
+| ASP-A17 | [Insecure-by-default AI infrastructure](A17-insecure-default-infrastructure/README.md) | 🟡 201 | ✍️ |
+| ASP-A18 | [Inter-agent trust & cascading failures](A18-inter-agent-trust/README.md) | 🔴 301 | ✍️ |
+| ASP-A19 | [Browser & computer-use agent attacks](A19-browser-agent-attacks/README.md) | 🟡 201 | ✍️ |
+| ASP-A20 | [Human–agent trust exploitation](A20-human-agent-trust/README.md) | 🟢 101 | ✍️ |
+| ASP-A21 | [Unbounded consumption & denial of wallet](A21-unbounded-consumption/README.md) | 🟢 101 | ✍️ |
+| ASP-A22 | [Rogue & misaligned agent behavior](A22-rogue-agents/README.md) | 🔴 301 | ✍️ |
+| ASP-A23 | [AI-enabled offense](A23-ai-enabled-offense/README.md) | 🟡 201 | ✍️ |
 <!-- END:INDEX -->
 
 ---
