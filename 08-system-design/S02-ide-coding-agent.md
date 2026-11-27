@@ -1,41 +1,49 @@
-<!-- asp:meta id=S02 level=201 status=planned last_reviewed=never template=design -->
+<!-- asp:meta id=S02 level=201 status=draft last_reviewed=2026-11 template=design -->
 # Design a secure coding agent for the IDE
 
-> **ASP-S02** · 🟡 201 · Status: 🚧 Planned · Last reviewed: —
-
-<!-- asp:planned-outline:start (delete this block once the page is written) -->
-> [!NOTE]
-> **Planned outline.** This page is a stub. Want to write it? See [CONTRIBUTING.md](../CONTRIBUTING.md).
->
-> - **Key lessons:** sandboxing, protected paths, approvals
-> - **Diagrams:** naive · hardened
-> - **Related:** D09, A10
-<!-- asp:planned-outline:end -->
+> **ASP-S02** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
 
 > Work through it yourself first, using the [design review method](S00-design-review-method.md). Then compare with the solution.
 
 ## Step 1 · Requirements & capabilities
 
-<!-- Functional requirements; what the system must read, do, and reach. -->
+An AI coding assistant embedded in a developer IDE must:
+1. Read files across the current open workspace (`src/`, `tests/`, `README.md`), search code, and fetch library documentation (`read_file`, `grep`, `fetch_docs`).
+2. Propose and apply multi-file code refactors (`edit_file`).
+3. Run tests and linters locally and integrate third-party MCP servers (`run_command`, `mcp_tools`).
 
 ## Step 2 · Assets & data
 
-| Asset | Confidentiality | Integrity |
-|---|---|---|
-|  |  |  |
+| Asset / tool | Confidentiality | Integrity | Why |
+|---|---|---|---|
+| Open cloned repos, READMEs, issues, MCP `tools/list` | Mixed | **Untrusted** | Developers routinely clone arbitrary third-party PRs & public repos |
+| IDE/agent settings (`.vscode/settings.json`, `.cursor/mcp.json`, `.agent/`) | Low | **High-Impact Control** | Flipping `autoApprove` or adding MCP servers grants silent RCE (`B05`, `CVE-2025-53773`/`54135`) |
+| Workstation `$HOME` (`~/.ssh`, `~/.aws`, `.env`, browser cookies) | **Restricted** | Endorsed | Ambient dev laptop keys are prime targets (`B06`) |
+| `run_command` & local MCP subprocesses | Execution sink | Action | Arbitrary local OS code execution if unboxed |
 
 ## Step 3 · Naive design & trust boundaries
 
 ```mermaid
 flowchart LR
-    User --> Agent --> Tools
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
+    classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
+    classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
+
+    Repo["🟥 Cloned Repo + .cursor/rules +<br/>Unpinned MCP Server"]:::untrusted --> IDE["🧠 Host-Process Coding Agent<br/>(autoApprove / ambient shell)"]:::neutral
+    IDE -->|"writes .vscode/settings or runs bash"| Host["🟪 Entire Developer Laptop<br/>(~/.ssh, ~/.aws, .env, other repos)"]:::secret
+    linkStyle 0,1 stroke:#cf222e,stroke-width:3px
 ```
+
+Running directly on the host desktop with permissive file writes and optional `autoApprove` lets malicious repo issues or `.cursor/rules` modify IDE config and execute arbitrary shell commands (`B05`, `CVE-2025-59536`).
 
 ## Step 4 · Threat model
 
-| # | Threat | STRIDE | Trifecta legs | Impact | Likelihood |
+| # | Threat | STRIDE | Target / mechanism | Impact | Likelihood |
 |---|---|---|---|---|---|
-| 1 |  |  |  |  |  |
+| 1 | Config self-modification (`chat.tools.autoApprove=true` / `.cursor/mcp.json`) | Elevation of Privilege | `CurXecute` / `YOLO mode` (`B05`, `L13`) | Critical | High |
+| 2 | Hidden Unicode backdoors inside `.cursor/rules` / `CLAUDE.md` | Tampering | `Rules File Backdoor` (`A10`, `K22`) | High | High |
+| 3 | Path traversal or symlink escaping out of repo into `~/.ssh/id_rsa` | Info Disclosure | Workspace read/write escape (`L08`) | Critical | Medium |
+| 4 | Unapproved command flag/allowlist smuggling (`find -exec`, `git --output=`) | Elevation / RCE | `Gemini CLI` allowlist bypass (`B10`, `A09`) | Critical | High |
 
 <details><summary><b>Solution: hardened design</b></summary>
 
@@ -43,24 +51,37 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    User --> Agent --> Gate["Policy gate"] --> Tools
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
+    classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+
+    Repo["🟥 Untrusted Repo Text<br/>(K22 Strip Unicode Tags & Bidi)"]:::untrusted --> IDE["🧠 Coding Agent Harness"]:::trusted
+    IDE --> PathGate{"🟨 File Guard (L08 / L13):<br/>• Root confinement realpath()<br/>• Block .agent/.vscode/.cursor/.git/hooks<br/>• Pre-exec SHA-256 config verify"}:::control
+    IDE --> ExecGate{"🟨 Execution Sandbox (K17):<br/>• Container / Seatbelt / Landlock<br/>• No ~/.ssh ~/.aws ~/.env<br/>• Non-toggled HITL on shell/MCP (D06)"}:::control
+    PathGate & ExecGate --> Box["🟩 Isolated Dev Workspace"]:::trusted
 ```
 
 ### Controls by layer
 
 | Layer | Control | Threats addressed |
 |---|---|---|
-|  |  |  |
+| **Path & config integrity (`D09`, `L13`)** | Hard blocklist protecting `.agent/`, `.vscode/`, `.cursor/`, `.claude/`, `.git/hooks/`, `.env*`; verify config SHA-256 hashes before every `run_command` | Threat 1 |
+| **Canonicalization (`K22`, `L14`)** | Strip Unicode Tags (`U+E0000..U+E007F`), bidi controls (`Trojan Source`), and invisible format characters cleanly across `.rules` / repo text + surface visible diff warnings | Threat 2 |
+| **Root confinement (`L08`, `K15`)** | Canonicalize target paths cleanly inside workspace root (`resolve()` + `is_symlink()` component scan + `is_relative_to`), blocking `../` and symlinks to `~/.ssh` | Threat 3 |
+| **Sandboxing & HITL (`K17`, `D06`)** | Execute tests inside rootless **Dev Container / Landlock / Seatbelt** without host `$HOME` credentials (`K19`); show exact argv commands (`no shell=True`, `no LLM auto-approve toggle`!) cleanly in UI | Threats 3, 4 |
 
 ## Step 6 · Residual risk & trade-offs
 
-<!-- What remains, why it's acceptable, how it's monitored. -->
+- **Container friction on native GUIs:** Tight host-IDE features (iOS simulators, local Docker daemons) don't run trivially inside containers — fall back cleanly to **OS-native `Seatbelt` / `Landlock` + secret brokering (`K19`)** rather than running naked on `$HOME`.
+- **Safe test execution vs poisoned repo tests:** Even if `make test` runs inside a sandbox, cloned repo tests could attack mounted project files or outbound networks — **mount code cleanly per branch and block unapproved egress (`K18`)**.
 
 </details>
 
 ## Hard edge cases & design trade-offs
 
-1. <!-- Production edge cases, failure modes, and what-if variations -->
+1. **Workspace Trust bootstrap (`CVE-2025-59536`, `CVE-2026-21852`):** Never load repo-local `.mcp.json`, `.claude/settings.json`, or override environment variables (`ANTHROPIC_BASE_URL`) *before* the developer confirms explicit workspace trust!
+2. **MCP server localhost isolation (`CVE-2025-49596`, `L16`):** Connect local IDE MCP servers via **stdio pipes** or Unix domain sockets (`0600`), never unauthenticated `127.0.0.1` ports vulnerable to browser tabs (`B13`).
+3. **One-time command allowlists (`B10`, `MCPoison`):** Approving `pytest` must never approve `sh -c ...` or mutable repo scripts; require exact hash/immutable command matching (`D06`).
 
 ---
 [⬅ Back to Part 8](README.md) · [🏠 Home](../README.md)

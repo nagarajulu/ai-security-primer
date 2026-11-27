@@ -9,7 +9,7 @@
 ![Status: early draft](https://img.shields.io/badge/status-early%20draft-orange)
 
 <!-- BEGIN:PROGRESS -->
-**Progress:** 0 reviewed · 141 drafts · 155 pages total · 13 / 22 labs ready
+**Progress:** 0 reviewed · 155 drafts · 155 pages total · 13 / 22 labs ready
 <!-- END:PROGRESS -->
 
 > [!NOTE]
@@ -341,18 +341,18 @@ Full 6-step method with a worked example: [ASP-S00](08-system-design/S00-design-
 | ID | Page | Level | Status |
 |---|---|---|---|
 | ASP-S00 | [How to approach an AI security design review](08-system-design/S00-design-review-method.md) | 🟡 201 | ✍️ |
-| ASP-S01 | [Design a secure email & calendar assistant](08-system-design/S01-email-assistant.md) | 🟡 201 | 🚧 |
-| ASP-S02 | [Design a secure coding agent for the IDE](08-system-design/S02-ide-coding-agent.md) | 🟡 201 | 🚧 |
-| ASP-S03 | [Design a coding agent that runs in CI](08-system-design/S03-ci-coding-agent.md) | 🔴 301 | 🚧 |
-| ASP-S04 | [Design enterprise RAG over HR documents](08-system-design/S04-enterprise-rag.md) | 🟡 201 | 🚧 |
-| ASP-S05 | [Design a customer-support agent that can issue refunds](08-system-design/S05-refund-agent.md) | 🟡 201 | 🚧 |
-| ASP-S06 | [Design a browser agent with password-manager access](08-system-design/S06-browser-agent.md) | 🔴 301 | 🚧 |
-| ASP-S07 | [Design an MCP server marketplace](08-system-design/S07-mcp-marketplace.md) | 🔴 301 | 🚧 |
-| ASP-S08 | [Design an internal MCP gateway for 5,000 engineers](08-system-design/S08-mcp-gateway.md) | 🔴 301 | 🚧 |
-| ASP-S09 | [Design a multi-agent research swarm](08-system-design/S09-multi-agent-swarm.md) | 🔴 301 | 🚧 |
-| ASP-S10 | [Design an agent with long-term memory](08-system-design/S10-long-term-memory-agent.md) | 🟡 201 | 🚧 |
-| ASP-S11 | [Design a data-analyst agent with SQL access](08-system-design/S11-sql-analyst-agent.md) | 🟡 201 | 🚧 |
-| ASP-S12 | [Design a voice banking agent](08-system-design/S12-voice-banking-agent.md) | 🔴 301 | 🚧 |
+| ASP-S01 | [Design a secure email & calendar assistant](08-system-design/S01-email-assistant.md) | 🟡 201 | ✍️ |
+| ASP-S02 | [Design a secure coding agent for the IDE](08-system-design/S02-ide-coding-agent.md) | 🟡 201 | ✍️ |
+| ASP-S03 | [Design a coding agent that runs in CI](08-system-design/S03-ci-coding-agent.md) | 🔴 301 | ✍️ |
+| ASP-S04 | [Design enterprise RAG over HR documents](08-system-design/S04-enterprise-rag.md) | 🟡 201 | ✍️ |
+| ASP-S05 | [Design a customer-support agent that can issue refunds](08-system-design/S05-refund-agent.md) | 🟡 201 | ✍️ |
+| ASP-S06 | [Design a browser agent with password-manager access](08-system-design/S06-browser-agent.md) | 🔴 301 | ✍️ |
+| ASP-S07 | [Design an MCP server marketplace](08-system-design/S07-mcp-marketplace.md) | 🔴 301 | ✍️ |
+| ASP-S08 | [Design an internal MCP gateway for 5,000 engineers](08-system-design/S08-mcp-gateway.md) | 🔴 301 | ✍️ |
+| ASP-S09 | [Design a multi-agent research swarm](08-system-design/S09-multi-agent-swarm.md) | 🔴 301 | ✍️ |
+| ASP-S10 | [Design an agent with long-term memory](08-system-design/S10-long-term-memory-agent.md) | 🟡 201 | ✍️ |
+| ASP-S11 | [Design a data-analyst agent with SQL access](08-system-design/S11-sql-analyst-agent.md) | 🟡 201 | ✍️ |
+| ASP-S12 | [Design a voice banking agent](08-system-design/S12-voice-banking-agent.md) | 🔴 301 | ✍️ |
 <!-- END:INDEX:part8 -->
 
 ## 🎯 Part 9 — Practice & Reference
@@ -364,8 +364,8 @@ Full 6-step method with a worked example: [ASP-S00](08-system-design/S00-design-
 | ASP-X02 | [External lab map](09-practice/external-lab-map.md) | 🟢 101 | ✍️ |
 | ASP-X03 | [Self-check review Q&A](09-practice/self-check-qa.md) | 🟡 201 | ✍️ |
 | ASP-X04 | [Glossary](09-practice/glossary.md) | 🟢 101 | ✍️ |
-| ASP-X05 | [Reading canon](09-practice/reading-canon.md) | 🟡 201 | 🚧 |
-| ASP-X06 | [Tools by defense layer](09-practice/tools-by-defense-layer.md) | 🟡 201 | 🚧 |
+| ASP-X05 | [Reading canon](09-practice/reading-canon.md) | 🟡 201 | ✍️ |
+| ASP-X06 | [Tools by defense layer](09-practice/tools-by-defense-layer.md) | 🟡 201 | ✍️ |
 <!-- END:INDEX:part9 -->
 
 ### 🧪 Break-and-Fix labs

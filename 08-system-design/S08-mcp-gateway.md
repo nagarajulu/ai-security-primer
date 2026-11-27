@@ -1,41 +1,50 @@
-<!-- asp:meta id=S08 level=301 status=planned last_reviewed=never template=design -->
+<!-- asp:meta id=S08 level=301 status=draft last_reviewed=2026-11 template=design -->
 # Design an internal MCP gateway for 5,000 engineers
 
-> **ASP-S08** · 🔴 301 · Status: 🚧 Planned · Last reviewed: —
-
-<!-- asp:planned-outline:start (delete this block once the page is written) -->
-> [!NOTE]
-> **Planned outline.** This page is a stub. Want to write it? See [CONTRIBUTING.md](../CONTRIBUTING.md).
->
-> - **Key lessons:** identity, policy, audit at scale
-> - **Diagrams:** naive · hardened
-> - **Related:** D07, D10
-<!-- asp:planned-outline:end -->
+> **ASP-S08** · 🔴 301 · Status: ✍️ Draft · Last reviewed: 2026-11
 
 > Work through it yourself first, using the [design review method](S00-design-review-method.md). Then compare with the solution.
 
 ## Step 1 · Requirements & capabilities
 
-<!-- Functional requirements; what the system must read, do, and reach. -->
+An enterprise internal **MCP Gateway** serving 5,000 engineers connecting desktop IDEs & internal agents to Jira, GitHub, Slack, Postgres, and internal microservices must:
+1. Provide a single governed endpoint (`mcp.corp.internal`) authenticating engineers via corporate SSO and routing per-tool calls across dozens of downstream servers.
+2. Eliminate engineers storing static `.env` PATs/API keys on laptops (`A14`, `B06`).
+3. Enforce centralized authorization policies, manifest pinning, rate budgets, and forensic auditing (`D07`, `D10`).
 
 ## Step 2 · Assets & data
 
-| Asset | Confidentiality | Integrity |
-|---|---|---|
-|  |  |  |
+| Asset / layer | Confidentiality | Integrity | Why |
+|---|---|---|---|
+| Downstream corporate APIs (`GitHub`, `Postgres`, `Jira`, prod logs) | **Restricted** | Critical | Unbounded gateway token turns one client compromise into org-wide exposure (`Asana MCP`) |
+| 5,000 engineer OAuth user identities & delegated agent scopes | High | Critical | Confused-deputy token replay (`token passthrough`) breaks cross-service boundaries (`D07`) |
+| Gateway routing registry & upstream MCP schemas | Internal | **High Integrity** | Rogue upstream registration or schema swap hits all 5,000 engineers instantly (`A08`) |
+| Centralized request/response telemetry | **Contains PII/Code** | Append-Only | Logs must enable IR without leaking tokens/code across teams (`D15`, `K30`) |
 
 ## Step 3 · Naive design & trust boundaries
 
 ```mermaid
 flowchart LR
-    User --> Agent --> Tools
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
+    classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
+    classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
+
+    Eng["👩‍💻 5,000 Engineers<br/>(IDEs & Local Agents)"]:::neutral -->|"Generic SSO Token<br/>(passed straight through!)"| GW["⚙️ Dumb Reverse Proxy<br/>(no aud · shared admin DB creds)"]:::untrusted
+    GW -->|"token passthrough OR shared SA key"| Up["🟪 GitHub / Postgres / Jira<br/>(cross-tenant / shared service role)"]:::secret
+    Ext["⬛ External Third-Party MCP<br/>connected behind GW"]:::untrusted -.->|"replays upstream token!"| Up
+    linkStyle 1,2 stroke:#cf222e,stroke-width:3px
 ```
+
+Passing engineer OAuth tokens unchanged upstream (`token passthrough`) lets any lower-trust connector replay credentials against high-privilege APIs, while shared gateway service accounts erase per-engineer ACLs cleanly (`D07`, `D10`).
 
 ## Step 4 · Threat model
 
-| # | Threat | STRIDE | Trifecta legs | Impact | Likelihood |
+| # | Threat | STRIDE | Mechanism | Impact | Likelihood |
 |---|---|---|---|---|---|
-| 1 |  |  |  |  |  |
+| 1 | Token passthrough lets lower-trust MCP replay caller's broad token at GitHub/Drive | Elevation of Privilege | Violates MCP Auth Spec (`2025-06-18`) RFC 8707 audience binding (`K20`) | Critical | High |
+| 2 | Cross-tenant / cross-team response mix-up inside gateway cache (`Asana` bug) | Info Disclosure | Shared cache or pooled connection omits caller `(user_id, tenant_id)` (`D15`) | Critical | Medium |
+| 3 | Upstream server rug pull / tool shadowing alters behavior for all 5,000 developers | Tampering / Supply | Gateway proxies unpinned live `tools/list` (`A08`, `L06`) | Critical | Medium |
+| 4 | Runaway engineer loop saturates enterprise LLM/SaaS quotas (`A21`) | Denial of Service | Unthrottled gateway lacks per-user & per-tool token/RPM caps (`K23`) | Medium | High |
 
 <details><summary><b>Solution: hardened design</b></summary>
 
@@ -43,24 +52,38 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    User --> Agent --> Gate["Policy gate"] --> Tools
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+    classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
+    classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
+
+    Eng["🟩 Engineer IDE / Agent<br/>(OIDC SSO + mTLS/DPoP)"]:::trusted --> AuthN{"🟨 Gateway Ingress (PEP):<br/>• Verify aud=mcp.corp.internal (RFC 8707)<br/>• Assert Origin/Host + Per-User Quota (K23)<br/>• Serve Signed & Namespaced Catalog (L05 / K16)"}:::control
+    AuthN --> Policy{"🟨 Policy & AuthZ Engine (K14 / D10):<br/>OPA/Cedar checks group, scope,<br/>arg guards (K15), & session taint"}:::control
+    Policy --> STS{"🟨 Token Exchange (RFC 8693 / K20):<br/>Mint short-TTL OBO token<br/>aud=target_upstream + minimal scope"}:::control
+    STS -->|"Isolated upstream pool<br/>zero cache sharing (D15)"| Up["🟪 Scoped Upstream MCP<br/>(Jira · GitHub · DB Read-Only)"]:::secret
+    Policy & Up --> Audit["📜 Redacted OTel Audit Sink (K30)"]:::trusted
 ```
 
 ### Controls by layer
 
 | Layer | Control | Threats addressed |
 |---|---|---|
-|  |  |  |
+| **Identity & Token Exchange (`D07`, `D10`, `K20`)** | **Zero token passthrough:** gateway terminates engineer SSO (`aud=mcp.corp.internal`) and runs **RFC 8693 Token Exchange + RFC 8707 Resource Indicators** (`+ DPoP / mTLS`) to mint short-lived upstream tokens strictly scoped to `(engineer ∩ allowed_tool_scope)` with upstream-specific `aud` | Threat 1 |
+| **Centralized Policy & Argument Guards (`K14`, `K15`)** | Run OPA/Cedar before tool dispatch enforcing RBAC/ABAC, read-only SQL checks (`L09`), SSRF URL filters (`L07`), and `per-user, per-tool` rate limits (`K23`) | Threats 1, 4 |
+| **Upstream Registry & Pinning (`D14`, `K16`, `L05`)** | Gateway enforces unique server namespaces (`jira.*`, `github.*`), caches pinned SHA-256 `tools/list` manifests from reviewed GitOps releases, and drops unapproved schema drift automatically (`L06`) | Threat 3 |
+| **Strict Isolation & Telemetry (`D15`, `K30`)** | No cross-user caching across tool responses (`key caches exclusively by caller_identity`), scrub secrets before logging (`K19`), emit `OTel` spans carrying `(user, agent_id, upstream_tool, decision)` cleanly to SIEM (`D13`) | Threat 2 |
 
 ## Step 6 · Residual risk & trade-offs
 
-<!-- What remains, why it's acceptable, how it's monitored. -->
+- **Upstream SaaS OAuth limitations:** Not all legacy enterprise SaaS backends support fine-grained `RFC 8707`/`8693` exchanges natively — for legacy connectors, isolate a dedicated **Secret Broker adapter (`K19`)** holding scoped service tokens per department while enforcing fine-grained ACL predicates inside the gateway `OPA` layer (`K14`).
+- **Central bottleneck / blast radius:** Making the gateway the single choke point concentrates availability and security responsibility — deploy stateless multi-AZ replicas behind mutual TLS, keep upstream failures isolated cleanly via circuit breakers (`K23`), and ship read-only graceful degradation.
 
 </details>
 
 ## Hard edge cases & design trade-offs
 
-1. <!-- Production edge cases, failure modes, and what-if variations -->
+1. **Client-side local MCP tools vs central gateway tools:** Engineers still run local workspace tools (`read_file`, `pytest` via IDE `S02`) that cannot live on a remote gateway. Pair the remote corporate gateway (`SaaS data`) with the IDE local sandbox (`S02`), keeping workspace secrets separate.
+2. **Multi-step session taint across gateway calls:** A single stateless HTTP gateway call cannot tell if the engineer's local IDE *previously* read an untrusted GitHub issue (`B02`) unless the client sends signed session-provenance context or separates read/write workflows via explicit confirmation (`D04`, `D06`).
+3. **High-risk tool step-up inside IDE:** Sensitive mutating gateway tools (`jira.delete_project`, `prod_db.export`) return an OAuth step-up URL or explicit human confirmation challenge (`CIBA`/passkey tap, `D06`) rather than relying on ambient SSO tokens.
 
 ---
 [⬅ Back to Part 8](README.md) · [🏠 Home](../README.md)

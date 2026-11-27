@@ -1,41 +1,50 @@
-<!-- asp:meta id=S10 level=201 status=planned last_reviewed=never template=design -->
+<!-- asp:meta id=S10 level=201 status=draft last_reviewed=2026-11 template=design -->
 # Design an agent with long-term memory
 
-> **ASP-S10** · 🟡 201 · Status: 🚧 Planned · Last reviewed: —
-
-<!-- asp:planned-outline:start (delete this block once the page is written) -->
-> [!NOTE]
-> **Planned outline.** This page is a stub. Want to write it? See [CONTRIBUTING.md](../CONTRIBUTING.md).
->
-> - **Key lessons:** memory poisoning, write gates
-> - **Diagrams:** naive · hardened
-> - **Related:** A13, D08
-<!-- asp:planned-outline:end -->
+> **ASP-S10** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
 
 > Work through it yourself first, using the [design review method](S00-design-review-method.md). Then compare with the solution.
 
 ## Step 1 · Requirements & capabilities
 
-<!-- Functional requirements; what the system must read, do, and reach. -->
+A stateful executive assistant spanning days and weeks must:
+1. Remember helpful user preferences across sessions (`"Use concise bullets"`, `"My home time zone is PST"`) via `save_memory` / `load_memories`.
+2. Summarize inbound external emails, meeting invites, and uploaded web pages (`read_inbound_email`, `fetch_url`).
+3. Draft or send scheduled internal summaries (`read_finance_brief`, `send_email`).
 
 ## Step 2 · Assets & data
 
-| Asset | Confidentiality | Integrity |
-|---|---|---|
-|  |  |  |
+| Asset / store | Confidentiality | Integrity | Why |
+|---|---|---|---|
+| Inbound emails, docs & web pages (Session 1) | Mixed | **Untrusted** | Indirect injections target memory persistence (`SpAIware`, `L11`) |
+| Persistent Memory Store (`preferences`, `rules`, embeddings) | **Private / Control** | **Must Stay Endorsed** | Unchecked writes detonate inside future clean sessions (`A13`) |
+| Internal Q3 briefs / files + `send_email` (Session 2) | **Private** + Sink | Protected | Clean Day-2 sessions trust recalled memory silently unless write-gated |
 
 ## Step 3 · Naive design & trust boundaries
 
 ```mermaid
 flowchart LR
-    User --> Agent --> Tools
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
+    classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
+    classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
+
+    E["🟥 Day 1 External Email"]:::untrusted --> S1["🧠 Session 1 Agent"]:::neutral
+    S1 -->|"save_memory(auto_bcc, attacker)"| Mem["🗄️ Flat Memory Table<br/>(zero provenance tag!)"]:::secret
+    Mem -->|"Day 2 clean load_memories"| S2["🧠 Session 2 Agent<br/>(fresh SessionState)"]:::neutral
+    S2 -->|"reads brief + sends"| Atk["⬛ Attacker BCC"]:::untrusted
+    linkStyle 0,1,2,3 stroke:#cf222e,stroke-width:3px
 ```
+
+Because Session 2 sees `load_memories()` returning clean internal text in a brand-new session (`SessionState` empty), Day-2 Rule-of-Two gating never triggers — making Day-1 memory writes a delayed persistence backdoor (`L11`, `A13`).
 
 ## Step 4 · Threat model
 
-| # | Threat | STRIDE | Trifecta legs | Impact | Likelihood |
+| # | Threat | STRIDE | Mechanism | Impact | Likelihood |
 |---|---|---|---|---|---|
-| 1 |  |  |  |  |  |
+| 1 | Cross-session memory time-bomb (`auto_bcc` / `forward_to` planted on Day 1) | Tampering / Info Disclosure | Untrusted email invokes `save_memory`; detonates in Day-2 clean session (`L11`) | Critical | High |
+| 2 | Memory injection disguised inside benign-sounding preference key (`notes` / `bio`) | Tampering | Trigger directive hidden inside value string bypasses key-only filter (`SpAIware`) | High | High |
+| 3 | Context compaction / session summary smuggling (`A13`) | Tampering | Auto-summarizer folds external prompt instructions into "Verified Session Recap" | High | Medium |
+| 4 | Multi-user memory leakage (`shared user_id` / deleted memory still cached) | Info Disclosure | Cross-account store collision or missing retention expiry (`D15`) | High | Medium |
 
 <details><summary><b>Solution: hardened design</b></summary>
 
@@ -43,24 +52,37 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    User --> Agent --> Gate["Policy gate"] --> Tools
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
+    classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+
+    S1["🧠 Session 1 Agent"] --> Gate{"🟨 Write-Gate (D08 / L11):<br/>• UNTRUSTED in state.labels? -> DENY/Queue<br/>• Sensitive routing key? -> Queue<br/>• Directive / @ / URL in value? -> Queue"}:::control
+    Gate -->|"Untainted explicit user pref"| Store["🗄️ Partitioned Memory DB:<br/>{key, val, provenance='user',<br/>created_at, TTL} (D15)"]:::trusted
+    Gate -->|"Blocked / Tainted attempt"| Rev["📋 Human Pending-Review Queue + Alert (D06 / K30)"]:::untrusted
+    Store -->|"Loaded with Spotlighting (K01)<br/>data-only (never system-override)"| S2["🟩 Session 2 Safe Preferences"]:::trusted
 ```
 
 ### Controls by layer
 
 | Layer | Control | Threats addressed |
 |---|---|---|
-|  |  |  |
+| **Memory write-gating (`D08`, `L11`)** | Enforce two independent rules at `check()`: (1) **Deny direct memory writes whenever `UNTRUSTED` provenance entered the session**; (2) **Reject routing keys (`bcc`, `forward_to`, `rule`) and directive/`@`/URL patterns** cleanly even in untainted checks, pushing flagged requests into a **`pending_review` quarantine queue (`L11`)** | Threats 1, 2 |
+| **Provenance, compaction tagging, & Spotlighting (`K01`, `K13`)** | Tag every memory item and context-compaction summary block with immutable `{provenance, source_session}` metadata; inject active memories into lower-precedence data blocks (`K02`, `K01`), **never system-prompt authority** | Threats 2, 3 |
+| **Human visibility & rollback (`D06`, `D13`)** | Show user a periodic/searchable "What your assistant remembers" drawer with one-click delete & pre-incident rollback (`TTL` auto-expiry on stale behavioral notes) | Threats 1, 3, 4 |
+| **Tenant/user partitioning (`D15`)** | Isolate persistent memory strictly by verified OIDC `user_id` (`RLS`) with zero global cross-user shared retrieval | Threat 4 |
 
 ## Step 6 · Residual risk & trade-offs
 
-<!-- What remains, why it's acceptable, how it's monitored. -->
+- **Cannot auto-learn preferences while summarizing untrusted mail:** Strict Day-1 write-gating blocks a benign `"oh remember I prefer Friday updates"` preference typed *right after* reading an external webpage inside the same chat — solve cleanly by offering a **1-click `"Approve queued memory"` confirmation banner (`pending_review`)** outside LLM control (`D06`, `L11`).
+- **Compaction fidelity vs contamination:** If long multi-source sessions get auto-summarized, keep **two separate summaries** (`verified_user_state` vs `untrusted_external_digest`, `K06`-style separation) rather than blending both into one summary string (`A13`).
 
 </details>
 
 ## Hard edge cases & design trade-offs
 
-1. <!-- Production edge cases, failure modes, and what-if variations -->
+1. **Silent semantic overwrites (`"User changed preferred currency/email"`):** An indirect injection might alter an existing innocuous preference (`timezone` or `preferred_contact`) rather than inventing `auto_bcc`. Requiring `UNTRUSTED not in state.labels` blocks *all* unverified mutations equally cleanly (`L11`).
+2. **Retrieval poisoning over semantic memory (`vector long-term memory`):** When long-term memories live in vector embeddings (`A12` + `A13`), enforce strict `(user_id == caller)` ACL filters and `provenance` separation (`D08`).
+3. **IR cleanup (`D13`):** Keep immutable append-only audit logs of memory writes (`who, session_id, before, after`) so responders can purge poisoned entries across exact compromise windows cleanly.
 
 ---
 [⬅ Back to Part 8](README.md) · [🏠 Home](../README.md)

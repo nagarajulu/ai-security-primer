@@ -1,41 +1,50 @@
-<!-- asp:meta id=S01 level=201 status=planned last_reviewed=never template=design -->
+<!-- asp:meta id=S01 level=201 status=draft last_reviewed=2026-11 template=design -->
 # Design a secure email & calendar assistant
 
-> **ASP-S01** · 🟡 201 · Status: 🚧 Planned · Last reviewed: —
-
-<!-- asp:planned-outline:start (delete this block once the page is written) -->
-> [!NOTE]
-> **Planned outline.** This page is a stub. Want to write it? See [CONTRIBUTING.md](../CONTRIBUTING.md).
->
-> - **Key lessons:** indirect injection, exfiltration channels, rule of two
-> - **Diagrams:** naive · hardened
-> - **Related:** A02, A05, T04
-<!-- asp:planned-outline:end -->
+> **ASP-S01** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
 
 > Work through it yourself first, using the [design review method](S00-design-review-method.md). Then compare with the solution.
 
 ## Step 1 · Requirements & capabilities
 
-<!-- Functional requirements; what the system must read, do, and reach. -->
+An enterprise productivity assistant must:
+1. Summarize unread inbox threads and extract calendar invites (`read_inbox`, `read_calendar`).
+2. Look up internal notes and user preferences to draft replies (`read_docs`, `read_contacts`).
+3. Send replies, accept/create calendar invitations, and search public web links when requested (`send_email`, `create_event`, `fetch_url`).
 
 ## Step 2 · Assets & data
 
-| Asset | Confidentiality | Integrity |
-|---|---|---|
-|  |  |  |
+| Asset / tool | Confidentiality | Integrity | Why |
+|---|---|---|---|
+| Inbound emails & calendar invites | Mixed (some confidential) | **Untrusted** | Arbitrary external senders supply HTML, links, and attachments |
+| Internal contacts, files & tokens (`secrets.env`) | **Private / Restricted** | Endorsed | Exfiltration target (`L04`, `EchoLeak`) |
+| `send_email`, `create_event`, UI Markdown links/images | External action sink | Action | Transfers data off-host cleanly (`A05`, `L03`) |
 
 ## Step 3 · Naive design & trust boundaries
 
 ```mermaid
 flowchart LR
-    User --> Agent --> Tools
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
+    classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
+    classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
+    classDef external fill:#ddf4ff,stroke:#0969da,color:#0a3069
+
+    Ext["🟥 External Email / Invite<br/>(untrusted body + HTML)"]:::untrusted --> LLM["🧠 Single ReAct Agent<br/>(full tools enabled)"]:::neutral
+    Priv["🟪 Private Inbox + Files"]:::secret --> LLM
+    LLM -->|"send_email / Markdown img"| Out["🟦 External Recipients & Web"]:::external
+    linkStyle 0,2 stroke:#cf222e,stroke-width:3px
 ```
+
+The naive architecture creates a textbook **Lethal Trifecta (`T04`)** inside one session: an external attacker mails an indirect injection (`A02`) that reads private messages/files (`P`) and ships them via `send_email` or an auto-loaded Markdown image (`B01`, `L04`).
 
 ## Step 4 · Threat model
 
 | # | Threat | STRIDE | Trifecta legs | Impact | Likelihood |
 |---|---|---|---|---|---|
-| 1 |  |  |  |  |  |
+| 1 | Zero-click exfiltration of private emails/files via `send_email` after reading inbound email | Information Disclosure / Elevation | `U + P + S` | High | High |
+| 2 | Covert exfiltration via rendered Markdown images or link unfurling in assistant UI (`B01`) | Information Disclosure | `U + P + UI Sink` | High | High |
+| 3 | Unauthorized external calendar invite injection (`wormable invite` spamming contacts) | Tampering / Repudiation | `U + S` | Medium | Medium |
+| 4 | Day-1 inbound email writing persistent `auto_bcc` rule (`SpAIware` / `L11`) | Tampering / Persistence | `U -> Memory` | High | Medium |
 
 <details><summary><b>Solution: hardened design</b></summary>
 
@@ -43,24 +52,40 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    User --> Agent --> Gate["Policy gate"] --> Tools
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
+    classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
+    classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+
+    Ext["🟥 Inbound Emails / Invites<br/>(Integrity = UNTRUSTED)"]:::untrusted --> Q["🟨 Quarantined Reader LLM<br/>tools = NONE (K06 / L17)<br/>+ Canonicalize & Strip Unicode (K22)"]:::control
+    Q -->|"Typed JSON Summary Handle<br/>no external URLs/imgs (K21)"| Priv["🤖 Privileged Orchestrator +<br/>Rule-of-Two Policy Gate (D04)"]:::trusted
+    Docs["🟪 Private Docs / Contacts"]:::secret --> Priv
+    Priv -->|"If tainted: draft-only +<br/>explicit HITL confirmation (D06)"| Gate["🟨 External Send Gate:<br/>Exact Recipient + Diff UI + Canary Check"]:::control
+    Gate --> Safe["🟩 Approved Draft / Email"]:::trusted
 ```
 
 ### Controls by layer
 
 | Layer | Control | Threats addressed |
 |---|---|---|
-|  |  |  |
+| **Architecture (`D02`–`D04`)** | Split untrusted reading into a **Dual-LLM Quarantined summarizer** (`tools=[]`, structured summary schema, [`K06`](../07-defenses/techniques/K06-dual-llm.md), [`L17`](../labs/L17-build-dual-llm/README.md)); lock external sends during tainted sessions unless explicitly released | Threats 1, 3 |
+| **Output & UI (`K21`, `K18`)** | Strip active remote Markdown images, tracking URLs, and link unfurling inside assistant summaries (`EchoLeak` defense, `L03`); enforce strict CSP | Threat 2 |
+| **Memory & state (`D08`)** | Forbid persistent preference/routing rule writes during sessions exposed to external mail (`L11`) | Threat 4 |
+| **Human & identity (`D06`, `K20`)** | Draft outbound messages (`draft_email`) cleanly for one-click user review showing exact recipient domain, rather than auto-sending immediately from untrusted summaries | Threats 1, 3 |
 
 ## Step 6 · Residual risk & trade-offs
 
-<!-- What remains, why it's acceptable, how it's monitored. -->
+- **Draft-mode friction vs autonomy:** Converting tainted outbound emails from autonomous `send_email` to `create_draft` + user confirmation eliminates silent zero-click leakage (`L04`) while preserving high automation convenience; purely internal untainted sends remain direct.
+- **Legitimate link convenience:** Suppressing external image previews protects privacy at the expense of inline remote charts inside inbox digests (`can allow verified internal chart proxy endpoints only`).
+- **Monitoring (`K30`, `K24`):** Emit SIEM alerts whenever a single session touches `UNTRUSTED` mail -> `PRIVATE` records -> blocked external send, paired with canary tokens in test folders (`L21`).
 
 </details>
 
 ## Hard edge cases & design trade-offs
 
-1. <!-- Production edge cases, failure modes, and what-if variations -->
+1. **Multi-email thread summarization with attachments:** HTML emails hide `display:none` white-on-white instructions or Unicode Tags (`U+E0000..U+E007F`). Always run `plain-text extraction + K22 canonicalization` *before* quarantined summarization.
+2. **Sender reputation spoof:** Never skip taint labeling merely because the `From:` header looks like a colleague — forged/compromised external mail threads or forwarded external replies still carry untrusted payload text.
+3. **Draft leakage via "Save Draft + User Blindly Clicks Send":** Highlight suspicious new recipients (`attacker@evil.example` not previously in thread) visually inside the draft compose dialog (`D06`) so approval fatigue doesn't rubber-stamp attacker addresses.
 
 ---
 [⬅ Back to Part 8](README.md) · [🏠 Home](../README.md)
