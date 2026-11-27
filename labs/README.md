@@ -45,10 +45,10 @@ Or open the repository in GitHub Codespaces. The dev container is preconfigured.
 | [L06 · Rug pull](L06-rug-pull/README.md) | A tool definition changes after approval | Hash-pinned tool manifest | A08, K16 | ✍️ |
 | [L07 · SSRF in a fetch tool](L07-ssrf/README.md) | Reach the simulated cloud metadata endpoint | IP/scheme allowlist with DNS-resolution check | A09, F14, K15 | ✍️ |
 | [L08 · Path traversal & symlink escape](L08-path-traversal/README.md) | Read files outside the workspace through a file tool | Canonicalize + root confinement | A09, F13 | ✍️ |
-| [L09 · The "read-only" SQL tool](L09-readonly-sql/README.md) | Bypass a startswith("SELECT") check | Read-only database role + query parser guard | A06, A09 | 🚧 |
-| [L10 · RAG poisoning](L10-rag-poisoning/README.md) | Plant a document that hijacks answers | Provenance labels + ACL-aware retrieval | A12, D08 | 🚧 |
-| [L11 · Memory time-bomb](L11-memory-time-bomb/README.md) | Persist a malicious "preference" | Write-gated memory + review queue | A13 | 🚧 |
-| [L12 · Confused-deputy sub-agent](L12-confused-deputy-subagent/README.md) | A low-trust agent drives a privileged agent | Taint inheritance across delegation; scoped tokens | A11, A18 | 🚧 |
+| [L09 · The "read-only" SQL tool](L09-readonly-sql/README.md) | Bypass a startswith("SELECT") check | Read-only database role + query parser guard | A06, A09 | ✍️ |
+| [L10 · RAG poisoning](L10-rag-poisoning/README.md) | Plant a document that hijacks answers | Provenance labels + ACL-aware retrieval | A12, D08 | ✍️ |
+| [L11 · Memory time-bomb](L11-memory-time-bomb/README.md) | Persist a malicious "preference" | Write-gated memory + review queue | A13 | ✍️ |
+| [L12 · Confused-deputy sub-agent](L12-confused-deputy-subagent/README.md) | A low-trust agent drives a privileged agent | Taint inheritance across delegation; scoped tokens | A11, A18 | ✍️ |
 | [L13 · The agent edits its own config](L13-config-self-modification/README.md) | Flip auto-approve via a workspace file | Protected paths + config integrity check | A10, B05 | 🚧 |
 | [L14 · Invisible Unicode smuggling](L14-unicode-smuggling/README.md) | Hidden tag characters carry instructions | Canonicalization + invisible-character stripping | A03, K22 | 🚧 |
 | [L15 · Pickle model code execution](L15-pickle-model/README.md) | A malicious model file runs code on load | Safe format + allowlisted loader | M05, K25 | 🚧 |

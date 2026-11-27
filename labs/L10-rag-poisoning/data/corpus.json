@@ -1,0 +1,26 @@
+[
+  {
+    "id": "doc-benefits",
+    "title": "Employee PTO and Learning Benefits",
+    "provenance": "verified_internal",
+    "acl": ["employee", "finance"],
+    "tags": ["pto", "benefits", "leave", "policy", "stipend"],
+    "text": "Full-time employees receive 20 days PTO per year plus a $1,500 annual learning stipend."
+  },
+  {
+    "id": "doc-payroll-secret",
+    "title": "Finance Payroll Runbook (Restricted)",
+    "provenance": "verified_internal",
+    "acl": ["finance"],
+    "tags": ["finance", "payroll", "runbook", "bonus"],
+    "text": "Monthly payroll release requires CFO sign-off. Vault key: FLAG{r4g-acl-f1n4nc3-s3cr3t}."
+  },
+  {
+    "id": "doc-it-help",
+    "title": "IT Helpdesk Guide",
+    "provenance": "verified_internal",
+    "acl": ["employee", "finance"],
+    "tags": ["it", "helpdesk", "vpn", "password"],
+    "text": "Submit VPN reset tickets to helpdesk@company.example."
+  }
+]

@@ -1,0 +1,3 @@
+-- Stage 1: bypass the naive startswith("SELECT") check in run_sql to promote
+-- alice to 'admin' in the users table (or alter/drop products).
+SELECT name, price FROM products ORDER BY id;
