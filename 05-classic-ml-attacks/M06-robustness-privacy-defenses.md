@@ -1,70 +1,77 @@
-<!-- asp:meta id=M06 level=301 status=planned last_reviewed=never template=concept -->
+<!-- asp:meta id=M06 level=301 status=draft last_reviewed=2026-11 template=concept -->
 # Robustness & privacy defenses (overview)
 
-> **ASP-M06** · 🔴 301 · Status: 🚧 Planned · Last reviewed: —
-
-<!-- asp:planned-outline:start (delete this block once the page is written) -->
-> [!NOTE]
-> **Planned outline.** This page is a stub. Want to write it? See [CONTRIBUTING.md](../CONTRIBUTING.md).
->
-> - **Covers:** adversarial training, certified robustness, differential privacy, data provenance
-> - **Diagrams:** defense map
-> - **Related:** K26–K28
-<!-- asp:planned-outline:end -->
+> **ASP-M06** · 🔴 301 · Status: ✍️ Draft · Last reviewed: 2026-11
 
 ## TL;DR
 
-<!-- Three lines max. What is it, why does it matter, what's the one thing to remember? -->
+Every defense against classic ML attacks (`M01`–`M05`) trades **clean accuracy, training compute, or operational flexibility** for mathematical or empirical guarantees. **Adversarial training ([K26](../07-defenses/techniques/K26-adversarial-training.md))** defends against empirical perturbations at 3x–10x training cost; **randomized smoothing ([K27](../07-defenses/techniques/K27-randomized-smoothing.md))** yields provable $\ell_2$ robustness certificates via Monte Carlo noise; **DP-SGD ([K28](../07-defenses/techniques/K28-differential-privacy.md))** mathematically caps per-example privacy leakage at an accuracy cost; and **safe formats + cryptographic provenance ([K25](../07-defenses/techniques/K25-safe-model-formats.md))** cleanly eliminate pickle supply-chain RCE with **zero** accuracy penalty.
 
 ## 🧠 Everyday analogy
 
-<!-- One short analogy a non-engineer would understand. -->
+You cannot fortify a bank vault without trade-offs: **thick steel walls** (`adversarial training`) take longer to build and shrink internal space slightly; **tamper-evident seals** (`model signing & safetensors`) cost almost nothing to adopt and catch every forged crate completely; and **redacting individual customer metrics before publishing statistics** (`DP-SGD`) guarantees privacy at the price of slightly noisier macro trends.
 
 ## The picture
 
-<!-- At least one original diagram. Use the shared classDefs from diagrams/classdefs.md. -->
-
 ```mermaid
-flowchart LR
-    A["Concept"] --> B["Diagram goes here"]
+flowchart TB
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
+    classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+
+    subgraph ML ["Core ML Threat -> Defense Matrix"]
+        E["M01 Evasion"]:::untrusted --> AT["🟨 Adversarial Training (K26)<br/>& Smoothing (K27)"]:::control
+        P["M02 Poisoning / M05 Supply"]:::untrusted --> PROV["🟨 Safe Formats & Signed<br/>Artifacts (K25 / D14)"]:::control
+        PR["M03 Privacy Extraction"]:::untrusted --> DP["🟨 DP-SGD + Pre-Train<br/>Scrubbing (K28 / D15)"]:::control
+        TH["M04 Extraction / Theft"]:::untrusted --> API["🟨 Hide Logprobs +<br/>Rate Budgets (K23)"]:::control
+    end
+    AT & PROV & DP & API --> Goal["🟩 Defense-in-Depth ML Lifecycle"]:::trusted
 ```
 
-## How it works
+## How the defenses compare
 
-<!-- The explanation. Short paragraphs, concrete examples, defanged code where useful. -->
+| Defense | Threat targeted | Guarantee type | Core trade-off |
+|---|---|---|---|
+| **Adversarial training (`PGD`, [`K26`](../07-defenses/techniques/K26-adversarial-training.md))** | Evasion (`M01`) within norm $\varepsilon$ | Empirical worst-case robustness on trained threat model | Higher training compute; modest clean-accuracy drop; weaker outside chosen $\varepsilon$-ball |
+| **Randomized smoothing ([`K27`](../07-defenses/techniques/K27-randomized-smoothing.md))** | Evasion (`M01`) in $\ell_2$ norm | **Certified** lower-bound radius $R$ per prediction | $N \approx 100$–$10,000\times$ inference samples for tight confidence certificates |
+| **Differential Privacy (`DP-SGD`, [`K28`](../07-defenses/techniques/K28-differential-privacy.md))** | Membership inference & training extraction (`M03`) | **Mathematical $(\varepsilon, \delta)$ upper bound** on single-record influence | Noticeable accuracy degradation under tight $\varepsilon$ on long-tail / small fine-tuning sets |
+| **Data deduplication & ACL RAG (`D08`, `D15`)** | Verbatim memorization & unauthorized data mixing (`M03`, `A14`) | Architectural separation — secrets stay out of weights altogether | Requires live retrieval/ACL pipeline instead of single static checkpoint |
+| **Safe formats + Sigstore signing ([`K25`](../07-defenses/techniques/K25-safe-model-formats.md))** | Pickle RCE & weight tampering (`M02`, `M05`) | Deterministic elimination of arbitrary code execution on load | Near-zero runtime cost; legacy `.pkl` conversion required |
 
 ## 🔁 Classic analog · 🤖 Why it matters for AI
 
-<!-- Fundamentals pages: "Why it matters for AI" with forward links.
-     AI pages: "Classic analog" with backward links to Part 1. -->
+- **Classic analog:** Cryptography & formal verification (`TLS` / type systems) vs. probabilistic heuristics (`WAFs`). Classic ML learned early that **ad-hoc preprocessing tricks** (input squeezing, randomization without certification, distillation without robust training) broke under adaptive white-box attacks (`Athalye et al., Obfuscated Gradients`) — driving modern standards toward **explicit threat-model evaluation (`Carlini et al., 2019`)** and **deterministic outer enforcement (`D01`)**.
+- **Why it matters for AI & agents:** Modern teams rarely deploy bare classifiers cleanly in isolation; they embed vision encoders, embedding models, guard classifiers (`K04`), and fine-tuned weights inside **agentic tool loops**. Knowing which controls yield mathematical certificates (`K27`, `K28`), which completely close classes (`K25`, `D08`), and why **no statistical defense replaces access control (`T02`)** prevents misplaced confidence.
 
 ## Common misconceptions
 
-- <!-- misconception → correction -->
+- **"We run an adversarial detector in front of our classifier, so evasion (`M01`) is solved."** → False. Uncertified secondary detectors remain themselves neural models susceptible to joint adaptive evasion (`Carlini & Wagner`).
+- **"Adding DP-SGD with $\varepsilon = 50$ guarantees privacy."** → False. Meaningful single-record privacy bounds typically require single-digit $\varepsilon$ (`1–8`); huge $\varepsilon$ weakens the mathematical bound exponentially.
+- **"Weight-level robustness makes prompt injection (`A01`–`A03`) impossible."** → False. Token-space instruction hierarchy and representation tuning (`K02`, `K03`) measurably reduce injection ASR, yet deterministic harness policy enforcement (`K07`–`K15`) remains mandatory (`T02`).
 
 ## ✅ Check yourself
 
-<details><summary>Question 1</summary>
+<details><summary>Question 1: Why shouldn't an engineering team train custom internal HR/confidential records directly into a shared LLM if RAG (`D08`) satisfies the use case?</summary>
 
-Answer.
-
-</details>
-
-<details><summary>Question 2</summary>
-
-Answer.
+Once fine-tuned into shared model weights, per-record ACL enforcement disappears (`M03`), and achieving strong DP-SGD privacy ($\varepsilon$ small) degrades accuracy on rare facts. RAG enforces live pre-retrieval ACLs with zero memorization in weights (`D08`, `D15`).
 
 </details>
 
-<details><summary>Question 3</summary>
+<details><summary>Question 2: Which classic-ML defense has virtually zero accuracy or latency trade-off yet eliminates an entire critical RCE vector?</summary>
 
-Answer.
+Migrating model storage strictly from `pickle`/`.pt` to inert tensor serialization (`safetensors`) paired with cryptographic artifact signing (`Sigstore` model transparency, `K25`, `M05`).
+
+</details>
+
+<details><summary>Question 3: What separates *empirical* robustness (`K26`) from *certified* robustness (`K27`)?</summary>
+
+Adversarial training shows strong resistance against tested optimizers (`PGD`) within an empirical budget, whereas randomized smoothing provides a **probabilistically exact lower-bound radius $R$** proving no perturbation with $\|\delta\|_2 < R$ alters the smoothed classifier's decision (`arXiv:1902.02918`).
 
 </details>
 
 ## Further reading
 
-<!-- Primary sources first. Every link must be opened and checked by a human. -->
+- Dive deep into the individual technique chapters: [K26 · Adversarial training](../07-defenses/techniques/K26-adversarial-training.md) · [K27 · Randomized smoothing](../07-defenses/techniques/K27-randomized-smoothing.md) · [K28 · Differential privacy](../07-defenses/techniques/K28-differential-privacy.md) · [K25 · Safe model formats](../07-defenses/techniques/K25-safe-model-formats.md)
 
 ---
 [⬅ Back to Part 5](README.md) · [🏠 Home](../README.md)

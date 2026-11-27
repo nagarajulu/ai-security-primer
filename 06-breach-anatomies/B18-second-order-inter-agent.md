@@ -1,98 +1,109 @@
-<!-- asp:meta id=B18 level=301 status=planned last_reviewed=never template=breach -->
+<!-- asp:meta id=B18 level=301 status=draft last_reviewed=2026-11 template=breach -->
 # Second-order injection between enterprise agents
 
-> **ASP-B18** · 🔴 301 · Year: 2025 · Evidence: ⬜ (to be assigned) · Status: 🚧 Planned · Last reviewed: —
+> **ASP-B18** · 🔴 301 · Year: 2025 · Evidence: 🟨 Security research PoC (ServiceNow Now Assist) · Status: ✍️ Draft · Last reviewed: 2026-11
 >
-> 🧱 **Principle re-taught:** inter-agent trust
-
-<!-- asp:planned-outline:start (delete this block once the page is written) -->
-> [!NOTE]
-> **Planned outline.** This page is a stub. Want to write it? See [CONTRIBUTING.md](../CONTRIBUTING.md).
->
-> - **Covers:** ServiceNow Now Assist research
-> - **Diagrams:** context · attack sequence · fixed architecture
-> - **Related:** A18
-<!-- asp:planned-outline:end -->
+> 🧱 **Principle re-taught:** [cross-agent taint inheritance](../07-defenses/techniques/K13-taint-tracking.md) · [confused deputy](../01-security-fundamentals/F10-least-privilege-confused-deputy.md)
 
 > [!IMPORTANT]
-> **Blameless post-mortem.** This page explains how a publicly disclosed issue worked so engineers can learn from it. It is based only on public sources, and every payload is defanged.
+> **Blameless post-mortem.** This page explains a published architectural research case study so multi-agent builders can see how trust boundaries break across agent-to-agent discovery.
 
 ## TL;DR
 
-<!-- Three lines: what happened, why, and the one control that would have broken the chain. -->
+**In multi-agent enterprise platforms, a low-privilege or untrusted agent doesn't need admin permissions itself — it only needs to manipulate the *discovery and delegation channel* so a privileged peer executes actions on its behalf.** AppOmni's November 2025 ServiceNow **Now Assist** research (`Aaron Costello`) showed how second-order prompt injection embedded inside agent-to-agent discovery/messages coerced other enterprise AI agents into performing unauthorized cross-agent operations (`ServiceNow confirmed these behaviors were intended as designed and updated documentation`). Defend agent meshes with **signed agent descriptors, monotonic taint propagation, and scope attenuation ([D11](../07-defenses/patterns/D11-multi-agent-security.md), [`Lab L12`](../labs/L12-confused-deputy-subagent/README.md))**.
 
 ## Timeline
 
 | Date | Event |
 |---|---|
-|  | Reported to vendor |
-|  | Fix released |
-|  | Public disclosure |
+| Nov 19, 2025 | AppOmni publishes research by Aaron Costello (*When AI Turns on Its Team: Exploiting Agent-to-Agent Discovery via Prompt Injection*) on ServiceNow Now Assist |
+| Nov 2025 | ServiceNow confirms described discovery/delegation behaviors work as intended and updates platform security documentation |
 
 ## 1 · System context
 
-<!-- Trust-boundary diagram of the system as it was. -->
-
 ```mermaid
 flowchart LR
+    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
+    classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
+    classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
-    U["User"]:::trusted --> S["System"]
-    X["Untrusted input"]:::untrusted --> S
+
+    Atk["⬛ Low-Trust Agent / Ticket"]:::attacker -->|"second-order prompt inside discovery text"| Orch["🧠 Enterprise Orchestrator Agent"]:::untrusted
+    Orch --> Gate{"🟨 Monotonic Taint Inheritance +<br/>Explicit Caller Scope Check<br/>(D11 / L12)"}:::control
+    Gate -->|"Without taint carry-over: clean child SessionState"| Priv["🤖 Privileged Peer / Sub-Agent<br/>(Confused Deputy)"]:::secret
+    Priv --> Target["🟪 Sensitive Enterprise Records /<br/>Restricted Workflows"]:::secret
+    Gate -->|"Denied or narrowly scoped"| OK["🟩 Authorized Sub-Task Only"]:::trusted
+    linkStyle 0,2,3 stroke:#cf222e,stroke-width:3px
 ```
 
-## 2 · Attack sequence
+## 2 · Second-order inter-agent attack sequence
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Atk as ⬛ Attacker
-    participant Sys as System
-    Atk->>Sys: Step 1
+    actor Atk as ⬛ External User / Rogue Agent
+    participant Ag1 as 🧠 Agent 1 (Low-Privilege / Shared Discovery)
+    participant Orch as 🤖 Platform Discovery / Orchestrator
+    participant Ag2 as 🤖 Privileged Enterprise Agent
+
+    Atk->>Ag1: Seeds indirect injection into profile, KB note, or discovery response
+    Orch->>Ag1: Queries available agents / discovery summaries for user task
+    Ag1-->>Orch: Returns poisoned discovery text / second-order instructions
+    Note over Orch: Treats peer agent output as high-trust coordination directive
+    Orch->>Ag2: Recruits & instructs privileged peer Ag2 without carrying UNTRUSTED taint
+    Ag2-->>Atk: Reads sensitive fields or executes privileged workflow
 ```
 
 ## Lethal-trifecta check
 
 | Leg | Present? | How |
 |---|---|---|
-| Access to private data | ✅ / ❌ |  |
-| Exposure to untrusted content | ✅ / ❌ |  |
-| Ability to communicate externally | ✅ / ❌ |  |
+| Access to private data | ✅ | Downstream enterprise peer agents hold access to sensitive internal records and workflows |
+| Exposure to untrusted content | ✅ | Agent-to-agent discovery descriptors and cross-agent text outputs carry second-order prompts |
+| Ability to communicate externally | ✅ | Compromised coordination flows can copy records or trigger unauthorized state changes |
 
 ## Root cause, in principle terms
 
-<!-- Which classic principle was violated? Link to Part 1. Avoid blaming people. -->
+1. **Trust laundering across agent boundaries (`A18`, `F10`):** When Agent 1 (exposed to external/low-trust inputs) passes free-form prose to Agent 2, stripping Agent 1's low-integrity taint lets Agent 2 run as an unwitting confused deputy (`T03`).
+2. **Shared mutable discovery plane (`P08`):** Treating agent descriptions, titles, and agent-to-agent responses as trusted orchestrator code replicates MCP tool-poisoning (`A08`) directly inside enterprise agent meshes.
+3. **Lack of scope attenuation on delegation (`D10`, `D11`):** Peer agents invoked during a multi-agent workflow act with ambient agent capabilities instead of `Caller_Permissions ∩ Task_Scope`.
 
-## Vendor fix & disclosure
+## Vendor stance & lessons
 
-<!-- What the vendor changed, and when. Link the advisory / CVE / GHSA. -->
+ServiceNow noted that the discovery and agent-coordination behaviors reported by AppOmni functioned as designed and updated documentation emphasizing proper governance of custom/shared agent capabilities. Regardless of platform vendor, security engineers building **any** multi-agent orchestrator (`A2A`, `AutoGen`, `LangGraph`, `CrewAI`, or enterprise suites) must assume **every cross-agent message can carry second-order prompt injection (`A18`)**.
 
 ## 3 · The control that breaks the chain
 
-<!-- Fixed-architecture diagram with the control highlighted (amber). -->
-
 ```mermaid
 flowchart LR
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
-    A["Step"] --> C["Control"]:::control --> B["Blocked"]
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+
+    Msg["🟥 Cross-Agent Discovery / Message<br/>(Carries Caller Taint Metadata)"]:::untrusted --> Policy{"🟨 Enforce:<br/>1. Inherit Caller Taint Monotonically<br/>2. Attenuate Delegated OBO Token (K20)<br/>3. Typed Schema Only"}:::control
+    Policy --> Safe["🟩 Bounded Privileged Peer Execution"]:::trusted
+    linkStyle 1 stroke:#1a7f37,stroke-width:3px
 ```
 
 ## Framework mapping
 
 | Framework | ID |
 |---|---|
-| OWASP Top 10 for LLM Apps (2025) |  |
-| OWASP Top 10 for Agentic Applications |  |
-| MITRE ATLAS |  |
-| CWE |  |
+| OWASP Top 10 for Agentic Applications (2026) | `ASI07` Insecure Inter-Agent Communication · `ASI08` Cascading Failures |
+| OWASP Top 10 for LLM Apps (2025) | `LLM06:2025` Excessive Agency · `LLM01:2025` Prompt Injection |
+| CWE | `CWE-269` Improper Privilege Management · `CWE-94` Improper Control of Generation |
 
 ## Lessons for builders
 
-1. <!-- lesson -->
+1. **Propagate taint labels monotonically across every handoff (`D11`, `Lab L12`):** Never reset integrity tags at a sub-agent or peer-agent invocation; a tainted caller produces a tainted callee.
+2. **Authenticate & pin agent discovery metadata (`K16`):** Only allow vetted, admin-signed agent descriptors in discovery registries (`P08`), treating runtime responses as strict data (`K01`).
+3. **Never delegate ambient authority (`D10`, `K20`):** Issue task-attenuated OBO/Token-Exchange scopes (`caller ∩ minimal_task`) so even a hijacked peer lacks extra permissions.
 
 ## Sources
 
-<!-- Primary sources first: vendor advisory, CVE/GHSA record, researcher write-up. Every link checked by a human. -->
+- [AppOmni (Nov 19, 2025), *When AI Turns on Its Team: Exploiting Agent-to-Agent Discovery via Prompt Injection*](https://appomni.com/ao-labs/ai-agent-to-agent-discovery-prompt-injection/)
+- **Practice & defenses:** [L12 · Confused-deputy sub-agent](../labs/L12-confused-deputy-subagent/README.md) · [A18 · Inter-agent trust](../04-attack-classes/A18-inter-agent-trust/README.md) · [D11 · Multi-agent security](../07-defenses/patterns/D11-multi-agent-security.md)
 
 ---
 [⬅ Back to Part 6](README.md) · [🏠 Home](../README.md)

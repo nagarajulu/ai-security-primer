@@ -1,45 +1,44 @@
-<!-- asp:meta id=B12 level=201 status=planned last_reviewed=never template=breach -->
+<!-- asp:meta id=B12 level=201 status=draft last_reviewed=2026-11 template=breach -->
 # Deserialization never died
 
-> **ASP-B12** · 🟡 201 · Year: 2023–2025 · Evidence: ⬜ (to be assigned) · Status: 🚧 Planned · Last reviewed: —
+> **ASP-B12** · 🟡 201 · Year: 2023–2025 · Evidence: 🟥 Active exploitation (HF pickles) · 🟧 Vendor-patched (LangGrinch) · Status: ✍️ Draft · Last reviewed: 2026-11
 >
-> 🧱 **Principle re-taught:** safe deserialization
-
-<!-- asp:planned-outline:start (delete this block once the page is written) -->
-> [!NOTE]
-> **Planned outline.** This page is a stub. Want to write it? See [CONTRIBUTING.md](../CONTRIBUTING.md).
->
-> - **Covers:** malicious pickle models, Sleepy Pickle, LangGrinch (CVE-2025-68664)
-> - **Diagrams:** context · attack sequence · fixed architecture
-> - **Related:** M05, A06, L15
-<!-- asp:planned-outline:end -->
+> 🧱 **Principle re-taught:** [safe deserialization & code-data separation](../01-security-fundamentals/F12-injection-family-tree.md) · [supply-chain provenance](../01-security-fundamentals/F19-supply-chain.md)
 
 > [!IMPORTANT]
 > **Blameless post-mortem.** This page explains how a publicly disclosed issue worked so engineers can learn from it. It is based only on public sources, and every payload is defanged.
 
 ## TL;DR
 
-<!-- Three lines: what happened, why, and the one control that would have broken the chain. -->
+**Classic insecure deserialization keeps coming back inside modern AI stacks in two forms: binary Python `pickle` model checkpoints (`JFrog` 2024 malicious Hub scan, `Sleepy Pickle`) and structured JSON object-hydration tags (`LangGrinch`, `CVE-2025-68664`, Dec 2025).** Whether arbitrary code fires via `pickle` `__reduce__()` on model load or secret extraction fires via unescaped `{"lc": 1}` serialization markers inside `langchain-core`, deserializing untrusted structures with instantiation privilege recreates decades-old RCE/secret-leak bugs cleanly. Eliminate executable serialization via **inert formats (`safetensors`, [`K25`](../07-defenses/techniques/K25-safe-model-formats.md))** and **strict schema escaping / key allowlists**.
 
 ## Timeline
 
 | Date | Event |
 |---|---|
-|  | Reported to vendor |
-|  | Fix released |
-|  | Public disclosure |
+| Feb 27, 2024 | JFrog documents ~100 malicious pickle models on Hugging Face (including `baller423` reverse shell) |
+| Jun 11, 2024 | Trail of Bits publishes **Sleepy Pickle** research on silent in-memory weight tampering |
+| Dec 4, 2025 | Yarden Porat (Cyata) reports `langchain-core` serialization injection (**LangGrinch**) |
+| Dec 23, 2025 | NVD publishes `CVE-2025-68664` (`GHSA-c67j-w6g6-q2cm`, CNA `9.3` / NVD `8.2`); patched in `0.3.81` & `1.2.5` |
 
 ## 1 · System context
 
-<!-- Trust-boundary diagram of the system as it was. -->
-
 ```mermaid
 flowchart LR
+    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
-    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
-    U["User"]:::trusted --> S["System"]
-    X["Untrusted input"]:::untrusted --> S
+    classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
+    classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
+    classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
+
+    Hub["⬛ Malicious Hugging Face Checkpoint (.pt/.pkl)"]:::attacker -->|"torch.load() executes __reduce__"| Host["🤖 Training / Inference Worker"]:::neutral
+    User["⬛ Crafted Input Containing JSON 'lc' Key"]:::attacker -->|"langchain-core loads() instantiates object"| LC["⚙️ LangChain Serializer<br/>(< 0.3.81 / 1.2.5)"]:::untrusted
+    Host -->|"Shell / weight tamper (M05)"| Env["🟪 GPU Node & Secrets"]:::secret
+    LC -->|"Env secret object instantiation"| Env
+    linkStyle 0,1,2,3 stroke:#cf222e,stroke-width:3px
 ```
+
+Both paths violate the same principle: **treating untrusted serialized inputs as constructor instructions rather than inert typed data (`F12`, `M05`)**.
 
 ## 2 · Attack sequence
 
@@ -47,52 +46,77 @@ flowchart LR
 sequenceDiagram
     autonumber
     actor Atk as ⬛ Attacker
-    participant Sys as System
-    Atk->>Sys: Step 1
+    participant Store as 🌐 Model Hub / App Payload
+    participant Loader as ⚙️ Pickle VM OR langchain-core loads()
+    participant Host as 🟪 Secrets & Runtime Memory
+
+    rect rgb(255, 244, 244)
+        Note over Atk,Host: Track A: Model Binary Pickle RCE / Sleepy Pickle
+        Atk->>Store: Uploads trojanized PyTorch .pt/.bin carrying __reduce__ opcodes
+        Loader->>Store: Loads weights into memory via unguarded pickle deserialization
+        Loader->>Host: Runs reverse shell (JFrog) OR silently alters weights (Sleepy Pickle)
+    end
+    rect rgb(245, 248, 255)
+        Note over Atk,Host: Track B: LangGrinch JSON Marker Injection (CVE-2025-68664)
+        Atk->>Store: Supplies text/metadata carrying unescaped serialized 'lc' dictionary key
+        Store->>Loader: Data gets serialized then re-hydrated via loads()
+        Loader->>Host: Mistakenly reconstructs internal secret/class reference from user dict
+    end
 ```
 
 ## Lethal-trifecta check
 
 | Leg | Present? | How |
 |---|---|---|
-| Access to private data | ✅ / ❌ |  |
-| Exposure to untrusted content | ✅ / ❌ |  |
-| Ability to communicate externally | ✅ / ❌ |  |
+| Access to private data | ✅ | Inference nodes and app runtimes hold cloud keys and environment variables |
+| Exposure to untrusted content | ✅ | Downloaded third-party checkpoints or attacker-supplied `lc`-shaped JSON dictionaries |
+| Ability to communicate externally | Optional | Malicious pickles establish outbound C2/reverse shells; LangGrinch extracts secrets into responses |
 
 ## Root cause, in principle terms
 
-<!-- Which classic principle was violated? Link to Part 1. Avoid blaming people. -->
+1. **Executable serialization (`M05`, `F12`):** Python `pickle` embeds arbitrary callable references directly in checkpoint archives so reading weights runs code automatically (`L15`).
+2. **In-band type tag confusion (`A06`, `CVE-2025-68664`):** `langchain-core` used a plain reserved key (`"lc"`) inside generic JSON dictionaries to signal serialized LangChain objects without escaping user-controlled dicts containing `"lc"`.
+3. **Weak behavioral assumptions:** Waiting for a spawned shell (`bash` / `curl`) misses stealthier payloads (`Sleepy Pickle`) that patch weights in memory cleanly or read `os.environ` secrets purely through deserialized SDK objects.
 
 ## Vendor fix & disclosure
 
-<!-- What the vendor changed, and when. Link the advisory / CVE / GHSA. -->
+- **Hugging Face & PyTorch ecosystem:** Ecosystem shifted aggressively to `safetensors` (`K25`) as the default serialization format for weights alongside malware scanning, while PyTorch `2.6` switched `torch.load` default `weights_only=True`.
+- **LangChain (`GHSA-c67j-w6g6-q2cm` / `CVE-2025-68664`):** Disclosed Dec 4, 2025; NVD published Dec 23, 2025. Fixed in **`langchain-core` `0.3.81`** and **`1.2.5`** by escaping user-controlled dictionaries containing the `"lc"` key cleanly and restricting secret deserialization behavior.
 
 ## 3 · The control that breaks the chain
 
-<!-- Fixed-architecture diagram with the control highlighted (amber). -->
-
 ```mermaid
 flowchart LR
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
-    A["Step"] --> C["Control"]:::control --> B["Blocked"]
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+
+    In["🟥 Model File OR JSON Payload"]:::untrusted --> G{"🟨 Safe Format Check (safetensors) +<br/>Sigstore Verification (K25) +<br/>Strict Key Escaping / Allowlist"}:::control
+    G -->|"Pickle opcodes / unescaped tags rejected"| Safe["🟩 Inert Data Loaded Safely"]:::trusted
+    linkStyle 1 stroke:#1a7f37,stroke-width:3px
 ```
 
 ## Framework mapping
 
 | Framework | ID |
 |---|---|
-| OWASP Top 10 for LLM Apps (2025) |  |
-| OWASP Top 10 for Agentic Applications |  |
-| MITRE ATLAS |  |
-| CWE |  |
+| OWASP Top 10 for LLM Apps (2025) | `LLM03:2025` Supply Chain · `LLM05:2025` Improper Output Handling |
+| OWASP Top 10 Web (2021) | `A08:2021` Software and Data Integrity Failures |
+| CWE | `CWE-502` Deserialization of Untrusted Data |
+| MITRE ATLAS | `AML.T0010` ML Supply Chain Compromise |
 
 ## Lessons for builders
 
-1. <!-- lesson -->
+1. **Ban `pickle` checkpoints cleanly (`K25`, `Lab L15`):** Require `safetensors` + cryptographic artifact signatures (`Sigstore` model transparency) and reject `.pt` / `.pkl` / `.bin` model files in inference & eval loaders (`D14`).
+2. **Never use in-band reserved keys without escaping (`CVE-2025-68664`):** Any serializer that interprets magic dictionary markers inside mixed user/system JSON must escape untrusted input structures rigorously and restrict instantiable classes via strict explicit allowlists (`F13`).
+3. **Never rely solely on EDR process alerts:** Weight tampering inside Python (`Sleepy Pickle`) happens purely inside existing inference memory without spawning child shells (`M05`).
 
 ## Sources
 
-<!-- Primary sources first: vendor advisory, CVE/GHSA record, researcher write-up. Every link checked by a human. -->
+- [JFrog Security (Feb 27, 2024), *Data Scientists Targeted by Malicious Hugging Face ML Models*](https://jfrog.com/blog/data-scientists-targeted-by-malicious-hugging-face-ml-models-with-silent-backdoor/)
+- [Trail of Bits (Jun 11, 2024), *Exploiting ML Models with Pickle File Attacks (`Sleepy Pickle`)*](https://blog.trailofbits.com/2024/06/11/exploiting-ml-models-with-pickle-file-attacks-part-1/)
+- [GitHub Advisory `GHSA-c67j-w6g6-q2cm` (`CVE-2025-68664`)](https://github.com/advisories/GHSA-c67j-w6g6-q2cm) · [THN coverage](https://thehackernews.com/2025/12/critical-langchain-core-vulnerability.html)
+- **Practice & concept links:** [L15 · Pickle model code execution](../labs/L15-pickle-model/README.md) · [M05 · ML artifact supply chain](../05-classic-ml-attacks/M05-ml-artifact-supply-chain.md) · [K25 · Safe model formats](../07-defenses/techniques/K25-safe-model-formats.md)
 
 ---
 [⬅ Back to Part 6](README.md) · [🏠 Home](../README.md)

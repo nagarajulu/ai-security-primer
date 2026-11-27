@@ -1,70 +1,76 @@
-<!-- asp:meta id=M04 level=201 status=planned last_reviewed=never template=concept -->
+<!-- asp:meta id=M04 level=201 status=draft last_reviewed=2026-11 template=concept -->
 # Model theft & extraction
 
-> **ASP-M04** · 🟡 201 · Status: 🚧 Planned · Last reviewed: —
-
-<!-- asp:planned-outline:start (delete this block once the page is written) -->
-> [!NOTE]
-> **Planned outline.** This page is a stub. Want to write it? See [CONTRIBUTING.md](../CONTRIBUTING.md).
->
-> - **Covers:** API-based extraction, distillation abuse, weight exfiltration
-> - **Diagrams:** extraction loop
-> - **Related:** —
-<!-- asp:planned-outline:end -->
+> **ASP-M04** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
 
 ## TL;DR
 
-<!-- Three lines max. What is it, why does it matter, what's the one thing to remember? -->
+**Model theft (extraction)** steals either **a functional copy** of a proprietary model via black-box API queries (**equation-solving, distillation theft, or architectural side-channels** as in `Carlini et al., Mar 2024`) or **the actual weight files directly** via compromised inference servers, notebooks, and exposed storage (`A14`, `A17`). Because distillation against commercial APIs bypasses millions of dollars in compute and curation, and subtle API outputs (`logprobs`, logit biases) expose architectural internals, defend inference endpoints by **restricting raw `logprobs`/logit outputs, watermarking outputs, rate-limiting queries ([K23](../07-defenses/techniques/K23-budgets-loop-breakers.md)), and protecting model artifacts ([D14](../07-defenses/operating/D14-ai-supply-chain-program.md))**.
 
 ## 🧠 Everyday analogy
 
-<!-- One short analogy a non-engineer would understand. -->
+Imagine guarding a secret recipe by locking away the written formula (`weights`) while opening a tasting window where customers can ask unlimited questions about exact ingredient balances. Two ways to steal it: pick the kitchen back door (**weight theft**), or order systematically varied dishes and measure tiny flavor scores until you reconstruct the chef's exact proportions (**black-box extraction**).
 
 ## The picture
 
-<!-- At least one original diagram. Use the shared classDefs from diagrams/classdefs.md. -->
-
 ```mermaid
 flowchart LR
-    A["Concept"] --> B["Diagram goes here"]
+    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
+    classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
+    classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+
+    Atk["⬛ Competitor / Adversary"]:::attacker -->|"High-volume queries +<br/>logit-bias / logprobs probes"| API{"🟨 Hide Full Logprobs +<br/>Per-Tenant Rate Limits +<br/>API Audit (K23)"}:::control
+    Atk -->|"SSRF / exposed bucket / RCE (A17)"| Store["🟪 Proprietary Weights Checkpoint"]:::secret
+    API -->|"Without limits: clone surrogate or recover dimensions"| Clone["💥 Distilled Surrogate /<br/>Hidden Dim Leaked"]:::untrusted
+    API -->|"Bounded outputs + rate caps"| Safe["🟩 Normal API Service"]:::trusted
+    linkStyle 0,1,2 stroke:#cf222e,stroke-width:3px
 ```
 
 ## How it works
 
-<!-- The explanation. Short paragraphs, concrete examples, defanged code where useful. -->
+1. **Classic query/equation extraction (`Tramèr et al., USENIX Security 2016`):** By submitting strategically chosen inputs and observing confidence scores or top labels, attackers fit linear, decision-tree, or neural surrogates matching target boundaries closely across modest query budgets.
+2. **Distillation theft against LLMs:** Sending systematic diverse prompts (`Chain-of-Thought` reasoning traces, curated benchmark tasks) to a frontier API and fine-tuning smaller open weights directly on its outputs replicates domain capability at minimal cost.
+3. **Production architectural & projection theft (`Carlini et al., arXiv:2403.06634`, Mar 2024):** Showed that seemingly benign API controls — specifically **logit bias + top logprobs** (`hyperplane queries`) — allow an adversary to solve linear algebra equations and recover exact **embedding projection matrices and hidden dimension sizes** of production LMs (demonstrated on OpenAI `ada`/`babbage` and Google APIs for trivial API cost).
+4. **Direct weight exfiltration (`A14`, `A17`):** In real incidents (`ShadowRay`, exposed cloud buckets/SAS tokens, compromised Triton/Ray clusters), attackers skip queries entirely and download raw `.safetensors`/weights files directly from misconfigured inference hosts or CI storage.
 
 ## 🔁 Classic analog · 🤖 Why it matters for AI
 
-<!-- Fundamentals pages: "Why it matters for AI" with forward links.
-     AI pages: "Classic analog" with backward links to Part 1. -->
+- **Classic analog:** API scraping / oracle side-channels — where overly rich diagnostic telemetry (`verbose probability vectors`, unconstrained query rates) leaks proprietary intellectual property.
+- **Why it matters for AI & agents:** Once an adversary clones a surrogate model (`M_clone`), two risks multiply: IP loss **and** white-box **transferable adversarial evasion (`M01`)** computed offline against `M_clone` and replayed against your live guardrails.
 
 ## Common misconceptions
 
-- <!-- misconception → correction -->
+- **"We hid weights inside our API, so nobody knows our architecture or weights."** → False. `Carlini et al. (2024)` showed raw `logit_bias` + log-probability endpoints acted as linear-algebra oracles capable of extracting the exact hidden dimension and last-layer projection matrix of commercial APIs.
+- **"Top-1 text-only endpoints prevent extraction completely."** → False. Top-1 text outputs remove continuous logprobs (raising extraction cost substantially), yet large-scale reasoning distillation still extracts behavioral surrogates unless monitored and rate-limited (`K23`).
+- **"Model theft is purely an IP issue, not a security breach."** → False. Extracted surrogates double as offline white-box testbeds for crafting transferable prompt-injection and classifier bypasses (`M01`).
 
 ## ✅ Check yourself
 
-<details><summary>Question 1</summary>
+<details><summary>Question 1: Which two API features enabled `Carlini et al. (2024)` to recover production LM projection dimensions?</summary>
 
-Answer.
-
-</details>
-
-<details><summary>Question 2</summary>
-
-Answer.
+Combining configurable `logit_bias` queries with returned log-probability outputs (`top-k logprobs`) let researchers compute linear subspaces directly over API responses (`arXiv:2403.06634`).
 
 </details>
 
-<details><summary>Question 3</summary>
+<details><summary>Question 2: How does an extracted surrogate degrade downstream security even if you don't care about IP?</summary>
 
-Answer.
+Because adversarial attacks (`M01`, classifier bypasses) often **transfer** from surrogate models to the target model, an adversary with a faithful surrogate can iterate thousands of adversarial evasion probes offline completely undetected.
+
+</details>
+
+<details><summary>Question 3: In practice, how are weights most frequently stolen from AI teams?</summary>
+
+Direct infrastructure compromise (`A17`, `B13`) — exposed cloud storage buckets, stolen SAS tokens, unauthenticated Ray/Triton clusters, or compromised developer workstations rather than slow black-box optimization.
 
 </details>
 
 ## Further reading
 
-<!-- Primary sources first. Every link must be opened and checked by a human. -->
+- Nicholas Carlini et al., [*Stealing Part of a Production Language Model*](https://arxiv.org/abs/2403.06634), `arXiv:2403.06634`, Mar 11, 2024
+- Florian Tramèr et al., *Stealing Machine Learning Models via Prediction APIs*, USENIX Security 2016
+- Cross-links: [K23 · Budgets & rate limits](../07-defenses/techniques/K23-budgets-loop-breakers.md) · [A17 · Insecure defaults](../04-attack-classes/A17-insecure-default-infrastructure/README.md)
 
 ---
 [⬅ Back to Part 5](README.md) · [🏠 Home](../README.md)

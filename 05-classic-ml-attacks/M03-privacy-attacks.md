@@ -1,70 +1,75 @@
-<!-- asp:meta id=M03 level=201 status=planned last_reviewed=never template=concept -->
+<!-- asp:meta id=M03 level=201 status=draft last_reviewed=2026-11 template=concept -->
 # Privacy attacks
 
-> **ASP-M03** · 🟡 201 · Status: 🚧 Planned · Last reviewed: —
-
-<!-- asp:planned-outline:start (delete this block once the page is written) -->
-> [!NOTE]
-> **Planned outline.** This page is a stub. Want to write it? See [CONTRIBUTING.md](../CONTRIBUTING.md).
->
-> - **Covers:** membership inference, model inversion, training-data extraction
-> - **Diagrams:** query → inference loop
-> - **Related:** K28
-<!-- asp:planned-outline:end -->
+> **ASP-M03** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
 
 ## TL;DR
 
-<!-- Three lines max. What is it, why does it matter, what's the one thing to remember? -->
+**ML privacy attacks reverse-engineer what went into a model's training set** from its predictions or generations: testing whether a specific person's record was included (**membership inference**), reconstructing representative class prototypes (**model inversion**), or coaxing LLMs to emit memorized secrets and PII verbatim (**training-data extraction**, as in `Nasr et al., Nov 2023`). **Suppression prompts and refusal fine-tuning fail reliably (`Nasr et al.`);** rigorous privacy guarantees require **data deduplication, excluding secrets pre-training ([D15](../07-defenses/operating/D15-data-governance.md)), and Differentially Private SGD ([K28](../07-defenses/techniques/K28-differential-privacy.md))**.
 
 ## 🧠 Everyday analogy
 
-<!-- One short analogy a non-engineer would understand. -->
+Imagine an accountant forbidden from sharing client tax returns, who instead publishes a detailed "statistical summary model" trained on every return. Even without handing over spreadsheets, a questioner asking specific edge-case queries — or asking the accountant to repeat `"tax return, tax return..."` until their habits crack — can infer whether Bob was a client or hear specific lines memorized verbatim from Bob's filing.
 
 ## The picture
 
-<!-- At least one original diagram. Use the shared classDefs from diagrams/classdefs.md. -->
-
 ```mermaid
 flowchart LR
-    A["Concept"] --> B["Diagram goes here"]
+    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
+    classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
+    classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+
+    TR["🟪 Training Set<br/>(records, emails, PII, code)"]:::secret --> Gate{"🟨 Pre-Train Scrub + Dedup +<br/>DP-SGD Noise/Clipping (K28 / D15)"}:::control
+    Gate -->|"Without DP / scrub"| Mod["🧠 Model Weights<br/>(memorized tail examples)"]:::untrusted
+    Atk["⬛ Black-Box Queryer"]:::attacker -->|"confidence / divergence prompts"| Mod
+    Mod -->|"MIA bit / verbatim PII"| Leak["💥 Membership or Training Data Leaked"]:::untrusted
+    Gate -->|"DP-bounded gradients"| Safe["🟩 Formally Bounded Leakage"]:::trusted
+    linkStyle 1,3 stroke:#cf222e,stroke-width:3px
 ```
 
 ## How it works
 
-<!-- The explanation. Short paragraphs, concrete examples, defanged code where useful. -->
+1. **Membership Inference Attacks (MIA, `Shokri et al., IEEE S&P 2017`):** Models tend to output slightly higher confidence / lower loss on samples seen during training than unseen points. Shadow models approximate this loss threshold to determine whether record $x$ was in `D_train` (e.g., proving a patient appeared in a hospital dataset).
+2. **Model Inversion (`Fredrikson et al., ACM CCS 2015`):** Optimizes inputs toward maximizing a class confidence score (using gradients or confidence vectors) to reconstruct recognizable average inputs representing private classes (such as faces associated with identity labels).
+3. **Training-Data Extraction (`Carlini et al., 2021`; `Nasr et al., arXiv:2311.17035`, Nov 2023):** Generative LMs memorize outlier or duplicated training strings (`URLs`, `emails`, `phone numbers`, `code`). Nasr et al. showed that simple **divergence attacks** (asking production ChatGPT `gpt-3.5-turbo` to repeat a token such as `"poem"` indefinitely) disrupted alignment formatting and extracted megabytes of verbatim training text from both open and production models.
 
 ## 🔁 Classic analog · 🤖 Why it matters for AI
 
-<!-- Fundamentals pages: "Why it matters for AI" with forward links.
-     AI pages: "Classic analog" with backward links to Part 1. -->
+- **Classic analog:** Statistical database **differencing & reconstruction attacks** — where aggregate queries without differential noise (`Dinur & Nissim`) expose individual rows.
+- **Why it matters for AI & agents:** Fine-tuning domain models or LoRA adapters directly on customer support chats, HR tickets, or medical notes turns every model weight update into a potential long-term leak (`LLM02:2025`, `A14`). Unlike RAG ACLs (`D08`), weights **cannot execute per-user access control** once trained (`M06`).
 
 ## Common misconceptions
 
-- <!-- misconception → correction -->
+- **"We dropped names/SSNs before fine-tuning, so extraction isn't sensitive."** → False. Contextual text, rare identifiers, API fragments, and duplicated company prose memorize easily; attackers correlate leaked training fragments with external OSINT.
+- **"RLHF refusal tuning deletes memorized data."** → False. `Nasr et al. (arXiv:2311.17035)` demonstrated that alignment only applies a shallow behavioral veneer — divergence repetition reliably bypassed refusal training on deployed models to regurgitate raw pre-training text.
+- **"RAG and fine-tuning have the same privacy properties."** → False. RAG (`P04`) enforces caller ACLs dynamically per query without baking secrets into weights (`D08`); fine-tuning distributes memorized knowledge equally to every caller of that checkpoint (`D15`).
 
 ## ✅ Check yourself
 
-<details><summary>Question 1</summary>
+<details><summary>Question 1: What fundamental limitation stops fine-tuned LLMs from serving multi-tenant private data safely?</summary>
 
-Answer.
-
-</details>
-
-<details><summary>Question 2</summary>
-
-Answer.
+Model weights blend every training document globally without runtime authorization metadata. If Alice and Bob share access to the fine-tuned endpoint, weights cannot perform per-record ACL checks; use RAG with pre-retrieval ACL filters (`D08`) or tenant-isolated adapters (`D15`) + DP-SGD (`K28`).
 
 </details>
 
-<details><summary>Question 3</summary>
+<details><summary>Question 2: Why did the `"poem poem poem"` repetition attack work against aligned production ChatGPT (`Nasr et al., 2023`)?</summary>
 
-Answer.
+Repeating a word endlessly drives the model off its conversational alignment manifold back toward base pre-training completion statistics, causing it to emit memorized training blocks verbatim (`arXiv:2311.17035`).
+
+</details>
+
+<details><summary>Question 3: Which training-time mechanism mathematically bounds how much any single training record can affect weights?</summary>
+
+**Differential Privacy (`DP-SGD`, `K28`):** clipping per-example gradients to norm $C$ and adding calibrated Gaussian noise before updates (`Abadi et al., ACM CCS 2016`), bounding individual record distinguishability by $(\varepsilon, \delta)$.
 
 </details>
 
 ## Further reading
 
-<!-- Primary sources first. Every link must be opened and checked by a human. -->
+- Milad Nasr et al., [*Scalable Extraction of Training Data from (Production) Language Models*](https://arxiv.org/abs/2311.17035), `arXiv:2311.17035`, Nov 28, 2023
+- Cross-links: [K28 · Differential privacy (DP-SGD)](../07-defenses/techniques/K28-differential-privacy.md) · [D15 · Data governance](../07-defenses/operating/D15-data-governance.md)
 
 ---
 [⬅ Back to Part 5](README.md) · [🏠 Home](../README.md)

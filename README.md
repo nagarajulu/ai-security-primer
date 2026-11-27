@@ -9,7 +9,7 @@
 ![Status: early draft](https://img.shields.io/badge/status-early%20draft-orange)
 
 <!-- BEGIN:PROGRESS -->
-**Progress:** 0 reviewed · 105 drafts · 155 pages total · 13 / 22 labs ready
+**Progress:** 0 reviewed · 116 drafts · 155 pages total · 13 / 22 labs ready
 <!-- END:PROGRESS -->
 
 > [!NOTE]
@@ -214,12 +214,12 @@ A compact, intuition-first tour of adversarial machine learning.
 <!-- BEGIN:INDEX:part5 -->
 | ID | Page | Level | Status |
 |---|---|---|---|
-| ASP-M01 | [Evasion & adversarial examples](05-classic-ml-attacks/M01-evasion-adversarial-examples.md) | 🟡 201 | 🚧 |
-| ASP-M02 | [Data poisoning & backdoors](05-classic-ml-attacks/M02-data-poisoning-backdoors.md) | 🟡 201 | 🚧 |
-| ASP-M03 | [Privacy attacks](05-classic-ml-attacks/M03-privacy-attacks.md) | 🟡 201 | 🚧 |
-| ASP-M04 | [Model theft & extraction](05-classic-ml-attacks/M04-model-theft-extraction.md) | 🟡 201 | 🚧 |
-| ASP-M05 | [ML artifact & supply-chain attacks](05-classic-ml-attacks/M05-ml-artifact-supply-chain.md) | 🟡 201 | 🚧 |
-| ASP-M06 | [Robustness & privacy defenses (overview)](05-classic-ml-attacks/M06-robustness-privacy-defenses.md) | 🔴 301 | 🚧 |
+| ASP-M01 | [Evasion & adversarial examples](05-classic-ml-attacks/M01-evasion-adversarial-examples.md) | 🟡 201 | ✍️ |
+| ASP-M02 | [Data poisoning & backdoors](05-classic-ml-attacks/M02-data-poisoning-backdoors.md) | 🟡 201 | ✍️ |
+| ASP-M03 | [Privacy attacks](05-classic-ml-attacks/M03-privacy-attacks.md) | 🟡 201 | ✍️ |
+| ASP-M04 | [Model theft & extraction](05-classic-ml-attacks/M04-model-theft-extraction.md) | 🟡 201 | ✍️ |
+| ASP-M05 | [ML artifact & supply-chain attacks](05-classic-ml-attacks/M05-ml-artifact-supply-chain.md) | 🟡 201 | ✍️ |
+| ASP-M06 | [Robustness & privacy defenses (overview)](05-classic-ml-attacks/M06-robustness-privacy-defenses.md) | 🔴 301 | ✍️ |
 <!-- END:INDEX:part5 -->
 
 ## 🔬 Part 6 — Breach Anatomies
@@ -240,13 +240,13 @@ Real incidents as blameless post-mortems: timeline, attack sequence, root cause 
 | ASP-B09 | [Agentic browser prompt injection](06-breach-anatomies/B09-agentic-browser-injection.md) | 🟡 201 | ✍️ |
 | ASP-B10 | [Gemini CLI allowlist bypass](06-breach-anatomies/B10-gemini-cli-allowlist-bypass.md) | 🟡 201 | ✍️ |
 | ASP-B11 | [ForcedLeak — a $5 expired-domain CSP bypass](06-breach-anatomies/B11-forcedleak.md) | 🟡 201 | ✍️ |
-| ASP-B12 | [Deserialization never died](06-breach-anatomies/B12-deserialization-never-died.md) | 🟡 201 | 🚧 |
-| ASP-B13 | [Localhost is not a boundary](06-breach-anatomies/B13-localhost-is-not-a-boundary.md) | 🟡 201 | 🚧 |
-| ASP-B14 | [GTG-1002 — an AI-orchestrated espionage campaign](06-breach-anatomies/B14-gtg-1002.md) | 🟡 201 | 🚧 |
-| ASP-B15 | [Your agent speaks for you](06-breach-anatomies/B15-your-agent-speaks-for-you.md) | 🟢 101 | 🚧 |
+| ASP-B12 | [Deserialization never died](06-breach-anatomies/B12-deserialization-never-died.md) | 🟡 201 | ✍️ |
+| ASP-B13 | [Localhost is not a boundary](06-breach-anatomies/B13-localhost-is-not-a-boundary.md) | 🟡 201 | ✍️ |
+| ASP-B14 | [GTG-1002 — an AI-orchestrated espionage campaign](06-breach-anatomies/B14-gtg-1002.md) | 🟡 201 | ✍️ |
+| ASP-B15 | [Your agent speaks for you](06-breach-anatomies/B15-your-agent-speaks-for-you.md) | 🟢 101 | ✍️ |
 | ASP-B16 | [Field notes #1 — SSRF and middleware bypass in a Jupyter MCP server](06-breach-anatomies/B16-field-notes-jupyter-mcp.md) | 🟡 201 | ✍️ |
 | ASP-B17 | [Field notes #2 — git argument injection and token leak](06-breach-anatomies/B17-field-notes-terravision.md) | 🟡 201 | ✍️ |
-| ASP-B18 | [Second-order injection between enterprise agents](06-breach-anatomies/B18-second-order-inter-agent.md) | 🔴 301 | 🚧 |
+| ASP-B18 | [Second-order injection between enterprise agents](06-breach-anatomies/B18-second-order-inter-agent.md) | 🔴 301 | ✍️ |
 <!-- END:INDEX:part6 -->
 
 ## 🛡️ Part 7 — Defenses: Patterns, Techniques & Operations
