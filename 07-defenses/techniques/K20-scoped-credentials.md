@@ -1,50 +1,58 @@
-<!-- asp:meta id=K20 level=201 status=planned last_reviewed=never template=technique -->
+<!-- asp:meta id=K20 level=201 status=draft last_reviewed=2026-11 template=technique -->
 # Scoped, short-lived credentials
 
-> **ASP-K20** · 🟡 201 · Family: identity · Maturity: (🧪 research · 🔧 emerging · ✅ production) · Status: 🚧 Planned · Last reviewed: —
-
-<!-- asp:planned-outline:start (delete this block once the page is written) -->
-> [!NOTE]
-> **Planned outline.** This page is a stub. Want to write it? See [CONTRIBUTING.md](../../CONTRIBUTING.md).
->
-> - **Covers:** token exchange, resource indicators, sender-constrained tokens (DPoP)
-> - **Diagrams:** token exchange flow
-> - **Related:** F09, D10
-<!-- asp:planned-outline:end -->
+> **ASP-K20** · 🟡 201 · Family: identity · Maturity: ✅ production · Status: ✍️ Draft · Last reviewed: 2026-11
 
 ## The intuition
 
-<!-- One paragraph a newcomer can follow. -->
+**Static long-lived API keys give every bug, stolen log line, or rogue sub-agent permanent org-wide power (`F09`, `A11`).** **Scoped, short-lived credentials** replace broad static secrets with **minutes-long task-scoped OAuth tokens** minted through **Token Exchange (`RFC 8693`)**, audience-locked cleanly to a single downstream server via **Resource Indicators (`RFC 8707`)**, and cryptographically bound to the caller's key via **DPoP (`RFC 9449`)**. If an attacker captures a token from a prompt or network trace, it expires minutes later and fails audience/proof checks on every other service.
 
 ## The picture
 
 ```mermaid
 flowchart LR
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
-    In["Input"] --> T["Technique"]:::control --> Out["Outcome"]
+    classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
+
+    TokIn["🟩 Broad User Token<br/>(email.all · drive.all · billing)"]:::trusted --> STS{"🟨 Security Token Service (STS)<br/>1 · RFC 8693 Token Exchange<br/>2 · RFC 8707 resource=target_url<br/>3 · TTL <= 5m + Minimal Scope<br/>4 · RFC 9449 DPoP Key Proof"}:::control
+    STS -->|"Mints downscoped token:<br/>scope=docs:read aud=https://docs-mcp"| Target["🟪 Intended Docs MCP Server<br/>(verifies aud + DPoP + scope)"]:::secret
+    Target -.->|"Replayed at billing-mcp or rogue server"| Fail["🛑 Rejected: aud & DPoP mismatch"]:::untrusted
+    linkStyle 1 stroke:#1a7f37,stroke-width:2px
+    linkStyle 2 stroke:#cf222e,stroke-width:2px
 ```
+
+Notice the direct tie to **MCP Authorization (`2025-06-18`)**: no token passthrough (`MCP` servers reject tokens whose `aud` wasn't issued specifically for that resource server).
 
 ## How it works
 
-<!-- Mechanism. Pseudo-code where it helps. -->
+1. **OAuth 2.1 (`draft-ietf-oauth-v2-1` Internet-Draft) + PKCE baseline (`F09`):** Eliminate insecure implicit grants and require PKCE (`S256`) + exact redirect-URI matching cleanly for human consent flows (`OAuth 2.1` remains an active IETF Internet-Draft).
+2. **RFC 8707 Resource Indicators (`aud` audience pinning, Feb 2020):** Clients specify exact `resource=https://mcp.internal/billing` when requesting tokens. Downstream servers **must validate `aud`** matches themselves — preventing a rogue/malicious third-party MCP server from replaying a client's generic token against Google Drive or Jira (`Confused Deputy / token passthrough` ban in `MCP Spec 2025-06-18`).
+3. **RFC 8693 Token Exchange (`act` delegation & scope attenuation, Jan 2020):** When orchestrator Agent A delegates a subtask to Worker B (`D10`, `D11`), the gateway exchanges Agent A's token for a **strictly narrower short-TTL token** recording the `act` (actor) delegation chain and intersecting permissions (`User ∩ Agent ∩ Task`).
+4. **RFC 9449 DPoP (`Demonstrating Proof of Possession`, Sep 2023) / mTLS:** Require the agent harness to sign every HTTP request with an asymmetric proof key held inside trusted host memory (`K19`), neutralizing copied bearer-token theft (`OpenClaw`, log leaks `A14`).
 
 ## What it stops — and what it doesn't
 
 | Stops | Does not stop |
 |---|---|
-|  |  |
+| Rogue MCP server token replay (`token passthrough`), cross-service confused-deputy privilege creep (`A11`, `L12`), and long-lived credential leaks from `.env`/logs (`A14`, `OpenClaw`) | Abuse of the **valid narrow permission inside the token's live TTL window** (`e.g. exfiltrating docs:read text` via allowed UI — requires `D04` taint checks + `K18` egress locks) |
+| Persistent access after task completion or compromised session termination | Compromised IdP/STS signing keys or misconfigured STS granting wildcard `scope=*` |
 
 ## Costs & trade-offs
 
-<!-- Latency, utility loss, false positives, engineering effort. -->
+- **Identity provider (IdP) adoption:** Requires an STS / OAuth server supporting `RFC 8693` and `RFC 8707` audience claims (`Okta`, `Keycloak`, `Entra`, `SPIFFE/SPIRE` federation). Not all third-party SaaS MCP providers yet enforce `RFC 8707` `aud` checks strictly (`use gateway broker D10/S08 in front`).
+- **Token minting latency:** Short-TTL exchanges (`1–5 min`) add one STS round-trip per new task/resource unless cached per scoped `(user, agent, resource)` tuple cleanly.
 
 ## Where it comes from
 
-<!-- Paper(s) and reference implementations. Several, not one. Verified citations only. -->
+- **IETF Standards:** [RFC 8693 (Token Exchange, Jan 2020)](https://www.rfc-editor.org/rfc/rfc8693) · [RFC 8707 (Resource Indicators, Feb 2020)](https://www.rfc-editor.org/rfc/rfc8707) · [RFC 9449 (DPoP, Sep 2023)](https://www.rfc-editor.org/rfc/rfc9449) · `OAuth 2.1` (`draft-ietf-oauth-v2-1`).
+- **MCP Auth Specification (`2025-06-18`):** Mandates `RFC 8707` support and prohibits token passthrough explicitly to stop confused-deputy attacks.
 
 ## Related techniques
 
-<!-- Links to other K pages and D pattern pages. -->
+- [F09 · OAuth 2.0 & OIDC](../../01-security-fundamentals/F09-oauth-oidc.md) · [D10 · Agent identity & authorization](../patterns/D10-agent-identity.md)
+- [D07 · Securing MCP](../patterns/D07-securing-mcp.md) · [S08 · Internal MCP gateway](../../08-system-design/S08-mcp-gateway.md) · [K19 · Secret brokering](K19-secret-brokering.md)
 
 ---
 [⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)

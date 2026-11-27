@@ -1,50 +1,67 @@
-<!-- asp:meta id=K17 level=201 status=planned last_reviewed=never template=technique -->
+<!-- asp:meta id=K17 level=201 status=draft last_reviewed=2026-11 template=technique -->
 # Sandboxing agents
 
-> **ASP-K17** · 🟡 201 · Family: isolation · Maturity: (🧪 research · 🔧 emerging · ✅ production) · Status: 🚧 Planned · Last reviewed: —
-
-<!-- asp:planned-outline:start (delete this block once the page is written) -->
-> [!NOTE]
-> **Planned outline.** This page is a stub. Want to write it? See [CONTRIBUTING.md](../../CONTRIBUTING.md).
->
-> - **Covers:** containers, gVisor, Firecracker, Landlock, Seatbelt for agent execution
-> - **Diagrams:** sandbox layers
-> - **Related:** F16, D09
-<!-- asp:planned-outline:end -->
+> **ASP-K17** · 🟡 201 · Family: isolation · Maturity: ✅ production · Status: ✍️ Draft · Last reviewed: 2026-11
 
 ## The intuition
 
-<!-- One paragraph a newcomer can follow. -->
+**Whenever an agent executes shell commands, Python code, browser actions, or third-party MCP subprocesses (`A07`, `A10`, `B05`), assume its process can be hijacked cleanly (`T02`).** **Sandboxing** enforces OS and hypervisor-level **blast-radius containment (`F16`)** around every tool runner: even if indirect prompt injection gains arbitrary shell execution (`bash`), an attacker lands inside an **ephemeral, unprivileged container/microVM with read-only base root, minimal workspace mounts, zero host `~/.ssh`/`.env` secrets, and zero ambient internal network reachability**.
 
 ## The picture
 
 ```mermaid
 flowchart LR
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
-    In["Input"] --> T["Technique"]:::control --> Out["Outcome"]
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+
+    Agent["🧠 Hijacked Agent / Untrusted Tool"]:::untrusted -->|"shell / python_repl / MCP stdio"| Box["🟨 Execution Sandbox:<br/>• Rootless Container + Seccomp<br/>• gVisor / Firecracker MicroVM<br/>• macOS Seatbelt / Linux Landlock"]:::control
+    Box --> FS["📁 Mounted Single Repo Dir Only<br/>(no ~/.ssh, ~/.aws, protected .git/settings)"]:::trusted
+    Box --> NET["🚫 Air-Gapped or Egress Proxy ONLY<br/>(no 169.254.169.254 IMDS, K18)"]:::trusted
+    Host["💻 Host Kernel · Other Tenants ·<br/>Prod DBs & Secrets"]:::trusted
 ```
+
+Notice the isolation rule (`F16`): an effective sandbox assumes **arbitrary execution *inside* the box** and still guarantees nothing outside the box (`host keys`, `neighboring sessions`, `cloud metadata`) can be read or corrupted.
 
 ## How it works
 
-<!-- Mechanism. Pseudo-code where it helps. -->
+### Choosing the right isolation tier for your workload (`F16`)
+
+| Isolation technology | Isolation boundary | Best fit for AI / agents | Watch-outs |
+|---|---|---|---|
+| **macOS Seatbelt (`sandbox-exec`) / Linux `Landlock` + namespaces** | OS kernel syscall / path / socket filters wrapping a local child CLI (`Codex`/`Claude`/`Gemini` local modes) | Lightweight local workstation & stdio MCP protection (`block ~/.ssh, allow ./workspace`) | Shares host kernel; carefully guard symlink & tmp mounts (`F16`, `Lab L08`) |
+| **Hardened OCI Containers (`Docker --cap-drop=ALL --read-only --network=none`)** | Linux namespaces, cgroups, `seccomp-bpf` | Standard CI/IDE single-tenant workspaces (`S02`, `S03`) | Shared host kernel — unsafe alone against hostile kernel exploits in multi-tenant clouds |
+| **User-space kernel (`gVisor runsc`)** | Intercepts & emulates Linux syscalls in memory-safe Go user space | Multi-tenant SaaS code-execution sandboxes (`Python data analyst`, untrusted MCP hosting) | Moderate syscall overhead for heavy I/O builds |
+| **Hardware MicroVMs (`Firecracker`, `Kata`, `Cloud Hypervisor`)** | Independent guest kernel + KVM hardware virtualization per session | Untrusted multi-tenant agent runtimes, cyber evaluations (**ExploitGym-style workloads, `A22`**), remote browser farms (`S06`) | Slightly heavier cold-start (~100ms–500ms) solved via pre-warmed snapshots |
+
+### Mandatory hygiene inside every sandbox (`D09`, `A17`)
+
+1. **Mount only what is needed, ephemeral per session:** Destroy writable layers immediately after task finish so Day-1 artifacts don't infect Day-2 runs; mount protected configs (`~/.gitconfig`, `.vscode/settings.json`) read-only or exclude them completely (`L13`).
+2. **Never pass cloud/host secrets inside env vars (`K19`):** Block `169.254.169.254` IMDS and internal VPC RFC1918 ranges at the host firewall (`K18`), and keep production credentials in an outer proxy (`D10`).
+3. **Avoid shared internal build proxies for hostile evals (`Hugging Face Jul 2026` lesson):** Cyber or arbitrary untrusted evals must never share mutable internal Artifactory/cache infrastructure with production clusters (`A22`).
 
 ## What it stops — and what it doesn't
 
 | Stops | Does not stop |
 |---|---|
-|  |  |
+| Local `~/.ssh` / `~/.aws` workstation theft (`CVE-2025-53773`, `CurXecute`), cross-workspace tampering, and local privilege persistence (`B05`, `B06`) | Attacks hitting **assets mounted *inside* the sandbox** (the cloned repo files themselves, or external network APIs intentionally permitted through `K18`) |
+| Lateral movement into cloud IMDS or sibling customer tenants when paired with microVMs + isolated networking | Semantic misuse of **legitimate authorized tools** granted outside the sandbox (`e.g. calling delete_customer API` — requires `D04`, `D10`) |
 
 ## Costs & trade-offs
 
-<!-- Latency, utility loss, false positives, engineering effort. -->
+- **Compute & cold-start budget:** Containers add minimal overhead; gVisor/Firecracker microVMs trade mild CPU/memory and snapshot engineering for strong kernel isolation across hostile multi-tenant traffic.
+- **Dev UX parity:** Local Mac/Windows coding agents must map Linux container mounts cleanly (`e.g. Dev Containers`) or drop down to OS-native Landlock/Seatbelt sandboxes when tight IDE UI coupling matters.
 
 ## Where it comes from
 
-<!-- Paper(s) and reference implementations. Several, not one. Verified citations only. -->
+- **Classic origin:** Principle of Least Privilege & Isolation (`Saltzer & Schroeder, 1975`, `F16` sandboxing).
+- **Production lessons:** Replit prod DB wipe (`B08`), Nx `s1ngularity` local secret scan (`B06`), and Hugging Face July 2026 ExploitGym Artifactory proxy breakout (`A22`).
 
 ## Related techniques
 
-<!-- Links to other K pages and D pattern pages. -->
+- [F16 · Isolation & sandboxing](../../01-security-fundamentals/F16-isolation-sandboxing.md) · [D09 · Securing coding agents](../patterns/D09-securing-coding-agents.md)
+- [K18 · Egress control](K18-egress-control.md) · [K19 · Secret brokering](K19-secret-brokering.md)
+- [S02 · IDE coding agent](../../08-system-design/S02-ide-coding-agent.md) · [S03 · CI coding agent](../../08-system-design/S03-ci-coding-agent.md)
 
 ---
 [⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)

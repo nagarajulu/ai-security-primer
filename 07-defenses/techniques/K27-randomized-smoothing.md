@@ -1,50 +1,57 @@
-<!-- asp:meta id=K27 level=301 status=planned last_reviewed=never template=technique -->
+<!-- asp:meta id=K27 level=301 status=draft last_reviewed=2026-11 template=technique -->
 # Certified robustness & randomized smoothing
 
-> **ASP-K27** · 🔴 301 · Family: ML robustness · Maturity: (🧪 research · 🔧 emerging · ✅ production) · Status: 🚧 Planned · Last reviewed: —
-
-<!-- asp:planned-outline:start (delete this block once the page is written) -->
-> [!NOTE]
-> **Planned outline.** This page is a stub. Want to write it? See [CONTRIBUTING.md](../../CONTRIBUTING.md).
->
-> - **Covers:** provable robustness radii via noise
-> - **Diagrams:** smoothing intuition
-> - **Related:** M01
-<!-- asp:planned-outline:end -->
+> **ASP-K27** · 🔴 301 · Family: ML robustness · Maturity: 🧪 research · Status: ✍️ Draft · Last reviewed: 2026-11
 
 ## The intuition
 
-<!-- One paragraph a newcomer can follow. -->
+**Empirical adversarial defenses (`K26`) only prove a model survived today's tested attack optimizer (`PGD`) — a cleverer optimizer tomorrow might still break it (`M01`).** **Randomized smoothing (`Cohen, Rosenfeld, Kolter, ICML 2019`)** wraps **any** black-box base classifier $f$ in Gaussian noise at inference time and outputs both a majority class prediction $g(x)$ **and a mathematically provable certified $\ell_2$ radius $R$** guaranteeing no perturbation $\|\delta\|_2 < R$ can change that prediction.
 
 ## The picture
 
 ```mermaid
 flowchart LR
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
-    In["Input"] --> T["Technique"]:::control --> Out["Outcome"]
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+
+    X["🟩 Input x"]:::trusted --> Sample["🟨 Draw N Copies:<br/>x + ε_i ~ N(0, σ²I)"]:::control
+    Sample --> Base["🤖 Base Classifier f()<br/>(trained with Gaussian augmentation)"]:::neutral
+    Base --> Count["🟨 Clopper-Pearson Bound +<br/>Norm Radius Theorem (ICML 2019)"]:::control
+    Count --> Out["🟩 Output Class c_A +<br/>Certified Radius R = σ/2 · (Φ⁻¹(p_A) - Φ⁻¹(p_B))"]:::trusted
 ```
+
+Notice the crucial insight: smoothing does **not** examine gradients or restrict model architecture — it converts **confidence under Gaussian noise** directly into a tight Neyman–Pearson geometric certificate around $x$.
 
 ## How it works
 
-<!-- Mechanism. Pseudo-code where it helps. -->
+1. **Train the base classifier under Gaussian noise ($x + \mathcal{N}(0, \sigma^2 I)$):** Standard networks classify noisy inputs poorly unless exposed to Gaussian noise scale $\sigma$ during training.
+2. **Smooth prediction via majority vote at inference (`Cohen et al., ICML 2019`, `arXiv:1902.02918`):**
+   $$g(x) = \arg\max_{c \in \mathcal{Y}} \; \mathbb{P}_{\epsilon \sim \mathcal{N}(0, \sigma^2 I)}(f(x + \epsilon) = c)$$
+3. **Compute certified $\ell_2$ radius via Monte Carlo sampling:** Draw $n$ noisy samples (`typically n = 100k` for final certification; fewer for screening), bound the lower probability $p_A$ of the top class using a Clopper–Pearson one-sided binomial confidence interval ($1 - \alpha$), and obtain the exact certified $\ell_2$ radius:
+   $$R = \frac{\sigma}{2} \left( \Phi^{-1}(\underline{p_A}) - \Phi^{-1}(\overline{p_B}) \right)$$
+   If $\underline{p_A} > 0.5$, **no adversary on earth** staying within $\|\delta\|_2 < R$ can flip $g(x + \delta)$ cleanly inside failure probability $\alpha$.
 
 ## What it stops — and what it doesn't
 
 | Stops | Does not stop |
 |---|---|
-|  |  |
+| **Any mathematically possible $\ell_2$-bounded evasion attack** (`even adaptive unseen white-box optimizers`) inside radius $\|\delta\|_2 < R$ with confidence $1 - \alpha$ | Semantic attacks, large $\ell_\infty$/patch attacks exceeding $R$, out-of-distribution shifts, or **discrete LLM token prompt injections** (`A01`–`A02`, which have no continuous $\ell_2$ embedding metric) |
+| Broken heuristic preprocessing defenses (`obfuscated gradients` fail-safely replaced by exact certificates) | Abstention cases when inputs lie near boundaries ($\underline{p_A} \le 0.5$) — the defense refuses/abstains safely rather than guessing blindly |
 
 ## Costs & trade-offs
 
-<!-- Latency, utility loss, false positives, engineering effort. -->
+- **Inference cost multiplier ($100\times$–$10{,}000\times$):** Running Monte Carlo noise evaluations for tight confidence certificates multiplies inference compute linearly with $N$, restricting randomized smoothing largely to high-assurance vision/audio classification or offline certification benchmarks (`M06`).
+- **Noise scale $\sigma$ trade-off:** Larger $\sigma$ widens achievable maximum certified radius $R$ at the price of lower clean accuracy on fine-grained classes.
 
 ## Where it comes from
 
-<!-- Paper(s) and reference implementations. Several, not one. Verified citations only. -->
+- **Landmark paper:** Jeremy M. Cohen, Elan Rosenfeld, J. Zico Kolter, [*Certified Adversarial Robustness via Randomized Smoothing*](https://arxiv.org/abs/1902.02918), ICML 2019 (`arXiv:1902.02918`).
 
 ## Related techniques
 
-<!-- Links to other K pages and D pattern pages. -->
+- [M01 · Evasion & adversarial examples](../../05-classic-ml-attacks/M01-evasion-adversarial-examples.md) · [M06 · Robustness & privacy defenses overview](../../05-classic-ml-attacks/M06-robustness-privacy-defenses.md)
+- [K26 · Adversarial training](K26-adversarial-training.md)
 
 ---
 [⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)

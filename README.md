@@ -9,7 +9,7 @@
 ![Status: early draft](https://img.shields.io/badge/status-early%20draft-orange)
 
 <!-- BEGIN:PROGRESS -->
-**Progress:** 0 reviewed · 126 drafts · 155 pages total · 13 / 22 labs ready
+**Progress:** 0 reviewed · 141 drafts · 155 pages total · 13 / 22 labs ready
 <!-- END:PROGRESS -->
 
 > [!NOTE]
@@ -291,21 +291,21 @@ Each technique: the intuition, a diagram, what it stops, what it does **not** st
 | ASP-K13 | [Taint tracking & session labels](07-defenses/techniques/K13-taint-tracking.md) | 🟡 201 | ✍️ |
 | ASP-K14 | [Deterministic policy engines at the tool boundary](07-defenses/techniques/K14-policy-engines.md) | 🟡 201 | ✍️ |
 | ASP-K15 | [Argument guards & schema validation](07-defenses/techniques/K15-argument-guards.md) | 🟡 201 | ✍️ |
-| ASP-K16 | [Tool-definition pinning & signing](07-defenses/techniques/K16-tool-definition-pinning.md) | 🟡 201 | 🚧 |
-| ASP-K17 | [Sandboxing agents](07-defenses/techniques/K17-sandboxing.md) | 🟡 201 | 🚧 |
-| ASP-K18 | [Egress allowlists, DNS filtering & URL rendering policies](07-defenses/techniques/K18-egress-control.md) | 🟡 201 | 🚧 |
-| ASP-K19 | [Secret brokering & redaction](07-defenses/techniques/K19-secret-brokering.md) | 🟡 201 | 🚧 |
-| ASP-K20 | [Scoped, short-lived credentials](07-defenses/techniques/K20-scoped-credentials.md) | 🟡 201 | 🚧 |
-| ASP-K21 | [Output encoding & safe rendering](07-defenses/techniques/K21-safe-rendering.md) | 🟢 101 | 🚧 |
-| ASP-K22 | [Canonicalization & invisible-character stripping](07-defenses/techniques/K22-canonicalization.md) | 🟡 201 | 🚧 |
-| ASP-K23 | [Rate limits, budgets & loop breakers](07-defenses/techniques/K23-budgets-loop-breakers.md) | 🟢 101 | 🚧 |
-| ASP-K24 | [Canary tokens & honeytokens](07-defenses/techniques/K24-canary-tokens.md) | 🟢 101 | 🚧 |
-| ASP-K25 | [Safe model formats & model signing](07-defenses/techniques/K25-safe-model-formats.md) | 🟡 201 | 🚧 |
-| ASP-K26 | [Adversarial training](07-defenses/techniques/K26-adversarial-training.md) | 🔴 301 | 🚧 |
-| ASP-K27 | [Certified robustness & randomized smoothing](07-defenses/techniques/K27-randomized-smoothing.md) | 🔴 301 | 🚧 |
-| ASP-K28 | [Differential privacy (DP-SGD)](07-defenses/techniques/K28-differential-privacy.md) | 🔴 301 | 🚧 |
-| ASP-K29 | [Red teaming & evaluation harnesses](07-defenses/techniques/K29-red-teaming-evals.md) | 🟡 201 | 🚧 |
-| ASP-K30 | [Agent observability & audit trails](07-defenses/techniques/K30-observability.md) | 🟡 201 | 🚧 |
+| ASP-K16 | [Tool-definition pinning & signing](07-defenses/techniques/K16-tool-definition-pinning.md) | 🟡 201 | ✍️ |
+| ASP-K17 | [Sandboxing agents](07-defenses/techniques/K17-sandboxing.md) | 🟡 201 | ✍️ |
+| ASP-K18 | [Egress allowlists, DNS filtering & URL rendering policies](07-defenses/techniques/K18-egress-control.md) | 🟡 201 | ✍️ |
+| ASP-K19 | [Secret brokering & redaction](07-defenses/techniques/K19-secret-brokering.md) | 🟡 201 | ✍️ |
+| ASP-K20 | [Scoped, short-lived credentials](07-defenses/techniques/K20-scoped-credentials.md) | 🟡 201 | ✍️ |
+| ASP-K21 | [Output encoding & safe rendering](07-defenses/techniques/K21-safe-rendering.md) | 🟢 101 | ✍️ |
+| ASP-K22 | [Canonicalization & invisible-character stripping](07-defenses/techniques/K22-canonicalization.md) | 🟡 201 | ✍️ |
+| ASP-K23 | [Rate limits, budgets & loop breakers](07-defenses/techniques/K23-budgets-loop-breakers.md) | 🟢 101 | ✍️ |
+| ASP-K24 | [Canary tokens & honeytokens](07-defenses/techniques/K24-canary-tokens.md) | 🟢 101 | ✍️ |
+| ASP-K25 | [Safe model formats & model signing](07-defenses/techniques/K25-safe-model-formats.md) | 🟡 201 | ✍️ |
+| ASP-K26 | [Adversarial training](07-defenses/techniques/K26-adversarial-training.md) | 🔴 301 | ✍️ |
+| ASP-K27 | [Certified robustness & randomized smoothing](07-defenses/techniques/K27-randomized-smoothing.md) | 🔴 301 | ✍️ |
+| ASP-K28 | [Differential privacy (DP-SGD)](07-defenses/techniques/K28-differential-privacy.md) | 🔴 301 | ✍️ |
+| ASP-K29 | [Red teaming & evaluation harnesses](07-defenses/techniques/K29-red-teaming-evals.md) | 🟡 201 | ✍️ |
+| ASP-K30 | [Agent observability & audit trails](07-defenses/techniques/K30-observability.md) | 🟡 201 | ✍️ |
 <!-- END:INDEX:part7b -->
 
 ### 7C · Operating securely

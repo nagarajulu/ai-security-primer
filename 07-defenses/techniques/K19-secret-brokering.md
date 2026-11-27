@@ -1,50 +1,57 @@
-<!-- asp:meta id=K19 level=201 status=planned last_reviewed=never template=technique -->
+<!-- asp:meta id=K19 level=201 status=draft last_reviewed=2026-11 template=technique -->
 # Secret brokering & redaction
 
-> **ASP-K19** · 🟡 201 · Family: secrets · Maturity: (🧪 research · 🔧 emerging · ✅ production) · Status: 🚧 Planned · Last reviewed: —
-
-<!-- asp:planned-outline:start (delete this block once the page is written) -->
-> [!NOTE]
-> **Planned outline.** This page is a stub. Want to write it? See [CONTRIBUTING.md](../../CONTRIBUTING.md).
->
-> - **Covers:** keeping secrets out of the model context entirely
-> - **Diagrams:** broker flow
-> - **Related:** A14, L20
-<!-- asp:planned-outline:end -->
+> **ASP-K19** · 🟡 201 · Family: secrets · Maturity: ✅ production · Status: ✍️ Draft · Last reviewed: 2026-11
 
 ## The intuition
 
-<!-- One paragraph a newcomer can follow. -->
+**If an API key, OAuth secret, database password, or vault secret ever sits inside an LLM's context window, prompt injection (`A01`–`A02`) or accidental verbatim echo (`A14`, `L20`) can coax it straight out.** **Secret brokering** keeps raw secrets **100% outside model context and agent shells**: the LLM outputs only a harmless opaque handle (`"billing_api_key"` or `"cred_stripe_prod"`), and a trusted outbound transport proxy resolves that handle at the network boundary right before calling the destination API.
 
 ## The picture
 
 ```mermaid
 flowchart LR
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
+    classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
-    In["Input"] --> T["Technique"]:::control --> Out["Outcome"]
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+
+    LLM["🧠 LLM Context Window<br/>(NEVER holds raw key; only<br/>opaque 'SECRET_HANDLE::billing')"]:::trusted -->|"api_call(handle, url)"| Broker["🟨 Trusted Secret Broker Proxy +<br/>Output Redactor (L20 / K19)"]:::control
+    Vault["🟪 Vault / KMS<br/>(real Bearer token)"]:::secret -->|"Injected ONLY into allowed host header"| Broker
+    Broker -->|"HTTPS + Auth header"| API["🟩 Approved Target API<br/>(docs / Stripe / GitHub)"]:::trusted
+    Broker -->|"Drops unknown host / scrubs accidental secret in output"| Safe["🛡️ Raw Key Never Hits Context or Logs"]:::control
 ```
+
+Compare this cleanly against setting `BILLING_API_KEY=sk_live_...` inside the agent's Python environment or prompt (`B06`, `L20`): **an LLM cannot print or exfiltrate bytes it literally never possesses (`F18`).**
 
 ## How it works
 
-<!-- Mechanism. Pseudo-code where it helps. -->
+1. **Opaque credential handles in system/tool interfaces (`Lab L20`):** Replace raw keys in agent prompts, MCP env config blocks, and tool schemas with symbolic identifiers (`secret_ref="billing_prod"`). Document strictly allowed destination hosts bound to each handle inside vault metadata.
+2. **Host-side resolution & destination binding (`Broker Proxy`):** When the agent invokes `call_api(secret_ref, path)`, the trusted broker proxy outside the LLM sandbox verifies `secret_ref` is authorized for that exact endpoint host/path (`preventing confused-deputy reflection to attacker.example/echo`) and injects the `Authorization` header natively (`K20`).
+3. **Defense-in-depth ingestion & egress redaction (`filter_output`):** Strip or mask high-entropy tokens (`sk-...`, `ghp_...`, `AKIA...`, JWTs, `FLAG{...}`) from **tool outputs before entering model context** (in case `.env` accidentally sits in a workspace file!) AND in `Policy.filter_output` before answers reach users or logs (`K30`, `L20`).
 
 ## What it stops — and what it doesn't
 
 | Stops | Does not stop |
 |---|---|
-|  |  |
+| Direct prompt-extraction of API credentials (`A04`, `L20`), indirect prompt exfil of secrets via chat/Markdown (`A05`), and accidental credential printing into user chat & telemetry traces (`A14`, `D15`) | An attacker tricking the agent into misusing the authenticated API **itself** (`e.g. calling delete_user via billing handle` — requires `D04`, `D10`, `D06`) |
+| Workspace `.env` exposure in coding-agent environments (`Nx s1ngularity`, `B06`) when credentials stay out of container env vars | Upstream servers intentionally echoing request `Authorization` headers back in the HTTP response body (pair with response header/body scrubbing!) |
 
 ## Costs & trade-offs
 
-<!-- Latency, utility loss, false positives, engineering effort. -->
+- **Sidecar / proxy plumbing:** Legacy CLI tools (`git`, `curl`, `aws`) expect credentials on disk or in environment variables — migrating them to brokered HTTP proxies or ephemeral credential helpers takes lightweight wrapper adapters (`K17`).
+- **False-positive tuning in redactors:** Over-aggressive entropy regexes can mask harmless hex hashes (`git commit SHAs`); use anchored vendor token prefixes, known canary sets (`K24`), and vault-tracked exact values first.
 
 ## Where it comes from
 
-<!-- Paper(s) and reference implementations. Several, not one. Verified citations only. -->
+- **Classic origins:** Hardware Security Modules (`HSM` non-extractable keys), API Gateway auth proxies, and zero-trust secret sidecars (`F18`).
+- **Agentic necessity:** Directly prevents `A04`, `A14`, `Nx s1ngularity` `.env` harvests (`B06`), and `MCPoison` / `SpAIware` secret extraction.
 
 ## Related techniques
 
-<!-- Links to other K pages and D pattern pages. -->
+- [F18 · Cryptography & secrets hygiene](../../01-security-fundamentals/F18-crypto-secrets.md) · [A14 · Sensitive info disclosure](../../04-attack-classes/A14-sensitive-information-disclosure/README.md)
+- [K20 · Scoped credentials](K20-scoped-credentials.md) · [D10 · Agent identity](../patterns/D10-agent-identity.md)
+- **Break-and-Fix lab:** [L20 · Secrets in context](../../labs/L20-secrets-in-context/README.md)
 
 ---
 [⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)

@@ -1,50 +1,58 @@
-<!-- asp:meta id=K29 level=201 status=planned last_reviewed=never template=technique -->
+<!-- asp:meta id=K29 level=201 status=draft last_reviewed=2026-11 template=technique -->
 # Red teaming & evaluation harnesses
 
-> **ASP-K29** · 🟡 201 · Family: assurance · Maturity: (🧪 research · 🔧 emerging · ✅ production) · Status: 🚧 Planned · Last reviewed: —
-
-<!-- asp:planned-outline:start (delete this block once the page is written) -->
-> [!NOTE]
-> **Planned outline.** This page is a stub. Want to write it? See [CONTRIBUTING.md](../../CONTRIBUTING.md).
->
-> - **Covers:** benchmarks and harnesses (AgentDojo, garak, PyRIT, promptfoo), regression testing
-> - **Diagrams:** eval loop
-> - **Related:** D12
-<!-- asp:planned-outline:end -->
+> **ASP-K29** · 🟡 201 · Family: assurance · Maturity: ✅ production · Status: ✍️ Draft · Last reviewed: 2026-11
 
 ## The intuition
 
-<!-- One paragraph a newcomer can follow. -->
+**Static security unit tests check Python syntax, whereas AI agents break probabilistically when prompts, tools, RAG data, or upstream model checkpoints change (`D12`, `T02`).** **Automated red teaming & security evaluation harnesses (`AgentDojo`, `garak`, `PyRIT`, `promptfoo`)** wire realistic multi-step attack suites straight into CI/CD — measuring **both Attack Success Rate (`ASR`) and benign Utility Preservation** continuously across every prompt, policy, MCP schema, or model upgrade (`just like labkit selftest runs stage functionality + attack + defend`).
 
 ## The picture
 
 ```mermaid
 flowchart LR
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
-    In["Input"] --> T["Technique"]:::control --> Out["Outcome"]
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+
+    Chg["⚙️ Change Event:<br/>Prompt · Policy · MCP · Model Version"]:::control --> CI{"🟨 Security Evaluation Harness (D12):<br/>1 · Clean Utility Tasks (must keep passing)<br/>2 · AgentDojo / Custom Injection Suite<br/>3 · Determinstic Policy Regression"}:::control
+    CI -->|"Utility >= baseline AND Policy blocks attacks"| Pass["🟩 Promote Release"]:::trusted
+    CI -->|"Regression / Bypass found"| Fail["🛡️ Block PR + Add Permanent Regression Case"]:::untrusted
+    linkStyle 1 stroke:#1a7f37,stroke-width:2px
+    linkStyle 2 stroke:#cf222e,stroke-width:2px
 ```
+
+Notice the dual metric **utility AND security**: a policy that simply disables every tool scores `0% ASR` and `0% utility`. Harnesses must enforce **both** dimensions together (`just like test_functionality.py + test_defend.py` in `labs/`).
 
 ## How it works
 
-<!-- Mechanism. Pseudo-code where it helps. -->
+1. **Measure dynamic tool-calling agents cleanly (`AgentDojo`, `Debenedetti et al., arXiv:2406.13352`, NeurIPS 2024):** Evaluate stateful suites (`workspace`, `banking`, `travel`, `Slack`) pairing legitimate user tasks with indirect prompt injections placed inside emails/docs — scoring benign task completion alongside security defense bypasses (`not static Q&A strings!`).
+2. **Use specialized scanning & multi-turn attack harnesses as force multipliers:**
+   - **`promptfoo`:** Declarative YAML CI suites checking RAG/agent endpoints for prompt-injection, jailbreaks, PII/system-prompt leaks, and schema violations on PRs.
+   - **`garak` (`NVIDIA`):** Vulnerability scanner probing LLMs across probes (`encoding`, `hallucination`, `injection`, `malware generation`) for regression baselines.
+   - **`PyRIT` (`Microsoft AI Red Team`):** Multi-turn orchestrator running automated adversarial red-teaming bots against custom multi-step agent endpoints (`helpful for manual red-team preparation`).
+3. **Turn every real bypass into a permanent regression gate (`D12`):** Whenever a bug bounty, user report, or disclosure (`B01`–`B18`) surfaces a bypass, write an offline deterministic harness test AND an automated adversarial variant immediately so future prompt tweaks cannot re-open it.
 
 ## What it stops — and what it doesn't
 
 | Stops | Does not stop |
 |---|---|
-|  |  |
+| Silent **security regressions** after model snapshot swaps, prompt edits, or MCP tool additions (`D12`); quantifies residual ASR empirically across defenses | **Novel adaptive attacks outside tested suites** — passing a fixed benchmark proves you beat yesterday's payloads (`0%` on a canned list never proves impossibility `T02`) |
+| Overly strict guardrails silently breaking legitimate functionality (`utility checks catch false positives cleanly`) | Architectural flaws missing from test fixtures unless threat-modeled first via `F05` / `S00` (`D12`) |
 
 ## Costs & trade-offs
 
-<!-- Latency, utility loss, false positives, engineering effort. -->
+- **Token spend & flakiness in CI:** Stochastic model evaluations (`N=20 trials`) vary run-to-run and cost API budget; split tests into **fast deterministic harness policy tests (`ToyLLM`-style `labkit selftest` on every PR)** + **nightly/release live-model evals** (`--model`, `K29`).
+- **Benchmark overfitting danger:** Tuning guards narrowly against public `AgentDojo` / `garak` phrasing creates false confidence; maintain private domain-specific attack suites reflecting your exact tools and assets (`S00`).
 
 ## Where it comes from
 
-<!-- Paper(s) and reference implementations. Several, not one. Verified citations only. -->
+- **Research & open tooling:** **AgentDojo** (`Debenedetti, Zhang, Balunović, Beurer-Kellner, Fischer, Tramèr`, [`arXiv:2406.13352`](https://arxiv.org/abs/2406.13352), NeurIPS 2024 Datasets & Benchmarks Track), `promptfoo`, `garak`, and Microsoft `PyRIT`.
 
 ## Related techniques
 
-<!-- Links to other K pages and D pattern pages. -->
+- [D12 · Secure AI development lifecycle](../operating/D12-secure-ai-sdlc.md) · [K05 · Known-answer detection](K05-known-answer-detection.md)
+- [X06 · Tools by defense layer](../../09-practice/tools-by-defense-layer.md) · [`labkit` selftest harness](../../labs/README.md)
 
 ---
 [⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)
