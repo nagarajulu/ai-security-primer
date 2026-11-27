@@ -1,70 +1,75 @@
-<!-- asp:meta id=D12 level=201 status=planned last_reviewed=never template=concept -->
+<!-- asp:meta id=D12 level=201 status=draft last_reviewed=2026-11 template=concept -->
 # Secure AI development lifecycle
 
-> **ASP-D12** · 🟡 201 · Status: 🚧 Planned · Last reviewed: —
-
-<!-- asp:planned-outline:start (delete this block once the page is written) -->
-> [!NOTE]
-> **Planned outline.** This page is a stub. Want to write it? See [CONTRIBUTING.md](../../CONTRIBUTING.md).
->
-> - **Covers:** threat model → design review → evals → red team → release gates → monitoring
-> - **Diagrams:** lifecycle loop
-> - **Related:** S00, K29
-<!-- asp:planned-outline:end -->
+> **ASP-D12** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
 
 ## TL;DR
 
-<!-- Three lines max. What is it, why does it matter, what's the one thing to remember? -->
+**Bolting a safety prompt on the week before launch guarantees emergency rewrites (`B01`, `B08`, `T02`).** A **Secure AI Development Lifecycle (AI SDLC)** inserts six lightweight checkpoints across shipping: **AI Threat Model (`F05`) -> Secure Design Review (`S00`) -> Pre-Merge Eval Suite (`K29`) -> Targeted Red Team -> Release Gate (Rule-of-Two / Trifecta sign-off) -> Production Monitoring & Feedback Loop (`K30`, `D13`)**. Because model behavior shifts silently whenever prompts, RAG data, MCP servers, or weights change, security regression gates must run continuously in CI — not once per year.
 
 ## 🧠 Everyday analogy
 
-<!-- One short analogy a non-engineer would understand. -->
+You don't build an entire skyscraper, finish the lobby marble, and then call an inspector to ask whether the steel beams can bear wind load. Similarly, once an agent connects directly to customer email, internal CRMs, and outbound web renderers, trying to fix injection purely with a last-minute prompt patch (`"please don't leak CRM data"`) is impossible without redesigning the trust boundaries (`D04`, `S00`).
 
 ## The picture
 
-<!-- At least one original diagram. Use the shared classDefs from diagrams/classdefs.md. -->
-
 ```mermaid
 flowchart LR
-    A["Concept"] --> B["Diagram goes here"]
+    classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+
+    S1["1 · Threat Model (F05)<br/>Map Trifecta + Assets"]:::control --> S2["2 · Design Review (S00)<br/>Rule-of-Two + Isolation"]:::control
+    S2 --> S3["3 · CI Evals & Guard Tests (K29)<br/>Deterministic Policy + Harness"]:::control
+    S3 --> S4["4 · Red Team & Supply Audit (D14)<br/>MCP Pinning + Safe Weights"]:::control
+    S4 --> S5["5 · Release Gate<br/>Pass Baseline ASR / Blast Cap"]:::control
+    S5 --> S6["6 · Prod Telemetry & IR (K30 / D13)<br/>Canaries + Kill Switch"]:::trusted
+    S6 -.->|"New incidents become regression cases"| S3
 ```
 
 ## How it works
 
-<!-- The explanation. Short paragraphs, concrete examples, defanged code where useful. -->
+1. **Stage 1 — Data-flow threat modeling (`F05`):** Draw trust boundaries separating `UNTRUSTED` inputs (web, email, PDFs, third-party MCP `tools/list`), `PRIVATE` stores, and external `SINK`s before writing orchestration code. Check the Lethal Trifecta (`T04`).
+2. **Stage 2 — Architecture & design review (`S00`):** Apply structural patterns (`D02`–`D11`): eliminate one Trifecta leg, enforce pre-retrieval ACLs (`D08`), isolate sandboxes (`K17`), and move secrets behind brokers (`K19`).
+3. **Stage 3 — Continuous security evals in CI (`K29`):** Treat security assertions just like unit tests (`labkit selftest`): assert policy engine rules deny unsafe tool chains deterministically on **every change to prompts, model versions, tool schemas, or guard code**.
+4. **Stage 4 — Supply-chain & targeted red-teaming (`D14`, `K29`):** Verify model checksums/formats (`safetensors`, `K25`), pin MCP manifests (`K16`), verify no `0.0.0.0`/unauth dev ports (`L16`), and probe business-logic & multi-turn attacks (`B14`–`B15`).
+5. **Stage 5 — Enforceable release gates:** Require explicit architectural sign-off whenever a system intentionally holds all three Trifecta legs (`e.g. mandatory HITL digest checks + egress caps`), backed by tested rollback and emergency kill switches (`D13`).
+6. **Stage 6 — Production observability & incident feedback (`K30`, `D13`):** Feed real attempted bypasses and canary alerts straight back into CI security regression suites (`Step 3`) so no fixed class regresses silently on a model upgrade.
 
 ## 🔁 Classic analog · 🤖 Why it matters for AI
 
-<!-- Fundamentals pages: "Why it matters for AI" with forward links.
-     AI pages: "Classic analog" with backward links to Part 1. -->
+- **Classic analog:** Microsoft SDL / OWASP SAMM / BSIMM — shifting security left into architecture and CI (`threat model -> SAST/DAST -> release gate -> SOC`).
+- **Why it matters for AI & agents:** AI introduces **silent behavioral drift**: swapping `gpt-4o-mini` -> a newer snapshot, installing an extra MCP tool (`A08`), or syncing a public Confluence wiki into RAG (`A12`) quietly breaks security properties overnight without touching application Python code (`S00`).
 
 ## Common misconceptions
 
-- <!-- misconception → correction -->
+- **"We red-teamed our chatbot at v1.0 launch, so we're covered."** → False. Every new MCP tool, updated vendor checkpoint, prompt tweak, or RAG index source alters the attack surface and requires incremental eval re-runs (`K29`).
+- **"Model-card safety scores guarantee our agent won't leak data."** → False. Vendor model benchmarks measure base conversational helpfulness/harmlessness, **not** your specific enterprise tools, ACL boundaries, or CSP policies (`T02`, `K29`).
+- **"AI SDLC means slowing developers down with manual committees for every prompt edit."** → False. Reserve design reviews for *trust-boundary changes* (new data stores, new capabilities, higher scopes) and automate continuous policy/harness checks inside CI (`K29`).
 
 ## ✅ Check yourself
 
-<details><summary>Question 1</summary>
+<details><summary>Question 1: Which artifact besides source code changes must re-trigger your AI security CI suite (`S00`, `K29`)?</summary>
 
-Answer.
-
-</details>
-
-<details><summary>Question 2</summary>
-
-Answer.
+System prompts, retrieved RAG corpus schemas/ACL configs, connected MCP tool descriptions (`tools/list`), policy rules, and base/fine-tuned model version bumps — because any of them can reopen previously closed attack paths.
 
 </details>
 
-<details><summary>Question 3</summary>
+<details><summary>Question 2: Why should Stage 1 & 2 (`F05` + `S00`) precede red-teaming?</summary>
 
-Answer.
+Red-teaming an architecture holding unmitigated Lethal Trifecta access (`untrusted + private + unrestricted sink`) wastes effort confirming the obvious (`T04`). Fix trust boundaries structurally *before* paying humans or harnesses to probe residual edge cases.
+
+</details>
+
+<details><summary>Question 3: How do you close the loop between production IR (`D13`) and development (`D12`)?</summary>
+
+Every real probe, canary trigger, or disclosure (`B01`–`B18`) gets anonymized and added as an automated regression case in the security evaluation harness (`K29`) so future model swaps cannot silently reintroduce it.
 
 </details>
 
 ## Further reading
 
-<!-- Primary sources first. Every link must be opened and checked by a human. -->
+- [S00 · Secure AI system design review method](../../08-system-design/S00-design-review-method.md) · [F05 · Threat modeling](../../01-security-fundamentals/F05-threat-modeling.md)
+- [K29 · Red teaming & evaluation harnesses](../techniques/K29-red-teaming-evals.md) · [D16 · Standards & governance map](D16-standards-map.md)
 
 ---
 [⬅ Back to Part 7C](README.md) · [🏠 Home](../../README.md)

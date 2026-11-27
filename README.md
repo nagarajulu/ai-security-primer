@@ -9,7 +9,7 @@
 ![Status: early draft](https://img.shields.io/badge/status-early%20draft-orange)
 
 <!-- BEGIN:PROGRESS -->
-**Progress:** 0 reviewed · 116 drafts · 155 pages total · 13 / 22 labs ready
+**Progress:** 0 reviewed · 126 drafts · 155 pages total · 13 / 22 labs ready
 <!-- END:PROGRESS -->
 
 > [!NOTE]
@@ -262,11 +262,11 @@ Real incidents as blameless post-mortems: timeline, attack sequence, root cause 
 | ASP-D04 | [Breaking the trifecta & applying the rule of two](07-defenses/patterns/D04-breaking-the-trifecta.md) | 🟢 101 | ✍️ |
 | ASP-D05 | [Least-privilege tool design](07-defenses/patterns/D05-least-privilege-tool-design.md) | 🟡 201 | ✍️ |
 | ASP-D06 | [Human-in-the-loop that works](07-defenses/patterns/D06-human-in-the-loop.md) | 🟡 201 | ✍️ |
-| ASP-D07 | [Securing MCP](07-defenses/patterns/D07-securing-mcp.md) | 🟡 201 | 🚧 |
-| ASP-D08 | [Securing RAG & memory](07-defenses/patterns/D08-securing-rag-and-memory.md) | 🟡 201 | 🚧 |
-| ASP-D09 | [Securing coding agents & AI in CI](07-defenses/patterns/D09-securing-coding-agents.md) | 🟡 201 | 🚧 |
-| ASP-D10 | [Agent identity & authorization](07-defenses/patterns/D10-agent-identity.md) | 🟡 201 | 🚧 |
-| ASP-D11 | [Multi-agent security](07-defenses/patterns/D11-multi-agent-security.md) | 🔴 301 | 🚧 |
+| ASP-D07 | [Securing MCP](07-defenses/patterns/D07-securing-mcp.md) | 🟡 201 | ✍️ |
+| ASP-D08 | [Securing RAG & memory](07-defenses/patterns/D08-securing-rag-and-memory.md) | 🟡 201 | ✍️ |
+| ASP-D09 | [Securing coding agents & AI in CI](07-defenses/patterns/D09-securing-coding-agents.md) | 🟡 201 | ✍️ |
+| ASP-D10 | [Agent identity & authorization](07-defenses/patterns/D10-agent-identity.md) | 🟡 201 | ✍️ |
+| ASP-D11 | [Multi-agent security](07-defenses/patterns/D11-multi-agent-security.md) | 🔴 301 | ✍️ |
 <!-- END:INDEX:part7a -->
 
 ### 7B · Techniques & algorithms catalog
@@ -313,11 +313,11 @@ Each technique: the intuition, a diagram, what it stops, what it does **not** st
 <!-- BEGIN:INDEX:part7c -->
 | ID | Page | Level | Status |
 |---|---|---|---|
-| ASP-D12 | [Secure AI development lifecycle](07-defenses/operating/D12-secure-ai-sdlc.md) | 🟡 201 | 🚧 |
-| ASP-D13 | [Detection & incident response for AI systems](07-defenses/operating/D13-detection-and-ir.md) | 🟡 201 | 🚧 |
-| ASP-D14 | [AI supply-chain program](07-defenses/operating/D14-ai-supply-chain-program.md) | 🟡 201 | 🚧 |
-| ASP-D15 | [Data governance for AI](07-defenses/operating/D15-data-governance.md) | 🟡 201 | 🚧 |
-| ASP-D16 | [Standards & governance map](07-defenses/operating/D16-standards-map.md) | 🟢 101 | 🚧 |
+| ASP-D12 | [Secure AI development lifecycle](07-defenses/operating/D12-secure-ai-sdlc.md) | 🟡 201 | ✍️ |
+| ASP-D13 | [Detection & incident response for AI systems](07-defenses/operating/D13-detection-and-ir.md) | 🟡 201 | ✍️ |
+| ASP-D14 | [AI supply-chain program](07-defenses/operating/D14-ai-supply-chain-program.md) | 🟡 201 | ✍️ |
+| ASP-D15 | [Data governance for AI](07-defenses/operating/D15-data-governance.md) | 🟡 201 | ✍️ |
+| ASP-D16 | [Standards & governance map](07-defenses/operating/D16-standards-map.md) | 🟢 101 | ✍️ |
 <!-- END:INDEX:part7c -->
 
 ## 🏗️ Part 8 — Secure Architecture Case Studies

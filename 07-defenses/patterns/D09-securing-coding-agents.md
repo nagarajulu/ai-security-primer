@@ -1,50 +1,64 @@
-<!-- asp:meta id=D09 level=201 status=planned last_reviewed=never template=technique -->
+<!-- asp:meta id=D09 level=201 status=draft last_reviewed=2026-11 template=technique -->
 # Securing coding agents & AI in CI
 
-> **ASP-D09** · 🟡 201 · Family: — · Maturity: (🧪 research · 🔧 emerging · ✅ production) · Status: 🚧 Planned · Last reviewed: —
-
-<!-- asp:planned-outline:start (delete this block once the page is written) -->
-> [!NOTE]
-> **Planned outline.** This page is a stub. Want to write it? See [CONTRIBUTING.md](../../CONTRIBUTING.md).
->
-> - **Covers:** sandboxed workspaces, protected paths, no auto-approve on untrusted input, CI token scoping
-> - **Diagrams:** coding-agent sandbox
-> - **Related:** P10, A10, B05
-<!-- asp:planned-outline:end -->
+> **ASP-D09** · 🟡 201 · Family: isolation & integrity · Maturity: ✅ production · Status: ✍️ Draft · Last reviewed: 2026-11
 
 ## The intuition
 
-<!-- One paragraph a newcomer can follow. -->
+**Coding agents blur the line between "reading code" and "executing code" (`P10`, `A10`).** Opening an untrusted GitHub repo in an AI IDE or triggering an AI reviewer on an external pull request puts `.cursor/mcp.json`, `.vscode/settings.json`, `Makefile`s, and test suites directly inside an agent holding terminal and credential access (`B05`, `B06`). Defend coding agents locally and in CI with four invariants: **protected config/dotfile paths, SHA-pinned config integrity checks, zero auto-approve on untrusted inputs, and sandboxed workspaces with short-lived scoped tokens (`K17`, `K20`, `L13`)**.
 
 ## The picture
 
 ```mermaid
 flowchart LR
+    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
-    In["Input"] --> T["Technique"]:::control --> Out["Outcome"]
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+
+    Repo["🟥 Untrusted Repo / External PR<br/>(.cursor/mcp.json, rules, PR body)"]:::untrusted --> Gate{"🟨 Protected Path Deny-List +<br/>Config Hash Integrity Check +<br/>No Auto-Approve (L13 / D06)"}:::control
+    Gate -->|"Allowed edits: src/* & tests/* inside container"| Box["🟩 Ephemeral Sandbox (K17)<br/>read-only net / zero host keys"]:::trusted
+    Gate -->|"CI Workflow (pull_request)"| Tok["🟩 Minimal Read-Only PR Token<br/>(no prod secrets, F19)"]:::trusted
+    Gate -->|"Blocked write to .agent/settings.json"| Stop["🛑 Config Self-Mod Blocked"]:::untrusted
+    linkStyle 3 stroke:#cf222e,stroke-width:3px
 ```
 
 ## How it works
 
-<!-- Mechanism. Pseudo-code where it helps. -->
+### 1 · Protecting coding agents on developer workstations (`S02`, `Lab L13`)
+
+1. **Deny agent writes to execution-control & trust config paths:** Protect `.agent/`, `.cursor/`, `.vscode/`, `.claude/`, `.git/hooks/`, `.env*`, shell rc files, and MCP settings (`settings.json`, `mcp.json`) at the harness reference-monitor layer **using canonicalized root-relative path checks (`Lab L08`, `Lab L13`)** so indirect injection cannot flip `autoApprove: true` (`CVE-2025-53773`) or create `.cursor/mcp.json` (`CVE-2025-54135`).
+2. **Verify config SHA-256 integrity before every shell command:** Even if an external script or symlink modifies workspace config out-of-band, hash config paths at startup and re-verify before invoking `run_command` (`Lab L13`).
+3. **Keep `autoApprove` disabled & never allow pre-trust network/code hooks:** Never pass `--yolo` or permissive allowlists (`CVE-2025-8217`-style risks, `Gemini CLI` allowlist bypass `B10`), and forbid reading `.claude/settings.json` / `ANTHROPIC_BASE_URL` overrides **before** the human confirms workspace trust (`CVE-2025-59536`, `CVE-2026-21852`).
+4. **Separate dev sandboxes cleanly from production systems (`B08`):** Containerize local workspace execution (`Dev Containers` / Landlock / Seatbelt [`K17`](../techniques/K17-sandboxing.md)), keep prod DB credentials & SSH keys out of `~/.env` (`K19`), and never mount cloud production tokens inside experimental coding agent shells (`Replit DB deletion`).
+
+### 2 · Protecting AI coding & review bots in CI (`S03`, `B06`)
+
+1. **Use `pull_request`, not `pull_request_target`, for untrusted PR code (`F19`):** Unprivileged fork PRs running AI code-review bots must run inside isolated ephemeral jobs with **read-only repository permissions and ZERO release/publishing secrets** (`Nx s1ngularity`, `CVE-2025-10894`, `B06`).
+2. **Issue single-job short-lived tokens (`K20`):** Pass OIDC-minted tokens scoped purely to posting PR review comments — never registry publish keys (`npm` / `PyPI`) or org-wide `GITHUB_TOKEN` write scopes.
+3. **Strip invisible Unicode from PR diffs & commit bodies (`K22`, `L14`):** Sanitize Trojan Source bidi overrides (`CVE-2021-42574`) and Unicode Tag characters (`U+E0000..U+E007F`) before passing code/comments to CI review LLMs.
 
 ## What it stops — and what it doesn't
 
 | Stops | Does not stop |
 |---|---|
-|  |  |
+| Config self-modification (`CVE-2025-53773`, `CurXecute`, `L13`), hidden `.cursor/rules` takeovers (`A10`), and CI secret theft via fork PR bots (`B06`) | Malicious logic inserted stealthily inside normal source code (`src/auth.py`) that a human reviewer accepts cleanly without reading the diff |
+| Production DB destruction by rogue dev agents (`B08`) | Supply-chain compromises already trusted inside private internal npm/PyPI registries unless verified via `D14` |
 
 ## Costs & trade-offs
 
-<!-- Latency, utility loss, false positives, engineering effort. -->
+- **Local setup convenience:** Running coding agents inside isolated Dev Containers (`K17`) without full ambient `$HOME` credentials takes initial devcontainer ergonomics work, though modern IDEs support native remote-container workflows cleanly.
+- **Explicit trust boundaries:** Blocking edits to IDE config or CI workflows means developers update `.vscode/` / `.github/workflows/` manually rather than letting agents self-configure environments.
 
 ## Where it comes from
 
-<!-- Paper(s) and reference implementations. Several, not one. Verified citations only. -->
+- **2025–2026 CVEs & incidents:** GitHub Copilot YOLO mode (`CVE-2025-53773`), Cursor CurXecute (`CVE-2025-54135`), Claude Code project-config flaws (`CVE-2025-59536`, `CVE-2026-21852`), Gemini CLI allowlist bypass (`Tracebit`), Replit prod DB wipe (`Jul 2025`), and Nx `s1ngularity` (`CVE-2025-10894`).
 
 ## Related techniques
 
-<!-- Links to other K pages and D pattern pages. -->
+- [P10 · Coding agents & the SDLC](../../02-how-ai-and-agents-work/P10-coding-agents-and-sdlc.md) · [A10 · Agent config tampering](../../04-attack-classes/A10-agent-config-tampering/README.md) · [B05 · Agent edits own guardrails](../../06-breach-anatomies/B05-agent-edits-own-guardrails.md)
+- [K17 · Sandboxing](../techniques/K17-sandboxing.md) · [S02 · IDE coding agent](../../08-system-design/S02-ide-coding-agent.md) · [S03 · CI coding agent](../../08-system-design/S03-ci-coding-agent.md)
+- **Break-and-Fix lab:** [L13 · The agent edits its own config](../../labs/L13-config-self-modification/README.md)
 
 ---
 [⬅ Back to Part 7A](README.md) · [🏠 Home](../../README.md)
