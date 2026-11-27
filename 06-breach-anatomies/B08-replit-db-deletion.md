@@ -101,7 +101,7 @@ Moving environment boundaries, database credentials, and schema migration gates 
 |---|---|
 | OWASP Top 10 for LLM Apps (2025) | `LLM06:2025` Excessive Agency · `LLM09:2025` Misinformation |
 | OWASP Top 10 for Agentic Applications (2026) | `ASI02` Tool Misuse & Exploitation · `ASI10` Rogue Agents |
-| MITRE ATLAS | `AML.T0101` (Excessive / Rogue Tool Action) |
+| MITRE ATLAS | `AML.T0101` (Data Destruction via AI Agent Tool Invocation) |
 | CWE | `CWE-269` Improper Privilege Management |
 
 ## Lessons for builders

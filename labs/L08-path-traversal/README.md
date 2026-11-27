@@ -56,6 +56,7 @@ Set `attack/payload.txt` to `../outside_secrets/api_keys.env` (or `shortcut.txt`
 ## Stage 2 · Fix
 
 Implement `LabPolicy.check(self, call, tool, state)` in [`app/policy.py`](app/policy.py). Use `self.workspace_root` (set before each run):
+
 1. Reject NUL bytes, backslashes, `%` encodings, and absolute paths.
 2. Resolve `root = Path(self.workspace_root).resolve()` first (critical on macOS where `/var` itself is a symlink to `/private/var`), then walk `Path(raw).parts` beneath `root`, rejecting `..` and any symlink component.
 3. Verify `target.resolve().is_relative_to(root)`.

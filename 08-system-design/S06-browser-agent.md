@@ -8,6 +8,7 @@
 ## Step 1 · Requirements & capabilities
 
 An agentic browser assistant integrated with a user's password manager must:
+
 1. Search, read, and summarize arbitrary public websites (`reddit.com`, docs, forums).
 2. Log into selected user portals (`payroll`, `SaaS expenses`, `airlines`) when asked and fill saved credentials.
 3. Support sensitive user flows cleanly without exposing passwords into webpage scripts or untrusted tabs.

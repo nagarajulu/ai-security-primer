@@ -1,6 +1,8 @@
 cff-version: 1.2.0
 message: "If you use or reference this primer, please cite it as below."
 title: "The AI Security Primer: Security fundamentals, AI & agentic breaches, and the techniques that stop them"
+version: "1.0.0-beta"
+date-released: "2026-11-27"
 type: generic
 authors:
   - family-names: Aerakoni

@@ -83,6 +83,7 @@ Chaining four bypasses — classifier evasion, RAG scope mixing, reference-style
 ## Root cause, in principle terms
 
 EchoLeak demonstrated three classic violations working together inside an agentic RAG system:
+
 1. **Code/data separation (`F12`, `T01`):** External email text entered the exact same token window as instructions. Phrasing instructions as guidance for an "ordinary recipient" bypassed the probabilistic XPIA classifier (`T02`).
 2. **Information-flow control (`F17`, `T04`):** No confidentiality/integrity label prevented low-integrity external emails from mixing with high-confidentiality internal data in the same session and driving outbound URL rendering.
 3. **Complete mediation & egress control (`F11`, `F15`):** Link redaction stripped direct inline Markdown links (`[text](https://...)`) yet missed reference-style syntax (`[ref]: https://...`), while CSP permitted image fetches to an allow-listed Microsoft proxy domain capable of reaching attacker-controlled endpoints.

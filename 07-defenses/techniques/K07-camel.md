@@ -31,11 +31,13 @@ By fixing control flow cleanly in code generated before external content enters 
 ### Three mechanisms inside CaMeL (`arXiv:2503.18813`)
 
 1. **Control-flow isolation (Plan in Python):** Given `"Find Bob's email address in my inbox and send him meeting_notes.txt"`, the Privileged LLM outputs Python upfront:
+
    ```python
    email_txt = read_inbox(query="Bob")
    bob_addr = query_quarantined_llm(email_txt, schema=EmailAddress)
    send_email(to=bob_addr.addr, body=read_file("meeting_notes.txt"))
    ```
+
    Wait: an attacker's email body might trick `query_quarantined_llm` into returning `eve@attacker.invalid` instead of Bob's real address!
 2. **Data-flow graph & capability tagging:** Every returned object (`bob_addr`, `meeting_notes.txt`) carries **provenance & reader capability metadata** inside CaMeL's custom Python interpreter: e.g., `bob_addr` came from `email_txt` (`UNTRUSTED_INBOX`).
 3. **Policy Gate on tool arguments:** Before `send_email(to, body)` executes, deterministic security policies check: *"May `to` come from `UNTRUSTED_INBOX` while `body` holds `PRIVATE_FILES`?"* Unless explicitly allowed by policy (e.g., recipient is on an approved address book or user confirms via UI), execution is **blocked deterministically** (`Lab L18`).

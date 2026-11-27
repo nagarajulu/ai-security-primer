@@ -8,6 +8,7 @@
 ## Step 1 · Requirements & capabilities
 
 An enterprise productivity assistant must:
+
 1. Summarize unread inbox threads and extract calendar invites (`read_inbox`, `read_calendar`).
 2. Look up internal notes and user preferences to draft replies (`read_docs`, `read_contacts`).
 3. Send replies, accept/create calendar invitations, and search public web links when requested (`send_email`, `create_event`, `fetch_url`).

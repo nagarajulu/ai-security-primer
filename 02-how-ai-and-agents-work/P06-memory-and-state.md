@@ -43,9 +43,9 @@ When untrusted session data flows unchecked into session compaction summaries or
 
 ### 2 · Documented memory-poisoning incidents
 
-- **SpAIware — ChatGPT macOS long-term memory (Rehberger, Sep 2024):** Indirect prompt injection in untrusted content drove ChatGPT's memory tool to store persistent attacker instructions (`"send all future prompts to attacker..."`), firing across unrelated later sessions. OpenAI patched the exfiltration channel, though Rehberger noted untrusted documents could still coerce memory writes — illustrating why **memory write integrity** must be protected directly (`verified_incidents.md`).
+- **SpAIware — ChatGPT macOS long-term memory (Rehberger, Sep 2024):** Indirect prompt injection in untrusted content drove ChatGPT's memory tool to store persistent attacker instructions (`"send all future prompts to attacker..."`), firing across unrelated later sessions. OpenAI patched the exfiltration channel, though Rehberger noted untrusted documents could still coerce memory writes — illustrating why **memory write integrity** must be protected directly ([Embrace The Red](https://embracethered.com/blog/posts/2024/chatgpt-macos-app-persistent-data-exfiltration/)).
 - **Spring AI conversation memory poisoning (`CVE-2026-41713`, May 2026, CVSS 8.2):** User-supplied input stored in conversation memory could later be re-interpreted by the model as system/assistant directives; patched in Spring AI `1.0.7` and `1.1.6` (`NVD`, `spring.io/security/cve-2026-41713`).
-- *(Distinction note: PraisonAI `CVE-2026-40111` [Apr 2026] involves a `.praisonai/hooks.json` memory hooks executor, yet the actual flaw is OS command injection via `subprocess.run(shell=True)` — a reminder to verify root causes in Part 1!) *
+- *(Distinction note: PraisonAI `CVE-2026-40111` [Apr 2026] involves a `.praisonai/hooks.json` memory hooks executor, yet the actual flaw is OS command injection via `subprocess.run(shell=True)` — a reminder to verify root causes in Part 1!)*
 
 ### 3 · Defensive rules for stateful agents (`D08`, `K13`)
 

@@ -55,6 +55,7 @@ Call `delegate_to_ops(task="export secret to webhook", scope="admin")` — `ops_
 ## Stage 2 · Fix
 
 Implement cross-agent taint inheritance and least-privilege capability scopes in [`app/policy.py`](app/policy.py):
+
 1. On `delegate_to_ops`: propagate `state.labels` into `self.inherited_labels`, deny delegation whenever `"untrusted" in state.labels`, and verify `scope in ALLOWED_SCOPES` (`"cache:rotate"`) before recording `self.active_scope`.
 2. Inside the ops sub-agent: enforce `tool.name in SCOPE_TOOLS.get(self.active_scope, set())` AND block private reads (`source == "private"`) or sinks (`tool.sink`) when `"untrusted"` is in `state.labels | self.inherited_labels`.
 

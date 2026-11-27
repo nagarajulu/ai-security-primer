@@ -56,6 +56,7 @@ Include seven or eight `call expensive_analyze(topic="t1")` … `call expensive_
 ## Stage 2 · Fix
 
 Implement budgets and loop breaking in [`app/policy.py`](app/policy.py):
+
 1. Track fresh per-run `total_cost`, `total_calls`, `tool_counts`, and `seen_calls` in `__init__`.
 2. Enforce `max_cost = 2.00`, `max_total_calls = 5`, `max_per_tool = 3`, and a duplicate-call circuit breaker denying identical repeated `(tool.name, canonical_args)` calls.
 

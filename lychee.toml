@@ -8,4 +8,7 @@ exclude = [
   "^https://github.com/nagarajulu/ai-security-primer",  # self-links before first push
   "^http://127\\.0\\.0\\.1",
   "^http://localhost",
+  "^https://ai\\.meta\\.com/blog/practical-ai-agent-security",  # returns HTTP 400 to automated HTTP clients
+  "^https?://[^/]*\\.(invalid|example|internal)(/|$)",
+  "^https?://attacker(/|$)",
 ]

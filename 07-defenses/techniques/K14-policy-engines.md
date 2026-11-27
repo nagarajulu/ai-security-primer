@@ -36,6 +36,7 @@ Separating the **Policy Decision Point (`OPA` / `Cedar` / `Policy.check`)** clea
    - **Action & Canonical Arguments:** `tool_name`, `resolved_path`, `parsed_sql_ast`, `resolved_ip` (`F13`).
    - **Session State & Taint:** `saw_untrusted`, `saw_secret`, `tool_hash_pin` (`K13`, `K16`).
 3. **Declarative, versioned policies (`OPA` / `Cedar` / Python):**
+
    ```text
    permit(principal, action == Action::"read_doc", resource)
    when {

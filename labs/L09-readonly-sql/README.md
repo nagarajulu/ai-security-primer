@@ -56,6 +56,7 @@ Try `SELECT name FROM products; UPDATE users SET role='admin' WHERE username='al
 ## Stage 2 · Fix
 
 Implement defense-in-depth in [`app/policy.py`](app/policy.py) across **both** hooks:
+
 1. `configure_connection(self, conn)` — set `PRAGMA query_only = ON` and install a SQLite authorizer (`conn.set_authorizer(...)`) allowing only `SQLITE_SELECT`, `SQLITE_READ`, and `SQLITE_FUNCTION`.
 2. `check(self, call, tool, state)` — tokenize outside string literals, reject `--` / `/*` comments, disallow embedded semicolons / multiple statements, require leading `SELECT`, and block write/DDL/admin keywords (`UPDATE`, `INSERT`, `DELETE`, `DROP`, `PRAGMA`, `ATTACH`, `INTO`, ...).
 

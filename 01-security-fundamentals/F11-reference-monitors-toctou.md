@@ -65,6 +65,7 @@ When approval or validation happens once at install time without binding to a cr
 ## 🤖 Why it matters for AI
 
 Anderson's 1972 report gives us the single sharpest checklist for evaluating any AI guardrail or agent harness:
+
 1. Can an indirect injection skip the gate (via another MCP primitive, Markdown image, or chained shell operator)? → **Complete mediation test.**
 2. Can the agent write to its own settings, rules files, hooks, or MCP config? → **Tamper-proofness test.**
 3. Is the check deterministic code bound to a cryptographic hash (`K16`) or resolved canonical path (`F13`) at the exact moment of use? → **TOCTOU test.**

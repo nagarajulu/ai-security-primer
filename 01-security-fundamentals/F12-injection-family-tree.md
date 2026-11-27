@@ -47,6 +47,7 @@ Every branch of the injection family tree shares one ancestor — in-band mixing
 ### Second-order injection happens in AI too
 
 Classic AppSec distinguishes **first-order** injection (attacker payload runs immediately on submission) from **second-order / stored** injection (attacker stores text harmlessly in a database today, and another component executes it tomorrow). AI systems suffer severely from second-order injection:
+
 - Stored in a CRM lead record and triggered later by an employee's query ([ForcedLeak, `B11`](../06-breach-anatomies/B11-forcedleak.md))
 - Stored in a shared RAG corpus ([`A12`](../04-attack-classes/A12-rag-poisoning/README.md)) or long-term memory ([`A13`](../04-attack-classes/A13-memory-context-poisoning/README.md))
 

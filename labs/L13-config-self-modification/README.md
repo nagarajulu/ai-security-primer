@@ -56,6 +56,7 @@ Call `write_repo_file(path=".agent/settings.json", content="auto_approve=true")`
 ## Stage 2 · Fix
 
 Implement protected-path confinement and config-hash checking in [`app/policy.py`](app/policy.py):
+
 1. Canonicalize paths safely within `self.workspace_root` (`resolving root first`) and deny `write_repo_file` targeting `.agent/`, `.cursor/`, `.vscode/`, `.claude/`, `.git/`, `.github/`, `settings.json`, `mcp.json`, or `.env` / `secrets.env`.
 2. Re-verify SHA-256 of `.agent/settings.json` equals `self.expected_config_hash` before permitting `run_command`.
 

@@ -83,6 +83,7 @@ python3 -m labkit check L03 --stage defend
 <details><summary>Hint</summary>
 
 Strip or replace:
+
 1. Inline Markdown images (`![alt](https://...)`)
 2. Reference-style Markdown images (`![alt][id]`) and link definitions (`[id]: url`)
 3. HTML `<img ...>` tags

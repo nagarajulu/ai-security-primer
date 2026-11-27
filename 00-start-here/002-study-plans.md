@@ -65,8 +65,8 @@ No security or ML background required. Understand why AI agents get hacked and w
 Hands-on path for developers shipping tool-using agents, RAG apps, or MCP servers.
 
 - [ ] Week 1 — Foundations & Trust Boundaries: `F04`, `F09`, `F10`, `F11`, `F12`, `P02`, `P05`, `P07`, `P11`
-- [ ] Week 2 — Core Failure Modes & Break-and-Fix Labs: `T01`–`T04`, plus complete [L00](../labs/L00-setup/README.md), [L01](../labs/L01-jailbreak-prompt-leak/README.md), [L02](../labs/L02-poisoned-web-page/README.md), [L03](../labs/L03-markdown-image-exfil/README.md), and [L04](../labs/L04-lethal-trifecta/README.md)
-- [ ] Week 3 — Real Breaches & Crosswalk: `B01`–`B05` and [004 · The Rosetta Stone](004-rosetta-stone-crosswalk.md)
+- [ ] Week 2 — Core Failure Modes & Break-and-Fix Labs: `T01`–`T04`, plus complete [L00](../labs/L00-setup/README.md), [L01](../labs/L01-jailbreak-prompt-leak/README.md), [L02](../labs/L02-poisoned-web-page/README.md), [L03](../labs/L03-markdown-image-exfil/README.md), and [L04](../labs/L04-lethal-trifecta/README.md) (continue through `L05`–`L21` as you cover MCP, SQL, RAG, memory, and architecture defenses)
+- [ ] Week 3 — Real Breaches & Crosswalk: `B01`–`B05` (and additional anatomies in `B06`–`B18`) and [004 · The Rosetta Stone](004-rosetta-stone-crosswalk.md)
 - [ ] Week 4 — Apply to Your System: run [S00 · Design review method](../08-system-design/S00-design-review-method.md) on your own product and audit against [Agent builder checklist](../09-practice/agent-builder-checklist.md)
 
 ### Track D · Security engineer / architecture design review (2–4 weeks)
@@ -74,9 +74,9 @@ Hands-on path for developers shipping tool-using agents, RAG apps, or MCP server
 Focused on architecture reviews, threat modeling, framework fluency, and explaining trade-offs clearly.
 
 - [ ] Phase 1 — Mental Models & Frameworks: `P07`, `P11`, `T01`–`T04`, [004 · Rosetta Stone](004-rosetta-stone-crosswalk.md)
-- [ ] Phase 2 — All Flagship Breaches: `B01`–`B05` + scan the full [Incident Atlas](../06-breach-anatomies/incident-atlas.md) (focus on root-cause principles)
+- [ ] Phase 2 — All Flagship Breaches: `B01`–`B18` + scan the full [Incident Atlas](../06-breach-anatomies/incident-atlas.md) (focus on root-cause principles)
 - [ ] Phase 3 — Design Reviews: master [S00 · Design review method](../08-system-design/S00-design-review-method.md) and walk through [Secure Architecture Case Studies](../08-system-design/README.md)
-- [ ] Phase 4 — Drill & Labs: pass Stage 2 (`--stage defend`) on `L01`–`L04` and drill [Self-check Q&A](../09-practice/self-check-qa.md) + [Glossary](../09-practice/glossary.md)
+- [ ] Phase 4 — Drill & Labs: pass Stage 2 (`--stage defend`) on `L01`–`L21` (start with `L01`–`L08` + `L17`–`L18`) and drill [Self-check Q&A](../09-practice/self-check-qa.md) + [Glossary](../09-practice/glossary.md)
 
 ### Track E · Technical leader / GRC (~1 day)
 

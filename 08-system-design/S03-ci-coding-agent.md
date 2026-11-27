@@ -8,6 +8,7 @@
 ## Step 1 · Requirements & capabilities
 
 An autonomous CI coding agent (auto-reviewer + test-fix PR generator) running on GitHub Actions / GitLab CI must:
+
 1. Trigger on opened/updated pull requests (`including external forks`) to read code diffs, test logs, and issue descriptions.
 2. Execute repository unit tests/linters inside CI.
 3. Post review comments or open suggested patch commits back onto the repository.

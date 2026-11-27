@@ -8,6 +8,7 @@
 ## Step 1 · Requirements & capabilities
 
 A conversational telephony / real-time speech-to-speech banking assistant must:
+
 1. Greet callers, answer public branch/rate questions, and look up non-sensitive balance/transaction status after authentication.
 2. Execute high-stakes financial actions (`wire transfers`, `beneficiary additions`, `card freeze/unfreeze`, `address changes`).
 3. Operate with low voice latency (`<1s` turn-around) while defending against **voice cloning/deepfakes**, **audio prompt injection**, and **legal misrepresentation liability (`B15`)**.

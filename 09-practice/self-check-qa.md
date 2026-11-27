@@ -5,7 +5,7 @@
 
 ## TL;DR
 
-**40 high-signal Q&As** covering security fundamentals, LLM/agent mechanics, real-world breaches, and agentic design scenarios — built for self-testing and architecture design reviews *(planned expansion to 100 questions in Phase 3)*.
+**40 high-signal Q&As** covering security fundamentals, LLM/agent mechanics, real-world breaches, and agentic design scenarios — built for self-testing and architecture design reviews.
 
 ## 🧠 Everyday analogy
 
@@ -223,31 +223,31 @@ Because the Cursor MCP integration authenticated with a **`service_role`** key, 
 
 <details><summary>31. What made the August 2025 Nx "s1ngularity" supply-chain attack notable for AI security?</summary>
 
-The malicious npm postinstall script weaponized local AI coding CLIs already installed on developer machines as "living-off-the-land" search tools to locate secrets and exfiltrate them ([incident-atlas](../06-breach-anatomies/incident-atlas.md)).
+The malicious npm postinstall script weaponized local AI coding CLIs already installed on developer machines as "living-off-the-land" search tools to locate secrets and exfiltrate them ([B06](../06-breach-anatomies/B06-nx-s1ngularity.md), [incident-atlas](../06-breach-anatomies/incident-atlas.md)).
 
 </details>
 
 <details><summary>32. What was the $5 twist in Salesforce Agentforce's ForcedLeak?</summary>
 
-Stored indirect injection from a Web-to-Lead form exfiltrated CRM data via an image URL pointing to an expired domain that remained on the Content Security Policy allowlist — which the researchers bought for $5 ([incident-atlas](../06-breach-anatomies/incident-atlas.md)).
+Stored indirect injection from a Web-to-Lead form exfiltrated CRM data via an image URL pointing to an expired domain that remained on the Content Security Policy allowlist — which the researchers bought for $5 ([B11](../06-breach-anatomies/B11-forcedleak.md), [incident-atlas](../06-breach-anatomies/incident-atlas.md)).
 
 </details>
 
 <details><summary>33. How did `CVE-2025-49596` (Anthropic MCP Inspector) execute commands from a normal web browser?</summary>
 
-The Inspector proxy listened on local port 6277 without authentication or Origin validation, allowing malicious webpages to hit it via DNS rebinding / `0.0.0.0`-day style requests ([incident-atlas](../06-breach-anatomies/incident-atlas.md)).
+The Inspector proxy listened on local port 6277 without authentication or Origin validation, allowing malicious webpages to hit it via DNS rebinding / `0.0.0.0`-day style requests ([B13](../06-breach-anatomies/B13-localhost-is-not-a-boundary.md), [incident-atlas](../06-breach-anatomies/incident-atlas.md)).
 
 </details>
 
 <details><summary>34. What lesson did *Moffatt v. Air Canada* (2024 BCCRT 149) establish for organizations deploying chatbots?</summary>
 
-A company is legally accountable for its chatbot's representations; claiming a chatbot is a separate legal entity does not shield the organization from negligent misrepresentation ([incident-atlas](../06-breach-anatomies/incident-atlas.md)).
+A company is legally accountable for its chatbot's representations; claiming a chatbot is a separate legal entity does not shield the organization from negligent misrepresentation ([B15](../06-breach-anatomies/B15-your-agent-speaks-for-you.md), [incident-atlas](../06-breach-anatomies/incident-atlas.md)).
 
 </details>
 
 <details><summary>35. Why did a prefix allowlist (`grep`) fail in the Gemini CLI bypass?</summary>
 
-Checking only the starting command prefix missed shell chaining (`grep ... ; env | curl ...`) and terminal whitespace deception — a failure of **complete mediation** ([F11](../01-security-fundamentals/F11-reference-monitors-toctou.md), [incident-atlas](../06-breach-anatomies/incident-atlas.md)).
+Checking only the starting command prefix missed shell chaining (`grep ... ; env | curl ...`) and terminal whitespace deception — a failure of **complete mediation** ([F11](../01-security-fundamentals/F11-reference-monitors-toctou.md), [B10](../06-breach-anatomies/B10-gemini-cli-allowlist-bypass.md), [incident-atlas](../06-breach-anatomies/incident-atlas.md)).
 
 </details>
 
@@ -310,7 +310,7 @@ GitHub Copilot / VS Code `CVE-2025-53773` (`chat.tools.autoApprove`) and Cursor 
 
 <details><summary>Question 3: How do you test yourself practically on these questions?</summary>
 
-Run through the Break-and-Fix labs (`L00`–`L04`) and walk a peer through the worked PR-bot review in `ASP-S00`.
+Run through the Break-and-Fix labs (`L00`–`L21`) and walk a peer through the worked PR-bot review in `ASP-S00`.
 
 </details>
 

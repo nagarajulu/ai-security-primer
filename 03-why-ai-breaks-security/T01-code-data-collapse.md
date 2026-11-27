@@ -56,6 +56,7 @@ Wrapping untrusted emails in XML tags or running [Spotlighting](../07-defenses/t
 ### Where structural separation *is* returning
 
 Instead of trying to make one LLM obey instructions while reading untrusted strings, newer architectures re-create code/data separation **outside the LLM**:
+
 - **Dual LLM (`K06`):** A privileged planner decides high-level steps without ever reading raw untrusted text; a tool-less quarantined model reads untrusted documents and extracts bounded answers.
 - **CaMeL (`K07`) & Design Patterns (`D02`):** Translate the user's trusted request into a restricted program whose variables carry untrusted values out-of-band, preventing untrusted strings from modifying control flow ([D03](../07-defenses/patterns/D03-capability-ifc-agents.md)).
 

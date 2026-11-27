@@ -64,6 +64,7 @@ Every safe single-session design drops at least one of the three legs; if a work
 ### What if you truly need all three?
 
 Under Meta's **Agents Rule of Two**, when a single user workflow needs all three properties, you must separate or gate them structurally:
+
 - **Session splitting / Dual LLM (`D02`, `K06`):** Run untrusted reading inside an isolated session that holds no private credentials and no egress tools.
 - **Dynamic session tainting (`K13`):** Allow private reads OR untrusted reads in isolation, and lock external egress the moment a single session combines both (this is the fix you implement in [Lab L04](../labs/L04-lethal-trifecta/README.md)!).
 - **Content-bound human approval (`D06`):** Pause before Leg 3 executes and show the user the exact destination and payload, avoiding approval fatigue.

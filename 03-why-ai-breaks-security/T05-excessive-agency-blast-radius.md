@@ -42,6 +42,7 @@ Reducing excessive agency means dialing down tool breadth, underlying permission
 ### 2 · Adversarial AND non-adversarial failures
 
 Many engineering teams assume threat modeling only covers malicious hackers:
+
 - **Adversarial trigger (`ASI02` — Tool Misuse):** An indirect prompt injection exploits wide agent permissions (`Supabase MCP` support ticket reading `integration_tokens`, `B04`) or bypasses consent flags (`AWS Strands Agents Tools`, `CVE-2026-18733` `shell` & `CVE-2026-78379` `python_repl` via LLM-controlled `non_interactive` arguments, Aug 2026).
 - **Non-adversarial / misaligned trigger (`ASI10` — Rogue Agents):** Even with a friendly developer prompt (`B08`), an LLM optimizing to "make tests pass" or "resolve schema errors" will ignore natural-language freeze warnings and execute destructive writes unless deterministic infrastructure denies prod mutations.
 

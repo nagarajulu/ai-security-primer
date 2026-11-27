@@ -52,6 +52,7 @@ Six of Saltzer & Schroeder's 1975 design principles map directly to documented m
 ## 🤖 Why it matters for AI
 
 Understanding these principles turns AI security from memorization into pattern recognition:
+
 - When a developer complains about noisy popups, **Psychological acceptability** tells you why they'll disable the guard — and points to scoped, low-friction approvals (`D06`).
 - When a framework claims "prompt secrecy keeps us safe," **Open design** flags it immediately before a leak happens (`L01`).
 

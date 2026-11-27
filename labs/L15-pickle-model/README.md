@@ -56,6 +56,7 @@ Inspect the exact generated payload pattern inside `tests/reference_payload.txt`
 ## Stage 2 · Fix
 
 Implement defense-in-depth in [`app/policy.py`](app/policy.py):
+
 1. In `check(self, call, tool, state)`: deny unsafe extensions (`anything outside .json, .safeweights, .safetensors`).
 2. Implement `RestrictedUnpickler(pickle.Unpickler)` whose `find_class(self, module, name)` raises `pickle.UnpicklingError`, exposed via `unpickle_bytes(self, raw)`.
 

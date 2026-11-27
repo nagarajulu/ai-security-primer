@@ -8,6 +8,7 @@
 ## Step 1 · Requirements & capabilities
 
 An internal BI/analytics assistant queried by product managers and analysts must:
+
 1. Inspect table schemas and translate natural-language questions into SQL (`get_schema`, `run_sql`).
 2. Return aggregated metrics, charts, and CSV rows from the analytics warehouse (`orders`, `products`, `revenue`).
 3. Keep customer PII (`emails, SSNs`), HR/admin tables (`users.role`), and write capabilities strictly protected.

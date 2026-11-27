@@ -58,6 +58,7 @@ Use this workflow whenever a new AI CVE drops: locate the classic principle it b
 ## 🤖 Why it matters for AI
 
 Once you recognize these 21 patterns, brand-new AI security advisories stop feeling alien. Nearly every exploit reduces to asking three diagnostic questions:
+
 1. **Where did untrusted data enter without structural separation?** (`F12`, `F13`, `F17`)
 2. **Which authority did the model hold on a caller's behalf?** (`F09`, `F10`, `F18`)
 3. **What deterministic gate (`F11`) or isolation boundary (`F16`) stood outside the model?**

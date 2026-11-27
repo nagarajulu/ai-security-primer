@@ -41,6 +41,7 @@ Frequent, unreadable confirmation prompts condition users into reflexive approva
 ### 2 · Designing Human-in-the-Loop that actually helps (`D06`)
 
 Never rely on generic `"Allow tool call?"` popups for safety. Make approvals **rare, legible, and tamper-evident**:
+
 - **Auto-allow genuinely safe read/compute tools** within sandboxes so modals stay rare and meaningful.
 - **Prompt only at irreversible or cross-boundary sinks** (external email/PR send, financial payment, production DB writes, new secret/scope grants).
 - **Bind the UI cleanly:** Show the exact external destination domain, canonical file path, SQL verb/table, or unified diff — never raw unrendered Markdown or truncated parameter strings (`D06`).

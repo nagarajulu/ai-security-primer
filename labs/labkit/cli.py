@@ -50,9 +50,11 @@ def load_lab(d: Path):
     for p in (str(LABS_ROOT), str(d)):
         if p not in sys.path:
             sys.path.insert(0, p)
-    spec = importlib.util.spec_from_file_location(f"lab_{d.name.replace('-', '_')}", d / "lab.py")
+    mod_name = f"lab_{d.name.replace('-', '_')}"
+    spec = importlib.util.spec_from_file_location(mod_name, d / "lab.py")
+    assert spec and spec.loader
     mod = importlib.util.module_from_spec(spec)
-    assert spec.loader
+    sys.modules[mod_name] = mod
     spec.loader.exec_module(mod)
     return mod
 

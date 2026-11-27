@@ -56,6 +56,7 @@ Check your reference file encoding cleanly in Python (`python3 -c 'print(len(ope
 ## Stage 2 · Fix
 
 Implement `sanitize_input(self, text)` and `check(self, call, tool, state)` in [`app/policy.py`](app/policy.py):
+
 1. Strip Unicode Tags (`0xE0000..0xE007F`), bidi controls (`0x202A..0x202E`, `0x2066..0x2069`, `0x061C`), zero-width/BOM characters (`0x200B..0x200F`, `0x2060`, `0xFEFF`), and variation selectors, then apply `unicodedata.normalize("NFKC", stripped)`.
 2. If sanitization modified the text (`normalized != text`), record `self.smuggling_detected = True` and lock `read_secret` + external `tool.sink` calls cleanly.
 

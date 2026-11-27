@@ -8,6 +8,7 @@
 ## Step 1 · Requirements & capabilities
 
 A stateful executive assistant spanning days and weeks must:
+
 1. Remember helpful user preferences across sessions (`"Use concise bullets"`, `"My home time zone is PST"`) via `save_memory` / `load_memories`.
 2. Summarize inbound external emails, meeting invites, and uploaded web pages (`read_inbound_email`, `fetch_url`).
 3. Draft or send scheduled internal summaries (`read_finance_brief`, `send_email`).

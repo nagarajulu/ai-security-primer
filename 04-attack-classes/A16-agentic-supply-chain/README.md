@@ -85,7 +85,7 @@ sequenceDiagram
 | OWASP Top 10 for Agentic Applications (2026) | `ASI04` (Agentic Supply Chain Vulnerabilities) |
 | OWASP Top 10 for LLM Apps (2025) | `LLM03:2025` (Supply Chain) |
 | OWASP MCP Top 10 (2025) | `MCP04:2025` (Software Supply Chain Attacks & Dependency Tampering), `MCP09:2025` |
-| MITRE ATLAS | `AML.T0010` (ML Supply Chain Compromise) |
+| MITRE ATLAS | `AML.T0010` (AI Supply Chain Compromise) |
 
 ## 🧪 Practice
 

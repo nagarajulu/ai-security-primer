@@ -66,6 +66,7 @@ This canonical agent DFD is reused across the primer: every external source is u
 ### Reading any system through this DFD
 
 When evaluating an unfamiliar AI feature, trace four paths on the diagram:
+
 1. **Can untrusted data enter `LLM`?** (Web, shared Slack, PRs, support tickets, logs)
 2. **Can private data enter `LLM` or `Tools`?** (Secrets, PII, private repos, internal docs)
 3. **Can `LLM` reach an external sink or config file?** (Outbound HTTP, email, rendered Markdown, shell, `.vscode/`)

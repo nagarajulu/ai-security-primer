@@ -85,6 +85,7 @@ Because the attacker already has read access to their own support ticket thread,
 ## Vendor fix & disclosure
 
 In response to the disclosure and community analysis, guidance and mitigations focused on:
+
 - Running Supabase MCP in **read-only mode** when inspecting data so an injected ticket cannot write back into customer-visible tables.
 - **Project scoping** and using **least-privilege PostgreSQL roles** subject to strict RLS policies rather than pasting `service_role` keys into local agent configs.
 - Isolating untrusted customer-ticket data from high-privilege database sessions (`Rule of Two`).

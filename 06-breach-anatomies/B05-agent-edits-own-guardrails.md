@@ -82,6 +82,7 @@ Whether by disabling approval flags (`CVE-2025-53773`), creating unapproved work
 ## Root cause, in principle terms
 
 Both Saltzer & Schroeder and Anderson (1972, `F11`) established a foundational requirement for any **Reference Monitor**: **it must be tamper-proof**. A program must never be able to alter the rules governing its own security checks:
+
 1. **Self-protection of the TCB (`CVE-2025-53773`, `CVE-2025-54135`):** Treating `.vscode/settings.json` or new dotfiles like `.cursor/mcp.json` as ordinary "harmless workspace edits" let the agent grant itself `autoApprove` or launch OS commands.
 2. **TOCTOU of user consent (`CVE-2025-54136`):** Binding trust to a file *path* rather than a cryptographic *hash* of the MCP configuration meant a git pull turned one benign approval into permanent silent execution.
 

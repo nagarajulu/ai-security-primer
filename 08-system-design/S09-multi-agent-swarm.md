@@ -8,6 +8,7 @@
 ## Step 1 · Requirements & capabilities
 
 A multi-agent research & operations swarm orchestrates specialized agents:
+
 1. A `Researcher` agent browses external vendor docs, web pages, and public repos (`fetch_vendor_doc`).
 2. An internal `Analyst` agent reads confidential financial metrics and internal roadmap files (`read_internal_brief`).
 3. An `Ops` / `Comms` sub-agent can execute infrastructure maintenance (`rotate_staging_cache`), access deployment secrets (`read_deploy_secret`), or dispatch external webhooks (`run_ops_webhook`).

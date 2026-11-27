@@ -80,6 +80,7 @@ Every tool call succeeded legitimately under the developer's Personal Access Tok
 ## Root cause, in principle terms
 
 This case is the textbook **architectural breach** — no buffer overflow, no SQL injection, no broken MCP parser:
+
 1. **Confused deputy (`F10`, `T03`):** The MCP server acted using the developer's standing PAT authority while the LLM followed instructions authored by a stranger on GitHub.
 2. **Violation of least privilege (`F10`):** A classic PAT grants access to *all* repositories (public + private) at once, even when the user only wants help maintaining one open-source repository.
 3. **No session-level Information-Flow Control (`F17`, `T04`):** Reading an untrusted public issue did not lock down subsequent reads of private repositories or public write actions.

@@ -31,6 +31,7 @@ Session state tracking outside the LLM automatically detects when untrusted inpu
    - `read_secrets()` / `query_private_db()` → flips `state.saw_secret = True`
    - `delegate_subagent()` → **inherits taint downward & upward (`Lab L12`):** if the worker read untrusted pages, `parent.saw_untrusted = True`!
 2. **Enforce Rule of Two deterministically before executing sinks (`T04`, `D04`):**
+
    ```python
    # Policy.check(call, tool, state) inside harness (outside LLM)
    if tool.is_egress and state.saw_untrusted and state.saw_secret:
@@ -38,6 +39,7 @@ Session state tracking outside the LLM automatically detects when untrusted inpu
    if tool.mutates_long_term_memory and state.saw_untrusted:
        return Decision.deny("Integrity violation: tainted session cannot persist memory")
    ```
+
 3. **Reset via fresh session (`clear context`), never inside one context window:** Users start a clean session for sensitive egress tasks once untrusted reading completes (`Lab L04`).
 
 ## What it stops — and what it doesn't

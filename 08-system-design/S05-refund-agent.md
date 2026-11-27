@@ -8,6 +8,7 @@
 ## Step 1 · Requirements & capabilities
 
 An e-commerce customer support agent must:
+
 1. Answer order, shipping, and return-policy questions (`read_order`, `search_policy_docs`).
 2. Process self-service refunds cleanly inside business policy (`e.g. broken/missing items <= $50 within 30 days` via `issue_refund`).
 3. Escalate edge-case, high-dollar, or disputed claims to human support agents (`create_escalation`).

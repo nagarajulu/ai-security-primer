@@ -8,6 +8,7 @@
 ## Step 1 · Requirements & capabilities
 
 A public or organization-wide MCP server marketplace ("ClawHub / Registry") must:
+
 1. Let developers & publishers submit local stdio or remote Streamable HTTP MCP servers and agent skills.
 2. Let clients browse, install, and update servers smoothly from IDE hosts.
 3. Protect users against tool poisoning (`A08`), rug pulls (`L06`), malicious post-install updates (`postmark-mcp`), and skill malware (`ClawHavoc`).

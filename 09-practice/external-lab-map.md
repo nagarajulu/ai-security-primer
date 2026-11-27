@@ -41,7 +41,7 @@ Pair conceptual reading with Break-and-Fix exercises first, then broaden your in
 
 ### Suggested progression order
 
-1. **First hour (zero keys):** Run `L00`, `L01`, `L02`, `L03`, and `L04` inside [`labs/`](../labs/README.md).
+1. **First hour (zero keys):** Run `L00`–`L04` inside [`labs/`](../labs/README.md), then continue through `L05`–`L21` for MCP, classic tool bugs, RAG/memory, Dual-LLM, and mini-CaMeL defenses.
 2. **Direct & Web LLM intuition:** Clear Gandalf levels 1–7, then complete PortSwigger's Web LLM Attacks path.
 3. **MCP & Agentic realism:** Run DVMCP locally and explore OWASP FinBot CTF.
 4. **Defensive research benchmarking:** Inspect AgentDojo to see how real defenses measure utility alongside attack success rate.

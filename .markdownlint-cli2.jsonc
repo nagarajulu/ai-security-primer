@@ -6,7 +6,8 @@
     "MD041": false,        // first line is a metadata comment, not a heading
     "MD024": { "siblings_only": true },
     "MD036": false,        // emphasis used as taglines
-    "MD028": false         // blank lines inside GitHub alert blockquotes
+    "MD028": false,        // blank lines inside GitHub alert blockquotes
+    "MD060": false         // table column pipe style conflicts with scaffold-generated compact tables
   },
   "ignores": ["node_modules/**", "CODE_OF_CONDUCT.md", "LICENSE", "templates/**"]
 }

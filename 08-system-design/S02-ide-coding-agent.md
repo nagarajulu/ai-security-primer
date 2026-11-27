@@ -8,6 +8,7 @@
 ## Step 1 · Requirements & capabilities
 
 An AI coding assistant embedded in a developer IDE must:
+
 1. Read files across the current open workspace (`src/`, `tests/`, `README.md`), search code, and fetch library documentation (`read_file`, `grep`, `fetch_docs`).
 2. Propose and apply multi-file code refactors (`edit_file`).
 3. Run tests and linters locally and integrate third-party MCP servers (`run_command`, `mcp_tools`).

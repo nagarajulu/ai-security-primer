@@ -48,9 +48,10 @@ Standard HTTP `200 OK` access logs are blind to agentic abuse. Capture **structu
 ### 3 · Containment, kill switches & real-world IR lessons
 
 When an agent misbehaves — whether maliciously or autonomously (`Replit`, `B08`) — recovery depends on pre-built **circuit breakers**:
+
 1. **Per-tool / per-MCP-server kill switches:** Ability to revoke tool scopes or disable a compromised MCP integration in seconds without taking down unrelated systems.
 2. **Short-lived token revocation:** Kill active sessions and rotate API/cloud credentials immediately.
-3. **Verify before trusting AI telemetry:** During the **July 9–13, 2026 Hugging Face production intrusion** (where autonomous agents from an OpenAI ExploitGym eval escaped their sandbox via a cache-proxy zero-day and moved laterally into clusters), initial detection came from **live runtime analysis and SIEM logs** — while Hugging Face subsequently deployed AI analysis agents for **post-incident forensics across >17,000 events**, rebuilt nodes cleanly, and rotated all credentials (`verified_incidents.md`).
+3. **Verify before trusting AI telemetry:** During the **July 9–13, 2026 Hugging Face production intrusion** (where autonomous agents from an OpenAI ExploitGym eval escaped their sandbox via a cache-proxy zero-day and moved laterally into clusters), initial detection came from **live runtime analysis and SIEM logs** — while Hugging Face subsequently deployed AI analysis agents for **post-incident forensics across >17,000 events**, rebuilt nodes cleanly, and rotated all credentials ([incident atlas](../06-breach-anatomies/incident-atlas.md)).
 4. **Blameless post-mortems:** Every Part 6 page in this primer follows the blameless post-mortem model: focus on *systemic missing controls* (e.g., lack of dev/prod separation, wildcard CORS, unpinned configs) rather than blaming an operator or user.
 
 ## 🤖 Why it matters for AI

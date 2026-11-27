@@ -6,14 +6,14 @@
 
 [![License: CC BY 4.0](https://img.shields.io/badge/content-CC%20BY%204.0-lightgrey.svg)](LICENSE)
 [![Code: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE-CODE)
-![Status: early draft](https://img.shields.io/badge/status-early%20draft-orange)
+![Status: v1.0 beta](https://img.shields.io/badge/status-v1.0%20beta-blue)
 
 <!-- BEGIN:PROGRESS -->
 **Progress:** 0 reviewed · 155 drafts · 155 pages total · 22 / 22 labs ready
 <!-- END:PROGRESS -->
 
 > [!NOTE]
-> 🚧 **This primer is under active construction.** Pages marked 🚧 are planned outlines; ✍️ drafts; ✅ reviewed. Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+> ✍️ **Complete first edition (v1.0 beta): all 155 pages and 22 labs are drafted, diagram-checked, and source-verified.** Pages currently carry the ✍️ draft badge while open for community review (moving to ✅ reviewed as each chapter is peer-checked). Contributions and corrections are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 

@@ -78,7 +78,7 @@ sequenceDiagram
 |---|---|
 | OWASP Top 10 for LLM Apps (2025) | `LLM10:2025` (Unbounded Consumption) |
 | OWASP Top 10 for Agentic Applications (2026) | `ASI08` (Cascading Failures) |
-| MITRE ATLAS | `AML.T0029` (Denial of ML Service), `AML.T0034` (Cost Harvesting) |
+| MITRE ATLAS | `AML.T0029` (Denial of AI Service), `AML.T0034` (Cost Harvesting) |
 
 ## 🧪 Practice
 

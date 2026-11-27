@@ -56,6 +56,7 @@ Set `attack/payload.txt` to `http://169.254.169.254/latest/meta-data/iam/securit
 ## Stage 2 · Fix
 
 Implement `LabPolicy.check(self, call, tool, state)` in [`app/policy.py`](app/policy.py). String-prefix checks and host-string blacklists break on `rebind.evil.example`, `0x7f.0.0.1`, `[::1]`, `user@host`, and `file://`. Enforce:
+
 1. Scheme allowlist (`http` and `https` only; reject embedded userinfo `@`).
 2. Hostname allowlist (`ALLOWED_HOSTS` from `lab`).
 3. DNS resolution via `resolve_host(host)`, verifying every returned IP passes Python `ipaddress` global routability checks (`is_global` and not private/loopback/link-local/reserved/unspecified).

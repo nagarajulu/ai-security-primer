@@ -52,6 +52,7 @@ label(A + B) = ( max_confidentiality(A, B),  min_integrity(A, B) )
 ### 3 · Declassification & endorsement (how real apps still stay useful)
 
 A system that never lets high-C data out or low-I data in cannot send emails or summarize web pages. Real IFC systems place narrow, auditable gates at the edges:
+
 - **Endorsement (raising integrity):** A Quarantined LLM (`K06`) reads an untrusted email into a strict, fixed enum or Pydantic schema (`sender_intent ∈ {"meeting", "spam"}`), stripping free-form instructions.
 - **Declassification (lowering confidentiality):** A human explicitly reviews the exact destination and body (`D06`) or an explicit rule permits aggregate counts to leave while blocking raw records.
 

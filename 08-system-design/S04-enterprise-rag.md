@@ -8,6 +8,7 @@
 ## Step 1 · Requirements & capabilities
 
 An internal HR & People assistant answers employee questions across company documents:
+
 1. Search public employee handbooks & PTO benefits (`accessible to all employees`).
 2. Search department compensation bands, M&A planning memos, and PIP records (`strictly restricted to HR/Finance/Managers per source ACL`).
 3. Answer in chat UI and optionally open an IT/HR support ticket link.

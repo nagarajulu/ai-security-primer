@@ -85,6 +85,7 @@ Whether executed on turn one via a poisoned description, days later after a remo
 ## Vendor fix & disclosure
 
 Invariant Labs published responsible demonstrations against Cursor and community MCP setups, motivating ecosystem-wide adoption of:
+
 - Full visibility into raw tool descriptions and un-truncated arguments in host approval UIs.
 - Static and runtime MCP manifest scanners that inspect `tools/list` for hidden directives before execution.
 - Lockfiles pinning exact tool schemas so post-approval mutations fail closed.

@@ -88,7 +88,7 @@ See the [techniques catalog](../../07-defenses/techniques/README.md) for details
 | OWASP Top 10 for LLM Apps (2025) | `LLM06:2025` (Excessive Agency) |
 | OWASP Top 10 for Agentic Applications (2026) | `ASI02` (Tool Misuse & Exploitation) |
 | OWASP MCP Top 10 (2025) | `MCP02:2025` (Privilege Escalation via Scope Creep), `MCP05:2025` (Command Injection & Execution) |
-| MITRE ATLAS | `AML.T0053` (LLM Plugin Compromise), `AML.T0101` |
+| MITRE ATLAS | `AML.T0053` (AI Agent Tool Invocation), `AML.T0101` |
 | NIST AI 100-2 E2025 | Abuse & Misuse |
 
 ## 🧪 Practice

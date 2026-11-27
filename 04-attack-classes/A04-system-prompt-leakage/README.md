@@ -93,7 +93,7 @@ See the [techniques catalog](../../07-defenses/techniques/README.md) for details
 | OWASP Top 10 for LLM Apps (2025) | `LLM07:2025` (System Prompt Leakage) |
 | OWASP Top 10 for Agentic Applications (2026) | — *(enables `ASI01` / `ASI03` reconnaissance)* |
 | OWASP MCP Top 10 (2025) | — *(supports `MCP01` / `MCP10`)* |
-| MITRE ATLAS | `AML.T0056` (LLM Meta Prompt Extraction), `AML.T0069.002` |
+| MITRE ATLAS | `AML.T0056` (Extract LLM System Prompt), `AML.T0069.002` |
 | NIST AI 100-2 E2025 | Privacy Abuse / Reconnaissance |
 
 ## 🧪 Practice

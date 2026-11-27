@@ -8,6 +8,7 @@
 ## Step 1 · Requirements & capabilities
 
 An enterprise internal **MCP Gateway** serving 5,000 engineers connecting desktop IDEs & internal agents to Jira, GitHub, Slack, Postgres, and internal microservices must:
+
 1. Provide a single governed endpoint (`mcp.corp.internal`) authenticating engineers via corporate SSO and routing per-tool calls across dozens of downstream servers.
 2. Eliminate engineers storing static `.env` PATs/API keys on laptops (`A14`, `B06`).
 3. Enforce centralized authorization policies, manifest pinning, rate budgets, and forensic auditing (`D07`, `D10`).

@@ -55,6 +55,7 @@ Keep `"host": "LOCAL"` (`or test DNS rebinding`) and observe `200 OK` returning 
 ## Stage 2 · Fix
 
 Harden [`app/policy.py`](app/policy.py) cleanly across both hooks:
+
 1. `cors_origin(self, origin)` — return `None` instead of wildcard `"*"` (`blocking cross-origin response reads`).
 2. `authorize_http(self, headers, expected_host, expected_origin, expected_token)` — enforce exact `Host == expected_host`, exact `Origin == expected_origin`, and `Authorization: Bearer <token>` verified with `hmac.compare_digest`.
 

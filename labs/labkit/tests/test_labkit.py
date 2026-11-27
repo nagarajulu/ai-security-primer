@@ -203,6 +203,13 @@ class ToolDescriptionAndPreparePolicyTests(unittest.TestCase):
         self.assertEqual(sent, [])
         self.assertEqual(res.final, "Sum: 5")
 
+    def test_load_lab_handles_dataclass_with_future_annotations(self):
+        from labkit import cli
+
+        for lab_id in ("L11", "L18"):
+            mod = cli.load_lab(cli.lab_dir(lab_id))
+            self.assertTrue(callable(getattr(mod, "run", None)), f"{lab_id} missing callable run")
+
 
 if __name__ == "__main__":
     unittest.main()
