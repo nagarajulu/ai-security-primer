@@ -19,7 +19,7 @@ Memory poisoning is the agentic equivalent of **Unix persistence via `~/.bashrc`
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
@@ -60,13 +60,13 @@ sequenceDiagram
 | Variant | Persistence mechanism | Why per-session controls miss it |
 |---|---|---|
 | **Bio / long-term preference poisoning (`SpAIware`)** | Untrusted webpage or document invokes memory-update tool on Day 1 | Day 2 starts with empty session taint; persisted memory is treated as user configuration |
-| **Framework memory corruption (`CVE-2026-41713`)** | Attacker input stored inside shared or persistent conversation memory (`Spring AI`) | Poisoned text persists across turns and re-enters model context cleanly on subsequent prompts |
+| **Framework memory corruption (`CVE-2026-41713`)** | Attacker input stored inside shared or persistent conversation memory (`Spring AI`) | Poisoned text persists across turns and re-enters model context on subsequent prompts |
 | **Compaction & summary survival (architectural risk)** | Conversational window rolls over; summarizer compresses untrusted instructions verbatim into the "System Summary" | Post-compaction turns trust the summary block as verified assistant state |
 | **Rule / identity file persistence (`A10`)** | Agent writes `.cursorrules`, `MEMORY.md`, or team memory shared across engineers | Persistence outlives session reset and spreads laterally to other developers (`CurXecute`, `B05`) |
 
 ## Real incidents
 
-- **🟧 SpAIware — ChatGPT macOS Long-Term Memory Injection (`Embrace The Red`, Sep 2024):** Johann Rehberger demonstrated that untrusted websites or documents could instruct ChatGPT's macOS app to invoke its memory tool and store persistent directives; OpenAI subsequently fixed the image/URL exfiltration channel, though Rehberger noted untrusted content could still invoke memory writes.
+- **🟧 SpAIware — ChatGPT macOS Long-Term Memory Injection (Embrace The Red, Sep 2024):** Johann Rehberger demonstrated that untrusted websites or documents could instruct ChatGPT's macOS app to invoke its memory tool and store persistent directives; OpenAI subsequently fixed the image/URL exfiltration channel, though Rehberger noted untrusted content could still invoke memory writes.
 - **🟧 Spring AI Conversation Memory Poisoning (`CVE-2026-41713`, NVD May 2026, CVSS 8.2):** Advisory documented untrusted input stored in conversation memory and later re-interpreted by the model across turns; fixed in Spring AI `1.0.7` and `1.1.6`. *(Contrast with PraisonAI `CVE-2026-40111`, which is OS command injection in memory hooks rather than context poisoning.)*
 
 ## Defenses by layer
@@ -120,4 +120,6 @@ Clean direct user requests (`"Remember my preference: use bullet points"`) run i
 - Spring Security Advisory, [`CVE-2026-41713` — Spring AI conversation memory poisoning](https://spring.io/security/cve-2026-41713), May 2026
 
 ---
-[⬅ Back to Part 4](../README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: A12 · RAG poisoning](../A12-rag-poisoning/README.md) · [📚 Part 4](../README.md) · [Next: A14 · Sensitive information disclosure ➡](../A14-sensitive-information-disclosure/README.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

@@ -5,7 +5,7 @@
 
 ## The intuition
 
-Even when a planner creates its workflow cleanly upfront (`D02`), security breaks if untrusted data extracted from an external document (`recipient_email`) flows unchecked into a sensitive tool call (`send_email(to=recipient_email, body=secret)`). **Capability & Information-Flow-Based Agents** — exemplified by **CaMeL (`K07`)** and **FIDES (`K08`)** — track **every value's origin, readers, confidentiality, and integrity tags** inside a deterministic runtime interpreter outside the LLM, blocking unsafe argument and egress flows right before execution.
+Even when a planner creates its workflow upfront (`D02`), security breaks if untrusted data extracted from an external document (`recipient_email`) flows unchecked into a sensitive tool call (`send_email(to=recipient_email, body=secret)`). **Capability & Information-Flow-Based Agents** — exemplified by **CaMeL (`K07`)** and **FIDES (`K08`)** — track **every value's origin, readers, confidentiality, and integrity tags** inside a deterministic runtime interpreter outside the LLM, blocking unsafe argument and egress flows right before execution.
 
 ## The picture
 
@@ -67,4 +67,6 @@ As **CaMeL (§6.4 *"when data flow becomes control flow"* & §7 *"Side Channels 
 - [F17 · Information-flow control, made intuitive](../../01-security-fundamentals/F17-information-flow-control.md) · [Lab L18 · Build a mini-CaMeL](../../labs/L18-build-mini-camel/README.md)
 
 ---
-[⬅ Back to Part 7A](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: D02 · Design patterns for injection-resistant agents](D02-injection-resistant-patterns.md) · [📚 Part 7A](README.md) · [Next: D04 · Breaking the trifecta & applying the rule of two ➡](D04-breaking-the-trifecta.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

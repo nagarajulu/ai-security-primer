@@ -5,11 +5,11 @@
 
 ## TL;DR
 
-Every defense against classic ML attacks (`M01`–`M05`) trades **clean accuracy, training compute, or operational flexibility** for mathematical or empirical guarantees. **Adversarial training ([K26](../07-defenses/techniques/K26-adversarial-training.md))** defends against empirical perturbations at 3x–10x training cost; **randomized smoothing ([K27](../07-defenses/techniques/K27-randomized-smoothing.md))** yields provable $\ell_2$ robustness certificates via Monte Carlo noise; **DP-SGD ([K28](../07-defenses/techniques/K28-differential-privacy.md))** mathematically caps per-example privacy leakage at an accuracy cost; and **safe formats + cryptographic provenance ([K25](../07-defenses/techniques/K25-safe-model-formats.md))** cleanly eliminate pickle supply-chain RCE with **zero** accuracy penalty.
+Every defense against classic ML attacks (`M01`–`M05`) trades **clean accuracy, training compute, or operational flexibility** for mathematical or empirical guarantees. **Adversarial training ([K26](../07-defenses/techniques/K26-adversarial-training.md))** defends against empirical perturbations at 3x–10x training cost; **randomized smoothing ([K27](../07-defenses/techniques/K27-randomized-smoothing.md))** yields provable $\ell_2$ robustness certificates via Monte Carlo noise; **DP-SGD ([K28](../07-defenses/techniques/K28-differential-privacy.md))** mathematically caps per-example privacy leakage at an accuracy cost; and **safe formats + cryptographic provenance ([K25](../07-defenses/techniques/K25-safe-model-formats.md))** eliminate pickle supply-chain RCE with **zero** accuracy penalty.
 
 ## 🧠 Everyday analogy
 
-You cannot fortify a bank vault without trade-offs: **thick steel walls** (`adversarial training`) take longer to build and shrink internal space slightly; **tamper-evident seals** (`model signing & safetensors`) cost almost nothing to adopt and catch every forged crate completely; and **redacting individual customer metrics before publishing statistics** (`DP-SGD`) guarantees privacy at the price of slightly noisier macro trends.
+You cannot fortify a bank vault without trade-offs: **thick steel walls** (`adversarial training`) take longer to build and shrink internal space slightly; **tamper-evident seals** (model signing & safetensors) cost almost nothing to adopt and catch every forged crate completely; and **redacting individual customer metrics before publishing statistics** (`DP-SGD`) guarantees privacy at the price of slightly noisier macro trends.
 
 ## The picture
 
@@ -40,17 +40,17 @@ flowchart TB
 
 ### Exact vs. approximate machine unlearning
 
-- **Exact unlearning (`SISA` — Bourtoule et al., [`arXiv:1912.03817`](https://arxiv.org/abs/1912.03817)):** Partitions training data across isolated *shards* and *slices*, checkpointing intermediate weights so deleting a user's records requires retraining only their single shard cleanly (`mathematically guarantees zero residual contribution`).
+- **Exact unlearning (`SISA` — Bourtoule et al., [`arXiv:1912.03817`](https://arxiv.org/abs/1912.03817)):** Partitions training data across isolated *shards* and *slices*, checkpointing intermediate weights so deleting a user's records requires retraining only their single shard (mathematically guarantees zero residual contribution).
 - **Approximate unlearning (`RMU` — Li et al., [`arXiv:2403.03218`](https://arxiv.org/abs/2403.03218)):** Perturbs internal activations (`WMDP` benchmark) to scrub hazardous capabilities cheaply post-training without full shard isolation — **yet remains brittle** under lightweight adversarial fine-tuning / relearning attacks, making ACL-gated RAG (`D08`, `D15`) preferable whenever per-record deletion guarantees are mandatory.
 
 ## 🔁 Classic analog · 🤖 Why it matters for AI
 
 - **Classic analog:** Cryptography & formal verification (`TLS` / type systems) vs. probabilistic heuristics (`WAFs`). Classic ML learned early that **ad-hoc preprocessing tricks** (input squeezing, randomization without certification, distillation without robust training) broke under adaptive white-box attacks (`Athalye et al., Obfuscated Gradients`) — driving modern standards toward **explicit threat-model evaluation (`Carlini et al., 2019`)** and **deterministic outer enforcement (`D01`)**.
-- **Why it matters for AI & agents:** Modern teams rarely deploy bare classifiers cleanly in isolation; they embed vision encoders, embedding models, guard classifiers (`K04`), and fine-tuned weights inside **agentic tool loops**. Knowing which controls yield mathematical certificates (`K27`, `K28`), which completely close classes (`K25`, `D08`), and why **no statistical defense replaces access control (`T02`)** prevents misplaced confidence.
+- **Why it matters for AI & agents:** Modern teams rarely deploy bare classifiers in isolation; they embed vision encoders, embedding models, guard classifiers (`K04`), and fine-tuned weights inside **agentic tool loops**. Knowing which controls yield mathematical certificates (`K27`, `K28`), which completely close classes (`K25`, `D08`), and why **no statistical defense replaces access control (`T02`)** prevents misplaced confidence.
 
 ## Common misconceptions
 
-- **"We run an adversarial detector in front of our classifier, so evasion (`M01`) is solved."** → False. Uncertified secondary detectors remain themselves neural models susceptible to joint adaptive evasion (`Carlini & Wagner`).
+- **"We run an adversarial detector in front of our classifier, so evasion (`M01`) is solved."** → False. Uncertified secondary detectors remain themselves neural models susceptible to joint adaptive evasion (Carlini & Wagner).
 - **"Adding DP-SGD with $\varepsilon = 50$ guarantees privacy."** → False. Meaningful single-record privacy bounds typically require single-digit $\varepsilon$ (`1–8`); huge $\varepsilon$ weakens the mathematical bound exponentially.
 - **"Weight-level robustness makes prompt injection (`A01`–`A03`) impossible."** → False. Token-space instruction hierarchy and representation tuning (`K02`, `K03`) measurably reduce injection ASR, yet deterministic harness policy enforcement (`K07`–`K15`) remains mandatory (`T02`).
 
@@ -79,4 +79,6 @@ Adversarial training shows strong resistance against tested optimizers (`PGD`) w
 - Dive deep into the individual technique chapters: [K26 · Adversarial training](../07-defenses/techniques/K26-adversarial-training.md) · [K27 · Randomized smoothing](../07-defenses/techniques/K27-randomized-smoothing.md) · [K28 · Differential privacy](../07-defenses/techniques/K28-differential-privacy.md) · [K25 · Safe model formats](../07-defenses/techniques/K25-safe-model-formats.md)
 
 ---
-[⬅ Back to Part 5](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: M05 · ML artifact & supply-chain attacks](M05-ml-artifact-supply-chain.md) · [📚 Part 5](README.md) · [Next: B01 · EchoLeak — zero-click exfiltration from an enterprise copilot ➡](../06-breach-anatomies/B01-echoleak.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

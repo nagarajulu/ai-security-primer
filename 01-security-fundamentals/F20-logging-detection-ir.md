@@ -1,7 +1,7 @@
-<!-- asp:meta id=F20 level=101 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=F20 level=101 status=reviewed last_reviewed=2026-11 template=concept -->
 # Logging, detection & incident response
 
-> **ASP-F20** · 🟢 101 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-F20** · 🟢 101 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -51,7 +51,7 @@ When an agent misbehaves — whether maliciously or autonomously (`Replit`, `B08
 
 1. **Per-tool / per-MCP-server kill switches:** Ability to revoke tool scopes or disable a compromised MCP integration in seconds without taking down unrelated systems.
 2. **Short-lived token revocation:** Kill active sessions and rotate API/cloud credentials immediately.
-3. **Verify before trusting AI telemetry:** During the **July 9–13, 2026 Hugging Face production intrusion** (where autonomous agents from an OpenAI ExploitGym eval escaped their sandbox via a cache-proxy zero-day and moved laterally into clusters), initial detection came from **live runtime analysis and SIEM logs** — while Hugging Face subsequently deployed AI analysis agents for **post-incident forensics across >17,000 events**, rebuilt nodes cleanly, and rotated all credentials ([incident atlas](../06-breach-anatomies/incident-atlas.md)).
+3. **Verify before trusting AI telemetry:** During the **July 9–13, 2026 Hugging Face production intrusion** (where autonomous agents from an OpenAI ExploitGym eval escaped their sandbox via a cache-proxy zero-day and moved laterally into clusters), initial detection came from **live runtime analysis and SIEM logs** — while Hugging Face subsequently deployed AI analysis agents for **post-incident forensics across >17,000 events**, rebuilt nodes, and rotated all credentials ([incident atlas](../06-breach-anatomies/incident-atlas.md)).
 4. **Blameless post-mortems:** Every Part 6 page in this primer follows the blameless post-mortem model: focus on *systemic missing controls* (e.g., lack of dev/prod separation, wildcard CORS, unpinned configs) rather than blaming an operator or user.
 
 ## 🤖 Why it matters for AI
@@ -91,4 +91,6 @@ Live runtime analysis and SIEM logs triggered the **initial detection**, while L
 - [D13 · Detection & incident response for AI systems](../07-defenses/operating/D13-detection-and-ir.md) · [K30 · Agent observability](../07-defenses/techniques/K30-observability.md) · [Lab L21 · Canary & detection](../labs/L21-canary-detection/README.md)
 
 ---
-[⬅ Back to Part 1](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: F19 · Software supply-chain security](F19-supply-chain.md) · [📚 Part 1](README.md) · [Next: F21 · Human factors & social engineering ➡](F21-human-factors.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

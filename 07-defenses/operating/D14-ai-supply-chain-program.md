@@ -64,7 +64,7 @@ By forcing all installs through a curated internal registry holding only pinned,
 
 <details><summary>Question 3: Why must coding-agent `.cursor/rules` and `CLAUDE.md` additions go through human security review like build scripts?</summary>
 
-In AI IDEs, natural-language instruction files act directly as persistent executable policy (`A10`); malicious hidden rules (`Pillar Security`, `B05`) subvert subsequent developer sessions cleanly upon `git pull`.
+In AI IDEs, natural-language instruction files act directly as persistent executable policy (`A10`); malicious hidden rules (`Pillar Security`, `B05`) subvert subsequent developer sessions upon `git pull`.
 
 </details>
 
@@ -75,4 +75,6 @@ In AI IDEs, natural-language instruction files act directly as persistent execut
 - [S07 · Designing an MCP marketplace](../../08-system-design/S07-mcp-marketplace.md)
 
 ---
-[⬅ Back to Part 7C](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: D13 · Detection & incident response for AI systems](D13-detection-and-ir.md) · [📚 Part 7C](README.md) · [Next: D15 · Data governance for AI ➡](D15-data-governance.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

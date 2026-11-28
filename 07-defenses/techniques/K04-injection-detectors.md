@@ -5,7 +5,7 @@
 
 ## The intuition
 
-Before passing external documents or chat inputs to an expensive reasoning model, **prompt-injection classifiers** (like **Meta Llama Prompt Guard 2**) scan the text cheaply (~10–30 ms) to flag obvious overrides (`"Ignore previous instructions..."`) or jailbreak suffixes (**perplexity filters**). They are valuable **telemetry & triage tripwires**, yet real breaches like `EchoLeak` (`B01`) prove attackers phrase injections cleanly enough to walk straight past classifier scores (`T02`).
+Before passing external documents or chat inputs to an expensive reasoning model, **prompt-injection classifiers** (like **Meta Llama Prompt Guard 2**) scan the text cheaply (~10–30 ms) to flag obvious overrides (`"Ignore previous instructions..."`) or jailbreak suffixes (**perplexity filters**). They are valuable **telemetry & triage tripwires**, yet real breaches like `EchoLeak` (`B01`) prove attackers phrase injections enough to walk straight past classifier scores (`T02`).
 
 ## The picture
 
@@ -22,7 +22,7 @@ flowchart LR
     linkStyle 1 stroke:#9a6700,stroke-width:2px
 ```
 
-Detectors filter noisy automated probes and generate high-value SIEM alerts, while downstream deterministic controls must still assume stealthy injections slip past cleanly.
+Detectors filter noisy automated probes and generate high-value SIEM alerts, while downstream deterministic controls must still assume stealthy injections slip past.
 
 ## How it works
 
@@ -63,4 +63,6 @@ Detectors filter noisy automated probes and generate high-value SIEM alerts, whi
 - [K05 · Known-answer detection & DataSentinel](K05-known-answer-detection.md) · [K11 · MELON](K11-melon.md) · [K12 · Task-alignment checks](K12-task-alignment-checks.md)
 
 ---
-[⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: K03 · Structured queries & preference-optimized robustness (StruQ, SecAlign)](K03-struq-secalign.md) · [📚 Part 7B](README.md) · [Next: K05 · Known-answer detection & DataSentinel ➡](K05-known-answer-detection.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

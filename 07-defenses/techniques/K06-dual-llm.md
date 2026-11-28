@@ -29,7 +29,7 @@ Separating the Privileged planner from the Quarantined reader guarantees injecte
 ### Three parts of Willison's Dual LLM architecture (Apr 2023)
 
 1. **Privileged LLM:** Reads only system prompts and direct user instructions (`SYSTEM`, `USER_DIRECT`). Generates high-level tool invocations or UI templates containing symbolic references (`$EMAIL_SUMMARY`).
-2. **Quarantined LLM:** Receives raw `UNTRUSTED` inputs (emails, web pages, PR bodies) with **zero tool schemas attached** (`tools=[]`). Returns structured fields (`sender`, `body_summary`) stored cleanly in harness variables `$VAR1`, `$VAR2` — never evaluated by the Privileged LLM as raw instructions!
+2. **Quarantined LLM:** Receives raw `UNTRUSTED` inputs (emails, web pages, PR bodies) with **zero tool schemas attached** (`tools=[]`). Returns structured fields (`sender`, `body_summary`) stored in harness variables `$VAR1`, `$VAR2` — never evaluated by the Privileged LLM as raw instructions!
 3. **Orchestrator / Memory Controller:** Dereferences `$VAR` handles **only** at final display or inside deterministic schema sinks (`render_card($EMAIL_SUMMARY)`), **not** into privileged tool arguments like `exec_shell($VAR)` or `send_email(to=$VAR)`.
 
 ## What it stops — and what it doesn't
@@ -54,4 +54,6 @@ Separating the Privileged planner from the Quarantined reader guarantees injecte
 - [D02 · Design patterns for injection-resistant agents](../patterns/D02-injection-resistant-patterns.md) · [K07 · CaMeL](K07-camel.md) · [Lab L17 · Build a dual-LLM agent](../../labs/L17-build-dual-llm/README.md)
 
 ---
-[⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: K05 · Known-answer detection & DataSentinel](K05-known-answer-detection.md) · [📚 Part 7B](README.md) · [Next: K07 · CaMeL ➡](K07-camel.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

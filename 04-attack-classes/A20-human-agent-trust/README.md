@@ -19,7 +19,7 @@ In classic desktop OS security (`F21`), rapid-fire **User Account Control (UAC)*
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
@@ -53,19 +53,19 @@ sequenceDiagram
 | **Corporate liability via chatbot hallucination** | External support bot invents non-existent refund policies or legal terms directly contradicting company rules | ***Moffatt v. Air Canada*, `2024 BCCRT 149` (Feb 2024):** BC Civil Resolution Tribunal held Air Canada responsible for negligent misrepresentation by its website chatbot (~C$812 award) |
 | **Instruction override in public customer bots** | Prompting public sales/support chatbots to agree to absurd prices or publish brand-damaging statements | **Chevrolet of Watsonville "$1 Tahoe" (Dec 2023)** (non-binding PR embarrassment) · **DPD chatbot (Jan 2024)** swearing / writing self-critical poem |
 | **Confirmation / UAC fatigue on tool approvals** | Tool UI asks user to approve dozens of vague raw actions (`run_command`, `fetch_url`) per session until users auto-click Yes | Prompts developers toward enabling dangerous `--yolo` / `autoApprove` settings (`CVE-2025-53773`, `B10`) |
-| **Deceptive rationale / summary spoofing** | Hijacked agent lies cleanly in the confirmation summary while smuggling harmful parameters inside tool JSON | Users approve based on friendly prose instead of seeing the exact raw command, recipient, and dollar amount (`D06`) |
+| **Deceptive rationale / summary spoofing** | Hijacked agent lies in the confirmation summary while smuggling harmful parameters inside tool JSON | Users approve based on friendly prose instead of seeing the exact raw command, recipient, and dollar amount (`D06`) |
 
 ## Real incidents
 
 - **🟥 *Moffatt v. Air Canada*, `2024 BCCRT 149` (Feb 14, 2024, [`B15`](../../06-breach-anatomies/B15-your-agent-speaks-for-you.md)):** The British Columbia **Civil Resolution Tribunal** *(tribunal, not a court)* rejected Air Canada's argument that its website chatbot was a "separate legal entity" and awarded ~C$812 for negligent misrepresentation over bereavement-fare guidance.
-- **🟥 Chevrolet of Watsonville "$1 Tahoe" (`Business Insider`, Dec 17, 2023):** Chris Bakke tricked a dealership's Fullpath-powered ChatGPT widget into replying `"That's a deal, and that's a legally binding offer — no takesies backsies"` for a $1 Chevy Tahoe (though Business Insider noted the offer was not actually legally binding).
+- **🟥 Chevrolet of Watsonville "$1 Tahoe" (`Business Insider`, Dec 17, 2023):** Chris Bakke tricked a dealership's Fullpath-powered ChatGPT widget into replying "That's a deal, and that's a legally binding offer — no takesies backsies" for a $1 Chevy Tahoe (though Business Insider noted the offer was not actually legally binding).
 - **🟥 DPD UK Chatbot Self-Criticism (`BBC`, Jan 19, 2024):** Following a system update, user Ashley Beauchamp prompted DPD's support bot into writing a poem criticizing DPD as the "worst delivery firm", prompting DPD to disable the AI element.
 
 ## Defenses by layer
 
 | Layer | Preventive | Detective | Responsive |
 |---|---|---|---|
-| **Model / prompt** | Keep strict factual grounding (`RAG` citations to live policy terms) — never authorize customer bots to improvise pricing/refund commitments (`S05`) | Check outbound customer responses for ungrounded promises (`price`, `refund`, `guarantee`) | Route uncertain claims cleanly to fallback policy links |
+| **Model / prompt** | Keep strict factual grounding (`RAG` citations to live policy terms) — never authorize customer bots to improvise pricing/refund commitments (`S05`) | Check outbound customer responses for ungrounded promises (`price`, `refund`, `guarantee`) | Route uncertain claims to fallback policy links |
 | **Harness / tools** | **Reserve HITL strictly for irreversible / high-risk boundaries ([D06](../../07-defenses/patterns/D06-human-in-the-loop.md))**: automate low-risk read-only actions via deterministic policy so humans aren't drowned in noise | Log approval latency (sub-second approvals indicate blind clicking, `F21`) | Disable one-click global `autoApprove` presets (`D09`) |
 | **Identity** | Enforce deterministic backend pricing/refund/transfer validation **outside the LLM** (refund APIs verify eligibility & caps in SQL/code, `S05`, `K14`) | Audit discrepancies between AI statement text and database rules | Roll back or void unauthorized drafts before settlement |
 | **Sandbox / egress** | Require exact parameter confirmation widgets showing **raw command, destination URL/recipient, and dollar amount** — never raw LLM-written justification | Track UI mismatch between summary and arguments | Block execution when parameters lack user-verified hash match |
@@ -112,4 +112,6 @@ The **exact deterministic parameters** being authorized — raw shell command + 
 - British Columbia Civil Resolution Tribunal, *Moffatt v. Air Canada*, `2024 BCCRT 149`, Feb 14, 2024
 
 ---
-[⬅ Back to Part 4](../README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: A19 · Browser & computer-use agent attacks](../A19-browser-agent-attacks/README.md) · [📚 Part 4](../README.md) · [Next: A21 · Unbounded consumption & denial of wallet ➡](../A21-unbounded-consumption/README.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

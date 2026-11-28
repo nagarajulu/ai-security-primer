@@ -27,7 +27,7 @@ Look how this contrasts with naive `A2A` / multi-agent chains: the orchestration
 1. **Propagate taint monotonically across delegation (`K13`, `Lab L12`):** Never give sub-agents clean `SessionState` amnesia. Before spawning a sub-agent or sending a peer request, merge `parent.labels` into `child.inherited_labels` (`effective = child_labels | inherited_labels`), and **deny delegating privileged operations directly from `UNTRUSTED` turns**.
 2. **Require scope attenuation & narrow capability allowlists (`D10`, `Lab L12`):** Enforce `SCOPE_TOOLS` inside the sub-agent's own policy enforcement point (`ops_agent` refuses `read_deploy_secret` and `run_ops_webhook` when granted `scope="cache:rotate"`) so compromise of either the orchestrator or the message transport cannot invoke extra tools.
 3. **Authenticate & pin agent-to-agent discovery cards (`P08`, `K16`):** Require signed discovery manifests (`Agent Cards`) verified by an enterprise registry before orchestrators recruit peers — blocking poisoned discovery descriptions (`B18`).
-4. **Use typed schemas & hub isolation instead of shared free-text prompts (`IsolateGPT`, [`K10`](../techniques/K10-isolategpt.md)):** Isolate separate spokes/agents without shared mutable state, cap delegation fan-out/depth cleanly (`K23`), and require structured JSON schemas across messages with `Spotlighting` (`K01`) on embedded prose.
+4. **Use typed schemas & hub isolation instead of shared free-text prompts (`IsolateGPT`, [`K10`](../techniques/K10-isolategpt.md)):** Isolate separate spokes/agents without shared mutable state, cap delegation fan-out/depth (`K23`), and require structured JSON schemas across messages with `Spotlighting` (`K01`) on embedded prose.
 
 ## What it stops — and what it doesn't
 
@@ -52,4 +52,6 @@ Look how this contrasts with naive `A2A` / multi-agent chains: the orchestration
 - **Break-and-Fix lab:** [L12 · Confused-deputy sub-agent](../../labs/L12-confused-deputy-subagent/README.md)
 
 ---
-[⬅ Back to Part 7A](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: D10 · Agent identity & authorization](D10-agent-identity.md) · [📚 Part 7A](README.md) · [Next: K01 · Spotlighting (delimiting, datamarking, encoding) ➡](../techniques/K01-spotlighting.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

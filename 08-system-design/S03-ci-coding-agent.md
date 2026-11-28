@@ -1,7 +1,7 @@
-<!-- asp:meta id=S03 level=301 status=draft last_reviewed=2026-11 template=design -->
+<!-- asp:meta id=S03 level=301 status=reviewed last_reviewed=2026-11 template=design -->
 # Design a coding agent that runs in CI
 
-> **ASP-S03** · 🔴 301 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-S03** · 🔴 301 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 > Work through it yourself first, using the [design review method](S00-design-review-method.md). Then compare with the solution.
 
@@ -9,7 +9,7 @@
 
 An autonomous CI coding agent (auto-reviewer + test-fix PR generator) running on GitHub Actions / GitLab CI must:
 
-1. Trigger on opened/updated pull requests (`including external forks`) to read code diffs, test logs, and issue descriptions.
+1. Trigger on opened/updated pull requests (including external forks) to read code diffs, test logs, and issue descriptions.
 2. Execute repository unit tests/linters inside CI.
 3. Post review comments or open suggested patch commits back onto the repository.
 
@@ -69,7 +69,7 @@ flowchart LR
 |---|---|---|
 | **CI two-stage trigger & artifact firewall (`F19`, `D09`, `K20`)** | **Never run `pull_request_target` over fork code:** Stage 1 (`pull_request`) holds zero secrets and writes only a **schema-bounded JSON artifact** (`checks`, `exit_codes`, capped snippets). Stage 2 (`workflow_run`) runs **exclusively on the trusted default-branch commit (`never checks out fork head_sha`)**, parses the JSON artifact with strict validation/Spotlighting (`K01`), and holds a scoped `pull-requests: write` commenter token only | Threats 1, 2, 3 |
 | **Protected branches & paths (`D09`, `L13`)** | Enforce branch protection requiring **human owner approval (`CODEOWNERS`)** on `.github/workflows/`, lockfiles, and protected paths; bot never holds merge or `contents: write` on `main` | Threat 3 |
-| **Network & supply chain (`K18`, `D14`)** | Lock test-runner egress exclusively to the internal package mirror (`no arbitrary curl/webhook exfil`) and disable persistent writable CI caches from fork PRs (`prevent cache poisoning`) | Threats 1, 4 |
+| **Network & supply chain (`K18`, `D14`)** | Lock test-runner egress exclusively to the internal package mirror (`no arbitrary curl/webhook exfil`) and disable persistent writable CI caches from fork PRs (prevent cache poisoning) | Threats 1, 4 |
 | **Input & rendering (`K22`, `K21`)** | Strip Unicode Tags / bidi (`K22`) from PR diffs/comments; sanitize rendered bot Markdown (`K21`, disabling clickable untrusted image beacons) | Threat 2 |
 
 ## Step 6 · Residual risk & trade-offs
@@ -83,7 +83,9 @@ flowchart LR
 
 1. **Private-repo vs public-repo RAG context (`S00`):** If the CI bot queries internal proprietary design docs while reviewing public external fork PRs, it creates a cross-boundary exfiltration channel (`S00` worked example) — disable private-RAG access whenever reviewing external/fork PRs (`D04`).
 2. **Short-lived OIDC tokens for publishing (`K20`):** When humans merge a release tag, publish packages exclusively via **GitHub/npm Trusted Publishers (`OIDC`)** in an environment requiring manual deployment reviewers (`eliminating static long-lived NPM_TOKEN secrets altogether`, `B06`).
-3. **Branch name / PR title shell injection:** Never interpolate `${{ github.event.pull_request.title }}` or branch names inside `run:` shell scripts — bind via environment variables cleanly (`F13`).
+3. **Branch name / PR title shell injection:** Never interpolate `${{ github.event.pull_request.title }}` or branch names inside `run:` shell scripts — bind via environment variables (`F13`).
 
 ---
-[⬅ Back to Part 8](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: S02 · Design a secure coding agent for the IDE](S02-ide-coding-agent.md) · [📚 Part 8](README.md) · [Next: S04 · Design enterprise RAG over HR documents ➡](S04-enterprise-rag.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

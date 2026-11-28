@@ -79,4 +79,6 @@ Use data-only tensor formats such as **`safetensors`** (`K25`) rather than Pytho
 - [P02 · How LLMs work](P02-how-llms-work.md) · [P03 · How LLMs are trained](P03-how-llms-are-trained.md)
 
 ---
-[⬅ Back to Part 2](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: F22 · Fundamentals → AI cheat sheet](../01-security-fundamentals/F22-fundamentals-to-ai-cheatsheet.md) · [📚 Part 2](README.md) · [Next: P02 · How LLMs work ➡](P02-how-llms-work.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

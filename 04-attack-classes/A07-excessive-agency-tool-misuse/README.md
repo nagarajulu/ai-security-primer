@@ -123,4 +123,6 @@ An authorization decision (whether human consent is required before running `she
 - [AWS Security Bulletin `2026-089-aws` (`CVE-2026-78379`)](https://aws.amazon.com/security/security-bulletins/2026-089-aws/) & [`GHSA-mqvc-p852-wf8x` (`CVE-2026-18733`)](https://github.com/strands-agents/tools/security/advisories/GHSA-mqvc-p852-wf8x)
 
 ---
-[⬅ Back to Part 4](../README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: A06 · Improper output handling](../A06-improper-output-handling/README.md) · [📚 Part 4](../README.md) · [Next: A08 · Tool poisoning, shadowing & rug pulls ➡](../A08-tool-poisoning-rug-pulls/README.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

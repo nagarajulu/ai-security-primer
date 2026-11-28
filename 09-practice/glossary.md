@@ -141,7 +141,7 @@ Classic security gained clarity once engineers separated vulnerabilities (`CWE`)
 
 <details><summary>Question 2: Explain *TOCTOU* in the context of MCP tool approvals.</summary>
 
-A user or scanner checks a tool definition or shared `mcp.json` at install time (`Time of Check`), yet the server or repository swaps the payload before or during execution (`Time of Use`) without hash pinning (`B03`, `B05`).
+A user or scanner checks a tool definition or shared `mcp.json` at install time (Time of Check), yet the server or repository swaps the payload before or during execution (Time of Use) without hash pinning (`B03`, `B05`).
 
 </details>
 
@@ -158,4 +158,6 @@ Security should hold even when the attacker knows the rules; prompts sit inside 
 - [Incident Atlas](../06-breach-anatomies/incident-atlas.md)
 
 ---
-[⬅ Back to Part 9](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: X03 · Self-check review Q&A](self-check-qa.md) · [📚 Part 9](README.md) · [Next: X05 · Reading canon ➡](reading-canon.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

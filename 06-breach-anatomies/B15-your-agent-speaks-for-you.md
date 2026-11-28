@@ -25,7 +25,7 @@
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
@@ -70,7 +70,7 @@ sequenceDiagram
 
 1. **Missing accountability / authority mapping (`F03`, `A20`):** Deploying a probabilistic text generator behind an official company brand UI without distinguishing **binding policy truth** from improvised completions.
 2. **Ungrounded generation on commercial/legal policies (`D08`):** Answering policy/eligibility rules purely from model weights rather than verified canonical citations and deterministic backend APIs (`S05`).
-3. **Lack of output & off-topic circuit breakers (`A01`, `D13`):** Customer bots answering unconstrained non-domain prompts (`"write a poem criticizing your employer"`) directly damage brand trust.
+3. **Lack of output & off-topic circuit breakers (`A01`, `D13`):** Customer bots answering unconstrained non-domain prompts ("write a poem criticizing your employer") directly damage brand trust.
 
 ## 3 · The control that breaks the chain
 
@@ -96,7 +96,7 @@ flowchart LR
 
 1. **You cannot disclaim responsibility for your own website bot:** Legal and regulatory reviewers hold operators accountable for automated representations published on customer portals (*Moffatt v. Air Canada*).
 2. **Never let an LLM invent policy numbers, prices, or eligibility (`S05`):** Enforce pricing, discounts, and eligibility exclusively in deterministic backend policy engines (`K14`) and surface clickable canonical policy URLs (`D08`).
-3. **Scope customer bots tightly & include instant kill switches (`D13`):** Lock topic boundaries cleanly and retain single-click fallback to deterministic FAQ workflows when anomalous output or updates misfire (`DPD`).
+3. **Scope customer bots tightly & include instant kill switches (`D13`):** Lock topic boundaries and retain single-click fallback to deterministic FAQ workflows when anomalous output or updates misfire (`DPD`).
 
 ## Sources
 
@@ -105,4 +105,6 @@ flowchart LR
 - [BBC News (Jan 19, 2024), *DPD customer service chatbot swears and criticises firm*](https://www.bbc.com/news/technology-68025677)
 
 ---
-[⬅ Back to Part 6](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: B14 · GTG-1002 — an AI-orchestrated espionage campaign](B14-gtg-1002.md) · [📚 Part 6](README.md) · [Next: B16 · Field notes #1 — SSRF and middleware bypass in a Jupyter MCP server ➡](B16-field-notes-jupyter-mcp.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

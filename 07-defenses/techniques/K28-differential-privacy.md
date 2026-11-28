@@ -1,7 +1,7 @@
-<!-- asp:meta id=K28 level=301 status=draft last_reviewed=2026-11 template=technique -->
+<!-- asp:meta id=K28 level=301 status=reviewed last_reviewed=2026-11 template=technique -->
 # Differential privacy (DP-SGD)
 
-> **ASP-K28** · 🔴 301 · Family: ML privacy · Maturity: 🔧 emerging · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-K28** · 🔴 301 · Family: ML privacy · Maturity: 🔧 emerging · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 
@@ -31,7 +31,7 @@ Notice why **per-example clipping (`step 2`)** is essential alongside noise: wit
    - **Adjacency definition & $\varepsilon$ calibration:** Distinguish **add/remove adjacency** (`sensitivity C`) vs. **replacement adjacency** (`sensitivity 2C`). Formal worst-case guarantees require tight budgets ($\varepsilon \le 1\text{–}2$), though empirical MIA (`M03`) still drops sharply at moderate budgets ($\varepsilon \in [4, 8]$, noting $e^8 \approx 2{,}981$ leaves a weak worst-case bound).
 2. **DP-SGD implementation rules (`Abadi et al., ACM CCS 2016`, `arXiv:1607.00133`):**
    - **Clip & noise (`Opacus` / `JAX Privacy`):** Draw Poisson-subsampled lots (`strict Poisson subsampling matters — deterministic epoch shuffling breaks standard RDP/PRV/PLD accountant proofs!`), clip per-example gradients $g(x_i)$ to $\ell_2$ norm $C$, add $\mathcal{N}(0, \sigma^2 C^2 I)$, and compose privacy using **PRV / PLD or Rényi accountants**.
-   - **No BatchNorm:** Replace `BatchNorm` (`which mixes statistics across batch items and voids per-example privacy bounds`) with **`LayerNorm` or `GroupNorm`**, and apply **DP-LoRA** cleanly when fine-tuning large parameter counts.
+   - **No BatchNorm:** Replace `BatchNorm` (`which mixes statistics across batch items and voids per-example privacy bounds`) with **`LayerNorm` or `GroupNorm`**, and apply **DP-LoRA** when fine-tuning large parameter counts.
 3. **Unit of privacy (`Example-level vs User-level`):** If Alice wrote 50 support tickets containing her SSN, **example-level DP** only hides 1 ticket — group at **user-level** or pair with pre-train PII scrubbing + deduplication (`D15`).
 
 ## What it stops — and what it doesn't
@@ -43,7 +43,7 @@ Notice why **per-example clipping (`step 2`)** is essential alongside noise: wit
 
 ## Costs & trade-offs
 
-- **Accuracy–privacy trade-off (`M06`):** Strong differential privacy (`single-digit ε`) lowers model performance noticeably on long-tail rare tasks (`which unfortunately overlap with domain-specific facts`) and requires larger batch sizes cleanly (`lot L`) plus per-sample gradient memory (`Ghost Clipping`).
+- **Accuracy–privacy trade-off (`M06`):** Strong differential privacy (`single-digit ε`) lowers model performance noticeably on long-tail rare tasks (`which unfortunately overlap with domain-specific facts`) and requires larger batch sizes (`lot L`) plus per-sample gradient memory (`Ghost Clipping`).
 - **When to prefer RAG + ACLs (`D08`) over DP fine-tuning:** Never fine-tune sensitive multi-tenant customer records if RAG (`D08`, `S04`) works — RAG keeps secrets out of model parameters completely with instant deletion (`D15`).
 
 ## Where it comes from
@@ -56,4 +56,6 @@ Notice why **per-example clipping (`step 2`)** is essential alongside noise: wit
 - [D15 · Data governance for AI](../operating/D15-data-governance.md) · [D08 · Securing RAG & memory](../patterns/D08-securing-rag-and-memory.md)
 
 ---
-[⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: K27 · Certified robustness & randomized smoothing](K27-randomized-smoothing.md) · [📚 Part 7B](README.md) · [Next: K29 · Red teaming & evaluation harnesses ➡](K29-red-teaming-evals.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

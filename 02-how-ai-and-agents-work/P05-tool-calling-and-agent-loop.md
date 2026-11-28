@@ -9,7 +9,7 @@ An LLM cannot execute code or touch files itself; **tool calling** lets the mode
 
 ## 🧠 Everyday analogy
 
-Think of the LLM as a navigator locked inside a submarine who can only talk over an intercom, and the **harness** as the crew member holding the levers. Every time the navigator says `"Pull the periscope lever"`, the crew can check a rulebook before pulling it — or blindly obey whatever the navigator shouts.
+Think of the LLM as a navigator locked inside a submarine who can only talk over an intercom, and the **harness** as the crew member holding the levers. Every time the navigator says "Pull the periscope lever", the crew can check a rulebook before pulling it — or blindly obey whatever the navigator shouts.
 
 ## The picture
 
@@ -94,4 +94,6 @@ Inside the harness's deterministic policy gate (tracking session state outside t
 - [P11 · Trust boundaries in an AI system](P11-trust-boundaries-in-ai-systems.md)
 
 ---
-[⬅ Back to Part 2](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: P04 · Embeddings & retrieval-augmented generation (RAG)](P04-embeddings-and-rag.md) · [📚 Part 2](README.md) · [Next: P06 · Memory & state ➡](P06-memory-and-state.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

@@ -1,7 +1,7 @@
-<!-- asp:meta id=P04 level=101 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=P04 level=101 status=reviewed last_reviewed=2026-11 template=concept -->
 # Embeddings & retrieval-augmented generation (RAG)
 
-> **ASP-P04** · 🟢 101 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-P04** · 🟢 101 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -35,7 +35,7 @@ Without pre-retrieval ACL filtering and explicit provenance tagging, RAG pastes 
 
 ### 1 · The four-step RAG pipeline (and where trust fails)
 
-1. **Chunking & Ingestion:** Documents (PDFs, Slack threads, Confluence pages, CRM tickets) are split into ~300–1,000-token chunks. *Failure:* Document metadata/ACL permissions (`who can read this?`) are routinely dropped during chunking.
+1. **Chunking & Ingestion:** Documents (PDFs, Slack threads, Confluence pages, CRM tickets) are split into ~300–1,000-token chunks. *Failure:* Document metadata/ACL permissions (who can read this?) are routinely dropped during chunking.
 2. **Embedding (`vector = f(chunk)`):** Each chunk becomes a point in geometric vector space where related meanings lie close together. *Failure:* Adversaries optimize crafted prefixes that force an attacker chunk's embedding close to common user queries (**retrieval manipulation**).
 3. **Top-*k* retrieval:** At query time, dense cosine search and/or **BM25 lexical search** return the top-*k* chunks. *Failure:* A single shared vector/BM25 index mixes `PRIVATE` HR files (`secret`) alongside `PUBLIC` / external submissions (`untrusted`), leaks corpus statistics across tenants, and suffers selective-filter HNSW recall collapse unless physically partitioned or paired with pre-filtered over-fetch + live ACL verification (`S04`, `F08`).
 4. **Prompt stuffing:** Retrieved chunks enter the user/system prompt verbatim (`T01`). Whatever instructions sit inside top-*k* chunks now steer the model's answer or tool calls (`A02`, `A12`).
@@ -80,4 +80,6 @@ Naive ingestion pipelines strip file-level SharePoint/Drive/Slack ACLs when expo
 - [S04 · Design enterprise RAG over HR documents](../08-system-design/S04-enterprise-rag.md) · [Lab L10 · RAG poisoning](../labs/L10-rag-poisoning/README.md)
 
 ---
-[⬅ Back to Part 2](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: P03 · How LLMs are trained](P03-how-llms-are-trained.md) · [📚 Part 2](README.md) · [Next: P05 · Tool calling & the agent loop ➡](P05-tool-calling-and-agent-loop.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

@@ -34,7 +34,7 @@ Notice the mathematical constraint on authority: effective privilege is the **in
 
 | Stops | Does not stop |
 |---|---|
-| Confused-deputy cross-tool escalation (`A11`, `L12`), cross-service token replay (`no token passthrough`, `D07`), and bloated ambient-service-account blast radii | Misuse within the legitimate granted `scope` during a single authorized task unless paired with `D04` taint checks, `D06` HITL, or argument guards (`K15`) |
+| Confused-deputy cross-tool escalation (`A11`, `L12`), cross-service token replay (no token passthrough, `D07`), and bloated ambient-service-account blast radii | Misuse within the legitimate granted `scope` during a single authorized task unless paired with `D04` taint checks, `D06` HITL, or argument guards (`K15`) |
 | Shared multi-tenant token leaks & unattributable autonomous actions in audit logs (`K30`) | Compromised IdP or hardcoded static secrets bypassing STS entirely |
 
 ## Costs & trade-offs
@@ -54,4 +54,6 @@ Notice the mathematical constraint on authority: effective privilege is the **in
 - [S08 · Internal MCP gateway design](../../08-system-design/S08-mcp-gateway.md)
 
 ---
-[⬅ Back to Part 7A](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: D09 · Securing coding agents & AI in CI](D09-securing-coding-agents.md) · [📚 Part 7A](README.md) · [Next: D11 · Multi-agent security ➡](D11-multi-agent-security.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

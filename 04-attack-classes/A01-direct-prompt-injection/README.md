@@ -19,7 +19,7 @@ Direct prompt injection sits squarely between **SQL injection (`F12`)** and **so
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
     classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
@@ -134,4 +134,6 @@ An attacker can ask the model to base64-encode, reverse, space-separate, or para
 - [OWASP Top 10 for LLM Applications 2025 (`LLM01:2025`)](https://genai.owasp.org/llm-top-10/)
 
 ---
-[⬅ Back to Part 4](../README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: T06 · The AI attack-surface atlas](../../03-why-ai-breaks-security/T06-attack-surface-atlas.md) · [📚 Part 4](../README.md) · [Next: A02 · Indirect prompt injection ➡](../A02-indirect-prompt-injection/README.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

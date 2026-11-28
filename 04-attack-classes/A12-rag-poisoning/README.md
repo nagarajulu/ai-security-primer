@@ -19,7 +19,7 @@ RAG poisoning combines **search-engine optimization (SEO) / cache poisoning** (m
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
@@ -115,7 +115,7 @@ Inside the **vector index query metadata filter *before* chunks return to the pr
 
 <details><summary>Question 3: How does chunk provenance labeling protect an agent whose RAG corpus indexes external web forms or customer tickets (`B11`, `Lab L10`)?</summary>
 
-Any session receiving chunks marked `provenance = UNTRUSTED_EXTERNAL` flips session integrity to `UNTRUSTED` (`K13`), blocking outbound Markdown images and sensitive write tools (`Rule of Two`, `D04`).
+Any session receiving chunks marked `provenance = UNTRUSTED_EXTERNAL` flips session integrity to `UNTRUSTED` (`K13`), blocking outbound Markdown images and sensitive write tools (Rule of Two, `D04`).
 
 </details>
 
@@ -127,4 +127,6 @@ Any session receiving chunks marked `provenance = UNTRUSTED_EXTERNAL` flips sess
 - [B01 · EchoLeak](../../06-breach-anatomies/B01-echoleak.md) · [B11 · ForcedLeak](../../06-breach-anatomies/B11-forcedleak.md) · [Lab L10 · RAG poisoning](../../labs/L10-rag-poisoning/README.md)
 
 ---
-[⬅ Back to Part 4](../README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: A11 · Identity & privilege abuse](../A11-identity-privilege-abuse/README.md) · [📚 Part 4](../README.md) · [Next: A13 · Memory & context poisoning ➡](../A13-memory-context-poisoning/README.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

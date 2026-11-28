@@ -24,7 +24,7 @@
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
@@ -131,4 +131,6 @@ Combining **data-only UI rendering** (zero attacker-steerable remote images or q
 - [A05 · Data exfiltration channels](../04-attack-classes/A05-exfiltration-channels/README.md) · [K21 · Output encoding & safe rendering](../07-defenses/techniques/K21-safe-rendering.md)
 
 ---
-[⬅ Back to Part 6](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: B10 · Gemini CLI allowlist bypass](B10-gemini-cli-allowlist-bypass.md) · [📚 Part 6](README.md) · [Next: B12 · Deserialization never died ➡](B12-deserialization-never-died.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

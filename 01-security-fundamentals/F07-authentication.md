@@ -58,7 +58,7 @@ A JWT's header and payload are merely Base64URL-encoded (readable by anyone), so
 ## 🤖 Why it matters for AI
 
 - **Localhost is not authentication (`B13`):** Anthropic's MCP Inspector (`CVE-2025-49596`) exposed an unauthenticated proxy on `127.0.0.1:6277`, allowing websites visited in a browser to execute arbitrary commands until session-token authentication was added.
-- **Agents mix human and non-human identities (`A11`):** Should an agent authenticate as *itself* (service identity), as the *human* (`on-behalf-of` delegation, `F09`), or with a distinct **composite identity** (`agent X acting for user Y`)? Failing to separate those makes auditing and scoping impossible.
+- **Agents mix human and non-human identities (`A11`):** Should an agent authenticate as *itself* (service identity), as the *human* (`on-behalf-of` delegation, `F09`), or with a distinct **composite identity** (agent X acting for user Y)? Failing to separate those makes auditing and scoping impossible.
 - **Plaintext PATs in agent configs (`B02`):** Passing long-lived personal tokens in `mcp.json` turns every compromised agent step or infostealer hit into full account compromise.
 
 ## Common misconceptions
@@ -93,4 +93,6 @@ Workload certificates are short-lived, automatically rotated, bound to a specifi
 - [B13 · Localhost is not a boundary](../06-breach-anatomies/B13-localhost-is-not-a-boundary.md)
 
 ---
-[⬅ Back to Part 1](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: F06 · Secure design principles](F06-secure-design-principles.md) · [📚 Part 1](README.md) · [Next: F08 · Authorization models ➡](F08-authorization-models.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

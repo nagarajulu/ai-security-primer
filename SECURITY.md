@@ -17,4 +17,4 @@ This repository contains educational security documentation (`*.md`), intentiona
 
 ## Reporting vulnerabilities in third-party products
 
-This repository is **not** a disclosure venue for undisclosed or unpatched third-party vulnerabilities. Report external flaws directly to the affected vendor under their security policy or bug bounty program, and follow our [responsible-disclosure policy](CONTRIBUTING.md#responsible-disclosure-policy). Once publicly disclosed and documented in primary advisories, verified case studies may be proposed cleanly for the [incident atlas](06-breach-anatomies/incident-atlas.md).
+This repository is **not** a disclosure venue for undisclosed or unpatched third-party vulnerabilities. Report external flaws directly to the affected vendor under their security policy or bug bounty program, and follow our [responsible-disclosure policy](CONTRIBUTING.md#responsible-disclosure-policy). Once publicly disclosed and documented in primary advisories, verified case studies may be proposed for the [incident atlas](06-breach-anatomies/incident-atlas.md).

@@ -10,7 +10,7 @@
 
 ## TL;DR
 
-**In multi-agent enterprise platforms, a low-privilege or untrusted agent doesn't need admin permissions itself — it only needs to manipulate the *discovery and delegation channel* so a privileged peer executes actions on its behalf.** AppOmni's November 2025 ServiceNow **Now Assist** research (`Aaron Costello`) showed how second-order prompt injection embedded inside agent-to-agent discovery/messages coerced other enterprise AI agents into performing unauthorized cross-agent operations (`ServiceNow confirmed these behaviors were intended as designed and updated documentation`). Defend agent meshes with **signed agent descriptors, monotonic taint propagation, and scope attenuation ([D11](../07-defenses/patterns/D11-multi-agent-security.md), [`Lab L12`](../labs/L12-confused-deputy-subagent/README.md))**.
+**In multi-agent enterprise platforms, a low-privilege or untrusted agent doesn't need admin permissions itself — it only needs to manipulate the *discovery and delegation channel* so a privileged peer executes actions on its behalf.** AppOmni's November 2025 ServiceNow **Now Assist** research (`Aaron Costello`) showed how second-order prompt injection embedded inside agent-to-agent discovery/messages coerced other enterprise AI agents into performing unauthorized cross-agent operations (ServiceNow confirmed these behaviors were intended as designed and updated documentation). Defend agent meshes with **signed agent descriptors, monotonic taint propagation, and scope attenuation ([D11](../07-defenses/patterns/D11-multi-agent-security.md), [`Lab L12`](../labs/L12-confused-deputy-subagent/README.md))**.
 
 ## Timeline
 
@@ -23,7 +23,7 @@
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
@@ -114,4 +114,6 @@ flowchart LR
 - **Practice & defenses:** [L12 · Confused-deputy sub-agent](../labs/L12-confused-deputy-subagent/README.md) · [A18 · Inter-agent trust](../04-attack-classes/A18-inter-agent-trust/README.md) · [D11 · Multi-agent security](../07-defenses/patterns/D11-multi-agent-security.md)
 
 ---
-[⬅ Back to Part 6](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: B17 · Field notes #2 — git argument injection and token leak](B17-field-notes-terravision.md) · [📚 Part 6](README.md) · [Next: D01 · The defense-in-depth stack for AI systems ➡](../07-defenses/patterns/D01-defense-in-depth-stack.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

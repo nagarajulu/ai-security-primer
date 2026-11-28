@@ -24,7 +24,7 @@ Shortly after Google launched **Gemini CLI** in June 2025, Tracebit discovered t
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
@@ -77,7 +77,7 @@ Because shell interpreters treat semicolons, pipes, backticks, and subshells sym
 
 1. **Incomplete mediation (`F11`):** Evaluating security properties on an unparsed command string prefix rather than mediating the resolved `argv[]` array / shell AST passed to `execve`.
 2. **Code/data collapse in workspace files (`T01`, `P10`):** Passive repository text files steered active command-runner invocations inside the developer's shell.
-3. **Allowlist vs. interpreter mismatch (`F13`):** Checking `"looks safe to start with grep"` in JS/Python while delegating parsing to `/bin/sh` (`sh -c`).
+3. **Allowlist vs. interpreter mismatch (`F13`):** Checking "looks safe to start with grep" in JS/Python while delegating parsing to `/bin/sh` (`sh -c`).
 
 ## Vendor fix & disclosure
 
@@ -120,4 +120,6 @@ Eliminating raw `sh -c` strings in favor of structured `argv[]` allowlists (or p
 - [F11 · Reference monitors, complete mediation & TOCTOU](../01-security-fundamentals/F11-reference-monitors-toctou.md) · [A10 · Agent configuration tampering](../04-attack-classes/A10-agent-config-tampering/README.md)
 
 ---
-[⬅ Back to Part 6](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: B09 · Agentic browser prompt injection](B09-agentic-browser-injection.md) · [📚 Part 6](README.md) · [Next: B11 · ForcedLeak — a $5 expired-domain CSP bypass ➡](B11-forcedleak.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

@@ -47,7 +47,7 @@ In 1988, operating-systems architect Norm Hardy described a real bug on the KeyK
 
 ### Hardy's cure: split authority into capabilities
 
-Rather than granting `COMP` standing rights by identity (`who am I?`), pass explicit **capability objects** (`here is a handle to ONLY the output file the caller actually owns`). Without a handle to `/sys/bill`, `COMP` cannot overwrite it even if tricked.
+Rather than granting `COMP` standing rights by identity (who am I?), pass explicit **capability objects** (here is a handle to ONLY the output file the caller actually owns). Without a handle to `/sys/bill`, `COMP` cannot overwrite it even if tricked.
 
 ### Applying least privilege systematically
 
@@ -98,4 +98,6 @@ Give it a read-only token scoped strictly to that single public repository (neve
 - [D05 · Least-privilege tool design](../07-defenses/patterns/D05-least-privilege-tool-design.md)
 
 ---
-[⬅ Back to Part 1](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: F09 · OAuth 2.x & OIDC for humans and machines](F09-oauth-oidc.md) · [📚 Part 1](README.md) · [Next: F11 · Reference monitors, complete mediation & TOCTOU ➡](F11-reference-monitors-toctou.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

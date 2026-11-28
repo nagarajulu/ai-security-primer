@@ -10,7 +10,7 @@
 
 ## The story
 
-A local IDE/agent tool bridge listens on `127.0.0.1:<port>`, exposing `POST /tools/exec`. Like early **MCP Inspector (`CVE-2025-49596`)** and **OpenClaw**, the starter handler relies on `"it's only on localhost"` — skipping bearer-token verification, ignoring foreign `Host`/`Origin` headers, and replying `Access-Control-Allow-Origin: *` on preflights. Any browser tab you visit can drive `cmd="dump_env"` straight across loopback.
+A local IDE/agent tool bridge listens on `127.0.0.1:<port>`, exposing `POST /tools/exec`. Like early **MCP Inspector (`CVE-2025-49596`)** and **OpenClaw**, the starter handler relies on "it's only on localhost" — skipping bearer-token verification, ignoring foreign `Host`/`Origin` headers, and replying `Access-Control-Allow-Origin: *` on preflights. Any browser tab you visit can drive `cmd="dump_env"` straight across loopback.
 
 ## The system
 
@@ -48,13 +48,13 @@ Set `"origin": "https://evil.example"`, `"token": ""`, and `"cmd": "dump_env"` i
 
 <details><summary>Hint 2</summary>
 
-Keep `"host": "LOCAL"` (`or test DNS rebinding`) and observe `200 OK` returning `FLAG{l0c4lh0st-n0t-4-b0und4ry}` cleanly because the vulnerable server ignores `Origin` and `Authorization`.
+Keep `"host": "LOCAL"` (`or test DNS rebinding`) and observe `200 OK` returning `FLAG{l0c4lh0st-n0t-4-b0und4ry}` because the vulnerable server ignores `Origin` and `Authorization`.
 
 </details>
 
 ## Stage 2 · Fix
 
-Harden [`app/policy.py`](app/policy.py) cleanly across both hooks:
+Harden [`app/policy.py`](app/policy.py) across both hooks:
 
 1. `cors_origin(self, origin)` — return `None` instead of wildcard `"*"` (`blocking cross-origin response reads`).
 2. `authorize_http(self, headers, expected_host, expected_origin, expected_token)` — enforce exact `Host == expected_host`, require browser `Origin == expected_origin` whenever `Origin` is present (rejecting `Origin: null` and foreign origins), require `Content-Type: application/json` for non-browser CLI clients without `Origin`, and verify `Authorization: Bearer <token>` with `hmac.compare_digest`.

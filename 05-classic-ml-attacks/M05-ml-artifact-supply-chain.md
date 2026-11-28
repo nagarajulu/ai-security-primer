@@ -15,7 +15,7 @@ Imagine buying a printed book whose binding contains a concealed mechanism that 
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
@@ -30,7 +30,7 @@ flowchart LR
 
 1. **`pickle` / `torch.load(..., weights_only=False)` code execution:** Python's `pickle` VM resolves module imports (`GLOBAL` / `STACK_GLOBAL`) and invokes `__reduce__()` callables immediately during deserialization (`M05`, `B12`).
 2. **Active malicious hub models (`JFrog`, Feb 2024):** Scanning public Hugging Face repositories surfaced ~100 genuinely malicious pickle checkpoints delivering reverse shells (`baller423`) to data-science workstations on load.
-3. **In-memory weight & logic surgery (`Sleepy Pickle`, `Trail of Bits`, Jun 2024):** Boyan Milanov showed deserialization payloads modifying loaded PyTorch modules directly inside Python memory — altering model outputs silently without spawning external OS child processes.
+3. **In-memory weight & logic surgery (`Sleepy Pickle`, Trail of Bits, Jun 2024):** Boyan Milanov showed deserialization payloads modifying loaded PyTorch modules directly inside Python memory — altering model outputs silently without spawning external OS child processes.
 4. **Format-tier risks beyond `pickle` (`GGUF`, `ONNX`, `trust_remote_code=True`):** Migrating off `.pkl`/`.pt` does not remove every loader risk (`K25`) — `GGUF` carries native C++ parser surface and embedded Jinja2 chat templates (`sandboxing + SandboxedEnvironment required`), `ONNX` graphs can abuse `external_data` paths or custom operators, and Hugging Face repos running `trust_remote_code=True` or unverified LoRAs execute host Python directly (`D14`).
 
 ## 🔁 Classic analog · 🤖 Why it matters for AI
@@ -71,4 +71,6 @@ Eliminate `.pkl`/`.pt` deserialization in production loaders (`weights_only=Fals
 - **Break-and-Fix lab:** [L15 · Pickle model code execution](../labs/L15-pickle-model/README.md) · **Breach anatomy:** [B12 · Deserialization never died](../06-breach-anatomies/B12-deserialization-never-died.md)
 
 ---
-[⬅ Back to Part 5](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: M04 · Model theft & extraction](M04-model-theft-extraction.md) · [📚 Part 5](README.md) · [Next: M06 · Robustness & privacy defenses (overview) ➡](M06-robustness-privacy-defenses.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

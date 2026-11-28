@@ -1,7 +1,7 @@
-<!-- asp:meta id=X05 level=201 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=X05 level=201 status=reviewed last_reviewed=2026-11 template=concept -->
 # Reading canon
 
-> **ASP-X05** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-X05** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -69,7 +69,7 @@ Classic security reading lists centered on Saltzer & Schroeder (`1975`), Anderso
 ## Common misconceptions
 
 - **"Reading prompt-injection blog posts is enough to understand AI security."** → False. Classic infrastructure, OAuth (`RFC 8693/8707`), browser SOP (`F15`), and IFC (`F17`) drive far more durable engineering fixes than prompt tweaks.
-- **"Academic papers like `CaMeL` or `FIDES` don't matter for shipping apps today."** → False. Even before deploying full compilers, borrowing their core invariants — separating quarantined parsers (`K06`), propagating taint (`K13`), and binding tokens cleanly (`K20`) — transforms real system reliability (`Part 8`).
+- **"Academic papers like `CaMeL` or `FIDES` don't matter for shipping apps today."** → False. Even before deploying full compilers, borrowing their core invariants — separating quarantined parsers (`K06`), propagating taint (`K13`), and binding tokens (`K20`) — transforms real system reliability (`Part 8`).
 
 ## ✅ Check yourself
 
@@ -85,7 +85,7 @@ Norm Hardy's *The Confused Deputy* (`1988`) and James P. Anderson's *Computer Se
 
 </details>
 
-<details><summary>Question 3: Which two companion taxonomies map this entire primer cleanly to industry compliance?</summary>
+<details><summary>Question 3: Which two companion taxonomies map this entire primer to industry compliance?</summary>
 
 [004 · Rosetta Stone Crosswalk](../00-start-here/004-rosetta-stone-crosswalk.md) and [D16 · Standards & governance map](../07-defenses/operating/D16-standards-map.md).
 
@@ -96,4 +96,6 @@ Norm Hardy's *The Confused Deputy* (`1988`) and James P. Anderson's *Computer Se
 - Full chapter-by-chapter mappings live in [004 · Rosetta Stone Crosswalk](../00-start-here/004-rosetta-stone-crosswalk.md) and our 18 real incident teardowns in [Part 6 · Breach Anatomies](../06-breach-anatomies/README.md).
 
 ---
-[⬅ Back to Part 9](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: X04 · Glossary](glossary.md) · [📚 Part 9](README.md) · [Next: X06 · Tools by defense layer ➡](tools-by-defense-layer.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

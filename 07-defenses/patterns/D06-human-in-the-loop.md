@@ -39,7 +39,7 @@ Auto-allowing genuinely safe sandboxed reads eliminates modal spam so human revi
 
 | Stops | Does not stop |
 |---|---|
-| Silent zero-click attacks across destructive writes, outbound transfers, or config tampering (`B01`, `B05`, `B08`) | Social-engineered humans (`ASI09` / `A20`) who knowingly approve a convincing deceptive action shown cleanly in UI (`F21`) |
+| Silent zero-click attacks across destructive writes, outbound transfers, or config tampering (`B01`, `B05`, `B08`) | Social-engineered humans (`ASI09` / `A20`) who knowingly approve a convincing deceptive action shown in UI (`F21`) |
 | Modal-bypass parameter hiding (`B03`) & stale shared-config approvals (`CVE-2025-54136`) | Long latency gaps during unattended batch/CI runs where no human is online to respond (use `D04` / sandboxes instead) |
 
 ## Costs & trade-offs
@@ -59,4 +59,6 @@ Auto-allowing genuinely safe sandboxed reads eliminates modal spam so human revi
 - [D04 · Rule of Two](D04-breaking-the-trifecta.md) · [K16 · Tool-definition pinning](../techniques/K16-tool-definition-pinning.md)
 
 ---
-[⬅ Back to Part 7A](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: D05 · Least-privilege tool design](D05-least-privilege-tool-design.md) · [📚 Part 7A](README.md) · [Next: D07 · Securing MCP ➡](D07-securing-mcp.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

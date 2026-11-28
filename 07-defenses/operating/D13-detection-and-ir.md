@@ -1,15 +1,15 @@
-<!-- asp:meta id=D13 level=201 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=D13 level=201 status=reviewed last_reviewed=2026-11 template=concept -->
 # Detection & incident response for AI systems
 
-> **ASP-D13** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-D13** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
-**When an agent compromises credentials, triggers unauthorized database commands (`B08`), or gets driven remotely via prompt injection (`B01`, `B06`), your SOC cannot investigate if telemetry stops at HTTP `200 OK` on `/chat`.** Effective **AI Detection & Incident Response** logs full structured provenance chains ([K30](../../07-defenses/techniques/K30-observability.md)), plants canary tokens (`K24`) for high-confidence alerting, watches sequence/tempo anomalies (`GTG-1002`), and pre-stages **AI-specific IR playbooks & instantaneous kill switches (`quarantine memory`, `revoke scoped OBO tokens`, `isolate MCP connectors`)**.
+**When an agent compromises credentials, triggers unauthorized database commands (`B08`), or gets driven remotely via prompt injection (`B01`, `B06`), your SOC cannot investigate if telemetry stops at HTTP `200 OK` on `/chat`.** Effective **AI Detection & Incident Response** logs full structured provenance chains ([K30](../../07-defenses/techniques/K30-observability.md)), plants canary tokens (`K24`) for high-confidence alerting, watches sequence/tempo anomalies (`GTG-1002`), and pre-stages **AI-specific IR playbooks & instantaneous kill switches (`quarantine memory`, revoke scoped OBO tokens, `isolate MCP connectors`)**.
 
 ## 🧠 Everyday analogy
 
-If your warehouse alarm system only records `"Front Door Opened"`, you know someone walked in — not which shelf they touched or which truck left loaded. Traditional web gateway logs (`200 OK /v1/messages`) blind incident responders unless you also record **what data entered the agent window, which tools fired with what arguments, and a big red circuit-breaker switch** to freeze runaway sessions.
+If your warehouse alarm system only records "Front Door Opened", you know someone walked in — not which shelf they touched or which truck left loaded. Traditional web gateway logs (`200 OK /v1/messages`) blind incident responders unless you also record **what data entered the agent window, which tools fired with what arguments, and a big red circuit-breaker switch** to freeze runaway sessions.
 
 ## The picture
 
@@ -38,11 +38,11 @@ flowchart LR
 ### 2 · Six-phase AI incident response runbook (`what goes beyond host containment`)
 
 1. **Triage & trajectory correlation (`K30`):** Alert on `untrusted -> private -> sink` chains (`L21`), canary token hits (`K24`), MCP schema drift (`L06`), and abnormal offensive tempos (`GTG-1002`).
-2. **Volatile evidence preservation:** Snapshot complete LLM prompt transcripts, session taint states, tool-call JSON payloads, MCP `Mcp-Session-Id` logs, and sandbox memory **before** destroying containers (`otherwise indirect prompt origins vanish`).
+2. **Volatile evidence preservation:** Snapshot complete LLM prompt transcripts, session taint states, tool-call JSON payloads, MCP `Mcp-Session-Id` logs, and sandbox memory **before** destroying containers (otherwise indirect prompt origins vanish).
 3. **Multi-tenant blast-radius scoping (`S04`, `S08`):** Audit `tenant_id` / `user_id` partitions, semantic caches, shared vector indexes, and OAuth `act` delegation trees (`D10`) to identify every potentially impacted customer or downstream service.
 4. **Kill-switch & token-family containment (`K20`):** Flip pre-wired gateway/agent kill switches (`falling back to deterministic UX, B15`), drop external MCP connectors, and revoke entire OAuth `OBO`/refresh token families rather than restarting stateless pods (`OpenClaw`).
 5. **Persistent state eradication & rollback (`D08`, `S10`):** Quarantine poisoned persistent preferences (`L11`), purge injected RAG/CRM docs across vector compactions, audit `.cursor/mcp.json` / `.agent/` (`L13`), and restore from immutable pre-incident checkpoints.
-6. **Vendor, legal & customer notification (`incident-atlas`):** Escalate affected SaaS/AI provider cases cleanly (`sharing exact trace IDs`) and execute contractual/regulatory notification workflows.
+6. **Vendor, legal & customer notification (`incident-atlas`):** Escalate affected SaaS/AI provider cases (sharing exact trace IDs) and execute contractual/regulatory notification workflows.
 
 > [!WARNING]
 > **Securing AI SOC & forensic assistants (`HF Jul 2026` lesson):** Attackers intentionally plant prompt injections inside HTTP `User-Agent` headers, syslog errors, and crash dumps. When using LLMs for forensic triage (`e.g. >17k events`), Spotlight all log fields as untrusted data (`K01`), run the analyzer read-only with zero production IAM/firewall mutation authority (`T04`), and gate containment actions behind human approval (`D06`).
@@ -50,7 +50,7 @@ flowchart LR
 ## 🔁 Classic analog · 🤖 Why it matters for AI
 
 - **Classic analog:** EDR process trees (`F20`) + incident playbooks for SaaS OAuth compromises — upgrading blind syslog lines into structured entity/causality graphs.
-- **Why it matters for AI & agents:** Without causal linking (`which inbound email triggered which tool sequence?`) logged cleanly (`K30`), responders cannot separate legitimate user workflows from silent indirect prompt-injection compromises (`B01`, `B11`).
+- **Why it matters for AI & agents:** Without causal linking (which inbound email triggered which tool sequence?) logged (`K30`), responders cannot separate legitimate user workflows from silent indirect prompt-injection compromises (`B01`, `B11`).
 
 ## Common misconceptions
 
@@ -68,13 +68,13 @@ Unlike stateless XSS payloads, indirect injections persisted in long-term user m
 
 <details><summary>Question 2: Which two telemetry properties eliminate most alert fatigue in AI monitoring?</summary>
 
-**Canary tokens (`K24`, `L21`)** (which yield nearly zero false positives when constructed cleanly) and **provenance-transition chains (`untrusted read -> private read -> blocked/attempted external sink`)** rather than noisy regex matching over all user chat text.
+**Canary tokens (`K24`, `L21`)** (which yield nearly zero false positives when constructed) and **provenance-transition chains (`untrusted read -> private read -> blocked/attempted external sink`)** rather than noisy regex matching over all user chat text.
 
 </details>
 
 <details><summary>Question 3: Why should every production chatbot and agent gateway build a static-fallback kill switch (`DPD`, `Asana`)?</summary>
 
-Because probabilistic models and dynamic multi-tenant connectors fail unpredictably under prompt abuse or ACL bugs; flipping one switch cleanly preserves business continuity while blocking damage during triage (`B15`, `S04`, `incident-atlas`).
+Because probabilistic models and dynamic multi-tenant connectors fail unpredictably under prompt abuse or ACL bugs; flipping one switch preserves business continuity while blocking damage during triage (`B15`, `S04`, `incident-atlas`).
 
 </details>
 
@@ -84,4 +84,6 @@ Because probabilistic models and dynamic multi-tenant connectors fail unpredicta
 - [K24 · Canary tokens](../techniques/K24-canary-tokens.md) · **Break-and-Fix lab:** [L21 · Canary & detection](../../labs/L21-canary-detection/README.md)
 
 ---
-[⬅ Back to Part 7C](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: D12 · Secure AI development lifecycle](D12-secure-ai-sdlc.md) · [📚 Part 7C](README.md) · [Next: D14 · AI supply-chain program ➡](D14-ai-supply-chain-program.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

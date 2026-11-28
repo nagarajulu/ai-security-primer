@@ -1,7 +1,7 @@
-<!-- asp:meta id=F08 level=201 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=F08 level=201 status=reviewed last_reviewed=2026-11 template=concept -->
 # Authorization models
 
-> **ASP-F08** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-F08** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -85,4 +85,6 @@ Coarse RBAC checks whether a process *has a role*; capabilities require presenti
 - [K14 · Deterministic policy engines](../07-defenses/techniques/K14-policy-engines.md)
 
 ---
-[⬅ Back to Part 1](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: F07 · Authentication](F07-authentication.md) · [📚 Part 1](README.md) · [Next: F09 · OAuth 2.x & OIDC for humans and machines ➡](F09-oauth-oidc.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

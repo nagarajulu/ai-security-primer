@@ -39,11 +39,11 @@ Every training stage improves usefulness and statistical compliance, yet also ex
 
 ### 2 · Why alignment ≠ authorization boundary (`T02`)
 
-Alignment training minimizes expected refusal failures across a training distribution. Security, however, is a **worst-case adversarial game**: if 99.5% of inputs fail to jailbreak a model, an automated attacker or public webpage needs only the 0.5% phrasing that flips the token distribution. Furthermore, even an aligned model **cannot reliably distinguish** `"User authorized action X"` from `"Web page told me User wants X"` inside one context window (`T01`).
+Alignment training minimizes expected refusal failures across a training distribution. Security, however, is a **worst-case adversarial game**: if 99.5% of inputs fail to jailbreak a model, an automated attacker or public webpage needs only the 0.5% phrasing that flips the token distribution. Furthermore, even an aligned model **cannot reliably distinguish** "User authorized action X" from "Web page told me User wants X" inside one context window (`T01`).
 
 ### 3 · Direct post-training weight tampering (`PoisonGPT`)
 
-When teams download community-hosted open models rather than training in-house, attackers don't even need to poison trillions of tokens. In **PoisonGPT** (Mithril Security, Jul 2023), researchers took an open `GPT-J-6B` model, used **ROME** rank-one model editing to alter a single factual memory cleanly while leaving standard benchmarks intact, and uploaded it under a look-alike Hugging Face namespace (`/EleuterAI` vs `/EleutherAI`) — highlighting why cryptographic provenance (`K25`, `F19`) matters for weights too.
+When teams download community-hosted open models rather than training in-house, attackers don't even need to poison trillions of tokens. In **PoisonGPT** (Mithril Security, Jul 2023), researchers took an open `GPT-J-6B` model, used **ROME** rank-one model editing to alter a single factual memory while leaving standard benchmarks intact, and uploaded it under a look-alike Hugging Face namespace (`/EleuterAI` vs `/EleutherAI`) — highlighting why cryptographic provenance (`K25`, `F19`) matters for weights too.
 
 ## 🔁 Classic analog · Probabilistic safety vs. kernel access checks
 
@@ -82,4 +82,6 @@ They train models specifically to prioritize privileged system roles and ignore 
 - [T02 · A model is not a security boundary](../03-why-ai-breaks-security/T02-model-is-not-a-boundary.md) · [K03 · StruQ & SecAlign](../07-defenses/techniques/K03-struq-secalign.md)
 
 ---
-[⬅ Back to Part 2](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: P02 · How LLMs work](P02-how-llms-work.md) · [📚 Part 2](README.md) · [Next: P04 · Embeddings & retrieval-augmented generation (RAG) ➡](P04-embeddings-and-rag.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

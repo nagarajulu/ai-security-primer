@@ -1,11 +1,11 @@
-<!-- asp:meta id=D01 level=101 status=draft last_reviewed=2026-11 template=technique -->
+<!-- asp:meta id=D01 level=101 status=reviewed last_reviewed=2026-11 template=technique -->
 # The defense-in-depth stack for AI systems
 
-> **ASP-D01** · 🟢 101 · Family: architecture · Maturity: ✅ production · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-D01** · 🟢 101 · Family: architecture · Maturity: ✅ production · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 
-Because **no single guardrail around an LLM stops every attack** (`T02`), secure AI systems are built like an onion: inner probabilistic layers (model alignment, prompt spotlighting, classifier triage) reduce routine mistakes cleanly, while **outer deterministic engineering layers** (harness taint rules, argument guards, scoped OAuth tokens, OS sandboxes, egress allowlists, human diff checks, and telemetry) ensure a successful prompt injection still cannot steal secrets or trigger damage.
+Because **no single guardrail around an LLM stops every attack** (`T02`), secure AI systems are built like an onion: inner probabilistic layers (model alignment, prompt spotlighting, classifier triage) reduce routine mistakes, while **outer deterministic engineering layers** (harness taint rules, argument guards, scoped OAuth tokens, OS sandboxes, egress allowlists, human diff checks, and telemetry) ensure a successful prompt injection still cannot steal secrets or trigger damage.
 
 ## The picture
 
@@ -68,4 +68,6 @@ Always design **from the outside in**: build layers 3–6 first so that if layer
 - [T02 · A model is not a security boundary](../../03-why-ai-breaks-security/T02-model-is-not-a-boundary.md) · [Techniques catalog (`K01`–`K30`)](../techniques/README.md)
 
 ---
-[⬅ Back to Part 7A](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: B18 · Second-order injection between enterprise agents](../../06-breach-anatomies/B18-second-order-inter-agent.md) · [📚 Part 7A](README.md) · [Next: D02 · Design patterns for injection-resistant agents ➡](D02-injection-resistant-patterns.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

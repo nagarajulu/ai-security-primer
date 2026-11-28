@@ -15,7 +15,7 @@ Imagine guarding a secret recipe by locking away the written formula (`weights`)
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
@@ -38,7 +38,7 @@ flowchart LR
 
 ## 🔁 Classic analog · 🤖 Why it matters for AI
 
-- **Classic analog:** API scraping / oracle side-channels — where overly rich diagnostic telemetry (`verbose probability vectors`, unconstrained query rates) leaks proprietary intellectual property.
+- **Classic analog:** API scraping / oracle side-channels — where overly rich diagnostic telemetry (verbose probability vectors, unconstrained query rates) leaks proprietary intellectual property.
 - **Why it matters for AI & agents:** Once an adversary clones a surrogate model (`M_clone`), two risks multiply: IP loss **and** white-box **transferable adversarial evasion (`M01`)** computed offline against `M_clone` and replayed against your live guardrails.
 
 ## Common misconceptions
@@ -74,4 +74,6 @@ Direct infrastructure compromise (`A17`, `B13`) — exposed cloud storage bucket
 - Cross-links: [K23 · Budgets & rate limits](../07-defenses/techniques/K23-budgets-loop-breakers.md) · [A17 · Insecure defaults](../04-attack-classes/A17-insecure-default-infrastructure/README.md)
 
 ---
-[⬅ Back to Part 5](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: M03 · Privacy attacks](M03-privacy-attacks.md) · [📚 Part 5](README.md) · [Next: M05 · ML artifact & supply-chain attacks ➡](M05-ml-artifact-supply-chain.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

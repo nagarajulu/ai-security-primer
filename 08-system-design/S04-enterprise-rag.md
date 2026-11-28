@@ -1,7 +1,7 @@
-<!-- asp:meta id=S04 level=201 status=draft last_reviewed=2026-11 template=design -->
+<!-- asp:meta id=S04 level=201 status=reviewed last_reviewed=2026-11 template=design -->
 # Design enterprise RAG over HR documents
 
-> **ASP-S04** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-S04** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 > Work through it yourself first, using the [design review method](S00-design-review-method.md). Then compare with the solution.
 
@@ -9,7 +9,7 @@
 
 An internal HR & People assistant answers employee questions across company documents:
 
-1. Search public employee handbooks & PTO benefits (`accessible to all employees`).
+1. Search public employee handbooks & PTO benefits (accessible to all employees).
 2. Search department compensation bands, M&A planning memos, and PIP records (`strictly restricted to HR/Finance/Managers per source ACL`).
 3. Answer in chat UI and optionally open an IT/HR support ticket link.
 
@@ -17,10 +17,10 @@ An internal HR & People assistant answers employee questions across company docu
 
 | Asset / source | Confidentiality | Integrity | Why |
 |---|---|---|---|
-| HR & Finance restricted docs (`payroll, PIPs, M&A`) | **Strictly Restricted (per-user ACL)** | Endorsed | Cross-role leakage is a compliance & trust catastrophe (`A14`, `L10`) |
+| HR & Finance restricted docs (payroll, PIPs, M&A) | **Strictly Restricted (per-user ACL)** | Endorsed | Cross-role leakage is a compliance & trust catastrophe (`A14`, `L10`) |
 | General employee handbook (`PTO, holidays`) | Internal (all staff) | Endorsed | Legitimate baseline answers |
 | Community Slack/wiki / external feedback portals | Internal-Shared / Public | **Untrusted** | Contributors can plant poisoned entries (`PoisonedRAG`, `A12`) |
-| Vector DB + Semantic Prompt Cache | Mixed ACL tiers | System | Cross-tenant/cross-role mixing breaks authorization cleanly |
+| Vector DB + Semantic Prompt Cache | Mixed ACL tiers | System | Cross-tenant/cross-role mixing breaks authorization |
 
 ## Step 3 · Naive design & trust boundaries
 
@@ -37,7 +37,7 @@ flowchart LR
     linkStyle 2,3 stroke:#cf222e,stroke-width:3px
 ```
 
-Using a single shared index without query-time ACL filters — or relying on `"do not reveal HR secrets"` inside the system prompt (`T02`) — exposes restricted documents directly to unauthorized employees (`L10`, `A12`, `A14`).
+Using a single shared index without query-time ACL filters — or relying on "do not reveal HR secrets" inside the system prompt (`T02`) — exposes restricted documents directly to unauthorized employees (`L10`, `A12`, `A14`).
 
 ## Step 4 · Threat model
 
@@ -93,4 +93,6 @@ flowchart LR
 3. **UI Markdown beacon exfiltration (`B11`, `A05`):** Even internal HR answers must strip dynamic external `![](https://...)` images (`K21`), returning clickable internal Intranet portal links only.
 
 ---
-[⬅ Back to Part 8](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: S03 · Design a coding agent that runs in CI](S03-ci-coding-agent.md) · [📚 Part 8](README.md) · [Next: S05 · Design a customer-support agent that can issue refunds ➡](S05-refund-agent.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

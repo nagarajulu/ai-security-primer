@@ -1,7 +1,7 @@
-<!-- asp:meta id=001 level=101 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=001 level=101 status=reviewed last_reviewed=2026-11 template=concept -->
 # How to use this primer
 
-> **ASP-001** · 🟢 101 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-001** · 🟢 101 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -31,7 +31,7 @@ flowchart LR
     P7 --> P9["Part 9 · Labs & practice<br/>(L00-L21)"]:::external
 ```
 
-Parts 1 and 2 build the mental model so that Parts 3 through 9 fit together cleanly instead of feeling like unrelated lists of bugs.
+Parts 1 and 2 build the mental model so that Parts 3 through 9 fit together instead of feeling like unrelated lists of bugs.
 
 ## How it works
 
@@ -126,4 +126,6 @@ Traditional CTFs end after you steal a secret or bypass a prompt. Break-and-Fix 
 - [Study plans](002-study-plans.md)
 
 ---
-[⬅ Back to Part 0](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[📚 Part 0](README.md) · [Next: 002 · Study plans ➡](002-study-plans.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

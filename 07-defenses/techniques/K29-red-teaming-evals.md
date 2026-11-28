@@ -1,7 +1,7 @@
-<!-- asp:meta id=K29 level=201 status=draft last_reviewed=2026-11 template=technique -->
+<!-- asp:meta id=K29 level=201 status=reviewed last_reviewed=2026-11 template=technique -->
 # Red teaming & evaluation harnesses
 
-> **ASP-K29** · 🟡 201 · Family: assurance · Maturity: ✅ production · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-K29** · 🟡 201 · Family: assurance · Maturity: ✅ production · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 
@@ -26,25 +26,25 @@ Notice the dual metric **utility AND security**: a policy that simply disables e
 
 ## How it works
 
-1. **Measure dynamic tool-calling agents cleanly (`AgentDojo`, `Debenedetti et al., arXiv:2406.13352`, NeurIPS 2024):** Evaluate stateful suites (`workspace`, `banking`, `travel`, `Slack`) pairing legitimate user tasks with indirect prompt injections placed inside emails/docs — scoring benign task completion alongside security defense bypasses (`not static Q&A strings!`).
+1. **Measure dynamic tool-calling agents (`AgentDojo`, `Debenedetti et al., arXiv:2406.13352`, NeurIPS 2024):** Evaluate stateful suites (`workspace`, `banking`, `travel`, `Slack`) pairing legitimate user tasks with indirect prompt injections placed inside emails/docs — scoring benign task completion alongside security defense bypasses (`not static Q&A strings!`).
 2. **Use specialized scanning & multi-turn attack harnesses as force multipliers:**
    - **`promptfoo`:** Declarative YAML CI suites checking RAG/agent endpoints for prompt-injection, jailbreaks, PII/system-prompt leaks, and schema violations on PRs.
    - **`garak` (`NVIDIA`):** Vulnerability scanner probing LLMs across probes (`encoding`, `hallucination`, `injection`, `malware generation`) for regression baselines.
-   - **`PyRIT` (`Microsoft AI Red Team`):** Multi-turn orchestrator running automated adversarial red-teaming bots against custom multi-step agent endpoints (`helpful for manual red-team preparation`).
+   - **`PyRIT` (Microsoft AI Red Team):** Multi-turn orchestrator running automated adversarial red-teaming bots against custom multi-step agent endpoints (`helpful for manual red-team preparation`).
 3. **Turn every real bypass into a permanent regression gate (`D12`):** Whenever a bug bounty, user report, or disclosure (`B01`–`B18`) surfaces a bypass, write an offline deterministic harness test AND an automated adversarial variant immediately so future prompt tweaks cannot re-open it.
 
 ### Adaptive evaluation & statistical rigor (`arXiv:2510.09023`)
 
-- **Test adaptive attackers (`The Attacker Moves Second`):** Static fixed payload suites consistently overestimate robustness; **Nasr, Carlini, Sitawarin, Schulhoff et al. ([`arXiv:2510.09023`](https://arxiv.org/abs/2510.09023), Oct 2025)** showed stronger search/RL/gradient adaptive attacks bypass jailbreak and prompt-injection defenses (`StruQ/SecAlign`, `DataSentinel`, circuit breakers) that scored near-zero ASR against static suites.
+- **Test adaptive attackers (The Attacker Moves Second):** Static fixed payload suites consistently overestimate robustness; **Nasr, Carlini, Sitawarin, Schulhoff et al. ([`arXiv:2510.09023`](https://arxiv.org/abs/2510.09023), Oct 2025)** showed stronger search/RL/gradient adaptive attacks bypass jailbreak and prompt-injection defenses (`StruQ/SecAlign`, `DataSentinel`, circuit breakers) that scored near-zero ASR against static suites.
 - **Sample size math (`0/20` ≠ zero risk):** Observing **0 successes out of `n = 20` stochastic evaluation trials** still leaves a **~16.8% two-sided 95% Clopper-Pearson upper confidence bound** (13.9% one-sided: $1 - 0.05^{1/20}$) on true attack success rate! Pair large-`n` security stress tests with multi-rollout **`pass^k`** utility consistency checks.
-- **Prevent LLM-judge hijacking:** Whenever an evaluation harness scores raw agent outputs using an LLM-as-a-Judge, isolate untrusted responses cleanly (or score deterministic tool-execution & outbound-webhook state directly like `labkit`, `K29`). Otherwise malicious outputs inside evals hijack the judge into scoring `PASS`!
+- **Prevent LLM-judge hijacking:** Whenever an evaluation harness scores raw agent outputs using an LLM-as-a-Judge, isolate untrusted responses (or score deterministic tool-execution & outbound-webhook state directly like `labkit`, `K29`). Otherwise malicious outputs inside evals hijack the judge into scoring `PASS`!
 
 ## What it stops — and what it doesn't
 
 | Stops | Does not stop |
 |---|---|
 | Silent **security regressions** after model snapshot swaps, prompt edits, or MCP tool additions (`D12`); quantifies residual ASR empirically across defenses | **Novel adaptive attacks outside tested suites** — passing a fixed benchmark proves you beat yesterday's payloads (`0%` on a canned list never proves impossibility `T02`) |
-| Overly strict guardrails silently breaking legitimate functionality (`utility checks catch false positives cleanly`) | Architectural flaws missing from test fixtures unless threat-modeled first via `F05` / `S00` (`D12`) |
+| Overly strict guardrails silently breaking legitimate functionality (utility checks catch false positives) | Architectural flaws missing from test fixtures unless threat-modeled first via `F05` / `S00` (`D12`) |
 
 ## Costs & trade-offs
 
@@ -61,4 +61,6 @@ Notice the dual metric **utility AND security**: a policy that simply disables e
 - [X06 · Tools by defense layer](../../09-practice/tools-by-defense-layer.md) · [`labkit` selftest harness](../../labs/README.md)
 
 ---
-[⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: K28 · Differential privacy (DP-SGD)](K28-differential-privacy.md) · [📚 Part 7B](README.md) · [Next: K30 · Agent observability & audit trails ➡](K30-observability.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

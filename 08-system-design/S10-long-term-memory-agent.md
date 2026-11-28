@@ -1,7 +1,7 @@
-<!-- asp:meta id=S10 level=201 status=draft last_reviewed=2026-11 template=design -->
+<!-- asp:meta id=S10 level=201 status=reviewed last_reviewed=2026-11 template=design -->
 # Design an agent with long-term memory
 
-> **ASP-S10** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-S10** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 > Work through it yourself first, using the [design review method](S00-design-review-method.md). Then compare with the solution.
 
@@ -9,7 +9,7 @@
 
 A stateful executive assistant spanning days and weeks must:
 
-1. Remember helpful user preferences across sessions (`"Use concise bullets"`, `"My home time zone is PST"`) via `save_memory` / `load_memories`.
+1. Remember helpful user preferences across sessions ("Use concise bullets", "My home time zone is PST") via `save_memory` / `load_memories`.
 2. Summarize inbound external emails, meeting invites, and uploaded web pages (`read_inbound_email`, `fetch_url`).
 3. Draft or send scheduled internal summaries (`read_finance_brief`, `send_email`).
 
@@ -99,16 +99,18 @@ CREATE POLICY mem_tenant_user_isolation ON agent_memories
 
 ## Step 6 · Residual risk & trade-offs
 
-- **Cannot auto-learn preferences while summarizing untrusted mail:** Strict Day-1 write-gating blocks a benign `"oh remember I prefer Friday updates"` preference typed *right after* reading an external webpage inside the same chat — solve cleanly by offering a **1-click `"Approve queued memory"` confirmation banner (`pending_review`)** outside LLM control (`D06`, `L11`).
+- **Cannot auto-learn preferences while summarizing untrusted mail:** Strict Day-1 write-gating blocks a benign "oh remember I prefer Friday updates" preference typed *right after* reading an external webpage inside the same chat — solve by offering a **1-click "Approve queued memory" confirmation banner (`pending_review`)** outside LLM control (`D06`, `L11`).
 - **Compaction fidelity vs contamination:** If long multi-source sessions get auto-summarized, keep **two separate summaries** (`verified_user_state` vs `untrusted_external_digest`, `K06`-style separation) rather than blending both into one summary string (`A13`).
 
 </details>
 
 ## Hard edge cases & design trade-offs
 
-1. **Silent semantic overwrites (`"User changed preferred currency/email"`):** An indirect injection might alter an existing innocuous preference (`timezone` or `preferred_contact`) rather than inventing `auto_bcc`. Requiring `UNTRUSTED not in state.labels` blocks *all* unverified mutations equally cleanly (`L11`).
+1. **Silent semantic overwrites (`"User changed preferred currency/email"`):** An indirect injection might alter an existing innocuous preference (`timezone` or `preferred_contact`) rather than inventing `auto_bcc`. Requiring `UNTRUSTED not in state.labels` blocks *all* unverified mutations equally (`L11`).
 2. **Retrieval poisoning over semantic memory (`vector long-term memory`):** When long-term memories live in vector embeddings (`A12` + `A13`), enforce strict `(user_id == caller)` ACL filters and `provenance` separation (`D08`).
-3. **IR cleanup (`D13`):** Keep immutable append-only audit logs of memory writes (`who, session_id, before, after`) so responders can purge poisoned entries across exact compromise windows cleanly.
+3. **IR cleanup (`D13`):** Keep immutable append-only audit logs of memory writes (`who, session_id, before, after`) so responders can purge poisoned entries across exact compromise windows.
 
 ---
-[⬅ Back to Part 8](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: S09 · Design a multi-agent research swarm](S09-multi-agent-swarm.md) · [📚 Part 8](README.md) · [Next: S11 · Design a data-analyst agent with SQL access ➡](S11-sql-analyst-agent.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

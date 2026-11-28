@@ -1,7 +1,7 @@
-<!-- asp:meta id=B05 level=201 status=draft last_reviewed=2026-11 template=breach -->
+<!-- asp:meta id=B05 level=201 status=reviewed last_reviewed=2026-11 template=breach -->
 # The agent edits its own guardrails
 
-> **ASP-B05** · 🟡 201 · Year: 2025 · Evidence: 🟧 CVE / vendor-confirmed · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-B05** · 🟡 201 · Year: 2025 · Evidence: 🟧 CVE / vendor-confirmed · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🧱 **Principle re-taught:** [tamper-proof reference monitors & TOCTOU](../01-security-fundamentals/F11-reference-monitors-toctou.md)
 
@@ -25,7 +25,7 @@ Three separate CVEs in 2025 proved the exact same architectural lesson: **if an 
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
     classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
@@ -135,4 +135,6 @@ Isolating agent policies, hooks, IDE settings, and MCP configs behind determinis
 - [Check Point Research (Aug 5, 2025), *Cursor Vulnerability: MCPoison (`CVE-2025-54136`)*](https://research.checkpoint.com/2025/cursor-vulnerability-mcpoison/)
 
 ---
-[⬅ Back to Part 6](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: B04 · Supabase MCP data exfiltration](B04-supabase-mcp.md) · [📚 Part 6](README.md) · [Next: B06 · Nx "s1ngularity" — malware that weaponized AI CLIs ➡](B06-nx-s1ngularity.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

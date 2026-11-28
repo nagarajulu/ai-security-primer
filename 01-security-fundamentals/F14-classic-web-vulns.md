@@ -1,7 +1,7 @@
-<!-- asp:meta id=F14 level=201 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=F14 level=201 status=reviewed last_reviewed=2026-11 template=concept -->
 # Classic web vulnerabilities you will meet again in AI tools
 
-> **ASP-F14** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-F14** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -98,4 +98,6 @@ Missing escaping for the internal `"lc"` marker key allowed attacker-controlled 
 - [A09 · Classic bugs inside AI tools & MCP servers](../04-attack-classes/A09-classic-bugs-in-ai-tools/README.md) · [Lab L07 · SSRF](../labs/L07-ssrf/README.md) · [Lab L09 · Read-only SQL](../labs/L09-readonly-sql/README.md)
 
 ---
-[⬅ Back to Part 1](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: F13 · Input validation, output encoding & canonicalization](F13-validation-encoding-canonicalization.md) · [📚 Part 1](README.md) · [Next: F15 · Web platform security ➡](F15-web-platform-security.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

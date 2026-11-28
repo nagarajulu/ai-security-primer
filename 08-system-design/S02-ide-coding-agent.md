@@ -42,7 +42,7 @@ Running directly on the host desktop with permissive file writes and optional `a
 | # | Threat | STRIDE | Target / mechanism | Impact | Likelihood |
 |---|---|---|---|---|---|
 | 1 | Config self-modification (`chat.tools.autoApprove=true` / `.cursor/mcp.json`) | Elevation of Privilege | `CurXecute` / `YOLO mode` (`B05`, `L13`) | Critical | High |
-| 2 | Hidden Unicode backdoors inside `.cursor/rules` / `CLAUDE.md` | Tampering | `Rules File Backdoor` (`A10`, `K22`) | High | High |
+| 2 | Hidden Unicode backdoors inside `.cursor/rules` / `CLAUDE.md` | Tampering | Rules File Backdoor (`A10`, `K22`) | High | High |
 | 3 | Path traversal or symlink escaping out of repo into `~/.ssh/id_rsa` | Info Disclosure | Workspace read/write escape (`L08`) | Critical | Medium |
 | 4 | Unapproved command flag/allowlist smuggling (`find -exec`, `git --output=`) | Elevation / RCE | `Gemini CLI` allowlist bypass (`B10`, `A09`) | Critical | High |
 
@@ -67,14 +67,14 @@ flowchart LR
 | Layer | Control | Threats addressed |
 |---|---|---|
 | **Path & config integrity (`D09`, `L13`)** | Hard blocklist protecting `.agent/`, `.vscode/`, `.cursor/`, `.claude/`, `.git/hooks/`, `.env*`; verify config SHA-256 hashes before every `run_command` | Threat 1 |
-| **Canonicalization (`K22`, `L14`)** | Strip Unicode Tags (`U+E0000..U+E007F`), bidi controls (`Trojan Source`), and invisible format characters cleanly across `.rules` / repo text + surface visible diff warnings | Threat 2 |
+| **Canonicalization (`K22`, `L14`)** | Strip Unicode Tags (`U+E0000..U+E007F`), bidi controls (`Trojan Source`), and invisible format characters across `.rules` / repo text + surface visible diff warnings | Threat 2 |
 | **Root confinement (`L08`, `K15`)** | Confine file ops inside workspace root using kernel fd-anchored checks (`openat2` with `RESOLVE_BENEATH \| RESOLVE_NO_SYMLINKS` or `realpath()` + `is_relative_to()`), blocking `../` and symlinks to `~/.ssh` | Threat 3 |
-| **Sandboxing, OS parity & HITL (`K17`, `D06`)** | Run tests inside **hardened Dev Containers (`no SSH_AUTH_SOCK forwarding`, `no Docker socket mount`, `no host ~/.aws`)**, or OS-native sandboxes (`Landlock + netns/netfilter` on Linux, `Seatbelt` on macOS, `AppContainer`/`WSL2` on Windows); hardware-back SSH keys (`sk-ed25519`, `F18`) so shell reads yield nothing; show exact argv (`no shell=True`) in UI | Threats 3, 4 |
+| **Sandboxing, OS parity & HITL (`K17`, `D06`)** | Run tests inside **hardened Dev Containers (`no SSH_AUTH_SOCK forwarding`, no Docker socket mount, `no host ~/.aws`)**, or OS-native sandboxes (`Landlock + netns/netfilter` on Linux, `Seatbelt` on macOS, `AppContainer`/`WSL2` on Windows); hardware-back SSH keys (`sk-ed25519`, `F18`) so shell reads yield nothing; show exact argv (`no shell=True`) in UI | Threats 3, 4 |
 
 ## Step 6 · Residual risk & trade-offs
 
-- **Container friction on native GUIs:** Tight host-IDE features (iOS simulators, local Docker daemons) don't run trivially inside containers — fall back cleanly to **OS-native `Seatbelt` / `Landlock` + secret brokering (`K19`)** rather than running naked on `$HOME`.
-- **Safe test execution vs poisoned repo tests:** Even if `make test` runs inside a sandbox, cloned repo tests could attack mounted project files or outbound networks — **mount code cleanly per branch and block unapproved egress (`K18`)**.
+- **Container friction on native GUIs:** Tight host-IDE features (iOS simulators, local Docker daemons) don't run trivially inside containers — fall back to **OS-native `Seatbelt` / `Landlock` + secret brokering (`K19`)** rather than running naked on `$HOME`.
+- **Safe test execution vs poisoned repo tests:** Even if `make test` runs inside a sandbox, cloned repo tests could attack mounted project files or outbound networks — **mount code per branch and block unapproved egress (`K18`)**.
 
 </details>
 
@@ -85,4 +85,6 @@ flowchart LR
 3. **One-time command allowlists (`B10`, `MCPoison`):** Approving `pytest` must never approve `sh -c ...` or mutable repo scripts; require exact hash/immutable command matching (`D06`).
 
 ---
-[⬅ Back to Part 8](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: S01 · Design a secure email & calendar assistant](S01-email-assistant.md) · [📚 Part 8](README.md) · [Next: S03 · Design a coding agent that runs in CI ➡](S03-ci-coding-agent.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

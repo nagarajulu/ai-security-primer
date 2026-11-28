@@ -19,7 +19,7 @@ In web development, adding `npm install unknown-widget` runs arbitrary third-par
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
@@ -120,4 +120,6 @@ Instead of attacking the LLM through prompts, traditional supply-chain malware o
 - AWS Security Bulletin `AWS-2025-015`, [`CVE-2025-8217` — Amazon Q Developer for VS Code](https://aws.amazon.com/security/security-bulletins/AWS-2025-015/), Jul 2025
 
 ---
-[⬅ Back to Part 4](../README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: A15 · Package hallucination (slopsquatting)](../A15-package-hallucination/README.md) · [📚 Part 4](../README.md) · [Next: A17 · Insecure-by-default AI infrastructure ➡](../A17-insecure-default-infrastructure/README.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

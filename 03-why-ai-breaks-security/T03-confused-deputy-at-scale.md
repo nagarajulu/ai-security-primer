@@ -1,7 +1,7 @@
-<!-- asp:meta id=T03 level=101 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=T03 level=101 status=reviewed last_reviewed=2026-11 template=concept -->
 # The confused deputy at scale
 
-> **ASP-T03** · 🟢 101 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-T03** · 🟢 101 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -93,4 +93,6 @@ It reads attacker-controlled content on one site and then acts across other open
 - [B04 · Supabase MCP data exfiltration](../06-breach-anatomies/B04-supabase-mcp.md)
 
 ---
-[⬅ Back to Part 3](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: T02 · A model is not a security boundary](T02-model-is-not-a-boundary.md) · [📚 Part 3](README.md) · [Next: T04 · The lethal trifecta & the agents rule of two ➡](T04-lethal-trifecta-rule-of-two.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

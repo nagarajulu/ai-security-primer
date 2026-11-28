@@ -1,7 +1,7 @@
-<!-- asp:meta id=F18 level=101 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=F18 level=101 status=reviewed last_reviewed=2026-11 template=concept -->
 # Cryptography & secrets essentials
 
-> **ASP-F18** · 🟢 101 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-F18** · 🟢 101 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -108,4 +108,6 @@ A single accidental repo commit, log leak, or prompt injection gives attackers d
 - [Lab L01 · Chatbot jailbreak & prompt leak](../labs/L01-jailbreak-prompt-leak/README.md) · [Lab L20 · Secrets in context](../labs/L20-secrets-in-context/README.md)
 
 ---
-[⬅ Back to Part 1](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: F17 · Information-flow control, made intuitive](F17-information-flow-control.md) · [📚 Part 1](README.md) · [Next: F19 · Software supply-chain security ➡](F19-supply-chain.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

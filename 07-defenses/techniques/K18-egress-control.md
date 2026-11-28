@@ -1,7 +1,7 @@
-<!-- asp:meta id=K18 level=201 status=draft last_reviewed=2026-11 template=technique -->
+<!-- asp:meta id=K18 level=201 status=reviewed last_reviewed=2026-11 template=technique -->
 # Egress allowlists, DNS filtering & URL rendering policies
 
-> **ASP-K18** · 🟡 201 · Family: network · Maturity: ✅ production · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-K18** · 🟡 201 · Family: network · Maturity: ✅ production · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 
@@ -27,7 +27,7 @@ Notice why **UI rendering (`K21`) and network egress proxies must work together*
 
 ## How it works
 
-1. **Enforce outbound filtering at Layer 3 / network namespace ([K17 · Sandboxing agents](K17-sandboxing.md)):** Never rely solely on environment variables like `HTTP_PROXY` / `HTTPS_PROXY` (`tools and binaries ignore env proxies easily`). Strip direct internet and raw UDP/DNS (`port 53`) inside agent network namespaces, routing traffic exclusively through an L3-enforced egress proxy (`S01`, `S03`). In Kubernetes, note standard `NetworkPolicy` restricts **IP/CIDR blocks only** (`use Cilium L7 FQDN policies or an explicit egress proxy for domain allowlisting`).
+1. **Enforce outbound filtering at Layer 3 / network namespace ([K17 · Sandboxing agents](K17-sandboxing.md)):** Never rely solely on environment variables like `HTTP_PROXY` / `HTTPS_PROXY` (tools and binaries ignore env proxies easily). Strip direct internet and raw UDP/DNS (`port 53`) inside agent network namespaces, routing traffic exclusively through an L3-enforced egress proxy (`S01`, `S03`). In Kubernetes, note standard `NetworkPolicy` restricts **IP/CIDR blocks only** (`use Cilium L7 FQDN policies or an explicit egress proxy for domain allowlisting`).
 2. **Enforce scheme, host allowlist, AND resolved-IP checks (`Lab L07`):** Before every `fetch_url` / webhook connect (`F14`, `K15`):
    - Allow only `http`/`https` (block `file://`, `gopher://`) and forbid `user@host` authority confusion.
    - Match exact normalized hostname (`trailing-dot normalization`, avoiding `Perplexity Comet B09` bypasses) against an explicit `ALLOWED_HOSTS` set.
@@ -39,12 +39,12 @@ Notice why **UI rendering (`K21`) and network egress proxies must work together*
 | Stops | Does not stop |
 |---|---|
 | Arbitrary webhook/HTTP exfiltration (`A05`), Markdown image beacons (`L03`), cloud IMDS & internal SSRF (`L07`), and browser DNS-tunnel leaks | Exfiltration abusing an **intentionally allowlisted external SaaS** already permitted for work (`e.g. posting secrets inside a public GitHub PR comment on github.com`, `B02`) |
-| Expired-domain CSP bypasses (`ForcedLeak`) once stale domains are scrubbed cleanly | Exfiltration through **local authorized output channels** unless paired with Rule-of-Two taint locks (`D04`, `K13`) |
+| Expired-domain CSP bypasses (`ForcedLeak`) once stale domains are scrubbed | Exfiltration through **local authorized output channels** unless paired with Rule-of-Two taint locks (`D04`, `K13`) |
 
 ## Costs & trade-offs
 
 - **Allowlist maintenance:** Legitimate web-browsing or SaaS integrations must register explicit approved domains; broad `*` wildcard allowlists (`"allow *.amazonaws.com"`) collapse protection because attackers also host buckets/proxies on major clouds (`B11`, `Azure Blob` bypasses).
-- **Redirect & proxy latency:** Disabling HTTP redirects and resolving pinned IPs through a central proxy adds mild routing plumbing cleanly handled once in shared client libraries.
+- **Redirect & proxy latency:** Disabling HTTP redirects and resolving pinned IPs through a central proxy adds mild routing plumbing handled once in shared client libraries.
 
 ## Where it comes from
 
@@ -57,4 +57,6 @@ Notice why **UI rendering (`K21`) and network egress proxies must work together*
 - **Break-and-Fix labs:** [L03 · Markdown image exfil](../../labs/L03-markdown-image-exfil/README.md) · [L07 · SSRF in a fetch tool](../../labs/L07-ssrf/README.md)
 
 ---
-[⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: K17 · Sandboxing agents](K17-sandboxing.md) · [📚 Part 7B](README.md) · [Next: K19 · Secret brokering & redaction ➡](K19-secret-brokering.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

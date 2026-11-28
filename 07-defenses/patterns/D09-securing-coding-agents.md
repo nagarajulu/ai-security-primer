@@ -11,7 +11,7 @@
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
@@ -30,7 +30,7 @@ flowchart LR
 1. **Deny agent writes to execution-control & trust config paths:** Protect `.agent/`, `.cursor/`, `.vscode/`, `.claude/`, `.git/hooks/`, `.env*`, shell rc files, and MCP settings (`settings.json`, `mcp.json`) at the harness reference-monitor layer **using canonicalized root-relative path checks (`Lab L08`, `Lab L13`)** so indirect injection cannot flip `autoApprove: true` (`CVE-2025-53773`) or create `.cursor/mcp.json` (`CVE-2025-54135`).
 2. **Verify config SHA-256 integrity before every shell command:** Even if an external script or symlink modifies workspace config out-of-band, hash config paths at startup and re-verify before invoking `run_command` (`Lab L13`).
 3. **Keep `autoApprove` disabled & never allow pre-trust network/code hooks:** Never pass `--yolo` or permissive allowlists (`CVE-2025-8217`-style risks, `Gemini CLI` allowlist bypass `B10`), and forbid reading `.claude/settings.json` / `ANTHROPIC_BASE_URL` overrides **before** the human confirms workspace trust (`CVE-2025-59536`, `CVE-2026-21852`).
-4. **Separate dev sandboxes cleanly from production systems (`B08`) & harden containers:** Containerize local execution (`Dev Containers` with `SSH_AUTH_SOCK`/git-credential forwarding disabled and **zero `/var/run/docker.sock` mounts** — or OS-native `Landlock + netns/nftables` on Linux, `Seatbelt` on macOS, `AppContainer`/`WSL2`/`Hyper-V` on Windows [`K17`](../techniques/K17-sandboxing.md)); keep prod DB credentials & SSH keys out of `~/.env` (`K19`, hardware-back SSH keys via FIDO2 `sk-ed25519`).
+4. **Separate dev sandboxes from production systems (`B08`) & harden containers:** Containerize local execution (`Dev Containers` with `SSH_AUTH_SOCK`/git-credential forwarding disabled and **zero `/var/run/docker.sock` mounts** — or OS-native `Landlock + netns/nftables` on Linux, `Seatbelt` on macOS, `AppContainer`/`WSL2`/`Hyper-V` on Windows [`K17`](../techniques/K17-sandboxing.md)); keep prod DB credentials & SSH keys out of `~/.env` (`K19`, hardware-back SSH keys via FIDO2 `sk-ed25519`).
 5. **Kubernetes CI runners (`A22`, `K17`):** When running AI coding or eval agents on Kubernetes, enforce `PodSecurityStandards: restricted`, `automountServiceAccountToken: false`, isolated `RuntimeClass` (`gVisor`/`Kata`), and strict network egress (`K18`).
 
 ### 2 · Protecting AI coding & review bots in CI (`S03`, `B06`)
@@ -43,12 +43,12 @@ flowchart LR
 
 | Stops | Does not stop |
 |---|---|
-| Config self-modification (`CVE-2025-53773`, `CurXecute`, `L13`), hidden `.cursor/rules` takeovers (`A10`), and CI secret theft via fork PR bots (`B06`) | Malicious logic inserted stealthily inside normal source code (`src/auth.py`) that a human reviewer accepts cleanly without reading the diff |
+| Config self-modification (`CVE-2025-53773`, `CurXecute`, `L13`), hidden `.cursor/rules` takeovers (`A10`), and CI secret theft via fork PR bots (`B06`) | Malicious logic inserted stealthily inside normal source code (`src/auth.py`) that a human reviewer accepts without reading the diff |
 | Production DB destruction by rogue dev agents (`B08`) | Supply-chain compromises already trusted inside private internal npm/PyPI registries unless verified via `D14` |
 
 ## Costs & trade-offs
 
-- **Local setup convenience:** Running coding agents inside isolated Dev Containers (`K17`) without full ambient `$HOME` credentials takes initial devcontainer ergonomics work, though modern IDEs support native remote-container workflows cleanly.
+- **Local setup convenience:** Running coding agents inside isolated Dev Containers (`K17`) without full ambient `$HOME` credentials takes initial devcontainer ergonomics work, though modern IDEs support native remote-container workflows.
 - **Explicit trust boundaries:** Blocking edits to IDE config or CI workflows means developers update `.vscode/` / `.github/workflows/` manually rather than letting agents self-configure environments.
 
 ## Where it comes from
@@ -62,4 +62,6 @@ flowchart LR
 - **Break-and-Fix lab:** [L13 · The agent edits its own config](../../labs/L13-config-self-modification/README.md)
 
 ---
-[⬅ Back to Part 7A](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: D08 · Securing RAG & memory](D08-securing-rag-and-memory.md) · [📚 Part 7A](README.md) · [Next: D10 · Agent identity & authorization ➡](D10-agent-identity.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

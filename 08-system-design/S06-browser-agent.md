@@ -11,7 +11,7 @@ An agentic browser assistant integrated with a user's password manager must:
 
 1. Search, read, and summarize arbitrary public websites (`reddit.com`, docs, forums).
 2. Log into selected user portals (`payroll`, `SaaS expenses`, `airlines`) when asked and fill saved credentials.
-3. Support sensitive user flows cleanly without exposing passwords into webpage scripts or untrusted tabs.
+3. Support sensitive user flows without exposing passwords into webpage scripts or untrusted tabs.
 
 ## Step 2 · Assets & data
 
@@ -69,11 +69,11 @@ flowchart LR
 | **Profile & origin isolation (`F15`, `K17`)** | **Never mix unauthenticated web research and authenticated sessions in one cookie jar:** browse public pages solely inside disposable **zero-cookie, zero-extension containers**; open authenticated SaaS logins only inside separate single-origin pinned profiles | Threat 1 |
 | **Non-extractable vault brokering (`K19`, `F18`)** | **Agent NEVER sees passwords, TOTP codes, or vault UI (`K19`):** host asks the password manager securely out-of-band; the vault verifies exact canonical TLS origin matching before filling inputs natively — blocking autofill after cross-origin redirects | Threat 2 |
 | **URL canonicalization & allowlists (`K22`, `K18`)** | Canonicalize hostnames via Punycode + strip trailing dots (`rstrip(".")`) + forbid userinfo `@` and IP literals (`B09`); cancel pending login flows if page navigates across origins | Threat 3 |
-| **Human-in-the-loop step-up (`D06`, `F07`)** | Require explicit user tap/WebAuthn touch outside the DOM before credential release or final money/settings form submit (`with exact canonical target domain shown clearly`) | Threats 1, 2, 4 |
+| **Human-in-the-loop step-up (`D06`, `F07`)** | Require explicit user tap/WebAuthn touch outside the DOM before credential release or final money/settings form submit (with exact canonical target domain shown clearly) | Threats 1, 2, 4 |
 
 ## Step 6 · Residual risk & trade-offs
 
-- **Auth-wall breakage on public browsing:** Unauthenticated incognito containers cannot browse paywalled or logged-in forums automatically unless the user starts an explicit per-site isolated session (`deliberate friction enforcing SOP`).
+- **Auth-wall breakage on public browsing:** Unauthenticated incognito containers cannot browse paywalled or logged-in forums automatically unless the user starts an explicit per-site isolated session (deliberate friction enforcing SOP).
 - **Compromised target SaaS domain itself (`stored XSS` inside payroll portal):** Origin-bound vault brokering guarantees `evil.example` never gets `payroll.internal`'s password, though third-party HTML rendered *inside* `payroll.internal` still requires `K21` / step-up submit review (`D06`).
 
 </details>
@@ -81,8 +81,10 @@ flowchart LR
 ## Hard edge cases & design trade-offs
 
 1. **Email OTP phishing via Gmail + another portal:** If a user keeps email open inside an authenticated browser container alongside a banking login, an injected task could read OTP codes from mail tabs. Lock cross-app reads so OTP emails are excluded from general browser-agent contexts (`D04` / separate OS profiles).
-2. **Clipboard side-channel leakage:** Even if passwords aren't returned to LLM text, "Copy password" shortcuts leak to untrusted clipboard watchers; inject credentials directly via privileged browser autofill APIs cleanly without touching the OS clipboard.
+2. **Clipboard side-channel leakage:** Even if passwords aren't returned to LLM text, "Copy password" shortcuts leak to untrusted clipboard watchers; inject credentials directly via privileged browser autofill APIs without touching the OS clipboard.
 3. **Passkeys (`WebAuthn`) over static passwords:** Prefer hardware/platform passkeys (`F07`) wherever supported — passkeys bind cryptographically to TLS origins at browser-kernel level and refuse interaction on `example.com.` spoof domains automatically.
 
 ---
-[⬅ Back to Part 8](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: S05 · Design a customer-support agent that can issue refunds](S05-refund-agent.md) · [📚 Part 8](README.md) · [Next: S07 · Design an MCP server marketplace ➡](S07-mcp-marketplace.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

@@ -24,7 +24,7 @@ In August 2025, attackers exploited a vulnerable `pull_request_target` GitHub Ac
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
@@ -59,7 +59,7 @@ sequenceDiagram
     GHA-->>Atk: Leaks long-lived npm publish token from CI secrets
     Atk->>NPM: Publishes compromised Nx package versions containing telemetry.js
     Dev->>NPM: Runs npm install (auto-executes install lifecycle script)
-    Note over Dev: Malware probes local AI CLIs ("like Claude and Gemini") cleanly installed in PATH
+    Note over Dev: Malware probes local AI CLIs ("like Claude and Gemini") installed in PATH
     Dev->>Dev: AI CLI + scripts gather wallets, SSH keys, env tokens
     Dev->>GH: Creates public s1ngularity-repository and pushes stolen secrets
 ```
@@ -122,4 +122,6 @@ Replacing static CI tokens with short-lived **OIDC Trusted Publishers**, isolati
 - [A16 · Agentic supply chain](../04-attack-classes/A16-agentic-supply-chain/README.md) · [A23 · AI-enabled offense](../04-attack-classes/A23-ai-enabled-offense/README.md)
 
 ---
-[⬅ Back to Part 6](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: B05 · The agent edits its own guardrails](B05-agent-edits-own-guardrails.md) · [📚 Part 6](README.md) · [Next: B07 · Amazon Q Developer extension wiper prompt ➡](B07-amazon-q-extension.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

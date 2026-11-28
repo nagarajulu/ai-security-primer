@@ -1,7 +1,7 @@
-<!-- asp:meta id=F16 level=201 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=F16 level=201 status=reviewed last_reviewed=2026-11 template=concept -->
 # Isolation & sandboxing
 
-> **ASP-F16** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-F16** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -49,9 +49,9 @@ As isolation strength climbs from left to right, an exploited tool or rogue scri
 
 ### 3 · Confidential computing, GPU isolation & hardware attestation
 
-- **Confidential VMs (`Intel TDX`, `AMD SEV-SNP`):** Standard cloud virtualization protects tenants from one another yet still trusts the host OS/hypervisor (`a compromised cloud host can inspect RAM holding weights or prompts`). **Hardware Confidential Computing** encrypts guest VM memory in CPU hardware keys (`root/host admin cannot read guest weights or prompts`) and pairs cleanly with **cryptographic remote attestation** (`TPM / TEE quotes` signed before KMS releases model weights or tenant API keys).
+- **Confidential VMs (`Intel TDX`, `AMD SEV-SNP`):** Standard cloud virtualization protects tenants from one another yet still trusts the host OS/hypervisor (a compromised cloud host can inspect RAM holding weights or prompts). **Hardware Confidential Computing** encrypts guest VM memory in CPU hardware keys (`root/host admin cannot read guest weights or prompts`) and pairs with **cryptographic remote attestation** (`TPM / TEE quotes` signed before KMS releases model weights or tenant API keys).
 - **GPU isolation tiers (shared driver -> MIG -> VFIO -> CC GPUs):** Multi-tenant model inference cannot safely treat GPUs like isolated CPUs:
-  - **Shared CUDA / host driver:** Weakest tier (`VRAM artifacts, scheduling side channels, and unified kernel attack surface`, `M04`).
+  - **Shared CUDA / host driver:** Weakest tier (VRAM artifacts, scheduling side channels, and unified kernel attack surface, `M04`).
   - **NVIDIA Multi-Instance GPU (`MIG`):** Hardware partitions SMs and GPU memory per tenant instance, yet still shares the host GPU driver plane.
   - **VFIO / IOMMU full-device passthrough + TEEs:** Dedicates an entire physical GPU to one tenant VM (`plus NVIDIA H100/B200 Confidential Computing encrypted PCIe/NVLink DMA`) so neither co-tenants nor the host hypervisor can inspect inference activations or proprietary weights (`K17`, `M04`).
 
@@ -92,4 +92,6 @@ Linux **Landlock LSM + seccomp-bpf** (or macOS **Seatbelt** / `sandbox-exec`) re
 - [K17 · Sandboxing agents](../07-defenses/techniques/K17-sandboxing.md) · [D09 · Securing coding agents & AI in CI](../07-defenses/patterns/D09-securing-coding-agents.md)
 
 ---
-[⬅ Back to Part 1](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: F15 · Web platform security](F15-web-platform-security.md) · [📚 Part 1](README.md) · [Next: F17 · Information-flow control, made intuitive ➡](F17-information-flow-control.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

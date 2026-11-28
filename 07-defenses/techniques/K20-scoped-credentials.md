@@ -1,11 +1,11 @@
-<!-- asp:meta id=K20 level=201 status=draft last_reviewed=2026-11 template=technique -->
+<!-- asp:meta id=K20 level=201 status=reviewed last_reviewed=2026-11 template=technique -->
 # Scoped, short-lived credentials
 
-> **ASP-K20** · 🟡 201 · Family: identity · Maturity: ✅ production · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-K20** · 🟡 201 · Family: identity · Maturity: ✅ production · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 
-**Static long-lived API keys give every bug, stolen log line, or rogue sub-agent permanent org-wide power (`F09`, `A11`).** **Scoped, short-lived credentials** replace broad static secrets with **minutes-long task-scoped OAuth tokens** minted through **Token Exchange (`RFC 8693`)**, audience-locked cleanly to a single downstream server via **Resource Indicators (`RFC 8707`)**, and cryptographically bound to the caller's key via **DPoP (`RFC 9449`)**. If an attacker captures a token from a prompt or network trace, it expires minutes later and fails audience/proof checks on every other service.
+**Static long-lived API keys give every bug, stolen log line, or rogue sub-agent permanent org-wide power (`F09`, `A11`).** **Scoped, short-lived credentials** replace broad static secrets with **minutes-long task-scoped OAuth tokens** minted through **Token Exchange (`RFC 8693`)**, audience-locked to a single downstream server via **Resource Indicators (`RFC 8707`)**, and cryptographically bound to the caller's key via **DPoP (`RFC 9449`)**. If an attacker captures a token from a prompt or network trace, it expires minutes later and fails audience/proof checks on every other service.
 
 ## The picture
 
@@ -27,10 +27,10 @@ Notice the direct tie to **MCP Authorization (`2025-11-25`)**: `2025-06-18` recl
 
 ## How it works
 
-1. **OAuth 2.1 (`draft-ietf-oauth-v2-1` Internet-Draft) + PKCE baseline (`F09`):** Eliminate insecure implicit grants and require PKCE (`S256`) + exact redirect-URI matching cleanly for human consent flows (`OAuth 2.1` remains an active IETF Internet-Draft).
+1. **OAuth 2.1 (`draft-ietf-oauth-v2-1` Internet-Draft) + PKCE baseline (`F09`):** Eliminate insecure implicit grants and require PKCE (`S256`) + exact redirect-URI matching for human consent flows (`OAuth 2.1` remains an active IETF Internet-Draft).
 2. **RFC 8707 Resource Indicators (`aud` audience pinning, Feb 2020):** Clients specify exact `resource=https://mcp.internal/billing` when requesting tokens. Downstream servers **must validate `aud`** matches themselves — preventing a rogue/malicious third-party MCP server from replaying a client's generic token against Google Drive or Jira (`Confused Deputy / token passthrough` ban in `MCP Spec 2025-06-18`).
 3. **RFC 8693 Token Exchange (`act` delegation & scope attenuation, Jan 2020):** When orchestrator Agent A delegates a subtask to Worker B (`D10`, `D11`), the gateway exchanges Agent A's token for a **strictly narrower short-TTL token** recording the `act` (actor) delegation chain and intersecting permissions (`User ∩ Agent ∩ Task`).
-4. **RFC 9449 DPoP (`Demonstrating Proof of Possession`, Sep 2023) / mTLS:** Require the agent harness to sign every HTTP request with an asymmetric proof key held inside trusted host memory (`K19`), neutralizing copied bearer-token theft (`OpenClaw`, log leaks `A14`).
+4. **RFC 9449 DPoP (Demonstrating Proof of Possession, Sep 2023) / mTLS:** Require the agent harness to sign every HTTP request with an asymmetric proof key held inside trusted host memory (`K19`), neutralizing copied bearer-token theft (`OpenClaw`, log leaks `A14`).
 
 ## What it stops — and what it doesn't
 
@@ -43,7 +43,7 @@ Notice the direct tie to **MCP Authorization (`2025-11-25`)**: `2025-06-18` recl
 
 - **Identity provider (IdP) adoption matrix:** Native delegation protocols vary by vendor: **Keycloak / custom STSs** implement native **`RFC 8693`** Token Exchange + `RFC 8707` audience claims; **Microsoft Entra ID** implements `RFC 7523` `jwt-bearer` **On-Behalf-Of (`OBO`)** grants (`use a gateway STS translator to bridge RFC 8693 workflows`); and **SPIFFE/SPIRE** attests workload identity via OIDC / `private_key_jwt` (`RFC 7523`). Third-party SaaS connectors lacking `RFC 8707` `aud` support sit behind an enterprise MCP gateway broker (`D10`, `S08`).
 - **Token passthrough vs. OAuth proxy confused deputy:** Distinguish (a) **token passthrough** (replaying an unvalidated token upstream — blocked by `RFC 8707` `aud` + separate token exchange) from (b) **OAuth proxy confused-deputy consent phishing** (attackers stealing consent against static-client MCP proxies via manipulated authorization parameters — stopped by per-client PKCE/consent binding and dynamic CIMD).
-- **Token minting latency:** Short-TTL exchanges (`1–5 min`) add one STS round-trip per new task/resource unless cached per scoped `(user, agent, resource)` tuple cleanly.
+- **Token minting latency:** Short-TTL exchanges (`1–5 min`) add one STS round-trip per new task/resource unless cached per scoped `(user, agent, resource)` tuple.
 
 ## Where it comes from
 
@@ -56,4 +56,6 @@ Notice the direct tie to **MCP Authorization (`2025-11-25`)**: `2025-06-18` recl
 - [D07 · Securing MCP](../patterns/D07-securing-mcp.md) · [S08 · Internal MCP gateway](../../08-system-design/S08-mcp-gateway.md) · [K19 · Secret brokering](K19-secret-brokering.md)
 
 ---
-[⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: K19 · Secret brokering & redaction](K19-secret-brokering.md) · [📚 Part 7B](README.md) · [Next: K21 · Output encoding & safe rendering ➡](K21-safe-rendering.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

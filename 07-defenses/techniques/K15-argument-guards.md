@@ -61,4 +61,6 @@ Validating canonicalized arguments per sink type right before system calls stops
 - [Lab L07 · SSRF](../../labs/L07-ssrf/README.md) · [Lab L08 · Path traversal](../../labs/L08-path-traversal/README.md) · [Lab L09 · Read-only SQL](../../labs/L09-readonly-sql/README.md)
 
 ---
-[⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: K14 · Deterministic policy engines at the tool boundary](K14-policy-engines.md) · [📚 Part 7B](README.md) · [Next: K16 · Tool-definition pinning & signing ➡](K16-tool-definition-pinning.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

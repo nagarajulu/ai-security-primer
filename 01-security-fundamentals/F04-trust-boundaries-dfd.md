@@ -1,7 +1,7 @@
-<!-- asp:meta id=F04 level=101 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=F04 level=101 status=reviewed last_reviewed=2026-11 template=concept -->
 # Trust boundaries & data-flow diagrams
 
-> **ASP-F04** · 🟢 101 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-F04** · 🟢 101 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -92,4 +92,6 @@ Cloned repositories contain untrusted third-party code, issues, READMEs, and con
 - [S00 · How to approach an AI security design review](../08-system-design/S00-design-review-method.md)
 
 ---
-[⬅ Back to Part 1](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: F03 · CIA triad, AAA & friends](F03-cia-aaa.md) · [📚 Part 1](README.md) · [Next: F05 · Threat modeling ➡](F05-threat-modeling.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

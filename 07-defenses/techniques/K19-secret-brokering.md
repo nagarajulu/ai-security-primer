@@ -1,7 +1,7 @@
-<!-- asp:meta id=K19 level=201 status=draft last_reviewed=2026-11 template=technique -->
+<!-- asp:meta id=K19 level=201 status=reviewed last_reviewed=2026-11 template=technique -->
 # Secret brokering & redaction
 
-> **ASP-K19** · 🟡 201 · Family: secrets · Maturity: ✅ production · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-K19** · 🟡 201 · Family: secrets · Maturity: ✅ production · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 
@@ -22,12 +22,12 @@ flowchart LR
     Broker -->|"Drops unknown host / scrubs accidental secret in output"| Safe["🛡️ Raw Key Never Hits Context or Logs"]:::control
 ```
 
-Compare this cleanly against setting `BILLING_API_KEY=sk_live_...` inside the agent's Python environment or prompt (`B06`, `L20`): **an LLM cannot print or exfiltrate bytes it literally never possesses (`F18`).**
+Compare this against setting `BILLING_API_KEY=sk_live_...` inside the agent's Python environment or prompt (`B06`, `L20`): **an LLM cannot print or exfiltrate bytes it literally never possesses (`F18`).**
 
 ## How it works
 
 1. **Opaque credential handles in system/tool interfaces (`Lab L20`):** Replace raw keys in agent prompts, MCP env config blocks, and tool schemas with symbolic identifiers (`secret_ref="billing_prod"`). Document strictly allowed destination hosts bound to each handle inside vault metadata.
-2. **Caller identity + strict endpoint binding (`Broker Proxy`):** Authenticate which workload or user is calling the broker (`SPIFFE / mTLS` identity, enforcing **per-caller handle ACLs** so a rogue pod cannot hijack `"SECRET_HANDLE::prod"`). Bind each handle strictly to `(scheme="https", canonical_host, port)` plus allowlisted HTTP method/path prefixes, preventing confused-deputy credential reflection! Choose **reverse-proxy broker endpoints** cleanly for structured REST/GraphQL SaaS tools instead of full TLS-MITM forward proxies whenever possible (reducing certificate-pinning breakage and intercept blast radius).
+2. **Caller identity + strict endpoint binding (`Broker Proxy`):** Authenticate which workload or user is calling the broker (`SPIFFE / mTLS` identity, enforcing **per-caller handle ACLs** so a rogue pod cannot hijack `"SECRET_HANDLE::prod"`). Bind each handle strictly to `(scheme="https", canonical_host, port)` plus allowlisted HTTP method/path prefixes, preventing confused-deputy credential reflection! Choose **reverse-proxy broker endpoints** for structured REST/GraphQL SaaS tools instead of full TLS-MITM forward proxies whenever possible (reducing certificate-pinning breakage and intercept blast radius).
 3. **Defense-in-depth ingestion & egress redaction (`filter_output`):** Strip or mask high-entropy tokens (`sk-...`, `ghp_...`, `AKIA...`, JWTs, `FLAG{...}`) from **tool outputs before entering model context** (in case `.env` accidentally sits in a workspace file!) AND in `Policy.filter_output` before answers reach users or logs (`K30`, `L20`).
 
 ## What it stops — and what it doesn't
@@ -54,4 +54,6 @@ Compare this cleanly against setting `BILLING_API_KEY=sk_live_...` inside the ag
 - **Break-and-Fix lab:** [L20 · Secrets in context](../../labs/L20-secrets-in-context/README.md)
 
 ---
-[⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: K18 · Egress allowlists, DNS filtering & URL rendering policies](K18-egress-control.md) · [📚 Part 7B](README.md) · [Next: K20 · Scoped, short-lived credentials ➡](K20-scoped-credentials.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

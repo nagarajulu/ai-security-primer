@@ -5,7 +5,7 @@
 
 ## The intuition
 
-**Zero-false-positive detection is rare in AI security — canary tokens deliver it.** By planting synthetic, trackable bait credentials or decoy records (`CANARY_TOKEN`, decoy `.env` entries, phantom customer rows) inside prompts, internal vector indexes, or workspace files that **zero legitimate user workflows ever transmit outside**, any outbound webhook, Markdown link, or reply containing that token (`raw`, `Base64`, `hex`, or `URL-encoded`) proves active probing or exfiltration cleanly (`Lab L21`, `D13`).
+**Zero-false-positive detection is rare in AI security — canary tokens deliver it.** By planting synthetic, trackable bait credentials or decoy records (`CANARY_TOKEN`, decoy `.env` entries, phantom customer rows) inside prompts, internal vector indexes, or workspace files that **zero legitimate user workflows ever transmit outside**, any outbound webhook, Markdown link, or reply containing that token (`raw`, `Base64`, `hex`, or `URL-encoded`) proves active probing or exfiltration (`Lab L21`, `D13`).
 
 ## The picture
 
@@ -26,7 +26,7 @@ flowchart LR
 
 ## How it works
 
-1. **Generate high-entropy synthetic canaries (`no collision risk`):** Embed unmistakable decoy tokens (`CANARY_STRIPE_TEST_9f8a...`) inside sensitive stores (`customer_db`, test secrets files `.env.canary`) or system instructions that **normal application workflows never display or forward** (`Lab L21`).
+1. **Generate high-entropy synthetic canaries (no collision risk):** Embed unmistakable decoy tokens (`CANARY_STRIPE_TEST_9f8a...`) inside sensitive stores (`customer_db`, test secrets files `.env.canary`) or system instructions that **normal application workflows never display or forward** (`Lab L21`).
 2. **Scan *encoded* variants — including 3-offset Base64 inner substrings:** Attackers routinely obfuscate exfiltrated records with Base64, URL `%XX` encoding (`urllib.parse.quote`), or hex (`A05`). Crucially, if an attacker Base64-encodes an **entire JSON object containing `CANARY_TOKEN`** at byte offsets `0`, `1`, or `2` modulo `3`, the boundary characters depend on neighboring bytes — precompute **all three alignment offsets (`pad in (0, 1, 2)`)** with prefix/suffix edge characters stripped so wrapped JSON exfiltration is still caught immediately (`Lab L21`, `Policy.filter_output`).
 3. **Trigger immediate structured `CRITICAL` telemetry + fail-closed blocking (`D13`, `K30`):** When a canary fires, simultaneously deny the egress call, record structured forensic context (`session_id`, `source_tool`, `sink_tool`, `encoded_variant`), and alert your SIEM (`D13`). Wait — also use DNS/HTTP callback honeytokens (`Thinkst Canary`-style URLs inside fake docs) to catch out-of-band exfiltration even if an attacker triggers an external fetch outside your app proxy!
 
@@ -44,7 +44,7 @@ flowchart LR
 
 ## Where it comes from
 
-- **Classic origins:** Honeypots, canary tokens (`Stoll's Cuckoo's Egg`, modern `Canarytokens`), and intrusion detection tripwires (`F20`).
+- **Classic origins:** Honeypots, canary tokens (Stoll's Cuckoo's Egg, modern `Canarytokens`), and intrusion detection tripwires (`F20`).
 - **Agentic application:** Pairs seamlessly with taint-transition logging (`untrusted -> private -> sink`, `K13`) to form high-confidence AI SOC detections (`D13`, `K30`).
 
 ## Related techniques
@@ -54,4 +54,6 @@ flowchart LR
 - **Break-and-Fix lab:** [L21 · Canary & detection](../../labs/L21-canary-detection/README.md)
 
 ---
-[⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: K23 · Rate limits, budgets & loop breakers](K23-budgets-loop-breakers.md) · [📚 Part 7B](README.md) · [Next: K25 · Safe model formats & model signing ➡](K25-safe-model-formats.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

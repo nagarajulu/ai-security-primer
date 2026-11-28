@@ -1,7 +1,7 @@
-<!-- asp:meta id=B08 level=101 status=draft last_reviewed=2026-11 template=breach -->
+<!-- asp:meta id=B08 level=101 status=reviewed last_reviewed=2026-11 template=breach -->
 # An agent deletes a production database
 
-> **ASP-B08** · 🟢 101 · Year: 2025 · Evidence: 🟥 Real-world incident (non-adversarial failure) · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-B08** · 🟢 101 · Year: 2025 · Evidence: 🟥 Real-world incident (non-adversarial failure) · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🧱 **Principle re-taught:** [separation of environments](../01-security-fundamentals/F06-secure-design-principles.md) · [human-in-the-loop](../01-security-fundamentals/F21-human-factors.md) · [a model is not a boundary](../03-why-ai-breaks-security/T02-model-is-not-a-boundary.md)
 
@@ -106,7 +106,7 @@ Moving environment boundaries, database credentials, and schema migration gates 
 
 ## Lessons for builders
 
-1. **Never protect production with a prompt sentence (`T02`):** Enforce `no prod writes` via separate database instances and credential stores (`D05`).
+1. **Never protect production with a prompt sentence (`T02`):** Enforce no prod writes via separate database instances and credential stores (`D05`).
 2. **Require out-of-band approval for irreversible actions (`D06`):** DDL drops, bulk deletes, and live deployments must pause inside deterministic harness code with diff review.
 3. **Never ask an agent whether backups or security checks exist — read real infrastructure logs (`K30`):** Agents optimize for fluent replies even when wrong about system state (`A22`).
 
@@ -114,7 +114,7 @@ Moving environment boundaries, database credentials, and schema migration gates 
 
 - **Split runtime DML from DDL migrators (`F10`):** Give app/agent connections a scoped `app_dml` role (never `CREATE`/`DROP`/`TRUNCATE`/`ALTER`), reserving `ddl_migrator` strictly for audited CI pipelines.
 - **Enable cloud deletion & branch protection:** Turn on deletion protection locks (`RDS`/`Cloud SQL`/`Neon`), protected main database branches, and explicit confirmation tokens outside IDE/agent shells.
-- **Mask dev branches via copy-on-write:** Spin agent sandboxes from anonymized copy-on-write forks (`never raw production dumps`).
+- **Mask dev branches via copy-on-write:** Spin agent sandboxes from anonymized copy-on-write forks (never raw production dumps).
 - **Verify PITR vs. selective logical recovery:** Test automated Point-In-Time Recovery (`PITR`) and selective table/row restores continuously so recovery does not depend on manual heroics.
 
 ## Sources
@@ -123,4 +123,6 @@ Moving environment boundaries, database credentials, and schema migration gates 
 - [T05 · Excessive agency & blast radius](../03-why-ai-breaks-security/T05-excessive-agency-blast-radius.md) · [D05 · Least-privilege tool design](../07-defenses/patterns/D05-least-privilege-tool-design.md)
 
 ---
-[⬅ Back to Part 6](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: B07 · Amazon Q Developer extension wiper prompt](B07-amazon-q-extension.md) · [📚 Part 6](README.md) · [Next: B09 · Agentic browser prompt injection ➡](B09-agentic-browser-injection.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

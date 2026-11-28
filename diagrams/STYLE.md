@@ -26,7 +26,7 @@ Do **not** use AI-generated raster images for technical diagrams. They can't be 
 | Trust boundary | red dashed box | `subgraph` + `boundary` style |
 | Attack flow | bold red arrow | `linkStyle` (see below) |
 
-The same palette works in light and dark mode on GitHub.
+The same palette meets **WCAG 2.1 AA text contrast (≥ 4.5:1)** and works in both light and dark mode on GitHub: use dark-enough fills (`#1a7f37` green, `#9a6700` amber) for white text, and give dark `attacker` nodes a visible `#8b949e` border so node outlines remain legible on `#0d1117` dark backgrounds.
 
 ## Shared Mermaid classes
 
@@ -62,7 +62,7 @@ flowchart LR
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
     classDef external fill:#ddf4ff,stroke:#0969da,color:#0a3069
 
@@ -110,6 +110,6 @@ flowchart LR
 6. **Use emoji sparingly** as icons for actors (👩‍💻 user, ⬛ attacker, 🧠 model, 🗄️ data, 📤 egress, 🛡️ control).
 7. **Quote labels** that contain punctuation: `A["fetch(url)"]`.
 8. **No vendor logos.** Name products in text only where the incident requires it.
-9. **Accessibility:** every diagram is followed by one sentence of prose that states its takeaway, so screen-reader users get the point.
+9. **Accessibility:** keep ≥ 4.5:1 text contrast on filled nodes (never `#000000` dark borders on `#24292f` nodes in dark mode), and follow every diagram with one sentence of prose that states its takeaway so screen-reader users get the point.
 
 CI renders every Mermaid block on each pull request, so syntax errors are caught before merge.

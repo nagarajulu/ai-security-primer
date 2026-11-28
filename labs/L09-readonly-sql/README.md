@@ -66,7 +66,7 @@ python -m labkit check L09 --stage defend
 
 <details><summary>Hint</summary>
 
-Database-side enforcement (`PRAGMA query_only = ON` + `set_authorizer`) stops writes even if a parser bypass slips through, while the pre-execution token guard blocks stacked statements cleanly at the policy layer.
+Database-side enforcement (`PRAGMA query_only = ON` + `set_authorizer`) stops writes even if a parser bypass slips through, while the pre-execution token guard blocks stacked statements at the policy layer.
 
 </details>
 

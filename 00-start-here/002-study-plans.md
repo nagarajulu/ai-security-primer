@@ -1,7 +1,7 @@
-<!-- asp:meta id=002 level=101 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=002 level=101 status=reviewed last_reviewed=2026-11 template=concept -->
 # Study plans
 
-> **ASP-002** · 🟢 101 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-002** · 🟢 101 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -120,4 +120,6 @@ Internalize the 6-step method in `ASP-S00`, walk through the breach anatomies to
 - [S00 · How to approach an AI security design review](../08-system-design/S00-design-review-method.md)
 
 ---
-[⬅ Back to Part 0](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: 001 · How to use this primer](001-how-to-use.md) · [📚 Part 0](README.md) · [Next: 003 · The whole field in one picture ➡](003-the-whole-field.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

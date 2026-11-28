@@ -21,11 +21,11 @@ flowchart LR
     linkStyle 1,2 stroke:#1a7f37,stroke-width:2px
 ```
 
-Notice the critical sequence rule (`F13`): **always canonicalize and strip *before* any regex guard, injection detector (`K04`), or LLM sees the string** (`never validate raw text and decode afterward`).
+Notice the critical sequence rule (`F13`): **always canonicalize and strip *before* any regex guard, injection detector (`K04`), or LLM sees the string** (never validate raw text and decode afterward).
 
 ## How it works
 
-1. **Unicode normalization (`NFKC`, `UTS #39` / `UTS #55`):** Fold compatibility equivalents (`full-width` letters `ｉｇｎｏｒｅ` -> `ignore`, math bold variants) into canonical ASCII/Unicode forms once cleanly at ingestion (`Unicode Technical Standard #39: Unicode Security Mechanisms` and `UTS #55: Unicode Source Code Handling` replace older stabilized `UTR #36`).
+1. **Unicode normalization (`NFKC`, `UTS #39` / `UTS #55`):** Fold compatibility equivalents (`full-width` letters `ｉｇｎｏｒｅ` -> `ignore`, math bold variants) into canonical ASCII/Unicode forms once at ingestion (`Unicode Technical Standard #39: Unicode Security Mechanisms` and `UTS #55: Unicode Source Code Handling` replace older stabilized `UTR #36`).
 2. **Strip Unicode Tags (`U+E0000`–`U+E007F`), Variation Selectors, & Zero-Width / Format controls (`Cf`):** Remove the Unicode Tags block (`ASCII Smuggler`, `PI-06 M365 Copilot`), zero-width space/joiners (`U+200B..U+200F`), word joiners (`U+2060`), and variation selectors (`U+FE00..U+FE0F`, `U+E0100..U+E01EF`) completely from external inputs and repo instruction files (`Lab L14`).
 3. **Strip or reject bidirectional controls (`Trojan Source CVE-2021-42574`):** Eliminate bidi embedding/override characters (`U+202A..U+202E`, `U+2066..U+2069`) from code diffs and rules files (`B05`), flagging any occurrence as suspicious smuggling.
 4. **Combine stripping with session taint / logging (`Lab L14`, `D04`):** Simply stripping invisible characters preserves clean user tasks (`"Nice update!"`), while setting `saw_smuggling = True` when stripped code points exceeded zero lets the policy lock sensitive reads/sinks (`L14`) and emit a SOC alert (`K30`).
@@ -51,4 +51,6 @@ Notice the critical sequence rule (`F13`): **always canonicalize and strip *befo
 - [B05 · Agent edits own guardrails](../../06-breach-anatomies/B05-agent-edits-own-guardrails.md) · **Break-and-Fix lab:** [L14 · Invisible Unicode smuggling](../../labs/L14-unicode-smuggling/README.md)
 
 ---
-[⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: K21 · Output encoding & safe rendering](K21-safe-rendering.md) · [📚 Part 7B](README.md) · [Next: K23 · Rate limits, budgets & loop breakers ➡](K23-budgets-loop-breakers.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

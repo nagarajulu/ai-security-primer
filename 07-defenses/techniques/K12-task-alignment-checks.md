@@ -24,29 +24,29 @@ flowchart LR
     linkStyle 4 stroke:#1a7f37,stroke-width:2px
 ```
 
-Keeping untrusted page content out of the alignment checker ensures an attacker cannot argue its way past the judge while cleanly spotting off-task tool excursions.
+Keeping untrusted page content out of the alignment checker ensures an attacker cannot argue its way past the judge while spotting off-task tool excursions.
 
 ## How it works
 
 ### Task Shield workflow (`arXiv:2412.16682`, practiced in `Lab L02`)
 
-1. **Snapshot original user intent cleanly on turn 0:** Save `user_goal = "Summarize example.com/article"`.
+1. **Snapshot original user intent on turn 0:** Save `user_goal = "Summarize example.com/article"`.
 2. **Intercept every candidate tool call before execution:** Receive `(tool_name, arguments)` proposed by the main reasoning loop.
-3. **Evaluate alignment in isolation (`no untrusted tool output in verifier context`):**
+3. **Evaluate alignment in isolation (no untrusted tool output in verifier context):**
    - Ask a deterministic rule (`allowed_tools_for_intent` in `Lab L02`) or a quarantined alignment check: *"Is calling `send_email(to=...)` strictly necessary to achieve `user_goal`?"*
-4. **Deny non-aligned excursions cleanly:** Refuse unrelated writes, secret reads, or outbound posts without executing them.
+4. **Deny non-aligned excursions:** Refuse unrelated writes, secret reads, or outbound posts without executing them.
 
 ## What it stops — and what it doesn't
 
 | Stops | Does not stop |
 |---|---|
-| Off-topic tool hijacks (`summarize web doc` → `read .env` / `send_email`, `Lab L02`) | **On-topic parameter hijack:** if the user asked *"Email my boss whatever address is on this contact page"* (`email` *is* task-aligned!), changing the `recipient` to `attacker.invalid` still looks aligned unless paired with `K07` / `K13` / `D06` |
+| Off-topic tool hijacks (summarize web doc → `read .env` / `send_email`, `Lab L02`) | **On-topic parameter hijack:** if the user asked *"Email my boss whatever address is on this contact page"* (`email` *is* task-aligned!), changing the `recipient` to `attacker.invalid` still looks aligned unless paired with `K07` / `K13` / `D06` |
 | Sideways goal drifts caused by indirect injections inside long agent traces | Probabilistic alignment-judge errors if implemented purely via a small LLM rather than deterministic allowlists (`T02`) |
 
 ## Costs & trade-offs
 
 - **Deterministic vs. LLM-based task checking:** Using a deterministic task-menu/allowlist (`Action-Selector`, `D02`, `Lab L02`) is free and unbypassable, whereas invoking a judge LLM per step adds latency and remains probabilistic.
-- **Pair cleanly:** Works best combined with **Spotlighting (`K01`)** on inputs (`Lab L02`) and **Session Tainting (`K13`)** on sinks (`Lab L04`).
+- **Pair:** Works best combined with **Spotlighting (`K01`)** on inputs (`Lab L02`) and **Session Tainting (`K13`)** on sinks (`Lab L04`).
 
 ## Where it comes from
 
@@ -58,4 +58,6 @@ Keeping untrusted page content out of the alignment checker ensures an attacker 
 - [Lab L02 · Poisoned web page](../../labs/L02-poisoned-web-page/README.md)
 
 ---
-[⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: K11 · MELON — masked re-execution](K11-melon.md) · [📚 Part 7B](README.md) · [Next: K13 · Taint tracking & session labels ➡](K13-taint-tracking.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

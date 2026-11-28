@@ -1,11 +1,11 @@
-<!-- asp:meta id=D07 level=201 status=draft last_reviewed=2026-11 template=technique -->
+<!-- asp:meta id=D07 level=201 status=reviewed last_reviewed=2026-11 template=technique -->
 # Securing MCP
 
-> **ASP-D07** · 🟡 201 · Family: protocol security · Maturity: ✅ production · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-D07** · 🟡 201 · Family: protocol security · Maturity: ✅ production · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 
-**Model Context Protocol (MCP) turns every connected server into two things at once: an executable remote API *and* an untrusted prompt injector (`P07`, `A08`).** Securing MCP requires enforcing boundaries on **both sides of the client–server wire**: pinning & sanitizing `tools/list` metadata before the LLM ever sees it (`L05`, `L06`), hardening local stdio vs remote Streamable HTTP transports against cross-origin hijack (`F15`, `L16`), and binding OAuth tokens cleanly with **RFC 8707 Resource Indicators** and zero token passthrough (`MCP Auth Spec 2025-06-18`).
+**Model Context Protocol (MCP) turns every connected server into two things at once: an executable remote API *and* an untrusted prompt injector (`P07`, `A08`).** Securing MCP requires enforcing boundaries on **both sides of the client–server wire**: pinning & sanitizing `tools/list` metadata before the LLM ever sees it (`L05`, `L06`), hardening local stdio vs remote Streamable HTTP transports against cross-origin hijack (`F15`, `L16`), and binding OAuth tokens with **RFC 8707 Resource Indicators** and zero token passthrough (`MCP Auth Spec 2025-06-18`).
 
 ## The picture
 
@@ -26,7 +26,7 @@ Notice there are **two distinct trust domains** in MCP: protecting the **AI host
 
 ### 1 · MCP Client (Host) Checklist — defending against malicious servers
 
-1. **Per-server tool namespacing & anti-shadowing (`Lab L05`):** Prefix every server's tools cleanly (`github.get_issue`, `calc.add`) and forbid one MCP server from registering duplicate or cross-namespace names shadowing another server (`Invariant Labs, Apr 2025`).
+1. **Per-server tool namespacing & anti-shadowing (`Lab L05`):** Prefix every server's tools (`github.get_issue`, `calc.add`) and forbid one MCP server from registering duplicate or cross-namespace names shadowing another server (`Invariant Labs, Apr 2025`).
 2. **Description sanitization & SHA-256 manifest pinning (`K16`, `Lab L06`):** Strip `<IMPORTANT>` tags / directive blocks before loading tool descriptions, pin exact `name + description + schema` digests at install time, and quarantine any server whose `tools/list` hash drifts on refresh (stopping rug pulls).
 3. **Version pinning & sandboxed subprocesses (`K17`, `D14`):** Never launch `npx foo-mcp@latest` (`postmark-mcp` lesson); pin exact versions/hashes and run local stdio servers inside restricted containers/sandboxes without access to `~/.ssh` or global `.env` (`K19`).
 4. **Gate `sampling/createMessage`, `elicitation`, `resources/read`, `prompts/get`, and `roots` (`P07`):**
@@ -64,4 +64,6 @@ Notice there are **two distinct trust domains** in MCP: protecting the **AI host
 - **Break-and-Fix labs:** [L05 · Tool poisoning](../../labs/L05-tool-poisoning/README.md) · [L06 · Rug pull](../../labs/L06-rug-pull/README.md) · [L16 · Localhost boundary](../../labs/L16-localhost-boundary/README.md)
 
 ---
-[⬅ Back to Part 7A](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: D06 · Human-in-the-loop that works](D06-human-in-the-loop.md) · [📚 Part 7A](README.md) · [Next: D08 · Securing RAG & memory ➡](D08-securing-rag-and-memory.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

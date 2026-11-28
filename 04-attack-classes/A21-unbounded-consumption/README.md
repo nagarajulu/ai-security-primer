@@ -7,7 +7,7 @@
 
 ## TL;DR
 
-**OWASP `LLM10:2025` (Unbounded Consumption)** hits both availability and billing (**denial of wallet**): an attacker (or buggy prompt loop) forces an agent into endless retries, massive token windows, recursive multi-agent chatter, or illicit **MCP `sampling/createMessage`** quota theft — burning thousands of dollars of API tokens cleanly inside valid HTTP 200 calls. Defend every agent harness with **hard step limits, cumulative dollar/token budgets, duplicate-call circuit breakers, and strict rate caps ([K23](../../07-defenses/techniques/K23-budgets-loop-breakers.md), [Lab L19](../../labs/L19-denial-of-wallet/README.md))**.
+**OWASP `LLM10:2025` (Unbounded Consumption)** hits both availability and billing (**denial of wallet**): an attacker (or buggy prompt loop) forces an agent into endless retries, massive token windows, recursive multi-agent chatter, or illicit **MCP `sampling/createMessage`** quota theft — burning thousands of dollars of API tokens inside valid HTTP 200 calls. Defend every agent harness with **hard step limits, cumulative dollar/token budgets, duplicate-call circuit breakers, and strict rate caps ([K23](../../07-defenses/techniques/K23-budgets-loop-breakers.md), [Lab L19](../../labs/L19-denial-of-wallet/README.md))**.
 
 ## 🔁 Classic analog
 
@@ -19,7 +19,7 @@ In classic web security, a regex DoS (`ReDoS`) or billion-laughs XML bomb turned
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
@@ -65,11 +65,11 @@ sequenceDiagram
 
 | Layer | Preventive | Detective | Responsive |
 |---|---|---|---|
-| **Model / prompt** | Cap `max_output_tokens`, constrain `reasoning_effort` per route, and avoid unrestricted recursive self-prompting | Monitor token-per-turn distribution anomalies | Truncate runaway completions cleanly |
+| **Model / prompt** | Cap `max_output_tokens`, constrain `reasoning_effort` per route, and avoid unrestricted recursive self-prompting | Monitor token-per-turn distribution anomalies | Truncate runaway completions |
 | **Harness / tools** | **Deterministic caps ([K23](../../07-defenses/techniques/K23-budgets-loop-breakers.md), `Lab L19`):** enforce **max steps (`≤8–15`)**, **per-session dollar budget (`$X.XX`)**, **per-tool call caps**, and **duplicate/identical-arg circuit breakers** | Detect rapid identical `(tool_name, args)` loops or rising session cost curve | Trip circuit breaker immediately & return clear cap error |
 | **Identity** | Track & enforce **per-user, per-tenant, and per-MCP-server token/cost quotas** (`D15`, `S08`) | Alert on per-user spend spikes (`3σ` / budget thresholds) | Throttle or temporarily suspend noisy API keys |
 | **Sandbox / egress** | Require explicit user consent + strict rate budgets on MCP `sampling/createMessage` (`D07`, MCP spec `2025-03-26`) | Track downstream fan-out call counts per parent trace (`K30`) | Disable sampling callbacks from unverified servers |
-| **Human** | Display live cost/step budgets and require manual override before raising loop limits on long-running jobs | Daily billing anomaly alerts in Slack/PagerDuty | Kill stuck workflows cleanly |
+| **Human** | Display live cost/step budgets and require manual override before raising loop limits on long-running jobs | Daily billing anomaly alerts in Slack/PagerDuty | Kill stuck workflows |
 | **Monitoring** | Emit OpenTelemetry GenAI `usage.input_tokens`, `usage.output_tokens`, and cumulative session USD metrics per run (`K30`) | Alert immediately on circuit-breaker trips & sampling storms | Enforce hard provider billing caps (`hard stop`, not email-only) |
 
 ## Framework mapping
@@ -111,4 +111,6 @@ Fail safely: stop invoking further tools or model turns immediately, preserve pa
 - OWASP Top 10 for LLM Applications 2025, `LLM10:2025` (*Unbounded Consumption*)
 
 ---
-[⬅ Back to Part 4](../README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: A20 · Human–agent trust exploitation](../A20-human-agent-trust/README.md) · [📚 Part 4](../README.md) · [Next: A22 · Rogue & misaligned agent behavior ➡](../A22-rogue-agents/README.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

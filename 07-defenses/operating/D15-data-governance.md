@@ -1,7 +1,7 @@
-<!-- asp:meta id=D15 level=201 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=D15 level=201 status=reviewed last_reviewed=2026-11 template=concept -->
 # Data governance for AI
 
-> **ASP-D15** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-D15** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -9,7 +9,7 @@
 
 ## 🧠 Everyday analogy
 
-Think carefully before grinding confidential legal letters into a concrete foundation: once mixed into concrete (`fine-tuned weights` or an `unpartitioned vector index`), you cannot pick individual pages back out cleanly for a FOIA request or customer deletion (`GDPR Right to Erasure`). Keep sensitive data **partitioned in labeled filing cabinets (`ACLs + RAG + tenant keys`)**, never mixed together.
+Think carefully before grinding confidential legal letters into a concrete foundation: once mixed into concrete (`fine-tuned weights` or an unpartitioned vector index), you cannot pick individual pages back out for a FOIA request or customer deletion (`GDPR Right to Erasure`). Keep sensitive data **partitioned in labeled filing cabinets (`ACLs + RAG + tenant keys`)**, never mixed together.
 
 ## The picture
 
@@ -27,14 +27,14 @@ flowchart LR
 
 ## How it works
 
-1. **Classify & partition before ingestion (never train everything together):** Separate **Secret credentials** (`vault-only, K19`), **Restricted tenant PII/HR data** (`RAG with pre-retrieval ACLs + RLS only, never base fine-tuning`), **Internal workspace docs** (`enterprise endpoints with zero data retention`), and **Public data**.
+1. **Classify & partition before ingestion (never train everything together):** Separate **Secret credentials** (`vault-only, K19`), **Restricted tenant PII/HR data** (`RAG with pre-retrieval ACLs + RLS only, never base fine-tuning`), **Internal workspace docs** (enterprise endpoints with zero data retention), and **Public data**.
 2. **Isolate tenants across indexes, caches, KV prefix caches & memory (`A14`, `S04`):** Audit **vector databases, semantic response caches, inference engine KV / prefix caches (`never share prefix-cache blocks across tenants or ACL tiers` — timing/cache-hit probers extract secret system/RAG prefixes, `F17`, `M04`), Redis session pools (`redis-py` lesson), and agent memory (`D08`)** for strict `tenant_id` partitioning & `FORCE ROW LEVEL SECURITY` verified in CI.
 3. **Configure zero-retention & training-data opt-out programmatically:** Route corporate traffic solely over enterprise AI endpoints/BAAs guaranteeing inputs and completions are **excluded from vendor model training** (`DP-01 Samsung`), enforcing endpoint DLP controls (`D05`) for unsanctioned AI tools.
 4. **Minimize log retention & handle deletion propagation honestly (`K30`):** Do not store unbounded raw prompt/response dumps in public ClickHouse or analytics DBs (`DeepSeek`, `Moltbook`) — mask secrets/PII before writing (`K19`), apply short retention TTLs (`7–30 days`), and account explicitly for **CDC sync lag, vector segment compaction / Postgres `VACUUM` reclamation, and backup snapshot TTLs** in deletion SLAs (`S04`).
 
 ### Exact vs. approximate machine unlearning (`SISA` vs. `RMU`)
 
-Once confidential or regulated data enters model weights, **exact machine unlearning** (`SISA` — Bourtoule et al., [`arXiv:1912.03817`](https://arxiv.org/abs/1912.03817)) shards training data and checkpoints so a deleted record triggers retraining only its affected shard cleanly; by contrast, **approximate unlearning** (`RMU` / representation scrubbing — [`arXiv:2403.03218`](https://arxiv.org/abs/2403.03218)) perturbs weights post-hoc without strict mathematical guarantees and remains fragile against lightweight fine-tuning relearning (`M06`). For regulated tenant data, keep records in **ACL-gated RAG (`D08`)** rather than relying on post-hoc weight unlearning.
+Once confidential or regulated data enters model weights, **exact machine unlearning** (`SISA` — Bourtoule et al., [`arXiv:1912.03817`](https://arxiv.org/abs/1912.03817)) shards training data and checkpoints so a deleted record triggers retraining only its affected shard; by contrast, **approximate unlearning** (`RMU` / representation scrubbing — [`arXiv:2403.03218`](https://arxiv.org/abs/2403.03218)) perturbs weights post-hoc without strict mathematical guarantees and remains fragile against lightweight fine-tuning relearning (`M06`). For regulated tenant data, keep records in **ACL-gated RAG (`D08`)** rather than relying on post-hoc weight unlearning.
 
 ## 🔁 Classic analog · 🤖 Why it matters for AI
 
@@ -73,4 +73,6 @@ A global semantic cache keyed solely on question embeddings leaks private answer
 - [D08 · Securing RAG & memory](../patterns/D08-securing-rag-and-memory.md) · [S04 · Enterprise RAG design](../../08-system-design/S04-enterprise-rag.md)
 
 ---
-[⬅ Back to Part 7C](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: D14 · AI supply-chain program](D14-ai-supply-chain-program.md) · [📚 Part 7C](README.md) · [Next: D16 · Standards & governance map ➡](D16-standards-map.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

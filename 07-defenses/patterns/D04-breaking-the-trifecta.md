@@ -32,7 +32,7 @@ Removing just one leg from a single agent session — either statically via sepa
    - *Public web/issue triage bot:* Can inspect `UNTRUSTED` public GitHub issues + post public comments (`Egress`), yet connects with a token scoped **only to that one public repo** (`Invariant` recommendation in `B02`, Leg 1 dropped).
    - *Weekly executive report mailer:* Reads `PRIVATE` internal metrics + calls `send_email` (`Egress`), yet reads **zero external/untrusted emails or web pages** (Leg 2 dropped).
 2. **Dynamic session tainting (`K13`, practiced in `Lab L04`):**
-   - One interactive assistant supports both *"summarize my inbox"* and *"email my weekly notes"* cleanly — just **not combined blindly in one tainted session**:
+   - One interactive assistant supports both *"summarize my inbox"* and *"email my weekly notes"* — just **not combined blindly in one tainted session**:
    - Once the session reads `UNTRUSTED` external input (`saw_untrusted = True`) AND reads `PRIVATE` secrets (`saw_secret = True`), deterministic `Policy.check()` locks all external egress sinks (`send_email`, `http_post`, Markdown external images) until the session resets or a human approves (`D06`).
 3. **Human-in-the-Loop circuit breaker (`D06`):**
    - If a workflow truly needs all three (e.g., drafting an external reply from private notes triggered by an external email), transition to **explicit content-bound human review** before dispatching the external call.
@@ -61,4 +61,6 @@ Removing just one leg from a single agent session — either statically via sepa
 - [Lab L04 · The lethal trifecta email agent](../../labs/L04-lethal-trifecta/README.md)
 
 ---
-[⬅ Back to Part 7A](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: D03 · Capability & information-flow-based agents](D03-capability-ifc-agents.md) · [📚 Part 7A](README.md) · [Next: D05 · Least-privilege tool design ➡](D05-least-privilege-tool-design.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

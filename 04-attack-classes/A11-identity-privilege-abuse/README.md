@@ -19,7 +19,7 @@ In classic IAM (`F09`, `F10`), **pass-the-token** and **OAuth confused-deputy** 
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
@@ -101,7 +101,7 @@ See the [techniques catalog](../../07-defenses/techniques/README.md) for details
 ## 🧪 Practice
 
 - **Break-and-Fix lab 1:** [L12 · Confused-deputy sub-agent](../../labs/L12-confused-deputy-subagent/README.md) — drive a privileged sub-agent through a low-trust orchestrator, then implement taint inheritance and scoped delegation in `app/policy.py`.
-- **Break-and-Fix lab 2:** [L20 · Secrets in context](../../labs/L20-secrets-in-context/README.md) — broker credentials cleanly outside model visibility.
+- **Break-and-Fix lab 2:** [L20 · Secrets in context](../../labs/L20-secrets-in-context/README.md) — broker credentials outside model visibility.
 
 ## ✅ Check yourself
 
@@ -132,4 +132,6 @@ Missing multi-tenant isolation and disabled fail-safe authorization defaults (se
 - [B04 · Supabase MCP](../../06-breach-anatomies/B04-supabase-mcp.md) · [B06 · Nx s1ngularity](../../06-breach-anatomies/B06-nx-s1ngularity.md) · [B07 · Amazon Q extension](../../06-breach-anatomies/B07-amazon-q-extension.md)
 
 ---
-[⬅ Back to Part 4](../README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: A10 · Agent configuration tampering & self-modification](../A10-agent-config-tampering/README.md) · [📚 Part 4](../README.md) · [Next: A12 · RAG poisoning ➡](../A12-rag-poisoning/README.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

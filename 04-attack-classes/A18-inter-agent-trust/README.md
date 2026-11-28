@@ -7,11 +7,11 @@
 
 ## TL;DR
 
-**OWASP `ASI07` (Insecure Inter-Agent Communication) and `ASI08` (Cascading Failures)** occur in multi-agent systems when low-privilege worker agents delegate work or pass messages into higher-privilege orchestrators or peer agents **without propagating provenance/taint (`K13`) or attenuating authority (`D10`, `D11`)**. Because a receiving sub-agent starts with a clean `SessionState`, it becomes a classic **confused deputy (`F10`, `T03`)** — escalating low-trust inputs across organizational trust boundaries (`ServiceNow Now Assist`, `Morris II`). Fix multi-agent meshes with **monotonic taint inheritance, authenticated agent messages, and narrow delegation scopes ([D11](../../07-defenses/patterns/D11-multi-agent-security.md), [Lab L12](../../labs/L12-confused-deputy-subagent/README.md))**.
+**OWASP `ASI07` (Insecure Inter-Agent Communication) and `ASI08` (Cascading Failures)** occur in multi-agent systems when low-privilege worker agents delegate work or pass messages into higher-privilege orchestrators or peer agents **without propagating provenance/taint (`K13`) or attenuating authority (`D10`, `D11`)**. Because a receiving sub-agent starts with a clean `SessionState`, it becomes a classic **confused deputy (`F10`, `T03`)** — escalating low-trust inputs across organizational trust boundaries (ServiceNow Now Assist, `Morris II`). Fix multi-agent meshes with **monotonic taint inheritance, authenticated agent messages, and narrow delegation scopes ([D11](../../07-defenses/patterns/D11-multi-agent-security.md), [Lab L12](../../labs/L12-confused-deputy-subagent/README.md))**.
 
 ## 🔁 Classic analog
 
-In microservices without zero-trust authorization, internal networks blindly trust any call from another service (`"it came from the research pod, so run the admin webhook"`). In multi-agent workflows, this repeats **lateral movement + the confused deputy problem (`Hardy, 1988`)** at natural-language speed: an external agent or ticket poisons a research agent (`SessionState A`), which delegates a summary or tool handoff to a clean ops sub-agent (`SessionState B`) holding admin credentials.
+In microservices without zero-trust authorization, internal networks blindly trust any call from another service ("it came from the research pod, so run the admin webhook"). In multi-agent workflows, this repeats **lateral movement + the confused deputy problem (`Hardy, 1988`)** at natural-language speed: an external agent or ticket poisons a research agent (`SessionState A`), which delegates a summary or tool handoff to a clean ops sub-agent (`SessionState B`) holding admin credentials.
 
 ## How it works
 
@@ -19,7 +19,7 @@ In microservices without zero-trust authorization, internal networks blindly tru
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
@@ -63,7 +63,7 @@ sequenceDiagram
 ## Real incidents & research
 
 - **🟨 ServiceNow Now Assist Second-Order Injection (`AppOmni`, Nov 19, 2025, [`B18`](../../06-breach-anatomies/B18-second-order-inter-agent.md)):** Aaron Costello demonstrated agent-to-agent discovery prompt injection where lower-trust inputs steered enterprise agents across multi-agent discovery flows; ServiceNow stated these behaviors were intended as designed and updated documentation.
-- **🟦 Morris II Zero-Click AI Worm (`Cohen, Bitton, Nassi`, `arXiv:2403.02817`, Mar 2024):** Showed cascading self-replicating prompt payloads spreading automatically across RAG-connected email agents.
+- **🟦 Morris II Zero-Click AI Worm (Cohen, Bitton, Nassi, `arXiv:2403.02817`, Mar 2024):** Showed cascading self-replicating prompt payloads spreading automatically across RAG-connected email agents.
 - **🟦 IsolateGPT (`Wu et al.`, `arXiv:2403.04960`, NDSS 2025):** Proposed a hub-and-spoke execution isolation architecture specifically because without isolation between spokes, one untrusted third-party LLM app can corrupt shared state and steer other apps ([`K10`](../../07-defenses/techniques/K10-isolategpt.md)).
 
 ## Defenses by layer
@@ -118,4 +118,6 @@ IsolateGPT (`arXiv:2403.04960`, `K10`) places an isolated hub between untrusted 
 - Norm Hardy, [*The Confused Deputy*](https://doi.org/10.1145/54289.871709), ACM SIGOPS Operating Systems Review, Oct 1988
 
 ---
-[⬅ Back to Part 4](../README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: A17 · Insecure-by-default AI infrastructure](../A17-insecure-default-infrastructure/README.md) · [📚 Part 4](../README.md) · [Next: A19 · Browser & computer-use agent attacks ➡](../A19-browser-agent-attacks/README.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

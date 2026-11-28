@@ -1,7 +1,7 @@
-<!-- asp:meta id=B17 level=201 status=draft last_reviewed=2026-11 template=breach -->
+<!-- asp:meta id=B17 level=201 status=reviewed last_reviewed=2026-11 template=breach -->
 # Field notes #2 — git argument injection and token leak
 
-> **ASP-B17** · 🟡 201 · Year: 2026 · Evidence: 🟧 Published GHSA (author-reported, fixed) · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-B17** · 🟡 201 · Year: 2026 · Evidence: 🟧 Published GHSA (author-reported, fixed) · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🧱 **Principle re-taught:** [argument injection & canonicalization](../01-security-fundamentals/F13-validation-encoding-canonicalization.md) · [path traversal](../01-security-fundamentals/F14-classic-web-vulns.md) · [scoped secrets](../01-security-fundamentals/F18-crypto-secrets.md)
 
@@ -23,7 +23,7 @@
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
@@ -73,11 +73,11 @@ Passing uncanonicalized module URLs into CLI/git helpers leaks host-agnostic env
 
 1. **Ambient cross-origin credential injection (`F10`, `F18`, `CWE-200`):** Injecting `TF_TOKEN_*` headers based solely on env presence rather than pinning credentials strictly to trusted target origins lets untrusted source URLs steal registry tokens.
 2. **Non-canonical path handling (`F13`, `CWE-22`):** Allowing Terraform `//subfolder` syntax combined with `..` sequences prior to `realpath()` + `is_relative_to()` allowed path escape out of target cache folders (`Lab L08`).
-3. **Why checking argument-injection defense maturity matters (`F13`, `CWE-88`):** Older git/CLI wrappers were vulnerable to `--upload-pack=` option injection (and Anthropic's git MCP hit an argument-injection write bug in `--output=` via `CVE-2025-68144`); modern `GitPython >= 3.1.60` caught `--upload-pack` cleanly via `UnsafeOptionError`, showing why library upgrades + `--` guards complement application checks.
+3. **Why checking argument-injection defense maturity matters (`F13`, `CWE-88`):** Older git/CLI wrappers were vulnerable to `--upload-pack=` option injection (and Anthropic's git MCP hit an argument-injection write bug in `--output=` via `CVE-2025-68144`); modern `GitPython >= 3.1.60` caught `--upload-pack` via `UnsafeOptionError`, showing why library upgrades + `--` guards complement application checks.
 
 ## Vendor fix & disclosure
 
-Maintainer **patrickchugh** confirmed the `TF_TOKEN_*` cross-origin token leak and `//subfolder` + `..` traversal, patched both cleanly in **`terravision 0.56.4`**, verified that `--upload-pack` RCE did not reproduce with `GitPython >= 3.1.60`, and published **`GHSA-m7rc-5c8j-747x`** (rated **Low**, `2026-11-20T09:21:09Z`). *(Note: the advisory body mentions `<= 0.56.2` while the structured version range covers `<= 0.56.3`, fixed in `0.56.4`.)*
+Maintainer **patrickchugh** confirmed the `TF_TOKEN_*` cross-origin token leak and `//subfolder` + `..` traversal, patched both in **`terravision 0.56.4`**, verified that `--upload-pack` RCE did not reproduce with `GitPython >= 3.1.60`, and published **`GHSA-m7rc-5c8j-747x`** (rated **Low**, `2026-11-20T09:21:09Z`). *(Note: the advisory body mentions `<= 0.56.2` while the structured version range covers `<= 0.56.3`, fixed in `0.56.4`.)*
 
 ## 3 · The control that breaks the chain
 
@@ -107,7 +107,7 @@ Scoping `TF_TOKEN_*` exclusively to exact verified registry hostnames and resolv
 ## Lessons for builders
 
 1. **Always bind environment tokens strictly to expected target origins (`F18`, `K20`):** Passing ambient `TF_TOKEN_*`, `GITHUB_TOKEN`, or `.netrc` secrets to arbitrary user/AI-supplied URLs leaks credentials on the very first malicious redirect or domain.
-2. **Canonicalize `//subfolder` and `..` paths consistently (`F13`, `Lab L08`):** Strip/normalize tool-specific delimiters cleanly, resolve `realpath()`, and verify `Path.is_relative_to(cache_root)`.
+2. **Canonicalize `//subfolder` and `..` paths consistently (`F13`, `Lab L08`):** Strip/normalize tool-specific delimiters, resolve `realpath()`, and verify `Path.is_relative_to(cache_root)`.
 3. **Verify library security controls empirically & keep severity honest:** Distinguish theoretical flag/RCE chains from reproducible impact, upgrade `GitPython >= 3.1.60`, and explicitly pass `--` end-of-options markers before git refs (`CVE-2025-68144`).
 
 ## Sources
@@ -116,4 +116,6 @@ Scoping `TF_TOKEN_*` exclusively to exact verified registry hostnames and resolv
 - [A09 · Classic bugs inside AI tools & MCP servers](../04-attack-classes/A09-classic-bugs-in-ai-tools/README.md) · [F13 · Validation & canonicalization](../01-security-fundamentals/F13-validation-encoding-canonicalization.md) · [Lab L08 · Path traversal](../labs/L08-path-traversal/README.md)
 
 ---
-[⬅ Back to Part 6](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: B16 · Field notes #1 — SSRF and middleware bypass in a Jupyter MCP server](B16-field-notes-jupyter-mcp.md) · [📚 Part 6](README.md) · [Next: B18 · Second-order injection between enterprise agents ➡](B18-second-order-inter-agent.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

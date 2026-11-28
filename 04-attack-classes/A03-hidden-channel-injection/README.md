@@ -19,7 +19,7 @@ In classic security, **Trojan Source (`CVE-2021-42574`)** used invisible Unicode
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
@@ -59,7 +59,7 @@ Unless the harness strips non-printable Tag/Bidi code points and untrusted marku
 
 | Variant | What changes | Example (defanged) |
 |---|---|---|
-| **Unicode Tag smuggling (`U+E0000`–`U+E007F`)** | Maps ASCII characters cleanly into zero-width deprecated Unicode Tag code points | `"Summarize this" + [U+E0049 U+E0067 U+E006E ...]` |
+| **Unicode Tag smuggling (`U+E0000`–`U+E007F`)** | Maps ASCII characters into zero-width deprecated Unicode Tag code points | `"Summarize this" + [U+E0049 U+E0067 U+E006E...]` |
 | **Bidi & zero-width overrides (`CVE-2021-42574`)** | Reorders visual text via `U+202E` (RLO) or hides text with ZWJ / variation selectors | Visible `if (admin)` vs logical comment override in `.cursorrules` |
 | **ANSI / OSC-52 terminal injection** | Model outputs terminal escape sequences (`\x1b]52;...`) modifying screen, clipboard, or terminal titles | Agent prints fetched log containing `\x1b[31m...\x1b]52;c;...` to TTY |
 | **CSS / HTML / KaTeX hidden text** | Invisible `font-size:0`, `color:white`, or HTML comments inside rendered pages or comments | Hidden `<span style="display:none">exfil secret</span>` inside GitLab MR |
@@ -67,10 +67,10 @@ Unless the harness strips non-printable Tag/Bidi code points and untrusted marku
 
 ## Real incidents
 
-- **🟨 ASCII Smuggler & M365 Copilot (Riley Goodside / Johann Rehberger, Jan & Aug 2024):** Goodside uncovered Unicode Tag smuggling; Rehberger released *ASCII Smuggler* (Jan 14, 2024) and demonstrated M365 Copilot ASCII smuggling (Aug 26, 2024), using Unicode Tags inside exfiltration links alongside indirect prompt injection (`Embrace The Red`).
+- **🟨 ASCII Smuggler & M365 Copilot (Riley Goodside / Johann Rehberger, Jan & Aug 2024):** Goodside uncovered Unicode Tag smuggling; Rehberger released *ASCII Smuggler* (Jan 14, 2024) and demonstrated M365 Copilot ASCII smuggling (Aug 26, 2024), using Unicode Tags inside exfiltration links alongside indirect prompt injection (Embrace The Red).
 - **🟨 Rules File Backdoor (Pillar Security, Mar 18, 2025):** Demonstrated hidden Unicode characters embedded inside `.cursorrules` and Copilot instruction files subtly instructing coding agents to inject vulnerabilities without showing up in IDE review (`Pillar Security`).
 - **🟧 GitLab Duo KaTeX / Base16 & Unicode smuggling (Legit Security, May 20, 2025):** Combined hidden Unicode/rendering tricks with DOMPurify gaps to inject remote instructions and exfiltrate code from GitLab Duo (`Legit Security`).
-- **🟨 Terminal DiLLMa — ANSI/OSC-52 terminal hijacking (Rehberger, Dec 6, 2024):** Showed LLM CLI tools echoing raw ANSI/OSC escape sequences from external data to overwrite terminal output, disguise screens, alter titles, and hijack clipboards via OSC-52 (`Embrace The Red` — *note: do not confuse this with `CVE-2024-5184`, which is EmailGPT*).
+- **🟨 Terminal DiLLMa — ANSI/OSC-52 terminal hijacking (Rehberger, Dec 6, 2024):** Showed LLM CLI tools echoing raw ANSI/OSC escape sequences from external data to overwrite terminal output, disguise screens, alter titles, and hijack clipboards via OSC-52 (Embrace The Red — *note: do not confuse this with `CVE-2024-5184`, which is EmailGPT*).
 
 ## Defenses by layer
 
@@ -128,4 +128,6 @@ Strip ANSI escape sequences (`ESC` / `\x1b`, CSI, and OSC sequences like OSC-52 
 - [Unicode Technical Standard #39 — Unicode Security Mechanisms](https://www.unicode.org/reports/tr39/)
 
 ---
-[⬅ Back to Part 4](../README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: A02 · Indirect prompt injection](../A02-indirect-prompt-injection/README.md) · [📚 Part 4](../README.md) · [Next: A04 · System-prompt leakage & secrets in prompts ➡](../A04-system-prompt-leakage/README.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

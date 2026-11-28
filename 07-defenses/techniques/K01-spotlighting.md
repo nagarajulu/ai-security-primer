@@ -5,7 +5,7 @@
 
 ## The intuition
 
-Because an LLM blends system instructions and retrieved emails inside one flat prompt window (`T01`), **Spotlighting** helps the model tell *what came from untrusted external data* from *what the developer ordered*. It marks external text cleanly using XML delimiters, whitespace-interleaved **datamarkers** (`^`), or reversible encoding (`Base64`), raising resistance to naïve indirect injections significantly — yet never serving as a hard security boundary alone (`T02`).
+Because an LLM blends system instructions and retrieved emails inside one flat prompt window (`T01`), **Spotlighting** helps the model tell *what came from untrusted external data* from *what the developer ordered*. It marks external text using XML delimiters, whitespace-interleaved **datamarkers** (`^`), or reversible encoding (`Base64`), raising resistance to naïve indirect injections significantly — yet never serving as a hard security boundary alone (`T02`).
 
 ## The picture
 
@@ -61,4 +61,6 @@ prompt = f"{system_rule}\nSummarize ONLY this datamarked input:\n{marked}"
 - [Lab L02 · Poisoned web page](../../labs/L02-poisoned-web-page/README.md)
 
 ---
-[⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: D11 · Multi-agent security](../patterns/D11-multi-agent-security.md) · [📚 Part 7B](README.md) · [Next: K02 · Instruction hierarchy ➡](K02-instruction-hierarchy.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

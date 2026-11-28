@@ -29,7 +29,7 @@ Placing each app or external agent in an isolated spoke prevents untrusted instr
 
 ### Hub-and-spoke architecture (`NDSS 2025`, `arXiv:2403.04960`)
 
-1. **System App (`Hub`):** Routes user requests cleanly, maintains global execution isolation guarantees, and never grants third-party spokes unconstrained raw context sharing.
+1. **System App (`Hub`):** Routes user requests, maintains global execution isolation guarantees, and never grants third-party spokes unconstrained raw context sharing.
 2. **Isolated App Spokes (`Execution Environments`):** Each untrusted/third-party extension or plugin executes strictly with its own scoped memory and context — unable to poison global instructions or silently call sibling extensions directly (`A08` cross-app shadowing).
 3. **Mediated Cross-App Transitions:** Whenever one spoke genuinely needs output from or action by another app (`Spoke B` wants `Spoke C` to send email), the **Hub** intercepts the unexpected cross-boundary jump and enforces explicit **policy or user confirmation** before bridging execution (`A18`, `D11`).
 
@@ -55,4 +55,6 @@ Placing each app or external agent in an isolated spoke prevents untrusted instr
 - [A08 · Tool poisoning, shadowing & rug pulls](../../04-attack-classes/A08-tool-poisoning-rug-pulls/README.md) · [A18 · Inter-agent trust](../../04-attack-classes/A18-inter-agent-trust/README.md)
 
 ---
-[⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: K09 · Progent — programmable privilege control](K09-progent.md) · [📚 Part 7B](README.md) · [Next: K11 · MELON — masked re-execution ➡](K11-melon.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

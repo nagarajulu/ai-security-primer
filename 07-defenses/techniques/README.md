@@ -20,20 +20,20 @@ Every major defense technique: the intuition, a diagram, what it stops, what it 
 | ASP-K13 | [Taint tracking & session labels](K13-taint-tracking.md) | 🟡 201 | ✍️ |
 | ASP-K14 | [Deterministic policy engines at the tool boundary](K14-policy-engines.md) | 🟡 201 | ✍️ |
 | ASP-K15 | [Argument guards & schema validation](K15-argument-guards.md) | 🟡 201 | ✍️ |
-| ASP-K16 | [Tool-definition pinning & signing](K16-tool-definition-pinning.md) | 🟡 201 | ✍️ |
-| ASP-K17 | [Sandboxing agents](K17-sandboxing.md) | 🟡 201 | ✍️ |
-| ASP-K18 | [Egress allowlists, DNS filtering & URL rendering policies](K18-egress-control.md) | 🟡 201 | ✍️ |
-| ASP-K19 | [Secret brokering & redaction](K19-secret-brokering.md) | 🟡 201 | ✍️ |
-| ASP-K20 | [Scoped, short-lived credentials](K20-scoped-credentials.md) | 🟡 201 | ✍️ |
+| ASP-K16 | [Tool-definition pinning & signing](K16-tool-definition-pinning.md) | 🟡 201 | ✅ |
+| ASP-K17 | [Sandboxing agents](K17-sandboxing.md) | 🟡 201 | ✅ |
+| ASP-K18 | [Egress allowlists, DNS filtering & URL rendering policies](K18-egress-control.md) | 🟡 201 | ✅ |
+| ASP-K19 | [Secret brokering & redaction](K19-secret-brokering.md) | 🟡 201 | ✅ |
+| ASP-K20 | [Scoped, short-lived credentials](K20-scoped-credentials.md) | 🟡 201 | ✅ |
 | ASP-K21 | [Output encoding & safe rendering](K21-safe-rendering.md) | 🟢 101 | ✍️ |
 | ASP-K22 | [Canonicalization & invisible-character stripping](K22-canonicalization.md) | 🟡 201 | ✍️ |
 | ASP-K23 | [Rate limits, budgets & loop breakers](K23-budgets-loop-breakers.md) | 🟢 101 | ✍️ |
 | ASP-K24 | [Canary tokens & honeytokens](K24-canary-tokens.md) | 🟢 101 | ✍️ |
-| ASP-K25 | [Safe model formats & model signing](K25-safe-model-formats.md) | 🟡 201 | ✍️ |
+| ASP-K25 | [Safe model formats & model signing](K25-safe-model-formats.md) | 🟡 201 | ✅ |
 | ASP-K26 | [Adversarial training](K26-adversarial-training.md) | 🔴 301 | ✍️ |
-| ASP-K27 | [Certified robustness & randomized smoothing](K27-randomized-smoothing.md) | 🔴 301 | ✍️ |
-| ASP-K28 | [Differential privacy (DP-SGD)](K28-differential-privacy.md) | 🔴 301 | ✍️ |
-| ASP-K29 | [Red teaming & evaluation harnesses](K29-red-teaming-evals.md) | 🟡 201 | ✍️ |
+| ASP-K27 | [Certified robustness & randomized smoothing](K27-randomized-smoothing.md) | 🔴 301 | ✅ |
+| ASP-K28 | [Differential privacy (DP-SGD)](K28-differential-privacy.md) | 🔴 301 | ✅ |
+| ASP-K29 | [Red teaming & evaluation harnesses](K29-red-teaming-evals.md) | 🟡 201 | ✅ |
 | ASP-K30 | [Agent observability & audit trails](K30-observability.md) | 🟡 201 | ✍️ |
 <!-- END:INDEX -->
 

@@ -40,11 +40,11 @@ Frequent, unreadable confirmation prompts condition users into reflexive approva
 
 ### 2 · Designing Human-in-the-Loop that actually helps (`D06`)
 
-Never rely on generic `"Allow tool call?"` popups for safety. Make approvals **rare, legible, and tamper-evident**:
+Never rely on generic "Allow tool call?" popups for safety. Make approvals **rare, legible, and tamper-evident**:
 
 - **Auto-allow genuinely safe read/compute tools** within sandboxes so modals stay rare and meaningful.
 - **Prompt only at irreversible or cross-boundary sinks** (external email/PR send, financial payment, production DB writes, new secret/scope grants).
-- **Bind the UI cleanly:** Show the exact external destination domain, canonical file path, SQL verb/table, or unified diff — never raw unrendered Markdown or truncated parameter strings (`D06`).
+- **Bind the UI:** Show the exact external destination domain, canonical file path, SQL verb/table, or unified diff — never raw unrendered Markdown or truncated parameter strings (`D06`).
 
 ## 🤖 Why it matters for AI
 
@@ -83,4 +83,6 @@ It displays the exact verified destination, canonical resource, or diff being co
 - [D06 · Human-in-the-loop that works](../07-defenses/patterns/D06-human-in-the-loop.md) · [A20 · Human–agent trust exploitation](../04-attack-classes/A20-human-agent-trust/README.md) · [B15 · Your agent speaks for you](../06-breach-anatomies/B15-your-agent-speaks-for-you.md)
 
 ---
-[⬅ Back to Part 1](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: F20 · Logging, detection & incident response](F20-logging-detection-ir.md) · [📚 Part 1](README.md) · [Next: F22 · Fundamentals → AI cheat sheet ➡](F22-fundamentals-to-ai-cheatsheet.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

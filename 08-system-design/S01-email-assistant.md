@@ -19,7 +19,7 @@ An enterprise productivity assistant must:
 |---|---|---|---|
 | Inbound emails & calendar invites | Mixed (some confidential) | **Untrusted** | Arbitrary external senders supply HTML, links, and attachments |
 | Internal contacts, files & tokens (`secrets.env`) | **Private / Restricted** | Endorsed | Exfiltration target (`L04`, `EchoLeak`) |
-| `send_email`, `create_event`, UI Markdown links/images | External action sink | Action | Transfers data off-host cleanly (`A05`, `L03`) |
+| `send_email`, `create_event`, UI Markdown links/images | External action sink | Action | Transfers data off-host (`A05`, `L03`) |
 
 ## Step 3 · Naive design & trust boundaries
 
@@ -72,13 +72,13 @@ flowchart LR
 | **Architecture (`D02`–`D04`)** | Split untrusted reading into a **Dual-LLM Quarantined summarizer** (`tools=[]`, structured summary schema, [`K06`](../07-defenses/techniques/K06-dual-llm.md), [`L17`](../labs/L17-build-dual-llm/README.md)); lock external sends during tainted sessions unless explicitly released | Threats 1, 3 |
 | **Output & UI (`K21`, `K18`)** | Strip active remote Markdown images, tracking URLs, and link unfurling inside assistant summaries (`EchoLeak` defense, `L03`); enforce strict CSP | Threat 2 |
 | **Memory & state (`D08`)** | Forbid persistent preference/routing rule writes during sessions exposed to external mail (`L11`) | Threat 4 |
-| **Human & identity (`D06`, `K20`)** | Draft outbound messages (`draft_email`) cleanly for one-click user review showing exact recipient domain, rather than auto-sending immediately from untrusted summaries | Threats 1, 3 |
+| **Human & identity (`D06`, `K20`)** | Draft outbound messages (`draft_email`) for one-click user review showing exact recipient domain, rather than auto-sending immediately from untrusted summaries | Threats 1, 3 |
 
 ## Step 6 · Residual risk & trade-offs
 
 - **Draft-mode friction vs autonomy:** Converting tainted outbound emails from autonomous `send_email` to `create_draft` + user confirmation eliminates silent zero-click leakage (`L04`) while preserving high automation convenience; purely internal untainted sends remain direct.
-- **Legitimate link convenience:** Suppressing external image previews protects privacy at the expense of inline remote charts inside inbox digests (`can allow verified internal chart proxy endpoints only`).
-- **JSON summary-smuggling residual risk & DLP:** Even when a Quarantined LLM returns structured JSON (`K06`, `D02`), attackers can stuff social-engineering prose inside allowed free-text summary fields (`misleading users inside draft/approval UIs`). Mitigate cleanly using enumerated/bounded JSON fields where feasible, `K01` Spotlight labels in UI cards, and **outbound DLP classification scanning** before drafts leave the tenant (`K24`).
+- **Legitimate link convenience:** Suppressing external image previews protects privacy at the expense of inline remote charts inside inbox digests (can allow verified internal chart proxy endpoints only).
+- **JSON summary-smuggling residual risk & DLP:** Even when a Quarantined LLM returns structured JSON (`K06`, `D02`), attackers can stuff social-engineering prose inside allowed free-text summary fields (`misleading users inside draft/approval UIs`). Mitigate using enumerated/bounded JSON fields where feasible, `K01` Spotlight labels in UI cards, and **outbound DLP classification scanning** before drafts leave the tenant (`K24`).
 - **Monitoring (`K30`, `K24`):** Emit SIEM alerts whenever a single session touches `UNTRUSTED` mail -> `PRIVATE` records -> blocked external send, paired with canary tokens in test folders (`L21`).
 
 </details>
@@ -90,4 +90,6 @@ flowchart LR
 3. **Draft leakage via "Save Draft + User Blindly Clicks Send":** Highlight suspicious new recipients (`attacker@evil.example` not previously in thread) visually inside the draft compose dialog (`D06`) so approval fatigue doesn't rubber-stamp attacker addresses.
 
 ---
-[⬅ Back to Part 8](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: S00 · How to approach an AI security design review](S00-design-review-method.md) · [📚 Part 8](README.md) · [Next: S02 · Design a secure coding agent for the IDE ➡](S02-ide-coding-agent.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

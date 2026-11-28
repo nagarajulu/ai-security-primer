@@ -28,7 +28,7 @@ Notice the direct payoff on **`Lab L03`** and **`ForcedLeak` (`B11`)**: turning 
 1. **Block or neutralize external Markdown images & reference links (`EchoLeak B01`, `Slack AI`, `Lab L03`):** Strip `![]()` images and untrusted URLs inside untrusted sessions (`or rewrite solely to allowlisted static/first-party proxy hosts, checking for reference-style Markdown bypasses [img][ref]`). Enforce `img-src 'none'` or strict static host **Content Security Policy (`F15`)**, pruning expired/abandoned CSP domains (`ForcedLeak`, `B11`).
 2. **Disable automatic link-preview unfurling (`A05`, `CamoLeak`):** Prevent chat apps and webhook renderers from auto-fetching arbitrary links (`GET`) emitted inside assistant outputs. Keep clickable links clearly tagged with origin warnings (`target="_blank" rel="noopener noreferrer"`).
 3. **Render structured schemas & harden HTML/math sanitizers (`GitLab Duo`):** Prefer returning typed JSON fields to native frontend components instead of executing free-form HTML, SVG, or KaTeX math plugins where mismatched parser assumptions bypass DOMPurify (`PI-09 GitLab Duo`, May 2025).
-4. **Strip terminal ANSI / OSC escape sequences (`Terminal DiLLMa`, `Rehberger`, Dec 2024):** Strip control characters (`\x1b`, `\x9b`, OSC 52 clipboard writes, cursor overwrites, title mutations) cleanly from LLM responses and tool logs before writing to developer STDOUT (`A03`, `A06`).
+4. **Strip terminal ANSI / OSC escape sequences (`Terminal DiLLMa`, `Rehberger`, Dec 2024):** Strip control characters (`\x1b`, `\x9b`, OSC 52 clipboard writes, cursor overwrites, title mutations) from LLM responses and tool logs before writing to developer STDOUT (`A03`, `A06`).
 
 ## What it stops — and what it doesn't
 
@@ -53,4 +53,6 @@ Notice the direct payoff on **`Lab L03`** and **`ForcedLeak` (`B11`)**: turning 
 - [K18 · Egress control](K18-egress-control.md) · **Break-and-Fix lab:** [L03 · Markdown image exfil](../../labs/L03-markdown-image-exfil/README.md)
 
 ---
-[⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: K20 · Scoped, short-lived credentials](K20-scoped-credentials.md) · [📚 Part 7B](README.md) · [Next: K22 · Canonicalization & invisible-character stripping ➡](K22-canonicalization.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

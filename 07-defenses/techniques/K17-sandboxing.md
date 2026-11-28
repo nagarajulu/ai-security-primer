@@ -1,11 +1,11 @@
-<!-- asp:meta id=K17 level=201 status=draft last_reviewed=2026-11 template=technique -->
+<!-- asp:meta id=K17 level=201 status=reviewed last_reviewed=2026-11 template=technique -->
 # Sandboxing agents
 
-> **ASP-K17** · 🟡 201 · Family: isolation · Maturity: ✅ production · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-K17** · 🟡 201 · Family: isolation · Maturity: ✅ production · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 
-**Whenever an agent executes shell commands, Python code, browser actions, or third-party MCP subprocesses (`A07`, `A10`, `B05`), assume its process can be hijacked cleanly (`T02`).** **Sandboxing** enforces OS and hypervisor-level **blast-radius containment (`F16`)** around every tool runner: even if indirect prompt injection gains arbitrary shell execution (`bash`), an attacker lands inside an **ephemeral, unprivileged container/microVM with read-only base root, minimal workspace mounts, zero host `~/.ssh`/`.env` secrets, and zero ambient internal network reachability**.
+**Whenever an agent executes shell commands, Python code, browser actions, or third-party MCP subprocesses (`A07`, `A10`, `B05`), assume its process can be hijacked (`T02`).** **Sandboxing** enforces OS and hypervisor-level **blast-radius containment (`F16`)** around every tool runner: even if indirect prompt injection gains arbitrary shell execution (`bash`), an attacker lands inside an **ephemeral, unprivileged container/microVM with read-only base root, minimal workspace mounts, zero host `~/.ssh`/`.env` secrets, and zero ambient internal network reachability**.
 
 ## The picture
 
@@ -31,7 +31,7 @@ Notice the isolation rule (`F16`): an effective sandbox assumes **arbitrary exec
 |---|---|---|---|
 | **OS syscall/LSM wrappers (`Landlock`/`seccomp-bpf` on Linux, `Seatbelt` on macOS, `AppContainer`/`Job Objects`/`WSL2` on Windows)** | `Landlock` is allowlist-only (`file paths + TCP ports`); `seccomp-bpf` filters syscalls by register value (cannot inspect user-space pointers safely); Windows uses `AppContainer`/`Job Objects` or `Hyper-V` isolation | Local workstation & stdio MCP protection (`block ~/.ssh, allow ./workspace`) | Shares host kernel; `Landlock` TCP-only rules miss UDP/DNS exfil unless paired with `netns + nftables` |
 | **Hardened OCI Containers (`Docker --cap-drop=ALL --read-only --network=none`)** | Linux namespaces, cgroups, `seccomp-bpf` | Standard CI/IDE single-tenant workspaces (`S02`, `S03`) | Shared host kernel — unsafe alone against hostile kernel exploits in multi-tenant clouds |
-| **User-space kernel (`gVisor runsc`)** | Intercepts & emulates Linux syscalls in memory-safe Go user space | Multi-tenant SaaS code-execution sandboxes (`Python data analyst`, untrusted MCP hosting) | Moderate syscall overhead for heavy I/O builds |
+| **User-space kernel (`gVisor runsc`)** | Intercepts & emulates Linux syscalls in memory-safe Go user space | Multi-tenant SaaS code-execution sandboxes (Python data analyst, untrusted MCP hosting) | Moderate syscall overhead for heavy I/O builds |
 | **Hardware MicroVMs (`Firecracker`, `Kata`, `Cloud Hypervisor`)** | Independent guest kernel + KVM hardware virtualization per session | Untrusted multi-tenant agent runtimes, cyber evaluations (**ExploitGym-style workloads, `A22`**), remote browser farms (`S06`) | Slightly heavier cold-start (~100ms–500ms) solved via pre-warmed snapshots |
 
 ### Mandatory hygiene inside every sandbox (`D09`, `A17`)
@@ -43,7 +43,7 @@ Notice the isolation rule (`F16`): an effective sandbox assumes **arbitrary exec
 ### Dev Container, Kubernetes & Confidential GPU watch-outs
 
 - **Dev Containers (`IDE coding agents`):** Disable IDE auto-forwarding of `SSH_AUTH_SOCK` and host git-credential helpers inside agent containers, and **never mount `/var/run/docker.sock`** (mounting the Docker daemon socket grants immediate host root escape).
-- **Kubernetes agent workloads:** Apply `PodSecurityStandards: restricted` (`runAsNonRoot: true`, `allowPrivilegeEscalation: false`, `capabilities.drop: ["ALL"]`), set **`automountServiceAccountToken: false`** cleanly on untrusted agent Pods, assign an explicit `RuntimeClass` (`gVisor` / `Kata Containers`), and pair IP-based `NetworkPolicy` default-deny egress with DNS/FQDN proxy enforcement (`K18`).
+- **Kubernetes agent workloads:** Apply `PodSecurityStandards: restricted` (`runAsNonRoot: true`, `allowPrivilegeEscalation: false`, `capabilities.drop: ["ALL"]`), set **`automountServiceAccountToken: false`** on untrusted agent Pods, assign an explicit `RuntimeClass` (`gVisor` / `Kata Containers`), and pair IP-based `NetworkPolicy` default-deny egress with DNS/FQDN proxy enforcement (`K18`).
 - **Confidential Computing & GPU partitioning (`F16`, `M04`):** For multi-tenant inference or valuable proprietary weights, separate untrusted tenants across **VFIO GPU passthrough**, **Intel TDX / AMD SEV-SNP**, and **NVIDIA H100/B200 Confidential Computing** with TPM/TEE remote attestation gating KMS weight decryption.
 
 ## What it stops — and what it doesn't
@@ -56,7 +56,7 @@ Notice the isolation rule (`F16`): an effective sandbox assumes **arbitrary exec
 ## Costs & trade-offs
 
 - **Compute & cold-start budget:** Containers add minimal overhead; gVisor/Firecracker microVMs trade mild CPU/memory and snapshot engineering for strong kernel isolation across hostile multi-tenant traffic.
-- **Dev UX parity:** Local Mac/Windows coding agents must map Linux container mounts cleanly (`e.g. Dev Containers`) or drop down to OS-native Landlock/Seatbelt sandboxes when tight IDE UI coupling matters.
+- **Dev UX parity:** Local Mac/Windows coding agents must map Linux container mounts (`e.g. Dev Containers`) or drop down to OS-native Landlock/Seatbelt sandboxes when tight IDE UI coupling matters.
 
 ## Where it comes from
 
@@ -70,4 +70,6 @@ Notice the isolation rule (`F16`): an effective sandbox assumes **arbitrary exec
 - [S02 · IDE coding agent](../../08-system-design/S02-ide-coding-agent.md) · [S03 · CI coding agent](../../08-system-design/S03-ci-coding-agent.md)
 
 ---
-[⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: K16 · Tool-definition pinning & signing](K16-tool-definition-pinning.md) · [📚 Part 7B](README.md) · [Next: K18 · Egress allowlists, DNS filtering & URL rendering policies ➡](K18-egress-control.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

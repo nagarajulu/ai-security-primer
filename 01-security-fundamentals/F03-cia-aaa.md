@@ -28,7 +28,7 @@ flowchart TB
     A --- C
 ```
 
-Every AI risk maps cleanly onto one or more vertices of the CIA triad: keeping secrets secret (Confidentiality), keeping instructions and tools untampered (Integrity), and keeping compute and tools responsive (Availability).
+Every AI risk maps onto one or more vertices of the CIA triad: keeping secrets secret (Confidentiality), keeping instructions and tools untampered (Integrity), and keeping compute and tools responsive (Availability).
 
 ## How it works
 
@@ -85,4 +85,6 @@ An immutable audit trail linking each tool call back to the prompt, retrieved do
 - [A14 · Sensitive information disclosure](../04-attack-classes/A14-sensitive-information-disclosure/README.md)
 
 ---
-[⬅ Back to Part 1](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: F02 · The vulnerability ecosystem](F02-vulnerability-ecosystem.md) · [📚 Part 1](README.md) · [Next: F04 · Trust boundaries & data-flow diagrams ➡](F04-trust-boundaries-dfd.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

@@ -1,7 +1,7 @@
-<!-- asp:meta id=X01 level=201 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=X01 level=201 status=reviewed last_reviewed=2026-11 template=concept -->
 # Agent builder security checklist
 
-> **ASP-X01** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-X01** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -129,4 +129,6 @@ Hard-blocking agent edits and file creation on sensitive IDE/agent configuration
 - [Incident Atlas](../06-breach-anatomies/incident-atlas.md)
 
 ---
-[⬅ Back to Part 9](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: S12 · Design a voice banking agent](../08-system-design/S12-voice-banking-agent.md) · [📚 Part 9](README.md) · [Next: X02 · External lab map ➡](external-lab-map.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

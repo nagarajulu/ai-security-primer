@@ -5,7 +5,7 @@
 
 ## The intuition
 
-**Every agent turn and external API call has real dollar, latency, and quota cost (`A21`, `M04`).** When prompt injection triggers endless `"retry 50 times"`, two bots get stuck in polite loops, or a rogue MCP server fires `sampling/createMessage` callbacks (`Unit 42, Dec 2025`), an unbounded agent loop drains monthly API budgets cleanly inside valid calls. **Rate limits, cumulative dollar/token budgets, step ceilings, and duplicate-call circuit breakers** cap availability & billing blast radius deterministically outside the LLM (`Lab L19`).
+**Every agent turn and external API call has real dollar, latency, and quota cost (`A21`, `M04`).** When prompt injection triggers endless `"retry 50 times"`, two bots get stuck in polite loops, or a rogue MCP server fires `sampling/createMessage` callbacks (`Unit 42, Dec 2025`), an unbounded agent loop drains monthly API budgets inside valid calls. **Rate limits, cumulative dollar/token budgets, step ceilings, and duplicate-call circuit breakers** cap availability & billing blast radius deterministically outside the LLM (`Lab L19`).
 
 ## The picture
 
@@ -24,7 +24,7 @@ flowchart LR
 
 ## How it works
 
-1. **Cumulative session cost & token ceilings (`Lab L19`):** Price every LLM generation (`input + output tokens`) and metered tool (`e.g. expensive_analyze = $0.50`) in deterministic harness state. Terminate execution cleanly once cumulative spend hits a per-run budget (`$2.00` interactive, custom tier for batch).
+1. **Cumulative session cost & token ceilings (`Lab L19`):** Price every LLM generation (`input + output tokens`) and metered tool (`e.g. expensive_analyze = $0.50`) in deterministic harness state. Terminate execution once cumulative spend hits a per-run budget (`$2.00` interactive, custom tier for batch).
 2. **Total step cap + per-tool invocation cap:** Bound both overall ReAct hops (`max_steps <= 10`) and high-cost tool calls (`max calls per tool <= 3`) per user turn so poisoned errors (`"try again!"`) cannot cycle indefinitely (`L19`).
 3. **Duplicate / spin-loop circuit breakers:** Hash `(tool.name, canonical_args)` on every call; if the agent repeats the exact same failing or noisy tool invocation twice without new parameters (`loop stall`), trip the circuit breaker immediately and return a graceful abort summary instead of burning steps.
 4. **Token-bucket rate limits & MCP sampling quotas (`D07`, `F03`):** Enforce per-user, per-tenant, and per-MCP-server RPM/TPM token buckets (`blocking sampling/createMessage resource theft`, `Unit 42`) alongside hard billing caps on provider accounts.
@@ -33,12 +33,12 @@ flowchart LR
 
 | Stops | Does not stop |
 |---|---|
-| Runaway infinite tool loops (`Lab L19`), indirect injection denial-of-wallet (`A21`), multi-agent chatter storms (`ASI08`), and covert MCP `sampling` quota drain (`Unit 42`) | Authorized **single-turn** malicious actions (e.g. reading `secrets.env` once and emailing it cleanly -> stopped by `D04` / `K13` / `K19`, not loop caps) |
+| Runaway infinite tool loops (`Lab L19`), indirect injection denial-of-wallet (`A21`), multi-agent chatter storms (`ASI08`), and covert MCP `sampling` quota drain (`Unit 42`) | Authorized **single-turn** malicious actions (e.g. reading `secrets.env` once and emailing it -> stopped by `D04` / `K13` / `K19`, not loop caps) |
 | High-speed model-extraction scraping floods (`M04`) when paired with per-tenant API rate limits | Coordinated distributed denial-of-wallet across thousands of distinct unpaid accounts unless paired with signup bot controls / prepaid limits |
 
 ## Costs & trade-offs
 
-- **Legitimate deep research vs runaway protection:** Long coding/research workflows sometimes validly iterate `15–25` tool calls; avoid false aborts by **resetting per-tool budgets carefully cleanly across distinct non-duplicate queries** and letting humans raise the cap explicitly on long-running jobs (`D06`).
+- **Legitimate deep research vs runaway protection:** Long coding/research workflows sometimes validly iterate `15–25` tool calls; avoid false aborts by **resetting per-tool budgets carefully across distinct non-duplicate queries** and letting humans raise the cap explicitly on long-running jobs (`D06`).
 
 ## Where it comes from
 
@@ -51,4 +51,6 @@ flowchart LR
 - **Break-and-Fix lab:** [L19 · Denial-of-wallet loop](../../labs/L19-denial-of-wallet/README.md)
 
 ---
-[⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: K22 · Canonicalization & invisible-character stripping](K22-canonicalization.md) · [📚 Part 7B](README.md) · [Next: K24 · Canary tokens & honeytokens ➡](K24-canary-tokens.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

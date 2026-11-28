@@ -10,7 +10,7 @@
 
 ## TL;DR
 
-**Classic insecure deserialization keeps coming back inside modern AI stacks in two forms: binary Python `pickle` model checkpoints (`JFrog` 2024 malicious Hub scan, `Sleepy Pickle`) and structured JSON object-hydration tags (`LangGrinch`, `CVE-2025-68664`, Dec 2025).** Whether arbitrary code fires via `pickle` `__reduce__()` on model load or secret extraction fires via unescaped `{"lc": 1}` serialization markers inside `langchain-core`, deserializing untrusted structures with instantiation privilege recreates decades-old RCE/secret-leak bugs cleanly. Eliminate executable serialization via **inert formats (`safetensors`, [`K25`](../07-defenses/techniques/K25-safe-model-formats.md))** and **strict schema escaping / key allowlists**.
+**Classic insecure deserialization keeps coming back inside modern AI stacks in two forms: binary Python `pickle` model checkpoints (`JFrog` 2024 malicious Hub scan, `Sleepy Pickle`) and structured JSON object-hydration tags (`LangGrinch`, `CVE-2025-68664`, Dec 2025).** Whether arbitrary code fires via `pickle` `__reduce__()` on model load or secret extraction fires via unescaped `{"lc": 1}` serialization markers inside `langchain-core`, deserializing untrusted structures with instantiation privilege recreates decades-old RCE/secret-leak bugs. Eliminate executable serialization via **inert formats (`safetensors`, [`K25`](../07-defenses/techniques/K25-safe-model-formats.md))** and **strict schema escaping / key allowlists**.
 
 ## Timeline
 
@@ -25,7 +25,7 @@
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
@@ -76,12 +76,12 @@ sequenceDiagram
 
 1. **Executable serialization (`M05`, `F12`):** Python `pickle` embeds arbitrary callable references directly in checkpoint archives so reading weights runs code automatically (`L15`).
 2. **In-band type tag confusion (`A06`, `CVE-2025-68664`):** `langchain-core` used a plain reserved key (`"lc"`) inside generic JSON dictionaries to signal serialized LangChain objects without escaping user-controlled dicts containing `"lc"`.
-3. **Weak behavioral assumptions:** Waiting for a spawned shell (`bash` / `curl`) misses stealthier payloads (`Sleepy Pickle`) that patch weights in memory cleanly or read `os.environ` secrets purely through deserialized SDK objects.
+3. **Weak behavioral assumptions:** Waiting for a spawned shell (`bash` / `curl`) misses stealthier payloads (`Sleepy Pickle`) that patch weights in memory or read `os.environ` secrets purely through deserialized SDK objects.
 
 ## Vendor fix & disclosure
 
 - **Hugging Face & PyTorch ecosystem:** Ecosystem shifted aggressively to `safetensors` (`K25`) as the default serialization format for weights alongside malware scanning, while PyTorch `2.6` switched `torch.load` default `weights_only=True`.
-- **LangChain (`GHSA-c67j-w6g6-q2cm` / `CVE-2025-68664`):** Disclosed Dec 4, 2025; NVD published Dec 23, 2025. Fixed in **`langchain-core` `0.3.81`** and **`1.2.5`** by escaping user-controlled dictionaries containing the `"lc"` key cleanly and restricting secret deserialization behavior.
+- **LangChain (`GHSA-c67j-w6g6-q2cm` / `CVE-2025-68664`):** Disclosed Dec 4, 2025; NVD published Dec 23, 2025. Fixed in **`langchain-core` `0.3.81`** and **`1.2.5`** by escaping user-controlled dictionaries containing the `"lc"` key and restricting secret deserialization behavior.
 
 ## 3 · The control that breaks the chain
 
@@ -107,7 +107,7 @@ flowchart LR
 
 ## Lessons for builders
 
-1. **Ban `pickle` checkpoints cleanly (`K25`, `Lab L15`):** Require `safetensors` + cryptographic artifact signatures (`Sigstore` model transparency) and reject `.pt` / `.pkl` / `.bin` model files in inference & eval loaders (`D14`).
+1. **Ban `pickle` checkpoints (`K25`, `Lab L15`):** Require `safetensors` + cryptographic artifact signatures (`Sigstore` model transparency) and reject `.pt` / `.pkl` / `.bin` model files in inference & eval loaders (`D14`).
 2. **Never use in-band reserved keys without escaping (`CVE-2025-68664`):** Any serializer that interprets magic dictionary markers inside mixed user/system JSON must escape untrusted input structures rigorously and restrict instantiable classes via strict explicit allowlists (`F13`).
 3. **Never rely solely on EDR process alerts:** Weight tampering inside Python (`Sleepy Pickle`) happens purely inside existing inference memory without spawning child shells (`M05`).
 
@@ -119,4 +119,6 @@ flowchart LR
 - **Practice & concept links:** [L15 · Pickle model code execution](../labs/L15-pickle-model/README.md) · [M05 · ML artifact supply chain](../05-classic-ml-attacks/M05-ml-artifact-supply-chain.md) · [K25 · Safe model formats](../07-defenses/techniques/K25-safe-model-formats.md)
 
 ---
-[⬅ Back to Part 6](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: B11 · ForcedLeak — a $5 expired-domain CSP bypass](B11-forcedleak.md) · [📚 Part 6](README.md) · [Next: B13 · Localhost is not a boundary ➡](B13-localhost-is-not-a-boundary.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

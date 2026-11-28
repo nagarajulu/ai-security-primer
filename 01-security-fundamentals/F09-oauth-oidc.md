@@ -1,7 +1,7 @@
-<!-- asp:meta id=F09 level=201 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=F09 level=201 status=reviewed last_reviewed=2026-11 template=concept -->
 # OAuth 2.x & OIDC for humans and machines
 
-> **ASP-F09** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-F09** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -69,9 +69,9 @@ Never forward a client's broad OAuth token straight through an MCP server; valid
 
 ## 🤖 Why it matters for AI
 
-- **MCP Authorization Spec ([`2025-11-25`](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization)):** Builds on the landmark `2025-06-18` revision — which reclassified MCP servers as OAuth Resource Servers, mandated **RFC 8707 Resource Indicators** (`aud`), mandated **RFC 9728** Protected Resource Metadata discovery, and forbade **token passthrough** — and adds Client ID Metadata Documents (`CIMD`) cleanly for third-party client identification (`P07`).
+- **MCP Authorization Spec ([`2025-11-25`](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization)):** Builds on the landmark `2025-06-18` revision — which reclassified MCP servers as OAuth Resource Servers, mandated **RFC 8707 Resource Indicators** (`aud`), mandated **RFC 9728** Protected Resource Metadata discovery, and forbade **token passthrough** — and adds Client ID Metadata Documents (`CIMD`) for third-party client identification (`P07`).
 - **Token passthrough vs. OAuth proxy confused deputy:** Do not conflate two distinct MCP OAuth failure modes: **(a) Token passthrough** lets an MCP server replay a client's unvalidated token directly upstream (defeated by `RFC 8707` `aud` checks + `RFC 8693` exchange); **(b) OAuth proxy confused deputy** abuses a multi-tenant static-client MCP proxy's pre-approved redirect/cookie flow to trick a user's browser into minting a code for an attacker's session (defeated by explicit per-client consent binding and `CIMD`).
-- **Multi-agent delegation (`A11`, `A18`):** When User → Orchestrator Agent → Sub-agent calls tools, **RFC 8693 Token Exchange** (or Entra ID `RFC 7523` `jwt-bearer` OBO flows bridged cleanly by an STS) preserves *who the human user is* (`act` / `sub`) while **narrowing scopes** at each hop.
+- **Multi-agent delegation (`A11`, `A18`):** When User → Orchestrator Agent → Sub-agent calls tools, **RFC 8693 Token Exchange** (or Entra ID `RFC 7523` `jwt-bearer` OBO flows bridged by an STS) preserves *who the human user is* (`act` / `sub`) while **narrowing scopes** at each hop.
 
 ## Common misconceptions
 
@@ -107,4 +107,6 @@ Standard Bearer tokens work for *anyone* who steals the string. DPoP binds the t
 - [P07 · The Model Context Protocol](../02-how-ai-and-agents-work/P07-model-context-protocol.md)
 
 ---
-[⬅ Back to Part 1](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: F08 · Authorization models](F08-authorization-models.md) · [📚 Part 1](README.md) · [Next: F10 · Least privilege, ambient authority & the confused deputy ➡](F10-least-privilege-confused-deputy.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

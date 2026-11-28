@@ -1,7 +1,7 @@
-<!-- asp:meta id=P07 level=201 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=P07 level=201 status=reviewed last_reviewed=2026-11 template=concept -->
 # The Model Context Protocol (MCP)
 
-> **ASP-P07** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-P07** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -82,7 +82,7 @@ MCP is bidirectional: besides the client discovering and calling tools, servers 
 The [`MCP Authorization specification (2025-11-25)`](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization) builds on OAuth 2.1 (`draft-ietf-oauth-v2-1`) and directly targets both token passthrough and OAuth proxy confused-deputy attacks:
 
 - **2025-06-18 foundation (`Resource Server` + `RFC 8707` + `RFC 9728`):** Reclassified MCP servers as OAuth Resource Servers discovering authorization servers via mandatory **[RFC 9728 Protected Resource Metadata](https://www.rfc-editor.org/rfc/rfc9728)**, mandated **RFC 8707 Resource Indicators** (`aud` matching self), and explicitly forbade **token passthrough** (forwarding upstream tokens blindly rather than minting downstream-scoped tokens).
-- **2025-11-25 addition (`CIMD`) & confused-deputy distinction:** Added **Client ID Metadata Documents (`CIMD`)** cleanly distinguishing client metadata per URL while requiring explicit consent binding to prevent static-client **OAuth proxy confused-deputy** cookie/consent phishing ([F09](../01-security-fundamentals/F09-oauth-oidc.md)).
+- **2025-11-25 addition (`CIMD`) & confused-deputy distinction:** Added **Client ID Metadata Documents (`CIMD`)** distinguishing client metadata per URL while requiring explicit consent binding to prevent static-client **OAuth proxy confused-deputy** cookie/consent phishing ([F09](../01-security-fundamentals/F09-oauth-oidc.md)).
 
 ## 🔁 Classic analog · 🤖 Why MCP concentrates risk
 
@@ -122,4 +122,6 @@ Forwarding a client's upstream token directly to downstream APIs breaks audience
 - [D07 · Securing MCP](../07-defenses/patterns/D07-securing-mcp.md) · [B03 · MCP tool poisoning](../06-breach-anatomies/B03-mcp-tool-poisoning.md)
 
 ---
-[⬅ Back to Part 2](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: P06 · Memory & state](P06-memory-and-state.md) · [📚 Part 2](README.md) · [Next: P08 · Multi-agent systems & agent-to-agent protocols ➡](P08-multi-agent-and-a2a.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

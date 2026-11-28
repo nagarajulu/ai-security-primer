@@ -1,7 +1,7 @@
-<!-- asp:meta id=S00 level=201 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=S00 level=201 status=reviewed last_reviewed=2026-11 template=concept -->
 # How to approach an AI security design review
 
-> **ASP-S00** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-S00** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -98,7 +98,7 @@ flowchart LR
 
 Removing private internal RAG from the PR-summarizer's context and forcing output through a strict schema and link-stripping gate eliminates the exfiltration channel even if the quarantined model is completely injected.
 
-- **Break the trifecta:** Separate the public-PR summarizer from private internal docs. An untrusted PR never triggers retrieval over internal confidential docs (`Rule of Two`).
+- **Break the trifecta:** Separate the public-PR summarizer from private internal docs. An untrusted PR never triggers retrieval over internal confidential docs (Rule of Two).
 - **Least privilege:** Give the bot a read-only GitHub token scoped only to that repository and a Slack token restricted to `#eng-prs`.
 - **Deterministic output gate:** Force the quarantined LLM to populate a fixed JSON summary (`title`, `changed_files`, `risk_notes`) and render Slack blocks deterministically in code — stripping all raw markdown images and external URLs.
 
@@ -144,4 +144,6 @@ No system has zero risk — an attacker may still mislead the user via benign-lo
 - [Agent builder security checklist](../09-practice/agent-builder-checklist.md)
 
 ---
-[⬅ Back to Part 8](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: D16 · Standards & governance map](../07-defenses/operating/D16-standards-map.md) · [📚 Part 8](README.md) · [Next: S01 · Design a secure email & calendar assistant ➡](S01-email-assistant.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

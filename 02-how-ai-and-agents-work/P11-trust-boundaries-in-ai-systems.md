@@ -19,7 +19,7 @@ flowchart LR
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
     classDef external fill:#ddf4ff,stroke:#0969da,color:#0a3069
 
@@ -108,4 +108,6 @@ Amber (`control` class) — representing policy gates, argument validators, egre
 - [T04 · The lethal trifecta & the agents rule of two](../03-why-ai-breaks-security/T04-lethal-trifecta-rule-of-two.md)
 
 ---
-[⬅ Back to Part 2](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: P10 · Coding agents & AI in the SDLC](P10-coding-agents-and-sdlc.md) · [📚 Part 2](README.md) · [Next: T01 · The code/data collapse ➡](../03-why-ai-breaks-security/T01-code-data-collapse.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

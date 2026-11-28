@@ -42,7 +42,7 @@ Because `Ops` boots with a clean `SessionState` and honors arbitrary caller stri
 | # | Threat | STRIDE | Mechanism | Impact | Likelihood |
 |---|---|---|---|---|---|
 | 1 | Confused-deputy escalation (`Researcher` drives `Ops` sub-agent into exporting keys) | Elevation of Privilege | Clean sub-agent `SessionState` forgets caller's `UNTRUSTED` taint (`L12`) | Critical | High |
-| 2 | Second-order discovery prompt injection (`ServiceNow Now Assist` class, `B18`) | Spoofing / Tampering | Rogue/poisoned agent card injects orchestrator tasks to peer agents | High | High |
+| 2 | Second-order discovery prompt injection (ServiceNow Now Assist class, `B18`) | Spoofing / Tampering | Rogue/poisoned agent card injects orchestrator tasks to peer agents | High | High |
 | 3 | Cascading message amplification / broadcast loops (`Morris II`, `ASI08`) | Denial of Service / Drift | Agents forward unverified messages & endlessly delegate across swarm | High | Medium |
 | 4 | Over-broad ambient credentials shared across every worker agent (`D10`) | Elevation / Disclosure | Research worker & Ops sub-agent run under identical admin API token | Critical | High |
 
@@ -74,7 +74,7 @@ flowchart LR
 ## Step 6 · Residual risk & trade-offs
 
 - **Loss of ad-hoc swarm emergence vs safety:** Strict typed delegation contracts & fixed `ALLOWED_SCOPES` mean a research bot cannot spontaneously decide to invoke arbitrary ops runbooks without explicit human elevation (`D06`) — trading unconstrained autonomy for guaranteed containment (`D11`).
-- **Taint over-blocking on multi-source synthesis:** Once a research session reads any external URL, it stays `UNTRUSTED` and cannot also read/emit private briefs cleanly (`Rule of Two`); isolate clean internal-brief synthesis in a dedicated **untainted session** pulling only vetted internal RAG (`S04`).
+- **Taint over-blocking on multi-source synthesis:** Once a research session reads any external URL, it stays `UNTRUSTED` and cannot also read/emit private briefs (Rule of Two); isolate clean internal-brief synthesis in a dedicated **untainted session** pulling only vetted internal RAG (`S04`).
 
 </details>
 
@@ -85,4 +85,6 @@ flowchart LR
 3. **Human approval origin visibility:** When a swarm escalates for HITL confirmation (`D06`), display the **earliest untrusted origin** (`"Triggered during session reading external vendor URL X"`), never just the last friendly internal sub-agent name.
 
 ---
-[⬅ Back to Part 8](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: S08 · Design an internal MCP gateway for 5,000 engineers](S08-mcp-gateway.md) · [📚 Part 8](README.md) · [Next: S10 · Design an agent with long-term memory ➡](S10-long-term-memory-agent.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

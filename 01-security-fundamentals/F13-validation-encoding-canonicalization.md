@@ -95,4 +95,6 @@ The target binary (such as `git` or `find`) parses any argument beginning with `
 - [A03 · Hidden-channel injection](../04-attack-classes/A03-hidden-channel-injection/README.md) · [Lab L08 · Path traversal](../labs/L08-path-traversal/README.md) · [Lab L14 · Unicode smuggling](../labs/L14-unicode-smuggling/README.md)
 
 ---
-[⬅ Back to Part 1](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: F12 · The injection family tree](F12-injection-family-tree.md) · [📚 Part 1](README.md) · [Next: F14 · Classic web vulnerabilities you will meet again in AI tools ➡](F14-classic-web-vulns.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

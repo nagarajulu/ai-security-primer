@@ -8,7 +8,7 @@ Thank you for helping. This primer aims to be the resource engineers trust, so t
 |---|---|
 | 🐛 Fix an error or broken link | Open a pull request, or an issue with the **Correction** template |
 | 🗂️ Propose an incident for the atlas | Issue with the **New incident** template (primary source required) |
-| ✍️ Write a planned page (🚧) | Comment on the page's tracking issue first, then follow the page's template |
+| ✅ Peer-review a draft chapter (`✍️` → `✅`) | Verify primary sources, CVE/GHSA IDs, and technical accuracy against a real codebase or advisory |
 | 🎨 Draw or improve a diagram | Follow [diagrams/STYLE.md](diagrams/STYLE.md) |
 | 🧪 Build a lab | Follow [templates/lab.md](templates/lab.md) and the lab kit conventions in [labs/README.md](labs/README.md) |
 | 🌍 Translate | See [translations/TRANSLATIONS.md](translations/TRANSLATIONS.md) |
@@ -20,10 +20,10 @@ Thank you for helping. This primer aims to be the resource engineers trust, so t
 - Each page starts with a metadata comment:
 
   ```text
-  <!-- asp:meta id=F07 level=101 status=planned last_reviewed=never template=concept -->
+  <!-- asp:meta id=F07 level=101 status=draft last_reviewed=2026-11 template=concept -->
   ```
 
-  `status` moves through `planned` → `draft` → `review` → `reviewed`. When a page is reviewed, set `last_reviewed=YYYY-MM` and update the visible header line.
+  In v1.0 beta, verified core chapters carry `status=reviewed` (`✅`) while draft chapters carry `status=draft` (`✍️`). As reviewers verify primary sources, code examples, and diagrams on a draft page, bump it through `review` (`👀`) → `reviewed` (`✅`), set `last_reviewed=YYYY-MM`, and update the visible status badge on line 4.
 
 ## Page templates
 

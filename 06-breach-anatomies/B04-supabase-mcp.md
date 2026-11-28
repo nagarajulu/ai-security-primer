@@ -1,7 +1,7 @@
-<!-- asp:meta id=B04 level=201 status=draft last_reviewed=2026-11 template=breach -->
+<!-- asp:meta id=B04 level=201 status=reviewed last_reviewed=2026-11 template=breach -->
 # Supabase MCP data exfiltration
 
-> **ASP-B04** · 🟡 201 · Year: 2025 · Evidence: 🟨 Researcher proof of concept · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-B04** · 🟡 201 · Year: 2025 · Evidence: 🟨 Researcher proof of concept · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🧱 **Principle re-taught:** [least privilege & confused deputy](../01-security-fundamentals/F10-least-privilege-confused-deputy.md)
 
@@ -23,7 +23,7 @@ In July 2025, General Analysis demonstrated how connecting **Cursor** to a **Sup
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
@@ -88,7 +88,7 @@ In response to the disclosure and community analysis, guidance and mitigations f
 
 - Running Supabase MCP in **read-only mode** when inspecting data so an injected ticket cannot write back into customer-visible tables.
 - **Project scoping** and using **least-privilege PostgreSQL roles** subject to strict RLS policies rather than pasting `service_role` keys into local agent configs.
-- Isolating untrusted customer-ticket data from high-privilege database sessions (`Rule of Two`).
+- Isolating untrusted customer-ticket data from high-privilege database sessions (Rule of Two).
 
 ## 3 · The control that breaks the chain
 
@@ -122,7 +122,7 @@ Enforcing a read-only database role bound by Row-Level Security breaks both the 
 ## Lessons for builders
 
 1. **Never paste admin/service_role keys into developer agent configs:** If an MCP server connects to production or staging databases, bind it to a dedicated least-privilege database user (`REVOKE ALL ON SCHEMA public FROM PUBLIC`, explicit `GRANT SELECT` on allowlisted views/tables, zero `INSERT`/`UPDATE`/`DDL`, and `EXECUTE` revoked on dangerous functions) with `FORCE ROW LEVEL SECURITY` (`F10`).
-2. **Defense-in-depth read-only session defaults (`Lab L09`):** Setting `ALTER ROLE mcp_reader SET default_transaction_read_only = on` is a helpful footgun guard, yet because it is user-settable (`PGC_USERSET`), a caller could issue `SET TRANSACTION READ WRITE` unless paired with genuine minimal `GRANT SELECT` privileges (`no write grants to abuse`).
+2. **Defense-in-depth read-only session defaults (`Lab L09`):** Setting `ALTER ROLE mcp_reader SET default_transaction_read_only = on` is a helpful footgun guard, yet because it is user-settable (`PGC_USERSET`), a caller could issue `SET TRANSACTION READ WRITE` unless paired with genuine minimal `GRANT SELECT` privileges (no write grants to abuse).
 3. **Count database write-backs as egress:** Any table or field an untrusted user can read later is an exfiltration sink (`T04`).
 
 ## Sources
@@ -131,4 +131,6 @@ Enforcing a read-only database role bound by Row-Level Security breaks both the 
 - [Simon Willison (Jul 6, 2025), *Supabase MCP can leak your entire SQL database*](https://simonwillison.net/2025/Jul/6/supabase-mcp-lethal-trifecta/)
 
 ---
-[⬅ Back to Part 6](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: B03 · MCP tool poisoning, rug pulls & shadowing](B03-mcp-tool-poisoning.md) · [📚 Part 6](README.md) · [Next: B05 · The agent edits its own guardrails ➡](B05-agent-edits-own-guardrails.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

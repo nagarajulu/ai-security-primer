@@ -19,7 +19,7 @@ Sensitive information disclosure is classic **broken access control (`OWASP A01`
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
@@ -128,4 +128,6 @@ The model emits an opaque handle (`"billing_api_key"` or `"cred_123"`). A truste
 - Wiz Research, [*Exposed Moltbook Database Reveals Millions of API Keys*](https://www.wiz.io/blog/exposed-moltbook-database-reveals-millions-of-api-keys), Feb 2, 2026
 
 ---
-[⬅ Back to Part 4](../README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: A13 · Memory & context poisoning](../A13-memory-context-poisoning/README.md) · [📚 Part 4](../README.md) · [Next: A15 · Package hallucination (slopsquatting) ➡](../A15-package-hallucination/README.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

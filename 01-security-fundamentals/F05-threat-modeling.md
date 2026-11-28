@@ -15,7 +15,7 @@ Before building a bridge, civil engineers don't wait for traffic to collapse it.
 
 ```mermaid
 flowchart TD
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
 
@@ -88,4 +88,6 @@ To block an `OR` branch you must block *every* child path; to break an `AND` bra
 - [OWASP AI Exchange](https://owaspai.org/)
 
 ---
-[⬅ Back to Part 1](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: F04 · Trust boundaries & data-flow diagrams](F04-trust-boundaries-dfd.md) · [📚 Part 1](README.md) · [Next: F06 · Secure design principles ➡](F06-secure-design-principles.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

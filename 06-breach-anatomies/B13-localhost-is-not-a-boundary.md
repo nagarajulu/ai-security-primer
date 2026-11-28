@@ -25,7 +25,7 @@ Across four major waves — **ShadowRay (`CVE-2023-48022`)**, **Probllama (`CVE-
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
@@ -113,4 +113,6 @@ flowchart LR
 - **Practice:** [L16 · Localhost is not a boundary](../labs/L16-localhost-boundary/README.md)
 
 ---
-[⬅ Back to Part 6](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: B12 · Deserialization never died](B12-deserialization-never-died.md) · [📚 Part 6](README.md) · [Next: B14 · GTG-1002 — an AI-orchestrated espionage campaign ➡](B14-gtg-1002.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

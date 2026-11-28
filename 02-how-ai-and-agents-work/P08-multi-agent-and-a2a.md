@@ -83,4 +83,6 @@ An attacker agent or record could influence agent-to-agent discovery and handoff
 - [D11 · Multi-agent security](../07-defenses/patterns/D11-multi-agent-security.md) · [Lab L12 · Confused-deputy sub-agent](../labs/L12-confused-deputy-subagent/README.md)
 
 ---
-[⬅ Back to Part 2](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: P07 · The Model Context Protocol (MCP)](P07-model-context-protocol.md) · [📚 Part 2](README.md) · [Next: P09 · Browser & computer-use agents ➡](P09-browser-and-computer-use-agents.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

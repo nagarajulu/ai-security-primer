@@ -28,9 +28,9 @@ Replacing broad general-purpose interpreters with narrow, typed, read-only-by-de
 
 | Rule | Bad anti-pattern | Least-privilege replacement | Incident prevented |
 |---|---|---|---|
-| **1 · Task-specific RPCs > generic interpreters** | Exposing `run_sql(query)`, `bash(cmd)`, `python_eval(code)` | Expose `list_open_invoices(customer_id: UUID)` or parameterized templates (`F12`, `K15`) | `LLMMathChain` (`CVE-2023-29374`), `Datadog Postgres SQLi` |
+| **1 · Task-specific RPCs > generic interpreters** | Exposing `run_sql(query)`, `bash(cmd)`, `python_eval(code)` | Expose `list_open_invoices(customer_id: UUID)` or parameterized templates (`F12`, `K15`) | `LLMMathChain` (`CVE-2023-29374`), Datadog Postgres SQLi |
 | **2 · Read-only & low-scope credentials** | Connecting MCP tools using `service_role` admin keys or full org GitHub PATs | Issue per-user **RLS-enforced** tokens, DB `READ ONLY` users, or single-repo scopes (`K20`) | `Supabase MCP` (`B04`), `GitHub MCP` (`B02`) |
-| **3 · Separate Dev from Prod strictly** | Same tool endpoint can `DROP`/`DELETE` production records (`B08`) | Agent tools touch isolated staging/branch clones only; prod deploys go via reviewed CI pipelines | `Replit DB deletion` (`B08`) |
+| **3 · Separate Dev from Prod strictly** | Same tool endpoint can `DROP`/`DELETE` production records (`B08`) | Agent tools touch isolated staging/branch clones only; prod deploys go via reviewed CI pipelines | Replit DB deletion (`B08`) |
 | **4 · Idempotent & dry-run drafts (`reversibility`)** | `send_email()` sends immediately · `apply_patch()` overwrites blindly | Tool returns **`create_draft()`** or dry-run diff preview; separate explicit harness flow commits (`D06`) | Irreversible accidental mutations |
 | **5 · Never accept consent/safety flags from LLM arguments** | Tool parameter `non_interactive: bool = False` lets LLM opt out of prompts | Enforcement policy flags live **strictly inside harness config** unreachable by the LLM (`F11`) | `AWS Strands Tools` (`CVE-2026-18733` / `CVE-2026-78379`) |
 
@@ -58,4 +58,6 @@ Replacing broad general-purpose interpreters with narrow, typed, read-only-by-de
 - [B04 · Supabase MCP data exfiltration](../../06-breach-anatomies/B04-supabase-mcp.md) · [B08 · Production DB deletion](../../06-breach-anatomies/B08-replit-db-deletion.md)
 
 ---
-[⬅ Back to Part 7A](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: D04 · Breaking the trifecta & applying the rule of two](D04-breaking-the-trifecta.md) · [📚 Part 7A](README.md) · [Next: D06 · Human-in-the-loop that works ➡](D06-human-in-the-loop.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

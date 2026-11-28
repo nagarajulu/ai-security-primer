@@ -51,7 +51,7 @@ Untrusted code or issue text in a cloned repository can poison the agent's conte
 
 - **Make agent config & rules files read-only to the agent:** Never let the agent edit `.vscode/`, `.cursor/`, `.claude/`, `.git/hooks/`, `.env*`, or CI workflows (`Lab L13`).
 - **Require workspace trust *before* loading ANY repo rules, hooks, MCP definitions, or `BASE_URL` overrides.**
-- **Strip host secrets & sandbox builds:** Run coding agents inside disposable containers/microVMs (`F16`) with zero host SSH/cloud keys mounted and outbound egress pinned cleanly (`S02`).
+- **Strip host secrets & sandbox builds:** Run coding agents inside disposable containers/microVMs (`F16`) with zero host SSH/cloud keys mounted and outbound egress pinned (`S02`).
 
 ## 🔁 Classic analog · Untrusted `Makefile` / IDE `tasks.json` execution
 
@@ -91,4 +91,6 @@ Never give the untrusted-PR reading agent write tokens or production deploy secr
 - [B05 · The agent edits its own guardrails](../06-breach-anatomies/B05-agent-edits-own-guardrails.md) · [Lab L13 · Agent edits its own config](../labs/L13-config-self-modification/README.md)
 
 ---
-[⬅ Back to Part 2](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: P09 · Browser & computer-use agents](P09-browser-and-computer-use-agents.md) · [📚 Part 2](README.md) · [Next: P11 · Where the trust boundaries are in an AI system ➡](P11-trust-boundaries-in-ai-systems.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

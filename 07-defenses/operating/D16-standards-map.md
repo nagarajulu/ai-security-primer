@@ -1,11 +1,11 @@
-<!-- asp:meta id=D16 level=101 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=D16 level=101 status=reviewed last_reviewed=2026-11 template=concept -->
 # Standards & governance map
 
-> **ASP-D16** · 🟢 101 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-D16** · 🟢 101 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
-**Engineering teams often get buried under overlapping AI governance acronyms (`NIST AI RMF`, `AI 600-1`, `ISO/IEC 42001`, `EU AI Act`, `OWASP LLM/Agentic/MCP`, `MITRE ATLAS`, `Google SAIF`, `CoSAI`) without knowing which document solves which job.** Every major framework occupies one of four distinct roles: **management & legal governance (`ISO 42001`, `EU AI Act`)**, **risk-management lifecycle (`NIST AI RMF` + `AI 600-1`, `SAIF`)**, **threat & attack taxonomies (`OWASP Top 10`, `MITRE ATLAS`)**, and **shared supply-chain / ecosystem working standards (`CoSAI`, `OWASP AI Exchange`)**.
+**Engineering teams often get buried under overlapping AI governance acronyms (`NIST AI RMF`, `AI 600-1`, `ISO/IEC 42001`, EU AI Act, `OWASP LLM/Agentic/MCP`, `MITRE ATLAS`, `Google SAIF`, `CoSAI`) without knowing which document solves which job.** Every major framework occupies one of four distinct roles: **management & legal governance (`ISO 42001`, EU AI Act)**, **risk-management lifecycle (`NIST AI RMF` + `AI 600-1`, `SAIF`)**, **threat & attack taxonomies (`OWASP Top 10`, `MITRE ATLAS`)**, and **shared supply-chain / ecosystem working standards (`CoSAI`, `OWASP AI Exchange`)**.
 
 ## 🧠 Everyday analogy
 
@@ -44,7 +44,7 @@ flowchart TB
 | **OWASP Top 10 for Agentic Apps (`2026`)** | OWASP GenAI Project (`Dec 2025`) | Agentic autonomy risks: `ASI01` Goal Hijack … `ASI10` Rogue Agents (tools, MCP supply chain, memory, inter-agent, human trust) | Designing, threatening-modeling, and reviewing tool-calling & multi-agent systems (`Part 8`) |
 | **OWASP MCP Top 10 & AI Exchange** | OWASP | Protocol-specific MCP vulnerability list (`MCP01`–`MCP10`) + comprehensive cross-mapped AI security threat & control taxonomy | Auditing MCP deployments (`D07`, `S07`–`S08`) and detailed control traceability |
 | **MITRE ATLAS** | MITRE | Adversarial Threat Landscape for AI Systems — ATT&CK-style **tactics & techniques matrix (`AML.T*`)** plus real case studies | Threat intelligence mapping, SOC detection rules (`D13`), and structured red-team reporting (`K29`) |
-| **Google SAIF** (`Secure AI Framework`) & **CoSAI** | Google / OASIS CoSAI | Operational cloud/engineering framework (**SAIF**) + open multi-vendor working group specifications (**CoSAI** — supply chain, Defender playbooks) | Translating executive security principles into infrastructure, IAM, and supply-chain engineering teams |
+| **Google SAIF** (Secure AI Framework) & **CoSAI** | Google / OASIS CoSAI | Operational cloud/engineering framework (**SAIF**) + open multi-vendor working group specifications (**CoSAI** — supply chain, Defender playbooks) | Translating executive security principles into infrastructure, IAM, and supply-chain engineering teams |
 
 ### Monday-Morning Enterprise Security Review Pack
 
@@ -54,13 +54,13 @@ When an enterprise customer or internal risk committee reviews an agent deployme
 |---|---|---|
 | **CISO / Security Architecture** | `SOC 2 Type II` + `ISO 27001` + `ISO/IEC 42001` | Signed Data-Flow Diagram (`S00`), Rule-of-Two disposition (`T04`), MCP gateway / egress architecture (`S08`), and incident kill-switch runbook (`D13`) |
 | **GRC / Third-Party Risk (`TPRM`)** | `HECVAT` / `SIG` / `AI BOM` (CoSAI) | Model & MCP server inventory (`D14`), subprocessor list, tenant isolation matrix (`D15`), and immutable audit-log retention proof (`K30`) |
-| **Privacy & Legal** | `GDPR Art. 28` DPA · `HIPAA` BAA · `Zero-Data-Retention (ZDR)` · `EU AI Act` | ZDR provider contract addendum, cross-tenant KV/cache isolation proof (`D15`), PII redaction pipeline (`K28`), and user AI-transparency notice |
+| **Privacy & Legal** | `GDPR Art. 28` DPA · `HIPAA` BAA · `Zero-Data-Retention (ZDR)` · EU AI Act | ZDR provider contract addendum, cross-tenant KV/cache isolation proof (`D15`), PII redaction pipeline (`K28`), and user AI-transparency notice |
 | **Product & Platform Engineering** | `PCI-DSS` scope · `NIST AI 600-1` · `OWASP ASI01–ASI10` | Completed `[P0]` gates from [Agent-Builder Checklist](../../09-practice/agent-builder-checklist.md), CI eval/red-team test pass (`K29`), and read-only/sandbox bounds (`K17`) |
 
 ## 🔁 Classic analog · 🤖 Why it matters for AI
 
 - **Classic analog:** Web & cloud security has `ISO 27001` + `SOC 2` (audit management), `NIST CSF` (risk program), `OWASP Top 10` (developer risks), and `MITRE ATT&CK` (adversary TTPs). AI simply added domain-specific layers on top of those exact slots (`004`).
-- **Why it matters for AI & agents:** Compliance teams and engineers talk past each other when someone drops `"We need EU AI Act"` while an engineer asks `"Does that mean RFC 8707 audience checks on MCP?"` Use this map plus [`004 · Rosetta Stone Crosswalk`](../../00-start-here/004-rosetta-stone-crosswalk.md) to translate cleanly from compliance mandates down to runnable technical controls (`D01`–`K30`, `L00`–`L21`).
+- **Why it matters for AI & agents:** Compliance teams and engineers talk past each other when someone drops "We need EU AI Act" while an engineer asks `"Does that mean RFC 8707 audience checks on MCP?"` Use this map plus [`004 · Rosetta Stone Crosswalk`](../../00-start-here/004-rosetta-stone-crosswalk.md) to translate from compliance mandates down to runnable technical controls (`D01`–`K30`, `L00`–`L21`).
 
 ## Common misconceptions
 
@@ -84,7 +84,7 @@ Use **OWASP LLM (`2025`) + Agentic (`2026`) + MCP Top 10** for engineering threa
 
 <details><summary>Question 3: How does NIST AI 600-1 extend NIST AI RMF 1.0 specifically for LLMs and agents?</summary>
 
-`NIST AI 600-1` (Generative AI Profile) maps the four high-level RMF functions (`Govern, Map, Measure, Manage`) down to specific generative risks including prompt injection, confabulation/misinformation, data privacy, and supply-chain provenance.
+`NIST AI 600-1` (Generative AI Profile) maps the four high-level RMF functions (Govern, Map, Measure, Manage) down to specific generative risks including prompt injection, confabulation/misinformation, data privacy, and supply-chain provenance.
 
 </details>
 
@@ -94,4 +94,6 @@ Use **OWASP LLM (`2025`) + Agentic (`2026`) + MCP Top 10** for engineering threa
 - OWASP GenAI Security Project: [`LLM Top 10 (2025)`](https://genai.owasp.org/llm-top-10/) · [`Agentic Top 10 (2026)`](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/)
 
 ---
-[⬅ Back to Part 7C](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: D15 · Data governance for AI](D15-data-governance.md) · [📚 Part 7C](README.md) · [Next: S00 · How to approach an AI security design review ➡](../../08-system-design/S00-design-review-method.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

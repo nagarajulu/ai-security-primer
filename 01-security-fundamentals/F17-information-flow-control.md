@@ -1,7 +1,7 @@
-<!-- asp:meta id=F17 level=201 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=F17 level=201 status=reviewed last_reviewed=2026-11 template=concept -->
 # Information-flow control, made intuitive
 
-> **ASP-F17** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-F17** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -32,7 +32,7 @@ When confidential data mixes with untrusted input inside a prompt, the resulting
 
 ### 1 · Two labels instead of one
 
-In Dorothy Denning's 1976 lattice model (`doi:10.1145/360051.360056`), labels combine cleanly along two independent axes:
+In Dorothy Denning's 1976 lattice model (`doi:10.1145/360051.360056`), labels combine along two independent axes:
 
 1. **Confidentiality (`C`, Bell-LaPadula):** `PUBLIC < INTERNAL < SECRET`.
    - Core rule: **No write down** — data derived from `SECRET` inputs cannot flow to `PUBLIC` sinks (emails, PR comments, Markdown image URLs) without explicit declassification.
@@ -94,4 +94,6 @@ By flipping a session flag outside the LLM (`saw_untrusted = True` or `saw_secre
 - [K08 · FIDES](../07-defenses/techniques/K08-fides.md) · [K13 · Taint tracking & session labels](../07-defenses/techniques/K13-taint-tracking.md) · [Lab L04 · The lethal trifecta](../labs/L04-lethal-trifecta/README.md)
 
 ---
-[⬅ Back to Part 1](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: F16 · Isolation & sandboxing](F16-isolation-sandboxing.md) · [📚 Part 1](README.md) · [Next: F18 · Cryptography & secrets essentials ➡](F18-crypto-secrets.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

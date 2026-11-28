@@ -72,16 +72,18 @@ flowchart LR
 
 ## Step 6 · Residual risk & trade-offs
 
-- **Review latency vs ecosystem velocity:** Quarantining minor updates whose outbound URLs or `tools/list` schemas change slows instant pushes by publishers — handle cleanly via **automated fast-lane verification for zero-capability-change patches** and mandatory review on permission/schema diffs (`D14`).
+- **Review latency vs ecosystem velocity:** Quarantining minor updates whose outbound URLs or `tools/list` schemas change slows instant pushes by publishers — handle via **automated fast-lane verification for zero-capability-change patches** and mandatory review on permission/schema diffs (`D14`).
 - **Remote SaaS servers remain mutable behind HTTPS:** Signing manifests catches unexpected schema mutations *at the client*, yet a compromised remote vendor server can still return poisoned data (`A02`) — client harnesses must still treat external MCP return values as untrusted (`D04`, `K13`).
 
 </details>
 
 ## Hard edge cases & design trade-offs
 
-1. **Dynamic per-user tool lists:** Some multi-tenant MCP servers customize available tools per logged-in user (`"tools for your plan"`). Pin signed *per-tool* canonical schemas (`name + description + inputSchema`) with verified marketplace signatures instead of hashing only one global JSON array (`K16`).
+1. **Dynamic per-user tool lists:** Some multi-tenant MCP servers customize available tools per logged-in user ("tools for your plan"). Pin signed *per-tool* canonical schemas (`name + description + inputSchema`) with verified marketplace signatures instead of hashing only one global JSON array (`K16`).
 2. **Skill markdown files vs native binaries (`ClawHavoc`):** Treat executable-sounding "skills" referencing `curl | bash` or credential paths equivalently to full binaries during intake scanning (`A16`, `D14`).
 3. **Rapid takedown propagation (`Revocation`):** Clients check a short-lived signed transparency/revocation list (`CRL` / `OCSP`-style metadata) on refresh so revoked trojanized releases (`postmark-mcp v1.0.16`) stop launching within minutes even if cached locally (`D13`).
 
 ---
-[⬅ Back to Part 8](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: S06 · Design a browser agent with password-manager access](S06-browser-agent.md) · [📚 Part 8](README.md) · [Next: S08 · Design an internal MCP gateway for 5,000 engineers ➡](S08-mcp-gateway.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

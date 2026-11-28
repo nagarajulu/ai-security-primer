@@ -1,7 +1,7 @@
-<!-- asp:meta id=B02 level=201 status=draft last_reviewed=2026-11 template=breach -->
+<!-- asp:meta id=B02 level=201 status=reviewed last_reviewed=2026-11 template=breach -->
 # GitHub MCP toxic agent flow
 
-> **ASP-B02** · 🟡 201 · Year: 2025 · Evidence: 🟨 Researcher proof of concept · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-B02** · 🟡 201 · Year: 2025 · Evidence: 🟨 Researcher proof of concept · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🧱 **Principle re-taught:** [least privilege & confused deputy](../01-security-fundamentals/F10-least-privilege-confused-deputy.md) · [the lethal trifecta](../03-why-ai-breaks-security/T04-lethal-trifecta-rule-of-two.md)
 
@@ -22,7 +22,7 @@ In May 2025, Invariant Labs demonstrated that **an agent connected to the offici
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
@@ -129,4 +129,6 @@ Replacing an all-repo PAT with a fine-grained single-repository token (and enfor
 - [Simon Willison (Jun 16, 2025), *The lethal trifecta for AI agents*](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/)
 
 ---
-[⬅ Back to Part 6](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: B01 · EchoLeak — zero-click exfiltration from an enterprise copilot](B01-echoleak.md) · [📚 Part 6](README.md) · [Next: B03 · MCP tool poisoning, rug pulls & shadowing ➡](B03-mcp-tool-poisoning.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

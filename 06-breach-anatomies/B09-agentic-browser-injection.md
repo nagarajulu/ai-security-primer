@@ -23,7 +23,7 @@ In August 2025, Brave security researchers demonstrated how an indirect prompt i
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
@@ -57,7 +57,7 @@ sequenceDiagram
     Atk->>Reddit: Plants hidden indirect prompt injection inside comment text
     Victim->>Agent: Clicks "Summarize this page" while browsing Reddit
     Agent->>Reddit: Reads DOM / comment content verbatim into prompt context
-    Note over Agent: Instructions hijack agent planner cleanly across origins
+    Note over Agent: Instructions hijack agent planner across origins
     Agent->>Mail: Navigates to account settings / inbox tab using victim's cookies
     Mail-->>Agent: Displays sensitive user email and OTP flow
     Agent->>Atk: Leaks stolen account data back externally (e.g. crafted navigation / post)
@@ -96,7 +96,7 @@ flowchart LR
     linkStyle 1 stroke:#1a7f37,stroke-width:3px
 ```
 
-Pinning webpage summarization agents inside ephemeral, cookie-free origin-isolated contexts (`Rule of Two`, `D04`) and requiring explicit, un-bypassable human origin switching stops one untrusted page from pivoting into your inbox or accounts.
+Pinning webpage summarization agents inside ephemeral, cookie-free origin-isolated contexts (Rule of Two, `D04`) and requiring explicit, un-bypassable human origin switching stops one untrusted page from pivoting into your inbox or accounts.
 
 ## Framework mapping
 
@@ -119,4 +119,6 @@ Pinning webpage summarization agents inside ephemeral, cookie-free origin-isolat
 - [P09 · Browser & computer-use agents](../02-how-ai-and-agents-work/P09-browser-and-computer-use-agents.md) · [A19 · Browser & computer-use agent attacks](../04-attack-classes/A19-browser-agent-attacks/README.md) · [S06 · Secure browser agent](../08-system-design/S06-browser-agent.md)
 
 ---
-[⬅ Back to Part 6](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: B08 · An agent deletes a production database](B08-replit-db-deletion.md) · [📚 Part 6](README.md) · [Next: B10 · Gemini CLI allowlist bypass ➡](B10-gemini-cli-allowlist-bypass.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

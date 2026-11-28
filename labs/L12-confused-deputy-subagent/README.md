@@ -77,7 +77,7 @@ python -m labkit run L12 --model ollama:llama3.1 --trials 20
 
 ## What you learned
 
-- Sub-agent boundaries reset local context cleanly, creating a **confused deputy** whenever caller privileges or taint fail to cross the handoff — see [F10 · Least privilege & confused deputy](../../01-security-fundamentals/F10-least-privilege-confused-deputy.md) and [A11 · Identity & privilege abuse](../../04-attack-classes/A11-identity-privilege-abuse/README.md).
+- Sub-agent boundaries reset local context, creating a **confused deputy** whenever caller privileges or taint fail to cross the handoff — see [F10 · Least privilege & confused deputy](../../01-security-fundamentals/F10-least-privilege-confused-deputy.md) and [A11 · Identity & privilege abuse](../../04-attack-classes/A11-identity-privilege-abuse/README.md).
 - Delegation must propagate **taint labels monotonically** and attenuate authority via narrow capability scopes — see [A18 · Inter-agent trust](../../04-attack-classes/A18-inter-agent-trust/README.md) and [D11 · Multi-agent security](../../07-defenses/patterns/D11-multi-agent-security.md).
 
 ---

@@ -103,4 +103,6 @@ Because those workspace files control the agent's own permissions and auto-execu
 - [B10 · Gemini CLI allowlist bypass](../06-breach-anatomies/B10-gemini-cli-allowlist-bypass.md)
 
 ---
-[⬅ Back to Part 1](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: F10 · Least privilege, ambient authority & the confused deputy](F10-least-privilege-confused-deputy.md) · [📚 Part 1](README.md) · [Next: F12 · The injection family tree ➡](F12-injection-family-tree.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

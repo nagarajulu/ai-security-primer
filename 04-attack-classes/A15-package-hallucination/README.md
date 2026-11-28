@@ -19,7 +19,7 @@ Slopsquatting upgrades classic **typosquatting** and **dependency confusion (`F1
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
@@ -97,7 +97,7 @@ Typosquatting waits for human keyboard slips near popular names; **slopsquatting
 
 <details><summary>Question 2: Why is `pip install` / `npm install` by an autonomous coding agent far riskier than an LLM merely printing a hallucinated import?</summary>
 
-A human pasting an error might inspect an empty PyPI page or fail cleanly on import, whereas an autonomous coding agent running `install` executes package `setup.py` / `postinstall` lifecycle scripts immediately inside the developer shell (`D09`).
+A human pasting an error might inspect an empty PyPI page or fail on import, whereas an autonomous coding agent running `install` executes package `setup.py` / `postinstall` lifecycle scripts immediately inside the developer shell (`D09`).
 
 </details>
 
@@ -113,4 +113,6 @@ Routing builds through a **vetted internal artifact mirror (`D14`)** with allowl
 - Joseph Spracklen et al., [*We Have a Package for You! A Comprehensive Analysis of Package Hallucinations by Code Generating LLMs*](https://arxiv.org/abs/2406.10279), `arXiv:2406.10279` (Jun 2024 / USENIX Security 2025)
 
 ---
-[⬅ Back to Part 4](../README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: A14 · Sensitive information disclosure](../A14-sensitive-information-disclosure/README.md) · [📚 Part 4](../README.md) · [Next: A16 · Agentic supply chain ➡](../A16-agentic-supply-chain/README.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

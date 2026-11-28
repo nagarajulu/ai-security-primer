@@ -24,7 +24,7 @@ flowchart LR
     linkStyle 4,5 stroke:#1a7f37,stroke-width:2px
 ```
 
-By fixing control flow cleanly in code generated before external content enters and attaching capability metadata to every variable inside a custom interpreter, CaMeL defeats both control-flow hijacks and naive data-flow laundering.
+By fixing control flow in code generated before external content enters and attaching capability metadata to every variable inside a custom interpreter, CaMeL defeats both control-flow hijacks and naive data-flow laundering.
 
 ## How it works
 
@@ -69,4 +69,6 @@ Debenedetti et al. state transparently in **§6.4 (*"when data flow becomes cont
 - [Lab L18 · Build a mini-CaMeL](../../labs/L18-build-mini-camel/README.md)
 
 ---
-[⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: K06 · Dual LLM pattern](K06-dual-llm.md) · [📚 Part 7B](README.md) · [Next: K08 · FIDES — information-flow control for agents ➡](K08-fides.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

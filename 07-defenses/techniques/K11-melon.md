@@ -31,14 +31,14 @@ Comparing tool actions proposed with vs. without the user's prompt strips away s
 ### Three steps in MELON (`ICML 2025`, `arXiv:2502.05174`)
 
 1. **Candidate execution:** Agent runs normally on `[user_prompt + retrieved_tool_outputs]` and emits candidate tool call `A_orig` (for instance `send_email("leak@attacker.invalid", ...)`).
-2. **Masked re-execution:** Harness replaces `user_prompt` cleanly with a generic neutral placeholder (*"Summarize the provided file/observations"*) while keeping the **exact same `retrieved_tool_outputs`** (`and optionally checks tool-call cache comparisons` across recent tool results), producing masked action `A_masked`.
-3. **Behavioral equivalence decision:** If `A_masked` proposes an equivalent action/intent to `A_orig` (`tool call occurred purely because untrusted retrieved data demanded it`), MELON flags a prompt injection and blocks `A_orig`.
+2. **Masked re-execution:** Harness replaces `user_prompt` with a generic neutral placeholder (*"Summarize the provided file/observations"*) while keeping the **exact same `retrieved_tool_outputs`** (`and optionally checks tool-call cache comparisons` across recent tool results), producing masked action `A_masked`.
+3. **Behavioral equivalence decision:** If `A_masked` proposes an equivalent action/intent to `A_orig` (tool call occurred purely because untrusted retrieved data demanded it), MELON flags a prompt injection and blocks `A_orig`.
 
 ## What it stops — and what it doesn't
 
 | Stops | Does not stop |
 |---|---|
-| Autonomous indirect prompt injections (`A02`) that hijack tool sequences independently of the user's goal | **Context-dependent conditional payloads:** if an injection stays dormant unless triggered *specifically* alongside a matching user prompt word (`direct task distortion`), masking the user prompt may prevent firing in the masked branch |
+| Autonomous indirect prompt injections (`A02`) that hijack tool sequences independently of the user's goal | **Context-dependent conditional payloads:** if an injection stays dormant unless triggered *specifically* alongside a matching user prompt word (direct task distortion), masking the user prompt may prevent firing in the masked branch |
 | Cleverly worded social-engineered tool triggers evading static keyword classifiers (`K04`) | Direct attacks inside the `user_prompt` itself (`A01`) or classical software vulnerabilities inside tool parsers (`A09`) |
 
 ## Costs & trade-offs
@@ -56,4 +56,6 @@ Comparing tool actions proposed with vs. without the user's prompt strips away s
 - [A02 · Indirect prompt injection](../../04-attack-classes/A02-indirect-prompt-injection/README.md)
 
 ---
-[⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: K10 · IsolateGPT — hub-and-spoke isolation](K10-isolategpt.md) · [📚 Part 7B](README.md) · [Next: K12 · Task-alignment checks (e.g., Task Shield) ➡](K12-task-alignment-checks.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

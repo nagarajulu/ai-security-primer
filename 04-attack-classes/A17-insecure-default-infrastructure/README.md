@@ -19,7 +19,7 @@ Every early database wave shipped permissive defaults: early MongoDB, Redis, and
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
@@ -72,7 +72,7 @@ sequenceDiagram
 | **Model / prompt** | Isolate model execution tools from administrative lifecycle endpoints (`/mcp` vs management routes) | Flag unexpected local port URLs emitted by model replies (`K18`) | Refuse loopback tool arguments |
 | **Harness / tools** | **Never assume `127.0.0.1` is safe:** require per-session cryptographic bearer tokens (`hmac.compare_digest`) + exact `Host` and `Origin` allowlists (`F15`, `Lab L16`) | Reject requests with wildcard `CORS`, missing `Origin` verification, or mismatched `Host` headers (DNS rebinding) | Rotate session tokens immediately |
 | **Identity** | Disable anonymous mode even in "dev" presets unless explicitly bound to an authenticated Unix domain socket (`0600`) | Alert on exposed unauthenticated AI ports via internal asset scanning | Terminate exposed dev listeners |
-| **Sandbox / egress** | Bind dev UIs strictly to loopback with TLS/auth proxies; isolate containers so SSRF cannot hit cloud IMDS (`169.254.169.254`, `Lab L07`) | Watch local listeners on `0.0.0.0` in host security telemetry | Firewall external ingress cleanly |
+| **Sandbox / egress** | Bind dev UIs strictly to loopback with TLS/auth proxies; isolate containers so SSRF cannot hit cloud IMDS (`169.254.169.254`, `Lab L07`) | Watch local listeners on `0.0.0.0` in host security telemetry | Firewall external ingress |
 | **Human** | Remove `--no-auth` / `0.0.0.0` defaults from setup guides & starter templates | Check `ss -tulpn` / `lsof -i` during security reviews | Apply vendor security patches (`0.14.1`, `0.17.0`, `2026.1.29`) |
 | **Monitoring** | Structured HTTP access logs with `Origin`, `Host`, and auth failure counts (`K30`) | Trigger alerts on cross-origin browser preflights targeting localhost dev ports | Kill process & revoke host secrets |
 
@@ -117,4 +117,6 @@ Browsers cannot connect to filesystem Unix domain sockets at all, completely eli
 - Wiz Research, [*Probllama: Ollama Vulnerability (`CVE-2024-37032`)*](https://www.wiz.io/blog/probllama-ollama-vulnerability-cve-2024-37032), Jun 2024
 
 ---
-[⬅ Back to Part 4](../README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: A16 · Agentic supply chain](../A16-agentic-supply-chain/README.md) · [📚 Part 4](../README.md) · [Next: A18 · Inter-agent trust & cascading failures ➡](../A18-inter-agent-trust/README.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

@@ -1,7 +1,7 @@
-<!-- asp:meta id=S08 level=301 status=draft last_reviewed=2026-11 template=design -->
+<!-- asp:meta id=S08 level=301 status=reviewed last_reviewed=2026-11 template=design -->
 # Design an internal MCP gateway for 5,000 engineers
 
-> **ASP-S08** · 🔴 301 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-S08** · 🔴 301 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 > Work through it yourself first, using the [design review method](S00-design-review-method.md). Then compare with the solution.
 
@@ -36,7 +36,7 @@ flowchart LR
     linkStyle 1,2 stroke:#cf222e,stroke-width:3px
 ```
 
-Passing engineer OAuth tokens unchanged upstream (`token passthrough`) lets any lower-trust connector replay credentials against high-privilege APIs, while shared gateway service accounts erase per-engineer ACLs cleanly (`D07`, `D10`).
+Passing engineer OAuth tokens unchanged upstream (`token passthrough`) lets any lower-trust connector replay credentials against high-privilege APIs, while shared gateway service accounts erase per-engineer ACLs (`D07`, `D10`).
 
 ## Step 4 · Threat model
 
@@ -71,12 +71,12 @@ flowchart LR
 | **Identity & Token Exchange (`D07`, `D10`, `K20`)** | **Zero token passthrough:** gateway terminates engineer SSO (`aud=mcp.corp.internal`) and runs **RFC 8693 Token Exchange + RFC 8707 Resource Indicators** (`+ DPoP / mTLS`) to mint short-lived upstream tokens strictly scoped to `(engineer ∩ allowed_tool_scope)` with upstream-specific `aud` | Threat 1 |
 | **Centralized Policy & Argument Guards (`K14`, `K15`)** | Run OPA/Cedar before tool dispatch enforcing RBAC/ABAC, read-only SQL checks (`L09`), SSRF URL filters (`L07`), and `per-user, per-tool` rate limits (`K23`) | Threats 1, 4 |
 | **Upstream Registry & Pinning (`D14`, `K16`, `L05`)** | Gateway enforces unique server namespaces (`jira.*`, `github.*`), caches pinned SHA-256 `tools/list` manifests from reviewed GitOps releases, and drops unapproved schema drift automatically (`L06`) | Threat 3 |
-| **Strict Isolation & Telemetry (`D15`, `K30`)** | No cross-user caching across tool responses (`key caches exclusively by caller_identity`), scrub secrets before logging (`K19`), emit `OTel` spans carrying `(user, agent_id, upstream_tool, decision)` cleanly to SIEM (`D13`) | Threat 2 |
+| **Strict Isolation & Telemetry (`D15`, `K30`)** | No cross-user caching across tool responses (`key caches exclusively by caller_identity`), scrub secrets before logging (`K19`), emit `OTel` spans carrying `(user, agent_id, upstream_tool, decision)` to SIEM (`D13`) | Threat 2 |
 
 ## Step 6 · Residual risk & trade-offs
 
 - **Upstream SaaS OAuth limitations (per-user OAuth bridge, not shared service accounts):** Not all legacy enterprise SaaS backends support fine-grained `RFC 8707`/`8693` exchanges natively. Never collapse 5,000 engineers onto one shared team service account (`loses per-caller ACLs`). Instead, run an enterprise **per-user OAuth token vault / broker (`K19`)** storing individual encrypted user refresh tokens (or user-scoped PATs) and injecting them only inside the gateway PEP after `OPA`/`Cedar` evaluates caller identity + scope (`K14`).
-- **Streamable HTTP session security & scaling:** Cryptographically bind every `Mcp-Session-Id` to its authenticated caller `(sub, tenant_id)` (`reject mismatched callers cleanly to prevent session hijacking`), coordinate multi-replica SSE/session routing via Redis/NATS pub-sub, configure explicit SSE idle timeouts + Kubernetes `preStop` draining so deploys do not drop active tool streams mid-flight, and perform transparent mid-session OBO token refresh.
+- **Streamable HTTP session security & scaling:** Cryptographically bind every `Mcp-Session-Id` to its authenticated caller `(sub, tenant_id)` (reject mismatched callers to prevent session hijacking), coordinate multi-replica SSE/session routing via Redis/NATS pub-sub, configure explicit SSE idle timeouts + Kubernetes `preStop` draining so deploys do not drop active tool streams mid-flight, and perform transparent mid-session OBO token refresh.
 
 </details>
 
@@ -87,4 +87,6 @@ flowchart LR
 3. **High-risk tool step-up inside IDE:** Sensitive mutating gateway tools (`jira.delete_project`, `prod_db.export`) return an OAuth step-up URL or explicit human confirmation challenge (`CIBA`/passkey tap, `D06`) rather than relying on ambient SSO tokens.
 
 ---
-[⬅ Back to Part 8](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: S07 · Design an MCP server marketplace](S07-mcp-marketplace.md) · [📚 Part 8](README.md) · [Next: S09 · Design a multi-agent research swarm ➡](S09-multi-agent-swarm.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

@@ -1,7 +1,7 @@
-<!-- asp:meta id=B16 level=201 status=draft last_reviewed=2026-11 template=breach -->
+<!-- asp:meta id=B16 level=201 status=reviewed last_reviewed=2026-11 template=breach -->
 # Field notes #1 — SSRF and middleware bypass in a Jupyter MCP server
 
-> **ASP-B16** · 🟡 201 · Year: 2026 · Evidence: 🟧 Published GHSA (author-reported) · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-B16** · 🟡 201 · Year: 2026 · Evidence: 🟧 Published GHSA (author-reported) · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🧱 **Principle re-taught:** [complete mediation](../01-security-fundamentals/F11-reference-monitors-toctou.md) · [SSRF](../01-security-fundamentals/F14-classic-web-vulns.md) · [secure CORS defaults](../01-security-fundamentals/F15-web-platform-security.md)
 
@@ -18,13 +18,13 @@
 |---|---|
 | 2026 | Authored vulnerability report covering `connect_to_jupyter` middleware bypass, SSRF, and `/mcp` wildcard CORS reported to `datalayer/jupyter-mcp-server` |
 | Nov 17, 2026 (`09:16Z`) | `datalayer/jupyter-mcp-server` tags release `v2.2.6` *(Note: the published advisory text itself does not list a patched version string)* |
-| Nov 17, 2026 (`09:40Z`) | Repository advisory **`GHSA-rvjm-7hvp-f868`** published cleanly on GitHub |
+| Nov 17, 2026 (`09:40Z`) | Repository advisory **`GHSA-rvjm-7hvp-f868`** published on GitHub |
 
 ## 1 · System context
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
@@ -75,7 +75,7 @@ Combining three classic weaknesses — wildcard CORS (`CWE-942`), missing author
 
 ## Advisory disclosure & remediation status
 
-Repository advisory **`GHSA-rvjm-7hvp-f868`** was published on `2026-11-17T09:40:17Z` for `datalayer/jupyter-mcp-server` (`<= commit fe0a1d4f0592`, CVSS 3.1 **9.6**). *Note cleanly:* the advisory text lists no explicit fixed version string (`v2.2.6` was tagged 24 minutes before advisory publication; verify release notes before relying on a specific tag).
+Repository advisory **`GHSA-rvjm-7hvp-f868`** was published on `2026-11-17T09:40:17Z` for `datalayer/jupyter-mcp-server` (`<= commit fe0a1d4f0592`, CVSS 3.1 **9.6**). *Note:* the advisory text lists no explicit fixed version string (`v2.2.6` was tagged 24 minutes before advisory publication; verify release notes before relying on a specific tag).
 
 ## 3 · The control that breaks the chain
 
@@ -116,4 +116,6 @@ Removing wildcard CORS, requiring per-session **`Authorization: Bearer` tokens**
 - [A09 · Classic bugs inside AI tools & MCP servers](../04-attack-classes/A09-classic-bugs-in-ai-tools/README.md) · [Lab L07 · SSRF](../labs/L07-ssrf/README.md) · [Lab L16 · Localhost is not a boundary](../labs/L16-localhost-boundary/README.md)
 
 ---
-[⬅ Back to Part 6](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: B15 · Your agent speaks for you](B15-your-agent-speaks-for-you.md) · [📚 Part 6](README.md) · [Next: B17 · Field notes #2 — git argument injection and token leak ➡](B17-field-notes-terravision.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

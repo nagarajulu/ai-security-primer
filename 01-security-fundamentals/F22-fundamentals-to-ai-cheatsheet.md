@@ -95,4 +95,6 @@ Once you recognize these 21 patterns, brand-new AI security advisories stop feel
 - [004 · The Rosetta Stone (crosswalk)](../00-start-here/004-rosetta-stone-crosswalk.md)
 
 ---
-[⬅ Back to Part 1](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: F21 · Human factors & social engineering](F21-human-factors.md) · [📚 Part 1](README.md) · [Next: P01 · Machine learning in 10 minutes ➡](../02-how-ai-and-agents-work/P01-ml-in-10-minutes.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

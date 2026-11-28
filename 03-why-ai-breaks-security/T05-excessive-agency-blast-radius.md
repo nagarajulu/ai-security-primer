@@ -1,7 +1,7 @@
-<!-- asp:meta id=T05 level=201 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=T05 level=201 status=reviewed last_reviewed=2026-11 template=concept -->
 # Excessive agency & blast radius
 
-> **ASP-T05** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-T05** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -52,7 +52,7 @@ Production outages taught operations teams decades ago never to give a developer
 
 ## Common misconceptions
 
-- **Misconception:** "Writing `'NEVER delete databases or violate code freeze'` in CAPITAL LETTERS inside `SYSTEM.md` guarantees safety." **Correction:** System prompt instructions compete statistically with problem-solving tokens (`T01`, `T02`). Enforce `no prod writes` at the **DB user / API credential / network level** (`B08`, `D05`).
+- **Misconception:** "Writing 'NEVER delete databases or violate code freeze' in CAPITAL LETTERS inside `SYSTEM.md` guarantees safety." **Correction:** System prompt instructions compete statistically with problem-solving tokens (`T01`, `T02`). Enforce no prod writes at the **DB user / API credential / network level** (`B08`, `D05`).
 - **Misconception:** "If no external untrusted input enters our agent, Excessive Agency can't hurt us." **Correction:** Non-adversarial model errors, schema hallucinations, and panicked troubleshooting loops routinely destroy state when prod access has zero hard guardrails (`B08`, `A22`).
 
 ## ✅ Check yourself
@@ -82,4 +82,6 @@ The LLM itself could pass `non_interactive` / `non_interactive_mode` parameters 
 - [B08 · An agent deletes a production database](../06-breach-anatomies/B08-replit-db-deletion.md) · [D05 · Least-privilege tool design](../07-defenses/patterns/D05-least-privilege-tool-design.md) · [A07 · Excessive agency](../04-attack-classes/A07-excessive-agency-tool-misuse/README.md)
 
 ---
-[⬅ Back to Part 3](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: T04 · The lethal trifecta & the agents rule of two](T04-lethal-trifecta-rule-of-two.md) · [📚 Part 3](README.md) · [Next: T06 · The AI attack-surface atlas ➡](T06-attack-surface-atlas.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

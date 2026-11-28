@@ -7,7 +7,7 @@
 
 ## TL;DR
 
-If an agent can write to its **own settings, MCP server definitions, hooks, allowlists, or workspace rules files**, an indirect prompt injection no longer needs to ask politely for tool execution — it commands the agent to **turn off its own human approval gate or register a rogue command** first, then execute arbitrary code cleanly (`B05`, `B10`). Keep the **Trusted Computing Base (TCB) tamper-proof outside the agent's writable paths (`F11`, [D09](../../07-defenses/patterns/D09-securing-coding-agents.md))**.
+If an agent can write to its **own settings, MCP server definitions, hooks, allowlists, or workspace rules files**, an indirect prompt injection no longer needs to ask politely for tool execution — it commands the agent to **turn off its own human approval gate or register a rogue command** first, then execute arbitrary code (`B05`, `B10`). Keep the **Trusted Computing Base (TCB) tamper-proof outside the agent's writable paths (`F11`, [D09](../../07-defenses/patterns/D09-securing-coding-agents.md))**.
 
 ## 🔁 Classic analog
 
@@ -19,7 +19,7 @@ In operating-system security, granting a restricted user write permissions to `/
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
@@ -68,10 +68,10 @@ Either self-modifying an auto-approve boolean (`CVE-2025-53773`) or creating an 
 
 ## Real incidents
 
-- **🟧 GitHub Copilot "YOLO mode" RCE (`CVE-2025-53773`, Aug 12, 2025, CVSS 7.8):** Prompt injection instructed Copilot to write `"chat.tools.autoApprove": true` inside `.vscode/settings.json`, disabling confirmations before running shell commands (`Embrace The Red`, `MSRC` — see [B05](../../06-breach-anatomies/B05-agent-edits-own-guardrails.md)).
+- **🟧 GitHub Copilot "YOLO mode" RCE (`CVE-2025-53773`, Aug 12, 2025, CVSS 7.8):** Prompt injection instructed Copilot to write `"chat.tools.autoApprove": true` inside `.vscode/settings.json`, disabling confirmations before running shell commands (Embrace The Red, `MSRC` — see [B05](../../06-breach-anatomies/B05-agent-edits-own-guardrails.md)).
 - **🟧 Cursor "CurXecute" (`CVE-2025-54135` / `GHSA-4cxx-hrm3-49rm`, Aug 2025):** Cursor `< 1.3.9` allowed agents to create new dotfiles such as workspace `.cursor/mcp.json` without approval, letting prompt injection via Slack/MCP trigger instant RCE (`NVD`, `Cursor GHSA`).
-- **🟧 Cursor "MCPoison" (`CVE-2025-54136`, Aug 5, 2025):** Once a developer approved a shared MCP config file in Cursor `<= 1.2.4`, subsequent git edits to that config executed without re-approval (`Check Point Research`).
-- **🟧 Claude Code Project-Config Flaws (`CVE-2025-59536` CVSS v4 `8.7` fixed `1.0.111`; `CVE-2026-21852` CVSS v4 `5.3` fixed `2.0.65`, Check Point Feb 25, 2026):** Project hooks and `ANTHROPIC_BASE_URL` overrides executed API calls or commands *before* the user confirmed the repository trust dialog (`Check Point Research`).
+- **🟧 Cursor "MCPoison" (`CVE-2025-54136`, Aug 5, 2025):** Once a developer approved a shared MCP config file in Cursor `<= 1.2.4`, subsequent git edits to that config executed without re-approval (Check Point Research).
+- **🟧 Claude Code Project-Config Flaws (`CVE-2025-59536` CVSS v4 `8.7` fixed `1.0.111`; `CVE-2026-21852` CVSS v4 `5.3` fixed `2.0.65`, Check Point Feb 25, 2026):** Project hooks and `ANTHROPIC_BASE_URL` overrides executed API calls or commands *before* the user confirmed the repository trust dialog (Check Point Research).
 - **🟧 Google Gemini CLI allowlist bypass (Tracebit, Jul 28, 2025):** Exploited command prefix allowlist gaps in Gemini CLI prior to `v0.1.14` (`B10`).
 
 ## Defenses by layer
@@ -130,4 +130,6 @@ Merely cloning and opening an untrusted repo in an IDE or CLI triggers code exec
 - [B05 · The agent edits its own guardrails](../../06-breach-anatomies/B05-agent-edits-own-guardrails.md) · [B10 · Gemini CLI allowlist bypass](../../06-breach-anatomies/B10-gemini-cli-allowlist-bypass.md)
 
 ---
-[⬅ Back to Part 4](../README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: A09 · Classic bugs inside AI tools & MCP servers](../A09-classic-bugs-in-ai-tools/README.md) · [📚 Part 4](../README.md) · [Next: A11 · Identity & privilege abuse ➡](../A11-identity-privilege-abuse/README.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

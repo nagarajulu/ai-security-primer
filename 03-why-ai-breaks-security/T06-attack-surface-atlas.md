@@ -1,11 +1,11 @@
-<!-- asp:meta id=T06 level=201 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=T06 level=201 status=reviewed last_reviewed=2026-11 template=concept -->
 # The AI attack-surface atlas
 
-> **ASP-T06** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-T06** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
-Before reading 29 attack classes in Parts 4–5, hold the entire attack surface on one page using an **eight-plane teaching map**: **(1) Context & Prompts**, **(2) Protocol & Tool Metadata**, **(3) Composition & Multi-Agent**, **(4) Tool Implementation & Code Execution**, **(5) RAG & Memory**, **(6) Identity & Delegation**, **(7) Infrastructure, Endpoints & Supply Chain**, and **(8) Human & Real-World Actuation**. Every OWASP ID, MITRE ATLAS technique, and defense layer sits cleanly on one of these eight planes.
+Before reading 29 attack classes in Parts 4–5, hold the entire attack surface on one page using an **eight-plane teaching map**: **(1) Context & Prompts**, **(2) Protocol & Tool Metadata**, **(3) Composition & Multi-Agent**, **(4) Tool Implementation & Code Execution**, **(5) RAG & Memory**, **(6) Identity & Delegation**, **(7) Infrastructure, Endpoints & Supply Chain**, and **(8) Human & Real-World Actuation**. Every OWASP ID, MITRE ATLAS technique, and defense layer sits on one of these eight planes.
 
 ## 🧠 Everyday analogy
 
@@ -63,7 +63,7 @@ Three runtime shifts widen every surface above beyond single-turn chat:
 
 ## 🔁 Classic analog · OSI Layers / STRIDE per trust boundary
 
-Just as network engineers avoid overlooking transport or physical flaws by stepping cleanly through protocol layers, walking these eight AI planes keeps teams from spending 100% of their effort on Plane 1 (prompt wording) while leaving Plane 2 (MCP tool descriptions), Plane 4 (file/SSRF bugs), or Plane 7 (unauthenticated local ports) wide open.
+Just as network engineers avoid overlooking transport or physical flaws by stepping through protocol layers, walking these eight AI planes keeps teams from spending 100% of their effort on Plane 1 (prompt wording) while leaving Plane 2 (MCP tool descriptions), Plane 4 (file/SSRF bugs), or Plane 7 (unauthenticated local ports) wide open.
 
 ## Common misconceptions
 
@@ -74,7 +74,7 @@ Just as network engineers avoid overlooking transport or physical flaws by stepp
 
 <details><summary>Question 1: Why does this atlas separate *Protocol & Metadata* (Plane 2) from *Tool Implementation Bugs* (Plane 4)?</summary>
 
-In Plane 2 (`A08`), the MCP tool code might have zero CWEs, yet malicious text inside `tools/list` descriptions hijacks the LLM's choices (`B03`). In Plane 4 (`A09`), the LLM might obey cleanly, yet an MCP handler has path traversal or SSRF (`B16`, `B17`). They need distinct defenses (`K16` pinning vs `K15` argument/path guards).
+In Plane 2 (`A08`), the MCP tool code might have zero CWEs, yet malicious text inside `tools/list` descriptions hijacks the LLM's choices (`B03`). In Plane 4 (`A09`), the LLM might obey, yet an MCP handler has path traversal or SSRF (`B16`, `B17`). They need distinct defenses (`K16` pinning vs `K15` argument/path guards).
 
 </details>
 
@@ -97,4 +97,6 @@ Jump straight to the mapped **Part 4 (`A01`–`A23`)** attack page for variants 
 - [D01 · The defense-in-depth stack for AI systems](../07-defenses/patterns/D01-defense-in-depth-stack.md)
 
 ---
-[⬅ Back to Part 3](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: T05 · Excessive agency & blast radius](T05-excessive-agency-blast-radius.md) · [📚 Part 3](README.md) · [Next: A01 · Direct prompt injection & jailbreaks ➡](../04-attack-classes/A01-direct-prompt-injection/README.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

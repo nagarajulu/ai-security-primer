@@ -50,4 +50,6 @@ flowchart LR
 - [K27 · Randomized smoothing](K27-randomized-smoothing.md) · [K03 · StruQ & SecAlign](K03-struq-secalign.md)
 
 ---
-[⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: K25 · Safe model formats & model signing](K25-safe-model-formats.md) · [📚 Part 7B](README.md) · [Next: K27 · Certified robustness & randomized smoothing ➡](K27-randomized-smoothing.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

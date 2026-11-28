@@ -47,7 +47,7 @@ Session state tracking outside the LLM automatically detects when untrusted inpu
 | Stops | Does not stop |
 |---|---|
 | Cross-turn Lethal Trifecta chains (`T04`, `B01`, `B02`, `B04`, `Lab L04`): reading an untrusted page in turn 1 then stealing `.env` over HTTP in turn 3 | Exfiltration if a tool wrapper was **mislabeled** (forgetting Markdown image rendering is an egress sink, `Lab L03`) |
-| Memory time-bomb poisoning (`Lab L11`) & multi-agent upward taint laundering (`Lab L12`) | Coarse false denials inside long multi-purpose sessions that refuse to reset context (users must split reading vs acting tasks cleanly) |
+| Memory time-bomb poisoning (`Lab L11`) & multi-agent upward taint laundering (`Lab L12`) | Coarse false denials inside long multi-purpose sessions that refuse to reset context (users must split reading vs acting tasks) |
 
 ## Costs & trade-offs
 
@@ -65,4 +65,6 @@ Session state tracking outside the LLM automatically detects when untrusted inpu
 - [K08 · FIDES](K08-fides.md) · [Lab L04 · The lethal trifecta](../../labs/L04-lethal-trifecta/README.md) · [Lab L12 · Confused-deputy sub-agent](../../labs/L12-confused-deputy-subagent/README.md)
 
 ---
-[⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: K12 · Task-alignment checks (e.g., Task Shield)](K12-task-alignment-checks.md) · [📚 Part 7B](README.md) · [Next: K14 · Deterministic policy engines at the tool boundary ➡](K14-policy-engines.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

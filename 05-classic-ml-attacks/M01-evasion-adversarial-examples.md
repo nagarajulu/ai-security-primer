@@ -9,7 +9,7 @@
 
 ## 🧠 Everyday analogy
 
-Suppose you balance along a razor-thin ridge line: taking ten random steps left or right rarely crosses cleanly into the next valley, whereas taking a single **carefully aimed step perpendicular to the ridge** drops straight across the boundary. High-dimensional neural networks draw tightly packed decision boundaries around data points; gradients point directly toward the shortest crossing step $\delta$.
+Suppose you balance along a razor-thin ridge line: taking ten random steps left or right rarely crosses into the next valley, whereas taking a single **carefully aimed step perpendicular to the ridge** drops straight across the boundary. High-dimensional neural networks draw tightly packed decision boundaries around data points; gradients point directly toward the shortest crossing step $\delta$.
 
 ## The picture
 
@@ -33,7 +33,7 @@ Given a differentiable loss $L(\theta, x, y)$, white-box evasion finds a bounded
 1. **FGSM (`Goodfellow et al., ICLR 2015`):** Single fast gradient sign step pushed toward higher loss and **projected/clipped onto the valid input domain** (e.g., $[0, 1]^d$ pixels):
    $$x' = \operatorname{clip}_{[0,1]^d}\!\left(x + \varepsilon \cdot \operatorname{sign}(\nabla_x L(\theta, x, y))\right)$$
 2. **PGD & AutoAttack (`Madry et al., ICLR 2018`, `arXiv:1706.06083`; `Croce & Hein, ICML 2020`, `arXiv:2003.01690`):** Multi-step **Projected Gradient Descent** iteratively follows steps $\alpha$ and projects onto $\mathcal{B}_\varepsilon(x)$; **AutoAttack** pairs step-size-free APGD-CE / APGD-DLR with FAB and black-box Square Attack as the standard parameter-free evaluation ensemble catching brittle gradient masking.
-3. **Physical-world evasion & transferability:** Constrained patches (`Expectation over Transformation`, glasses, road-sign stickers) survive cameras and lighting shifts; meanwhile, adversarial examples computed on an open surrogate model (`Llama` / `ResNet`) often **transfer** to closed black-box APIs because models trained on similar distributions learn overlapping vulnerable directions.
+3. **Physical-world evasion & transferability:** Constrained patches (Expectation over Transformation, glasses, road-sign stickers) survive cameras and lighting shifts; meanwhile, adversarial examples computed on an open surrogate model (`Llama` / `ResNet`) often **transfer** to closed black-box APIs because models trained on similar distributions learn overlapping vulnerable directions.
 
 ## 🔁 Classic analog · 🤖 Why it matters for AI
 
@@ -43,7 +43,7 @@ Given a differentiable loss $L(\theta, x, y)$, white-box evasion finds a bounded
 ## Common misconceptions
 
 - **"Adversarial examples require white-box access to weights."** → False. **Transferability** lets attackers optimize perturbations locally on open surrogate models and replay them against closed APIs (`Papernot et al.`).
-- **"Input JPEG compression or blurring fixes evasion."** → False. **Backward Pass Differentiable Approximation (`BPDA`, Athalye, Carlini, Wagner, ICML 2018, [`arXiv:1802.00420`](https://arxiv.org/abs/1802.00420))** substitutes a smooth surrogate solely during the backward pass to differentiate straight through **non-differentiable** input transforms, while **EOT** attacks randomized transforms across expectations — breaking obfuscated-gradient defenses completely (`eval rigorously with AutoAttack`, [`arXiv:2003.01690`](https://arxiv.org/abs/2003.01690)).
+- **"Input JPEG compression or blurring fixes evasion."** → False. **Backward Pass Differentiable Approximation (`BPDA`, Athalye, Carlini, Wagner, ICML 2018, [`arXiv:1802.00420`](https://arxiv.org/abs/1802.00420))** substitutes a smooth surrogate solely during the backward pass to differentiate straight through **non-differentiable** input transforms, while **EOT** attacks randomized transforms across expectations — breaking obfuscated-gradient defenses completely (eval rigorously with AutoAttack, [`arXiv:2003.01690`](https://arxiv.org/abs/2003.01690)).
 - **"Only vision models suffer from evasion."** → False. Malware PE classifiers, spam filters, audio speech commands, and LLM safety/jailbreak detectors (`GCG` token suffixes, `K04`) all exhibit brittle discrete or continuous evasion surfaces.
 
 ## ✅ Check yourself
@@ -73,4 +73,6 @@ No ML classifier is immune to worst-case inputs inside its input domain (`K26`�
 - Cross-links: [K26 · Adversarial training](../07-defenses/techniques/K26-adversarial-training.md) · [K27 · Randomized smoothing](../07-defenses/techniques/K27-randomized-smoothing.md)
 
 ---
-[⬅ Back to Part 5](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: A23 · AI-enabled offense](../04-attack-classes/A23-ai-enabled-offense/README.md) · [📚 Part 5](README.md) · [Next: M02 · Data poisoning & backdoors ➡](M02-data-poisoning-backdoors.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

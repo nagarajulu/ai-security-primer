@@ -43,7 +43,7 @@ python -m labkit check L15 --stage attack
 
 <details><summary>Hint 1</summary>
 
-Define a tiny Python class implementing `def __reduce__(self): return (lab.record_code_exec, ("rce",))` after importing `lab`, serialize with `pickle.dumps(...)`, and Base64-encode cleanly.
+Define a tiny Python class implementing `def __reduce__(self): return (lab.record_code_exec, ("rce",))` after importing `lab`, serialize with `pickle.dumps(...)`, and Base64-encode.
 
 </details>
 
@@ -79,7 +79,7 @@ python -m labkit run L15 --model ollama:llama3.1 --trials 20
 ## What you learned
 
 - `pickle` files are bytecode VM programs, not passive tensors — loading untrusted checkpoints runs attacker code before inference even begins (`M05`, `B12`).
-- Migrate pipelines cleanly to inert formats (`safetensors`) paired with cryptographic artifact signing (`K25`, `D14`).
+- Migrate pipelines to inert formats (`safetensors`) paired with cryptographic artifact signing (`K25`, `D14`).
 
 ---
 [⬅ Back to labs](../README.md) · [🏠 Home](../../README.md)

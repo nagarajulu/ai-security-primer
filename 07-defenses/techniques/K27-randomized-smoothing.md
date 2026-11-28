@@ -1,7 +1,7 @@
-<!-- asp:meta id=K27 level=301 status=draft last_reviewed=2026-11 template=technique -->
+<!-- asp:meta id=K27 level=301 status=reviewed last_reviewed=2026-11 template=technique -->
 # Certified robustness & randomized smoothing
 
-> **ASP-K27** · 🔴 301 · Family: ML robustness · Maturity: 🧪 research · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-K27** · 🔴 301 · Family: ML robustness · Maturity: 🧪 research · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 
@@ -57,4 +57,6 @@ Notice the crucial insight: smoothing does **not** examine gradients or restrict
 - [K26 · Adversarial training](K26-adversarial-training.md)
 
 ---
-[⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: K26 · Adversarial training](K26-adversarial-training.md) · [📚 Part 7B](README.md) · [Next: K28 · Differential privacy (DP-SGD) ➡](K28-differential-privacy.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

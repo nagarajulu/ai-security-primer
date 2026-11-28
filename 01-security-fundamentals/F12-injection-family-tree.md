@@ -90,4 +90,6 @@ An attacker submits a Web-to-Lead form containing hidden instructions (`ForcedLe
 - [B12 · Deserialization never died](../06-breach-anatomies/B12-deserialization-never-died.md)
 
 ---
-[⬅ Back to Part 1](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: F11 · Reference monitors, complete mediation & TOCTOU](F11-reference-monitors-toctou.md) · [📚 Part 1](README.md) · [Next: F13 · Input validation, output encoding & canonicalization ➡](F13-validation-encoding-canonicalization.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

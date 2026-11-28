@@ -68,7 +68,7 @@ Even a tiny prompt steering success escalates into severe software compromise wh
 ## Real incidents
 
 - **🟧 LangChain `LLMMathChain` & `SQLDatabaseChain` (`CVE-2023-29374`, `CVE-2023-36189`, Apr–Jul 2023):** `LLMMathChain` (`<= 0.0.131`, CVSS 9.8) passed model outputs to Python `exec()`; `PALChain` (`CVE-2023-36188`) exposed Python `exec` RCE; `SQLDatabaseChain` (`< 0.0.247`, `CVE-2023-36189`, CVSS 7.5) enabled prompt-driven SQL injection (`NVD`).
-- **🟧 Datadog PostgreSQL MCP SQLi case study (2025):** Showed how a model output emitting `COMMIT; ...` bypassed a wrapper relying solely on a read-only SQL transaction rather than a read-only DB role (`Datadog Security Labs`).
+- **🟧 Datadog PostgreSQL MCP SQLi case study (2025):** Showed how a model output emitting `COMMIT; ...` bypassed a wrapper relying solely on a read-only SQL transaction rather than a read-only DB role (Datadog Security Labs).
 - **🟧 LangGrinch (`CVE-2025-68664`, Dec 2025):** `langchain-core` serialization flaw (`GHSA-c67j-w6g6-q2cm`, CNA CVSS 9.3, fixed `0.3.81`/`1.2.5`) allowed LLM-controlled `"lc"` JSON keys to hydrate privileged objects (`THN`, `GHSA`).
 - **🟧 VS Code MCP elicitation `command:` URI injection (`CVE-2026-120779`, MS CVSS 9.6, Nov 2026):** Unvalidated URI links rendered in MCP fallback notifications allowed code execution when clicked (`VS Code Issue #347426`, affected `< 1.145.3`, fixed `1.145.3`).
 - **🟥 Hugging Face production intrusion (Jul 2026):** Initial execution exploited a remote-code dataset loader and Jinja2 template injection in a dataset config (`huggingface.co/blog/security-incident-july-2026`).
@@ -81,7 +81,7 @@ Even a tiny prompt steering success escalates into severe software compromise wh
 | **Harness / tools** | [K15 · Argument & parser guards](../../07-defenses/techniques/K15-argument-guards.md): parameterized SQL, SQL AST allowlist, `shell=False` + `--`, `defusedxml`, safe `lc` serialization | Fuzz parsers against LLM adversarial payloads (`K29`) | Fail closed on parse error |
 | **Identity** | Enforce least privilege at DB role (`RO` database user) and OS user levels (`F10`) | Monitor unexpected DDL/DML SQL verbs or subprocess spawns | Kill offending DB connection / worker |
 | **Sandbox / egress** | [K17 · MicroVM/container isolation](../../07-defenses/techniques/K17-sandboxing.md) when executing generated Python/shell code intentionally | Track sandbox syscalls (`seccomp` audit logs) | Terminate sandbox & rotate creds |
-| **Human** | [K21 · Safe rendering](../../07-defenses/techniques/K21-safe-rendering.md) stripping `javascript:`, `command:`, raw HTML | Alert on anomalous URI schemes in UI telemetry | Patch notification/UI renderer cleanly |
+| **Human** | [K21 · Safe rendering](../../07-defenses/techniques/K21-safe-rendering.md) stripping `javascript:`, `command:`, raw HTML | Alert on anomalous URI schemes in UI telemetry | Patch notification/UI renderer |
 | **Monitoring** | Log SQL statements, spawned binaries, and schema rejections (`K30`) | Alert immediately on `COMMIT;` or blocked syntax errors | Replay failing payload in test suite |
 
 See the [techniques catalog](../../07-defenses/techniques/README.md) for details on each technique.
@@ -128,4 +128,6 @@ As Datadog Security Labs demonstrated, an injected SQL output starting with `COM
 - [Hugging Face (Jul 2026), *Security Incident July 2026*](https://huggingface.co/blog/security-incident-july-2026)
 
 ---
-[⬅ Back to Part 4](../README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: A05 · Data exfiltration channels](../A05-exfiltration-channels/README.md) · [📚 Part 4](../README.md) · [Next: A07 · Excessive agency & tool misuse ➡](../A07-excessive-agency-tool-misuse/README.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

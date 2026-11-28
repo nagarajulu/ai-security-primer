@@ -1,7 +1,7 @@
-<!-- asp:meta id=F06 level=101 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=F06 level=101 status=reviewed last_reviewed=2026-11 template=concept -->
 # Secure design principles
 
-> **ASP-F06** · 🟢 101 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-F06** · 🟢 101 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -37,7 +37,7 @@ Six of Saltzer & Schroeder's 1975 design principles map directly to documented m
 | 1 | **Economy of mechanism** | Keep security-critical code small and simple enough to inspect | Putting security checks inside a billion-parameter LLM instead of a tiny policy layer | [T02](../03-why-ai-breaks-security/T02-model-is-not-a-boundary.md) |
 | 2 | **Fail-safe defaults** | Access is denied unless explicitly allowed | Shipping MCP tools or inference servers listening on `0.0.0.0` with no authentication | [B13](../06-breach-anatomies/B13-localhost-is-not-a-boundary.md) |
 | 3 | **Complete mediation** | Check *every* access every time, not once or on a partial prefix | Checking only `argv[0]` (`grep`), or trusting an MCP server forever after install-time approval | [B10](../06-breach-anatomies/B10-gemini-cli-allowlist-bypass.md), [B03](../06-breach-anatomies/B03-mcp-tool-poisoning.md) |
-| 4 | **Open design** | Security must not depend on keeping algorithms or prompts secret | Hiding secrets or rules inside a system prompt (`"never reveal this"`) | [A04](../04-attack-classes/A04-system-prompt-leakage/README.md), [Lab L01](../labs/L01-jailbreak-prompt-leak/README.md) |
+| 4 | **Open design** | Security must not depend on keeping algorithms or prompts secret | Hiding secrets or rules inside a system prompt ("never reveal this") | [A04](../04-attack-classes/A04-system-prompt-leakage/README.md), [Lab L01](../labs/L01-jailbreak-prompt-leak/README.md) |
 | 5 | **Separation of privilege** | Require two independent conditions/approvals for sensitive operations | Letting one agent unilaterally wipe a production database or auto-approve its own rules | [B08](../06-breach-anatomies/B08-replit-db-deletion.md), [B05](../06-breach-anatomies/B05-agent-edits-own-guardrails.md) |
 | 6 | **Least privilege** | Give every subject only the minimum rights needed for the current task | Running issue-triage agents with an all-repo PAT or Supabase `service_role` | [B02](../06-breach-anatomies/B02-github-mcp-toxic-flow.md), [B04](../06-breach-anatomies/B04-supabase-mcp.md) |
 | 7 | **Least common mechanism** | Minimize shared resources across users or trust levels | Mixing untrusted web pages and private docs into one context window without isolation | [B01](../06-breach-anatomies/B01-echoleak.md) |
@@ -88,4 +88,6 @@ If every benign file read or edit triggers a complex approval dialog, users get 
 - [F11 · Reference monitors & TOCTOU](F11-reference-monitors-toctou.md)
 
 ---
-[⬅ Back to Part 1](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: F05 · Threat modeling](F05-threat-modeling.md) · [📚 Part 1](README.md) · [Next: F07 · Authentication ➡](F07-authentication.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

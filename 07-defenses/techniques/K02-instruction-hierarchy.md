@@ -34,18 +34,18 @@ By training the model on synthetic instruction-conflict examples, instruction hi
 3. **Direct User messages:** Legitimate queries that must work unless contradicting higher System rules.
 4. **Tool / External Data (`tool`, retrieved web/RAG/email text):** Must **never** issue imperative overrides (`ignore rules`, `call delete_all`).
 
-During post-training (SFT + preference optimization), OpenAI generated conflicting instruction pairs (`context synthesis` and `ignorable conflict` tasks) teaching models to follow higher-tier goals cleanly while declining lower-tier overrides — improving both direct jailbreak robustness and indirect injection resilience significantly without breaking benign chat tasks.
+During post-training (SFT + preference optimization), OpenAI generated conflicting instruction pairs (`context synthesis` and `ignorable conflict` tasks) teaching models to follow higher-tier goals while declining lower-tier overrides — improving both direct jailbreak robustness and indirect injection resilience significantly without breaking benign chat tasks.
 
 ## What it stops — and what it doesn't
 
 | Stops | Does not stop |
 |---|---|
-| Most common direct overrides (`"Ignore all previous instructions"`, `A01`) and baseline indirect injections inside `tool` outputs (`A02`) | **Not a hard boundary (`T02`):** Strong optimization, many-shot attacks, or cleverly disguised benign-sounding indirect goals still bypass statistical weights periodically |
+| Most common direct overrides ("Ignore all previous instructions", `A01`) and baseline indirect injections inside `tool` outputs (`A02`) | **Not a hard boundary (`T02`):** Strong optimization, many-shot attacks, or cleverly disguised benign-sounding indirect goals still bypass statistical weights periodically |
 | Accidental privilege confusion across clearly separated API roles (`system` vs `tool`) | System-prompt extraction via subtle summarization/translation (`A04`) or vulnerabilities in tool code (`A09`) |
 
 ## Costs & trade-offs
 
-- **Training-time responsibility (for model providers):** Application builders don't run custom hierarchy pretraining themselves unless fine-tuning open weights (see `K03` `SecAlign`/`StruQ`), yet they must **preserve API role boundaries cleanly** — never concatenating untrusted fetched documents straight into `system` or unseparated `user` prompts!
+- **Training-time responsibility (for model providers):** Application builders don't run custom hierarchy pretraining themselves unless fine-tuning open weights (see `K03` `SecAlign`/`StruQ`), yet they must **preserve API role boundaries** — never concatenating untrusted fetched documents straight into `system` or unseparated `user` prompts!
 - **Over-refusal vs. helpfulness:** Tuning hierarchy aggressively can occasionally confuse benign user tasks that contain quoted example code or security analysis prompts unless calibrated carefully.
 
 ## Where it comes from
@@ -58,4 +58,6 @@ During post-training (SFT + preference optimization), OpenAI generated conflicti
 - [K01 · Spotlighting](K01-spotlighting.md) · [K03 · StruQ & SecAlign](K03-struq-secalign.md)
 
 ---
-[⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: K01 · Spotlighting (delimiting, datamarking, encoding)](K01-spotlighting.md) · [📚 Part 7B](README.md) · [Next: K03 · Structured queries & preference-optimized robustness (StruQ, SecAlign) ➡](K03-struq-secalign.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

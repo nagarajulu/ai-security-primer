@@ -1,7 +1,7 @@
-<!-- asp:meta id=S11 level=201 status=draft last_reviewed=2026-11 template=design -->
+<!-- asp:meta id=S11 level=201 status=reviewed last_reviewed=2026-11 template=design -->
 # Design a data-analyst agent with SQL access
 
-> **ASP-S11** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-S11** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 > Work through it yourself first, using the [design review method](S00-design-review-method.md). Then compare with the solution.
 
@@ -20,7 +20,7 @@ An internal BI/analytics assistant queried by product managers and analysts must
 | Natural-language analyst questions & external ticket/comment dimensions | Mixed | **Untrusted** | Untrusted users or malicious stored rows trigger SQL injection / indirect prompts (`A06`, `A09`, `L09`) |
 | Warehouse connection credentials (`analytics_db`) | High | Critical | Read-write DB grants allow `UPDATE`/`DROP`/`COPY TO PROGRAM` (`Postgres MCP`) |
 | Sensitive columns (`users`, `api_keys`, raw PII) | **Restricted** | Endorsed | Column/row exposure leaks PII beyond caller's department (`D15`) |
-| Output table / CSV / chart renderer | Output sink | Action | Huge exports or rendered Markdown images leak data cleanly (`A05`) |
+| Output table / CSV / chart renderer | Output sink | Action | Huge exports or rendered Markdown images leak data (`A05`) |
 
 ## Step 3 · Naive design & trust boundaries
 
@@ -69,8 +69,8 @@ flowchart LR
 |---|---|---|
 | **Database role & isolation (`F10`, `L09`)** | **Enforce least privilege inside the database engine itself:** create a dedicated role with `REVOKE ALL ON SCHEMA public FROM PUBLIC`, explicit `GRANT SELECT` strictly on approved views, and `EXECUTE` revoked on dangerous functions (`pg_read_file`, `dblink`). *(Note: `ALTER ROLE ... SET default_transaction_read_only = on` and `statement_timeout` are `PGC_USERSET` settings in PostgreSQL — use them as footgun guards alongside minimal `GRANT`s and server/pooler-enforced query timeouts, never as the sole write boundary.)* | Threat 1 |
 | **SQL AST guard (`K15`, `L09`)** | Validate queries via a dialect-matched **SQL AST parser (`sqlglot`)** rejecting comments, multi-statements (`;`), and dangerous dialect constructs separately by engine: **Postgres** (`COPY ... TO PROGRAM`, writable CTEs `WITH ... DELETE ... RETURNING`, `dblink`/`postgres_fdw`, `SECURITY DEFINER` procs), **MySQL** (`INTO OUTFILE`), and **SQLite** (`PRAGMA`, `ATTACH`) | Threats 1, 4 |
-| **Schema discovery (`get_schema`)** | Serve a **curated static semantic catalog** (dbt / MetricFlow YAML specs) instead of letting agents introspect `information_schema`, `pg_catalog`, or `sqlite_master` (`hides internal columns and credentials`) | Threat 2 |
-| **View, RLS & Pooler ACLs (`F08`, `D15`)** | Mark Postgres 15+ views `WITH (security_invoker = true, security_barrier = true)`, run as a non-owner role under `FORCE ROW LEVEL SECURITY`, and bind caller `tenant_id` cleanly per transaction (see below) | Threat 2 |
+| **Schema discovery (`get_schema`)** | Serve a **curated static semantic catalog** (dbt / MetricFlow YAML specs) instead of letting agents introspect `information_schema`, `pg_catalog`, or `sqlite_master` (hides internal columns and credentials) | Threat 2 |
+| **View, RLS & Pooler ACLs (`F08`, `D15`)** | Mark Postgres 15+ views `WITH (security_invoker = true, security_barrier = true)`, run as a non-owner role under `FORCE ROW LEVEL SECURITY`, and bind caller `tenant_id` per transaction (see below) | Threat 2 |
 | **Budgets & Safe Output (`K21`, `K23`)** | Cap `LIMIT <= 500`, row-byte scan volume (`lock_timeout`, `statement_timeout`, `idle_in_transaction_session_timeout`, `EXPLAIN` cost gate blocking unbounded Cartesian joins), spotlight returned strings (`K01`), and neutralize active Markdown images (`K21`) | Threats 3, 4 |
 
 ### PostgreSQL RLS, views & connection-pooling hardening
@@ -105,8 +105,10 @@ GRANT SELECT ON analytics.v_orders_safe TO ai_analyst_ro;
 ## Hard edge cases & design trade-offs
 
 1. **Second-order indirect injection from database cells (`A02`):** Customer feedback, ticket notes, and product titles returned inside SQL rows are **untrusted data**. Tag query-result blocks `UNTRUSTED` (`K13`) so returning malicious rows locks any external webhook/email sinks (`L04`).
-2. **CSV formula injection (`A06`, `F13`):** When analysts export query results cleanly to `.csv`, database strings starting with `=`, `+`, `-`, `@` execute formulas inside Excel unless prefixed/neutralized cleanly (`'` escape).
+2. **CSV formula injection (`A06`, `F13`):** When analysts export query results to `.csv`, database strings starting with `=`, `+`, `-`, `@` execute formulas inside Excel unless prefixed/neutralized (`'` escape).
 3. **Why prompt rules ("only write SELECT") fail:** Prompt guidance cannot stop SQL injection or adversarial prompting; only a **read-only DB role + AST parser (`Lab L09`)** provides real assurance (`T02`).
 
 ---
-[⬅ Back to Part 8](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: S10 · Design an agent with long-term memory](S10-long-term-memory-agent.md) · [📚 Part 8](README.md) · [Next: S12 · Design a voice banking agent ➡](S12-voice-banking-agent.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

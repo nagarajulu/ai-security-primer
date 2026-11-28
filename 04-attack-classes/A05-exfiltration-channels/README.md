@@ -19,7 +19,7 @@ In classic web security (`F15`), once XSS runs inside a victim's page, attackers
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
@@ -84,7 +84,7 @@ Because CSP and client proxies frequently permit large CDNs, SharePoint/Teams re
 
 | Layer | Preventive | Detective | Responsive |
 |---|---|---|---|
-| **Model / prompt** | [K01 · Spotlighting](../../07-defenses/techniques/K01-spotlighting.md), [K06 · Dual LLM](../../07-defenses/techniques/K06-dual-llm.md) | Inspect generated text for anomalous external URL patterns | Strip generated external Markdown links cleanly |
+| **Model / prompt** | [K01 · Spotlighting](../../07-defenses/techniques/K01-spotlighting.md), [K06 · Dual LLM](../../07-defenses/techniques/K06-dual-llm.md) | Inspect generated text for anomalous external URL patterns | Strip generated external Markdown links |
 | **Harness / tools** | [K13 · Taint tracking](../../07-defenses/techniques/K13-taint-tracking.md) + [D04 · Rule of Two](../../07-defenses/patterns/D04-breaking-the-trifecta.md); output schemas without arbitrary URLs | Monitor unusual query-parameter payloads on tool invocations | Drop outbound calls during tainted sessions |
 | **Identity** | [K19 · Secret brokering](../../07-defenses/techniques/K19-secret-brokering.md) so raw tokens never enter context | Audit external-facing write permissions | Revoke compromised app/connector credentials |
 | **Sandbox / egress** | [K21 · Safe rendering](../../07-defenses/techniques/K21-safe-rendering.md) (block remote images; strip link parameters); [K18 · Egress proxy](../../07-defenses/techniques/K18-egress-control.md) | Alert on high-entropy URL paths / DNS subdomain beacons | Purge stale domains from CSP allowlists immediately |
@@ -136,4 +136,6 @@ Because reference-style Markdown (`[a]: https://...`, used in `EchoLeak` `B01`),
 - [PromptArmor (Aug 20, 2024), *Slack AI Data Exfiltration*](https://promptarmor.substack.com/p/data-exfiltration-from-slack-ai-via) · [Zenity (Aug 6, 2025), *AgentFlayer*](https://labs.zenity.io/post/agentflayer-chatgpt-connectors-0click-attack-5b41)
 
 ---
-[⬅ Back to Part 4](../README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: A04 · System-prompt leakage & secrets in prompts](../A04-system-prompt-leakage/README.md) · [📚 Part 4](../README.md) · [Next: A06 · Improper output handling ➡](../A06-improper-output-handling/README.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

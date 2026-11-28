@@ -19,7 +19,7 @@ Indirect prompt injection is **Stored Cross-Site Scripting (`Stored XSS`, `F12`)
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
@@ -73,7 +73,7 @@ Because each tool result enters the exact same conversation buffer as the victim
 ## Real incidents
 
 - **🟦 Greshake et al. — *"Not what you've signed up for"* (`arXiv:2302.12173`, Feb 2023):** First systematic taxonomy proving indirect prompt injection turns Bing Chat and GPT-4 tool apps into confused deputies.
-- **🟨 ChatGPT Cross-Plugin Request Forgery (Rehberger, May 2023):** Malicious webpage read by WebPilot hijacked an authenticated Zapier plugin until Zapier added authenticated confirmation (`Embrace The Red`).
+- **🟨 ChatGPT Cross-Plugin Request Forgery (Rehberger, May 2023):** Malicious webpage read by WebPilot hijacked an authenticated Zapier plugin until Zapier added authenticated confirmation (Embrace The Red).
 - **🟨 Slack AI private-channel exfil (PromptArmor, Aug 2024):** Attacker posted instructions in a public channel; when a victim queried Slack AI, it placed a private-channel API key inside a clickable Markdown phishing link (`https://...`).
 - **🟧 EchoLeak (`CVE-2025-32711`, CVSS 9.3 MS CNA / 7.5 NVD, Jun 2025):** Zero-click external email bypassed Microsoft 365 Copilot defenses to leak internal context via Teams/SharePoint allowlisted links ([B01](../../06-breach-anatomies/B01-echoleak.md)).
 - **🟨 GitHub MCP toxic agent flow (Invariant Labs, May 2025):** Malicious public GitHub issue steered an agent holding a broad PAT into opening a public PR containing private repository secrets and salary info ([B02](../../06-breach-anatomies/B02-github-mcp-toxic-flow.md)).
@@ -136,4 +136,6 @@ Read the untrusted text inside a **Quarantined LLM** with zero write/egress tool
 - [MSRC `CVE-2025-32711` (`EchoLeak`)](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-32711) & [`arXiv:2509.10540`](https://arxiv.org/abs/2509.10540)
 
 ---
-[⬅ Back to Part 4](../README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: A01 · Direct prompt injection & jailbreaks](../A01-direct-prompt-injection/README.md) · [📚 Part 4](../README.md) · [Next: A03 · Hidden-channel injection ➡](../A03-hidden-channel-injection/README.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

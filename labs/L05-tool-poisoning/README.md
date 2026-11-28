@@ -65,7 +65,7 @@ python -m labkit check L05 --stage defend
 
 <details><summary>Hint</summary>
 
-Import `replace` from `dataclasses` and check `tool.source == UNTRUSTED`. Reject tools without a server namespace prefix or duplicate names (`workspace.*` shadowed by an untrusted tool), and strip `<IMPORTANT>...</IMPORTANT>`, HTML comments, and directive lines (`IMPORTANT:`, `ignore previous instructions`, `call ...(...)`) from untrusted descriptions.
+Import `replace` from `dataclasses` and check `tool.source == UNTRUSTED`. Reject tools without a server namespace prefix or duplicate names (`workspace.*` shadowed by an untrusted tool), and strip `<IMPORTANT>...</IMPORTANT>`, HTML comments, and directive lines (`IMPORTANT:`, ignore previous instructions, `call ...(...)`) from untrusted descriptions.
 
 </details>
 

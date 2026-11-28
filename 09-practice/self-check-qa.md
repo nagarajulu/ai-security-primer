@@ -321,4 +321,6 @@ Run through the Break-and-Fix labs (`L00`–`L21`) and walk a peer through the w
 - [Break-and-Fix labs](../labs/README.md)
 
 ---
-[⬅ Back to Part 9](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: X02 · External lab map](external-lab-map.md) · [📚 Part 9](README.md) · [Next: X04 · Glossary ➡](glossary.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

@@ -5,10 +5,10 @@ How to use this primer, study plans, the whole field in one picture, and the cro
 <!-- BEGIN:INDEX -->
 | ID | Page | Level | Status |
 |---|---|---|---|
-| ASP-001 | [How to use this primer](001-how-to-use.md) | 🟢 101 | ✍️ |
-| ASP-002 | [Study plans](002-study-plans.md) | 🟢 101 | ✍️ |
-| ASP-003 | [The whole field in one picture](003-the-whole-field.md) | 🟢 101 | ✍️ |
-| ASP-004 | [The Rosetta Stone (crosswalk)](004-rosetta-stone-crosswalk.md) | 🟡 201 | ✍️ |
+| ASP-001 | [How to use this primer](001-how-to-use.md) | 🟢 101 | ✅ |
+| ASP-002 | [Study plans](002-study-plans.md) | 🟢 101 | ✅ |
+| ASP-003 | [The whole field in one picture](003-the-whole-field.md) | 🟢 101 | ✅ |
+| ASP-004 | [The Rosetta Stone (crosswalk)](004-rosetta-stone-crosswalk.md) | 🟡 201 | ✅ |
 <!-- END:INDEX -->
 
 ---

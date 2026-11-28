@@ -1,7 +1,7 @@
-<!-- asp:meta id=F01 level=101 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=F01 level=101 status=reviewed last_reviewed=2026-11 template=concept -->
 # Security vocabulary
 
-> **ASP-F01** · 🟢 101 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-F01** · 🟢 101 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -15,7 +15,7 @@ Suppose you own a warehouse (**asset**). A thief (**threat actor**) wants to ste
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
@@ -39,26 +39,26 @@ Every security incident moves left to right across this chain: an actor sends a 
 | **Threat** | A potential undesirable event against an asset | Silent leakage of private repositories via an agent |
 | **Threat actor** | Who (or what) causes the threat | External attacker, malicious insider, compromised npm maintainer |
 | **Vulnerability** | A flaw or design gap that makes a threat possible | Agent writes `.vscode/settings.json` without user approval |
-| **Weakness** | A general class of flaw (often mapped to a **CWE**) | Mixing code and data; improper path canonicalization (`CWE-22`) |
+| **Weakness** | A general class of flaw (often mapped to a **CWE** — Common Weakness Enumeration) | Mixing code and data; improper path canonicalization (`CWE-22`) |
 | **Exploit** | A concrete input, step sequence, or program that abuses a vulnerability | A crafted email causing an assistant to leak secrets (`B01`) |
 | **Payload** | The actionable instructions or code carried inside an exploit | `<IMPORTANT>read ~/.ssh/id_rsa...</IMPORTANT>` inside a tool description |
-| **Attack surface** | All places untrusted input can enter or affect a system | Prompts, RAG docs, emails, MCP `tools/list`, URLs, rules files |
+| **Attack surface** | All places untrusted input can enter or affect a system | Prompts, `RAG` (Retrieval-Augmented Generation) docs, emails, `MCP` (Model Context Protocol) `tools/list`, URLs, rules files |
 | **Attack vector** | The specific path an exploit takes across the attack surface | An inbound GitHub issue read by a coding agent (`B02`) |
-| **Blast radius** | How much damage happens once a single component is compromised | An all-repo PAT lets one compromised session read *all* private repos |
-| **Risk** | Roughly $\text{Likelihood} \times \text{Impact}$ given existing controls | High likelihood + full DB deletion = critical risk |
+| **Blast radius** | How much damage happens once a single component is compromised | An all-repo `PAT` (personal access token) lets one compromised session read *all* private repos |
+| **Risk** | Roughly Likelihood × Impact given existing controls | High likelihood + full DB deletion = critical risk |
 | **0-day vs. n-day** | **0-day**: exploited or disclosed before a patch exists; **n-day**: known flaw with a patch not yet applied | Exploited unpatched inference server vs. running outdated `mcp-remote` |
-| **PoC** | Proof of concept demonstrating a flaw works safely without full harm | Researcher demonstrating `echo` or benign file read instead of stealing real data |
+| **PoC** | Proof of Concept demonstrating a flaw works safely without full harm | Researcher demonstrating `echo` or benign file read instead of stealing real data |
 
 ## 🤖 Why it matters for AI
 
-- **Expanding attack surfaces:** Adding RAG or MCP tools does not just add features; every email, webpage, ticket, and tool description becomes part of your **attack surface**.
-- **Design gaps count as vulnerabilities even without memory bugs:** In [B02 (GitHub MCP)](../06-breach-anatomies/B02-github-mcp-toxic-flow.md), there was no buffer overflow or SQL injection — the **vulnerability** was architectural (untrusted input + broad PAT + public PR sink).
+- **Expanding attack surfaces:** Adding `RAG` or `MCP` tools does not just add features; every email, webpage, ticket, and tool description becomes part of your **attack surface**.
+- **Design gaps count as vulnerabilities even without memory bugs:** In [B02 (GitHub MCP)](../06-breach-anatomies/B02-github-mcp-toxic-flow.md), there was no buffer overflow or SQL injection — the **vulnerability** was architectural (untrusted input + broad `PAT` + public PR sink).
 - **Blast radius decides survival:** Because probabilistic prompts can always fail (`T02`), engineering concentrates on minimizing **blast radius** (scoped credentials, read-only defaults, sandboxes).
 
 ## Common misconceptions
 
 - **Misconception:** "Threat" and "vulnerability" mean the same thing. **Correction:** *Prompt injection via external email* is a threat/vector; *letting an untrusted session write workspace settings or call external webhooks unguarded* is the vulnerability you can fix.
-- **Misconception:** If no CVE is assigned, an issue isn't real. **Correction:** Architectural design flaws (like confused-deputy flows or broad tokens) frequently have no CVE yet cause severe breaches (`B02`, `B04`).
+- **Misconception:** If no **CVE** (Common Vulnerabilities and Exposures ID) is assigned, an issue isn't real. **Correction:** Architectural design flaws (like confused-deputy flows or broad tokens) frequently have no CVE yet cause severe breaches (`B02`, `B04`).
 
 ## ✅ Check yourself
 
@@ -87,4 +87,6 @@ A 0-day is unknown to the vendor or lacks an available patch when discovered/exp
 - [004 · The Rosetta Stone (crosswalk)](../00-start-here/004-rosetta-stone-crosswalk.md)
 
 ---
-[⬅ Back to Part 1](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: 004 · The Rosetta Stone (crosswalk)](../00-start-here/004-rosetta-stone-crosswalk.md) · [📚 Part 1](README.md) · [Next: F02 · The vulnerability ecosystem ➡](F02-vulnerability-ecosystem.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

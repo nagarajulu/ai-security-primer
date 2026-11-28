@@ -1,7 +1,7 @@
-<!-- asp:meta id=K25 level=201 status=draft last_reviewed=2026-11 template=technique -->
+<!-- asp:meta id=K25 level=201 status=reviewed last_reviewed=2026-11 template=technique -->
 # Safe model formats & model signing
 
-> **ASP-K25** · 🟡 201 · Family: supply chain · Maturity: ✅ production · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-K25** · 🟡 201 · Family: supply chain · Maturity: ✅ production · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 
@@ -29,9 +29,9 @@ flowchart LR
    - **Tier 2 · Native C++ tensor + metadata containers (`GGUF`):** Avoids Python pickle bytecode, **yet requires C++ parser sandboxing (`memory-corruption risk`) and disabling/sandboxing embedded Jinja2 chat templates (`render with Jinja2 SandboxedEnvironment only`)**.
    - **Tier 3 · Computation graphs (`ONNX`, TensorFlow SavedModel):** Block arbitrary custom op libraries, Keras `Lambda` layers, and unvalidated `ONNX` **`external_data` file paths (`traversal risk`, `L08`)**.
    - **Tier 4 · Arbitrary bytecode (`pickle`, `.pkl`, `.pt`, `.pth`, `.ckpt`, `joblib`):** Executes VM opcodes on load — reject in `check()` and require `weights_only=True` + isolated sandbox only for legacy migration.
-2. **Restrict legacy loaders defensively (`if migration isn't finished yet`):** Whenever legacy `.pt` weights remain temporarily unavoidable in research sandboxes, verify `torch.load(..., weights_only=True)` (default in modern PyTorch 2.6+) and subclass `pickle.Unpickler` (`find_class` raising `UnpicklingError` on non-allowlisted globals, `Lab L15`), running inside disposable non-networked containers (`K17`).
+2. **Restrict legacy loaders defensively (if migration isn't finished yet):** Whenever legacy `.pt` weights remain temporarily unavoidable in research sandboxes, verify `torch.load(..., weights_only=True)` (default in modern PyTorch 2.6+) and subclass `pickle.Unpickler` (`find_class` raising `UnpicklingError` on non-allowlisted globals, `Lab L15`), running inside disposable non-networked containers (`K17`).
 3. **Cryptographically verify Sigstore publisher identity (`--certificate-identity` + `--certificate-oidc-issuer`):** Hash entire model directories (weights + tokenizer + config JSON), sign with `model-transparency`, and **always verify BOTH signature validity AND pinned signer identity (`--certificate-identity` + `--certificate-oidc-issuer`)**. Checking a valid Rekor signature alone accepts any attacker's valid Gmail/GitHub keyless certificate!
-4. **Disable `trust_remote_code=True` & pin immutable Hugging Face commits:** Never fetch mutable `main` branches cleanly or auto-execute hub `.py` model architectures (`M05`).
+4. **Disable `trust_remote_code=True` & pin immutable Hugging Face commits:** Never fetch mutable `main` branches or auto-execute hub `.py` model architectures (`M05`).
 
 ## What it stops — and what it doesn't
 
@@ -56,4 +56,6 @@ flowchart LR
 - [D14 · AI supply-chain program](../operating/D14-ai-supply-chain-program.md) · **Break-and-Fix lab:** [L15 · Pickle model code execution](../../labs/L15-pickle-model/README.md)
 
 ---
-[⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: K24 · Canary tokens & honeytokens](K24-canary-tokens.md) · [📚 Part 7B](README.md) · [Next: K26 · Adversarial training ➡](K26-adversarial-training.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

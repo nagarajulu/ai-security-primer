@@ -41,7 +41,7 @@ Unlike web JavaScript restricted by Same-Origin Policy, a browser/computer-use a
 
 1. **Cross-origin confused deputy (`B09`):** A user visits a Reddit comment containing indirect prompt injection (`Brave`, Perplexity Comet research, Aug 20, 2025). The agent navigates to an authenticated Perplexity account / email OTP flow and exfiltrates data back across domains — ignoring `SOP`, `CORS`, and `CSRF` tokens because it sends real top-level navigations with your real cookies!
 2. **Ambient cookie & password-manager access (`S06`):** Running an agent inside your daily browser profile exposes every saved session cookie, OAuth SSO session, and browser password autofill simultaneously.
-3. **Ephemeral vs. persistent profiles:** Giving the agent an **isolated, unauthenticated browser container** (no personal cookies, single-origin pinning for authenticated tasks, human step-up before form submit/OTP/autofill) limits damage cleanly (`D04`, `S06`).
+3. **Ephemeral vs. persistent profiles:** Giving the agent an **isolated, unauthenticated browser container** (no personal cookies, single-origin pinning for authenticated tasks, human step-up before form submit/OTP/autofill) limits damage (`D04`, `S06`).
 
 ## 🔁 Classic analog · CSRF & clickjacking without browser protections
 
@@ -49,7 +49,7 @@ Classic **CSRF (`F15`)** forced a victim's browser to make blind cross-origin re
 
 ## Common misconceptions
 
-- **Misconception:** "Visual screenshot agents are safe from HTML prompt injection because they don't parse hidden `<div>` attributes." **Correction:** Any small or low-contrast text rendered cleanly inside an image, comment box, or PDF screenshot is read natively by multimodal vision-language models.
+- **Misconception:** "Visual screenshot agents are safe from HTML prompt injection because they don't parse hidden `<div>` attributes." **Correction:** Any small or low-contrast text rendered inside an image, comment box, or PDF screenshot is read natively by multimodal vision-language models.
 - **Misconception:** "Closing tabs or logging out afterward undoes exposure." **Correction:** While active in your daily browser profile, an injection takes milliseconds to forward password resets, steal session artifacts, or click `Authorize` on attacker OAuth apps (`B09`, `S06`).
 
 ## ✅ Check yourself
@@ -79,4 +79,6 @@ Hidden instructions inside ordinary web content (such as a Reddit comment) hijac
 - [S06 · Design a browser agent with password-manager access](../08-system-design/S06-browser-agent.md)
 
 ---
-[⬅ Back to Part 2](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: P08 · Multi-agent systems & agent-to-agent protocols](P08-multi-agent-and-a2a.md) · [📚 Part 2](README.md) · [Next: P10 · Coding agents & AI in the SDLC ➡](P10-coding-agents-and-sdlc.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

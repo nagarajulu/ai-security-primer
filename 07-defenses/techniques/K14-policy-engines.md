@@ -24,15 +24,15 @@ flowchart LR
     linkStyle 3 stroke:#cf222e,stroke-width:3px
 ```
 
-Separating the **Policy Decision Point (`OPA` / `Cedar` / `Policy.check`)** cleanly from LLM prompts implements Anderson's Reference Monitor (`F11`) deterministically at the exact tool boundary.
+Separating the **Policy Decision Point (`OPA` / `Cedar` / `Policy.check`)** from LLM prompts implements Anderson's Reference Monitor (`F11`) deterministically at the exact tool boundary.
 
 ## How it works
 
 ### Three ingredients of a real tool-boundary PEP/PDP (`F08`, `F11`)
 
-1. **Centralized interception (Complete Mediation):** Every tool call, MCP `tools/call`, `resources/read`, webhook sink, and sub-agent hop funnels through the Policy Enforcement Point (`no backdoor unmediated helpers`).
+1. **Centralized interception (Complete Mediation):** Every tool call, MCP `tools/call`, `resources/read`, webhook sink, and sub-agent hop funnels through the Policy Enforcement Point (no backdoor unmediated helpers).
 2. **Inputs passed to the Policy Engine (`PDP`):**
-   - **Verified Caller & Agent Identity:** `user_id`, `tenant_id`, `role`, `OAuth scopes` (`never trusting identity claimed inside prompt prose`).
+   - **Verified Caller & Agent Identity:** `user_id`, `tenant_id`, `role`, `OAuth scopes` (never trusting identity claimed inside prompt prose).
    - **Action & Canonical Arguments:** `tool_name`, `resolved_path`, `parsed_sql_ast`, `resolved_ip` (`F13`).
    - **Session State & Taint:** `saw_untrusted`, `saw_secret`, `tool_hash_pin` (`K13`, `K16`).
 3. **Declarative, versioned policies (`OPA` / `Cedar` / Python):**
@@ -50,7 +50,7 @@ Separating the **Policy Decision Point (`OPA` / `Cedar` / `Policy.check`)** clea
 | Stops | Does not stop |
 |---|---|
 | All unauthorized tool invocations (`A07`), cross-tenant data access (`A11`), business-logic violations (`$1` car quote, `A01`), and off-policy tainted sinks (`T04`) | Exfiltration via channels **outside** the tool interceptor (such as unguarded Markdown image links rendered directly inside the browser without `K21`) |
-| Prompt bypasses attempting to disable checks cleanly (when policy & config files stay outside the agent's writable paths, `A10`) | Misconfigurations written by humans directly into policy rules (always pair with unit & adversarial tests `K29`) |
+| Prompt bypasses attempting to disable checks (when policy & config files stay outside the agent's writable paths, `A10`) | Misconfigurations written by humans directly into policy rules (always pair with unit & adversarial tests `K29`) |
 
 ## Costs & trade-offs & production reality
 
@@ -68,4 +68,6 @@ Separating the **Policy Decision Point (`OPA` / `Cedar` / `Policy.check`)** clea
 - [K09 · Progent](K09-progent.md) · [K13 · Taint tracking](K13-taint-tracking.md) · [K15 · Argument guards](K15-argument-guards.md)
 
 ---
-[⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: K13 · Taint tracking & session labels](K13-taint-tracking.md) · [📚 Part 7B](README.md) · [Next: K15 · Argument guards & schema validation ➡](K15-argument-guards.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

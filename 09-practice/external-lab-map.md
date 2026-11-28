@@ -82,4 +82,6 @@ CTFs validate that you can exploit a prompt or tool; Stage 2 forces you to imple
 - [004 · The Rosetta Stone (crosswalk)](../00-start-here/004-rosetta-stone-crosswalk.md)
 
 ---
-[⬅ Back to Part 9](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: X01 · Agent builder security checklist](agent-builder-checklist.md) · [📚 Part 9](README.md) · [Next: X03 · Self-check review Q&A ➡](self-check-qa.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

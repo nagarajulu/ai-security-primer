@@ -1,7 +1,7 @@
-<!-- asp:meta id=004 level=201 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=004 level=201 status=reviewed last_reviewed=2026-11 template=concept -->
 # The Rosetta Stone (crosswalk)
 
-> **ASP-004** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-004** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -147,4 +147,6 @@ NIST AI 100-2 E2025 (*Adversarial Machine Learning: A Taxonomy and Terminology o
 - [NIST AI 100-2 E2025](https://csrc.nist.gov/pubs/ai/100/2/e2025/final)
 
 ---
-[⬅ Back to Part 0](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: 003 · The whole field in one picture](003-the-whole-field.md) · [📚 Part 0](README.md) · [Next: F01 · Security vocabulary ➡](../01-security-fundamentals/F01-security-vocabulary.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

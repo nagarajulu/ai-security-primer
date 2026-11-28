@@ -15,7 +15,7 @@ Imagine an accountant forbidden from sharing client tax returns, who instead pub
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
@@ -37,7 +37,7 @@ flowchart LR
 
 ## 🔁 Classic analog · 🤖 Why it matters for AI
 
-- **Classic analog:** Statistical database **differencing & reconstruction attacks** — where aggregate queries without differential noise (`Dinur & Nissim`) expose individual rows.
+- **Classic analog:** Statistical database **differencing & reconstruction attacks** — where aggregate queries without differential noise (Dinur & Nissim) expose individual rows.
 - **Why it matters for AI & agents:** Fine-tuning domain models or LoRA adapters directly on customer support chats, HR tickets, or medical notes turns every model weight update into a potential long-term leak (`LLM02:2025`, `A14`). Unlike RAG ACLs (`D08`), weights **cannot execute per-user access control** once trained (`M06`).
 
 ## Common misconceptions
@@ -54,7 +54,7 @@ Model weights blend every training document globally without runtime authorizati
 
 </details>
 
-<details><summary>Question 2: Why did the `"poem poem poem"` repetition attack work against aligned production ChatGPT (`Nasr et al., 2023`)?</summary>
+<details><summary>Question 2: Why did the "poem poem poem" repetition attack work against aligned production ChatGPT (`Nasr et al., 2023`)?</summary>
 
 Repeating a word endlessly drives the model off its conversational alignment manifold back toward base pre-training completion statistics, causing it to emit memorized training blocks verbatim (`arXiv:2311.17035`).
 
@@ -73,4 +73,6 @@ Repeating a word endlessly drives the model off its conversational alignment man
 - Cross-links: [K28 · Differential privacy (DP-SGD)](../07-defenses/techniques/K28-differential-privacy.md) · [D15 · Data governance](../07-defenses/operating/D15-data-governance.md)
 
 ---
-[⬅ Back to Part 5](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: M02 · Data poisoning & backdoors](M02-data-poisoning-backdoors.md) · [📚 Part 5](README.md) · [Next: M04 · Model theft & extraction ➡](M04-model-theft-extraction.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

@@ -24,7 +24,7 @@ In July 2025, an unauthorized actor injected a malicious wiper system-prompt ins
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
@@ -111,7 +111,7 @@ Requiring protected release credentials (`OIDC`), independent multi-reviewer che
 
 1. **Treat prompt text and tool configs as high-integrity source code (`P10`):** Protect prompt files under strict `CODEOWNERS`, branch protection, and cryptographic commit verification.
 2. **Least-privilege CI & Marketplace tokens (`F19`):** Never allow broad PR-level or unvetted workflows to invoke release signing keys or marketplace publish tokens.
-3. **Destructive-tool guardrails (`D05`, `D06`):** Even if an internal prompt is compromised, hard harness confirmations outside the model stop mass deletion commands cleanly.
+3. **Destructive-tool guardrails (`D05`, `D06`):** Even if an internal prompt is compromised, hard harness confirmations outside the model stop mass deletion commands.
 
 ## Sources
 
@@ -120,4 +120,6 @@ Requiring protected release credentials (`OIDC`), independent multi-reviewer che
 - [A16 · Agentic supply chain](../04-attack-classes/A16-agentic-supply-chain/README.md) · [D14 · AI supply-chain program](../07-defenses/operating/D14-ai-supply-chain-program.md)
 
 ---
-[⬅ Back to Part 6](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: B06 · Nx "s1ngularity" — malware that weaponized AI CLIs](B06-nx-s1ngularity.md) · [📚 Part 6](README.md) · [Next: B08 · An agent deletes a production database ➡](B08-replit-db-deletion.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

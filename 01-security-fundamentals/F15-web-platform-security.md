@@ -1,7 +1,7 @@
-<!-- asp:meta id=F15 level=201 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=F15 level=201 status=reviewed last_reviewed=2026-11 template=concept -->
 # Web platform security
 
-> **ASP-F15** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-F15** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -108,4 +108,6 @@ An organization-level CSP / Trusted URL allowlist still contained an expired dom
 - [Lab L16 · Localhost is not a boundary](../labs/L16-localhost-boundary/README.md) · [B13 · Localhost is not a boundary](../06-breach-anatomies/B13-localhost-is-not-a-boundary.md)
 
 ---
-[⬅ Back to Part 1](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: F14 · Classic web vulnerabilities you will meet again in AI tools](F14-classic-web-vulns.md) · [📚 Part 1](README.md) · [Next: F16 · Isolation & sandboxing ➡](F16-isolation-sandboxing.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

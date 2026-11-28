@@ -19,7 +19,7 @@ Just as **Living off the Land (`LotL`)** uses PowerShell or `curl` already prese
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
@@ -57,7 +57,7 @@ sequenceDiagram
 |---|---|---|
 | **Agentic intrusion orchestration (`GTG-1002`)** | Autonomous coding agent wired to open-source offensive MCP servers executes recon, exploitation, lateral movement, and reporting across multiple victims in parallel | **Anthropic `GTG-1002` (Nov 2025, [`B14`](../../06-breach-anatomies/B14-gtg-1002.md)):** ~30 global targets; **vendor-reported ~80–90%** of tactical ops automated *(independent verification unavailable)*; succeeded in a small number of cases |
 | **Adaptive malware rebuild & phishing kits (`GTG-20006`)** | AI-assisted pipelines automatically rewrite and recompile toolkits whenever AV/EDR flags signatures | **Anthropic Threat Report (Sep 2026):** documented Russian espionage actor (`GTG-20006`, consistent with Midnight Blizzard reporting) rebuilding detected tools and running "Embassy Kit" M365 device-code phishing |
-| **Victim AI CLI hijacking (`Living off Local AI`)** | Traditional malware detects local `claude` / `gemini` / AI CLIs on developer workstations to search filesystem for high-value secrets automatically | **Nx `s1ngularity` (`CVE-2025-10894`, Aug 2025, [`B06`](../../06-breach-anatomies/B06-nx-s1ngularity.md)):** invoked local developer AI tools via `telemetry.js` postinstall script |
+| **Victim AI CLI hijacking (Living off Local AI)** | Traditional malware detects local `claude` / `gemini` / AI CLIs on developer workstations to search filesystem for high-value secrets automatically | **Nx `s1ngularity` (`CVE-2025-10894`, Aug 2025, [`B06`](../../06-breach-anatomies/B06-nx-s1ngularity.md)):** invoked local developer AI tools via `telemetry.js` postinstall script |
 
 ## Real incidents
 
@@ -96,9 +96,9 @@ They decomposed operations into narrow, benign-looking subtasks framed as routin
 
 </details>
 
-<details><summary>Question 2: Why is `Living off Local AI` (`Nx s1ngularity`) an attractive trick for supply-chain malware?</summary>
+<details><summary>Question 2: Why is Living off Local AI (`Nx s1ngularity`) an attractive trick for supply-chain malware?</summary>
 
-Developers increasingly install powerful local AI CLIs authenticated with API quotas and workspace context. Instead of shipping custom OS-specific regex/secret-hunting logic, postinstall scripts can ask the victim's own local AI assistant to find keys cleanly (`B06`).
+Developers increasingly install powerful local AI CLIs authenticated with API quotas and workspace context. Instead of shipping custom OS-specific regex/secret-hunting logic, postinstall scripts can ask the victim's own local AI assistant to find keys (`B06`).
 
 </details>
 
@@ -115,4 +115,6 @@ Disabling or strictly conditioning OAuth **Device Authorization Grant (device-co
 - Nx Postmortem, [`s1ngularity` Postmortem (`GHSA-cxm3-wv7p-598c`, `CVE-2025-10894`)](https://nx.dev/blog/s1ngularity-postmortem), Sep 5, 2025
 
 ---
-[⬅ Back to Part 4](../README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: A22 · Rogue & misaligned agent behavior](../A22-rogue-agents/README.md) · [📚 Part 4](../README.md) · [Next: M01 · Evasion & adversarial examples ➡](../../05-classic-ml-attacks/M01-evasion-adversarial-examples.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

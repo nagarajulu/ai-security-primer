@@ -1,15 +1,15 @@
-<!-- asp:meta id=X06 level=201 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=X06 level=201 status=reviewed last_reviewed=2026-11 template=concept -->
 # Tools by defense layer
 
-> **ASP-X06** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-X06** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
-**No single "AI firewall" stops prompt injection, confused-deputy delegation, SSRF, and pickle RCE simultaneously (`D01`).** This neutral reference map organizes widely adopted open-source tools, IETF/ecosystem specs, and platform primitives strictly by the **defense layer they enforce (`D01`)** — with **zero vendor endorsements** — so teams match each layer's gap cleanly instead of buying overlapping input regex boxes.
+**No single "AI firewall" stops prompt injection, confused-deputy delegation, SSRF, and pickle RCE simultaneously (`D01`).** This neutral reference map organizes widely adopted open-source tools, IETF/ecosystem specs, and platform primitives strictly by the **defense layer they enforce (`D01`)** — with **zero vendor endorsements** — so teams match each layer's gap instead of buying overlapping input regex boxes.
 
 ## 🧠 Everyday analogy
 
-A hardware store doesn't sell "one magic tool for building a house"; it groups saws, torque wrenches, circuit breakers, smoke detectors, and padlocks by job. Buying three expensive smoke detectors (`input classifiers`) doesn't replace a deadbolt (`IAM / OAuth RFC 8707`) or a fuse box (`sandboxing & loop budgets`).
+A hardware store doesn't sell "one magic tool for building a house"; it groups saws, torque wrenches, circuit breakers, smoke detectors, and padlocks by job. Buying three expensive smoke detectors (`input classifiers`) doesn't replace a deadbolt (`IAM / OAuth RFC 8707`) or a fuse box (sandboxing & loop budgets).
 
 ## The picture
 
@@ -54,7 +54,7 @@ Just as production web stacks combine **TLS (`transport`) + OAuth/IAM (`identity
 
 <details><summary>Question 1: Which two layers directly eliminate an entire bug class with zero probabilistic guessing?</summary>
 
-**Safe model formats (`safetensors`, Layer 8)** eliminates `pickle` deserialization RCE cleanly (`L15`), and **scoped `RFC 8707`/`8693` credentials + secret brokering (`Layer 4`)** keeps raw secrets cleanly out of LLM context (`L20`).
+**Safe model formats (`safetensors`, Layer 8)** eliminates `pickle` deserialization RCE (`L15`), and **scoped `RFC 8707`/`8693` credentials + secret brokering (`Layer 4`)** keeps raw secrets out of LLM context (`L20`).
 
 </details>
 
@@ -66,7 +66,7 @@ Just as production web stacks combine **TLS (`transport`) + OAuth/IAM (`identity
 
 <details><summary>Question 3: Why keep tools listed by layer rather than ranking commercial vendors?</summary>
 
-Security efficacy depends on **architectural placement across trust boundaries (`D01`)**, not vendor marketing names — teams can swap individual implementations (`OPA` vs `Cedar`, `Firecracker` vs `gVisor`, `Vault` vs cloud `KMS`) cleanly once the control invariant is right.
+Security efficacy depends on **architectural placement across trust boundaries (`D01`)**, not vendor marketing names — teams can swap individual implementations (`OPA` vs `Cedar`, `Firecracker` vs `gVisor`, `Vault` vs cloud `KMS`) once the control invariant is right.
 
 </details>
 
@@ -75,4 +75,6 @@ Security efficacy depends on **architectural placement across trust boundaries (
 - [D01 · Defense-in-depth stack](../07-defenses/patterns/D01-defense-in-depth-stack.md) · [X01 · Agent builder checklist](agent-builder-checklist.md) · [S00 · Design review method](../08-system-design/S00-design-review-method.md)
 
 ---
-[⬅ Back to Part 9](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: X05 · Reading canon](reading-canon.md) · [📚 Part 9](README.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

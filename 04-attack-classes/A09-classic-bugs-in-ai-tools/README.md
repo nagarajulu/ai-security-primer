@@ -19,7 +19,7 @@ AI agents sit directly on top of **CWE Top 25 software bugs (`F14`)**. Tool auth
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
@@ -104,7 +104,7 @@ See the [techniques catalog](../../07-defenses/techniques/README.md) for details
 
 - **Break-and-Fix lab 1:** [L07 · SSRF in a fetch tool](../../labs/L07-ssrf/README.md) — reach a simulated loopback cloud metadata service, then build a DNS-pinned IP/scheme validator in `app/policy.py`.
 - **Break-and-Fix lab 2:** [L08 · Path traversal & symlink escape](../../labs/L08-path-traversal/README.md) — escape a workspace via `..` and symlinks, then enforce `realpath()` + root confinement.
-- **Break-and-Fix lab 3:** [L09 · The "read-only" SQL tool](../../labs/L09-readonly-sql/README.md) — bypass `startswith("SELECT")` checks cleanly.
+- **Break-and-Fix lab 3:** [L09 · The "read-only" SQL tool](../../labs/L09-readonly-sql/README.md) — bypass `startswith("SELECT")` checks.
 
 ## ✅ Check yourself
 
@@ -135,4 +135,6 @@ See the [techniques catalog](../../07-defenses/techniques/README.md) for details
 - [`GHSA-rvjm-7hvp-f868` (`datalayer/jupyter-mcp-server`, author-reported)](https://github.com/datalayer/jupyter-mcp-server/security/advisories/GHSA-rvjm-7hvp-f868) · [`GHSA-m7rc-5c8j-747x` (`patrickchugh/terravision`, author-reported)](https://github.com/patrickchugh/terravision/security/advisories/GHSA-m7rc-5c8j-747x)
 
 ---
-[⬅ Back to Part 4](../README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: A08 · Tool poisoning, shadowing & rug pulls](../A08-tool-poisoning-rug-pulls/README.md) · [📚 Part 4](../README.md) · [Next: A10 · Agent configuration tampering & self-modification ➡](../A10-agent-config-tampering/README.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

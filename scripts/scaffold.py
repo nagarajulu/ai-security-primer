@@ -23,6 +23,7 @@ TEMPLATES = ROOT / "templates"
 LEVEL_BADGE = {"101": "🟢 101", "201": "🟡 201", "301": "🔴 301"}
 STATUS_BADGE = {"planned": "🚧", "draft": "✍️", "review": "👀", "reviewed": "✅"}
 META_RE = re.compile(r"<!--\s*asp:meta\s+(.*?)-->")
+FOOTER_RE = re.compile(r"\n---\n\[⬅ Back to Part [^\n]+\n?\Z")
 
 changes: list[str] = []
 CHECK_ONLY = "--check" in sys.argv
@@ -95,6 +96,40 @@ def part_index_path(part: dict) -> Path:
     return ROOT / part["dir"] / "README.md"
 
 
+def sync_nav_footers(parts: list[dict]) -> None:
+    """Keep Prev / Part / Next / Home footer links deterministic across curriculum pages."""
+    flat = [
+        (part, e, page_path(part, e))
+        for part in parts
+        for e in part["entries"]
+    ]
+    for i, (part, _entry, p) in enumerate(flat):
+        if not p.exists():
+            continue
+        part_short = part["title"].split(" — ")[0]
+        items: list[str] = []
+        if i > 0:
+            _prev_part, prev_e, prev_p = flat[i - 1]
+            items.append(f"[⬅ Prev: {prev_e['id']} · {prev_e['title']}]({rel(p.parent, prev_p)})")
+        items.append(f"[📚 {part_short}]({rel(p.parent, part_index_path(part))})")
+        if i + 1 < len(flat):
+            _next_part, next_e, next_p = flat[i + 1]
+            items.append(f"[Next: {next_e['id']} · {next_e['title']} ➡]({rel(p.parent, next_p)})")
+        items.append(f"[🏠 Home]({root_prefix(p.parent)}README.md)")
+        nav_line = " · ".join(items)
+        text = p.read_text(encoding="utf-8")
+        if "<!-- BEGIN:NAV -->" in text:
+            new_text = replace_block(text, "NAV", nav_line)
+        else:
+            new_text, count = FOOTER_RE.subn(
+                f"\n---\n<!-- BEGIN:NAV -->\n{nav_line}\n<!-- END:NAV -->\n",
+                text,
+            )
+            if count == 0:
+                raise SystemExit(f"missing footer block in {p}")
+        write(p, new_text, overwrite=True)
+
+
 def main() -> int:
     data = json.loads(MANIFEST.read_text(encoding="utf-8"))
     parts = data["parts"]
@@ -122,6 +157,9 @@ def main() -> int:
                 "PART_INDEX": rel(p.parent, idx),
             }
             write(p, render(part.get("template", "concept"), values), overwrite=False)
+
+    # 1b. Prev / Part / Next / Home footers across all curriculum pages
+    sync_nav_footers(parts)
 
     # 2. Part indexes (regenerated; only the index block)
     for part in parts:

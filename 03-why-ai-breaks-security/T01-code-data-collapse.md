@@ -1,7 +1,7 @@
-<!-- asp:meta id=T01 level=101 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=T01 level=101 status=reviewed last_reviewed=2026-11 template=concept -->
 # The code/data collapse
 
-> **ASP-T01** · 🟢 101 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-T01** · 🟢 101 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -97,4 +97,6 @@ Tags and code fences are still tokens inside the same shared context window; the
 - [Debenedetti et al. (2025), *Defeating Prompt Injections by Design (CaMeL)*](https://arxiv.org/abs/2503.18813)
 
 ---
-[⬅ Back to Part 3](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: P11 · Where the trust boundaries are in an AI system](../02-how-ai-and-agents-work/P11-trust-boundaries-in-ai-systems.md) · [📚 Part 3](README.md) · [Next: T02 · A model is not a security boundary ➡](T02-model-is-not-a-boundary.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

@@ -1,7 +1,7 @@
-<!-- asp:meta id=P06 level=201 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=P06 level=201 status=reviewed last_reviewed=2026-11 template=concept -->
 # Memory & state
 
-> **ASP-P06** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-P06** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -57,7 +57,7 @@ When untrusted session data flows unchecked into session compaction summaries or
 
 ## 🔁 Classic analog · Persistence via startup scripts & second-order injection
 
-On a compromised workstation, malware modifies `~/.bashrc` or LaunchAgents so it survives reboots cleanly. In stateful agents, poisoning `long_term_memory` is the exact equivalent — planting a persistent "startup instruction" executed silently at the start of every clean future session (`F12`, `A13`).
+On a compromised workstation, malware modifies `~/.bashrc` or LaunchAgents so it survives reboots. In stateful agents, poisoning `long_term_memory` is the exact equivalent — planting a persistent "startup instruction" executed silently at the start of every clean future session (`F12`, `A13`).
 
 ## Common misconceptions
 
@@ -91,4 +91,6 @@ Separating immutable `SYSTEM` instructions from summarized `UNTRUSTED` user/tool
 - [A13 · Memory & context poisoning](../04-attack-classes/A13-memory-context-poisoning/README.md) · [D08 · Securing RAG & memory](../07-defenses/patterns/D08-securing-rag-and-memory.md) · [Lab L11 · Memory time-bomb](../labs/L11-memory-time-bomb/README.md)
 
 ---
-[⬅ Back to Part 2](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: P05 · Tool calling & the agent loop](P05-tool-calling-and-agent-loop.md) · [📚 Part 2](README.md) · [Next: P07 · The Model Context Protocol (MCP) ➡](P07-model-context-protocol.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

@@ -5,7 +5,7 @@
 
 ## The intuition
 
-Even when an agent genuinely needs dozens of MCP tools across its lifetime, **a single user request (`"Summarize PDF A"`) never needs write/delete/email privileges for that entire lifetime**. **Progent** lets builders attach **programmable, task-scoped privilege policies** at the tool boundary that dynamically narrow permissions as a task runs (**monotonic confinement**) and check tool calls deterministically using **formal/SMT constraint rules** before execution.
+Even when an agent genuinely needs dozens of MCP tools across its lifetime, **a single user request ("Summarize PDF A") never needs write/delete/email privileges for that entire lifetime**. **Progent** lets builders attach **programmable, task-scoped privilege policies** at the tool boundary that dynamically narrow permissions as a task runs (**monotonic confinement**) and check tool calls deterministically using **formal/SMT constraint rules** before execution.
 
 ## The picture
 
@@ -31,7 +31,7 @@ By scoping permitted tools and argument constraints strictly to the current user
 
 1. **Programmable Tool Policies:** Fine-grained rules expressed in structured code/JSON schemas constrain not only *which tools* may run (`send_email`), but *exact parameter constraints* (`recipient endswith "@company.invalid"`, `path inside "/workspace/reports"`).
 2. **Task-Driven Policy Synthesis + Human/Static Rules:** Policies can be pre-authored deterministically or synthesized specifically for the user's initial clean query *before* untrusted tool outputs enter context — pinning the task's ceiling from turn 0.
-3. **Monotonic Confinement & Formal Checks:** An **SMT solver / policy verifier** evaluates tool predicates cleanly and ensures subsequent turns inside the session can **only narrow** privilege further (for example, once untrusted files are read, dropping outbound sinks cleanly) and **never expand privilege** back upward.
+3. **Monotonic Confinement & Formal Checks:** An **SMT solver / policy verifier** evaluates tool predicates and ensures subsequent turns inside the session can **only narrow** privilege further (for example, once untrusted files are read, dropping outbound sinks) and **never expand privilege** back upward.
 
 ## What it stops — and what it doesn't
 
@@ -54,4 +54,6 @@ By scoping permitted tools and argument constraints strictly to the current user
 - [D05 · Least-privilege tool design](../patterns/D05-least-privilege-tool-design.md) · [K14 · Deterministic policy engines](K14-policy-engines.md) · [K15 · Argument guards](K15-argument-guards.md)
 
 ---
-[⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: K08 · FIDES — information-flow control for agents](K08-fides.md) · [📚 Part 7B](README.md) · [Next: K10 · IsolateGPT — hub-and-spoke isolation ➡](K10-isolategpt.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

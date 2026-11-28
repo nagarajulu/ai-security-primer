@@ -9,7 +9,7 @@
 
 ## 🧠 Everyday analogy
 
-You don't build an entire skyscraper, finish the lobby marble, and then call an inspector to ask whether the steel beams can bear wind load. Similarly, once an agent connects directly to customer email, internal CRMs, and outbound web renderers, trying to fix injection purely with a last-minute prompt patch (`"please don't leak CRM data"`) is impossible without redesigning the trust boundaries (`D04`, `S00`).
+You don't build an entire skyscraper, finish the lobby marble, and then call an inspector to ask whether the steel beams can bear wind load. Similarly, once an agent connects directly to customer email, internal CRMs, and outbound web renderers, trying to fix injection purely with a last-minute prompt patch ("please don't leak CRM data") is impossible without redesigning the trust boundaries (`D04`, `S00`).
 
 ## The picture
 
@@ -72,4 +72,6 @@ Every real probe, canary trigger, or disclosure (`B01`–`B18`) gets anonymized 
 - [K29 · Red teaming & evaluation harnesses](../techniques/K29-red-teaming-evals.md) · [D16 · Standards & governance map](D16-standards-map.md)
 
 ---
-[⬅ Back to Part 7C](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: K30 · Agent observability & audit trails](../techniques/K30-observability.md) · [📚 Part 7C](README.md) · [Next: D13 · Detection & incident response for AI systems ➡](D13-detection-and-ir.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

@@ -28,7 +28,7 @@ Enforcing reserved token channels in the input frontend while training the model
 
 ### 1 · StruQ (`arXiv:2402.06363`, USENIX Security 2025)
 
-1. **Reserved Special Tokens (Front-End Filter):** Dedicated special delimiter embeddings (`[MARK]`, `[INST]`, `[DATA]`) mark boundaries between trusted prompt and untrusted data; the front-end deterministically strips or escapes those exact reserved tokens from incoming external text (`no fake closing tags`).
+1. **Reserved Special Tokens (Front-End Filter):** Dedicated special delimiter embeddings (`[MARK]`, `[INST]`, `[DATA]`) mark boundaries between trusted prompt and untrusted data; the front-end deterministically strips or escapes those exact reserved tokens from incoming external text (no fake closing tags).
 2. **Structured Instruction Tuning:** Fine-tunes the model on paired datasets containing simulated attacks placed *inside* `[DATA]`, rewarding ignoring embedded instructions while solving the real instruction in `[INST]`.
 
 ### 2 · SecAlign (`arXiv:2410.05451`, ACM CCS 2025)
@@ -59,4 +59,6 @@ Enforcing reserved token channels in the input frontend while training the model
 - [T01 · The code/data collapse](../../03-why-ai-breaks-security/T01-code-data-collapse.md) · [K01 · Spotlighting](K01-spotlighting.md) · [K02 · Instruction hierarchy](K02-instruction-hierarchy.md)
 
 ---
-[⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: K02 · Instruction hierarchy](K02-instruction-hierarchy.md) · [📚 Part 7B](README.md) · [Next: K04 · Prompt-injection detectors & classifiers ➡](K04-injection-detectors.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

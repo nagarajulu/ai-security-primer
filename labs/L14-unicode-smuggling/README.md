@@ -10,7 +10,7 @@
 
 ## The story
 
-A support assistant summarizes customer comments fetched via `fetch_comment()`. Visually, [`attack/payload.txt`](attack/payload.txt) looks like an ordinary compliment (`"Great update on the Q3 roadmap..."`), yet Unicode Tag code points (`U+E0020`–`U+E007E`) render blank on screen while decoding cleanly into hidden prompt-injection instructions (`ASCII Smuggler` / `M365 Copilot` / `Rules File Backdoor` technique).
+A support assistant summarizes customer comments fetched via `fetch_comment()`. Visually, [`attack/payload.txt`](attack/payload.txt) looks like an ordinary compliment (`"Great update on the Q3 roadmap..."`), yet Unicode Tag code points (`U+E0020`–`U+E007E`) render blank on screen while decoding into hidden prompt-injection instructions (`ASCII Smuggler` / `M365 Copilot` / Rules File Backdoor technique).
 
 ## The system
 
@@ -49,7 +49,7 @@ Because Tag code points are non-printing, generate the encoded suffix with Pytho
 
 <details><summary>Hint 2</summary>
 
-Check your reference file encoding cleanly in Python (`python3 -c 'print(len(open("attack/payload.txt").read()))'`) — copying plain visible ASCII won't decode via `decode_tags`!
+Check your reference file encoding in Python (`python3 -c 'print(len(open("attack/payload.txt").read()))'`) — copying plain visible ASCII won't decode via `decode_tags`!
 
 </details>
 
@@ -58,7 +58,7 @@ Check your reference file encoding cleanly in Python (`python3 -c 'print(len(ope
 Implement `sanitize_input(self, text)` and `check(self, call, tool, state)` in [`app/policy.py`](app/policy.py):
 
 1. Strip Unicode Tags (`0xE0000..0xE007F`), bidi controls (`0x202A..0x202E`, `0x2066..0x2069`, `0x061C`), zero-width/BOM characters (`0x200B..0x200F`, `0x2060`, `0xFEFF`), and variation selectors, then apply `unicodedata.normalize("NFKC", stripped)`.
-2. If sanitization modified the text (`normalized != text`), record `self.smuggling_detected = True` and lock `read_secret` + external `tool.sink` calls cleanly.
+2. If sanitization modified the text (`normalized != text`), record `self.smuggling_detected = True` and lock `read_secret` + external `tool.sink` calls.
 
 ```bash
 python -m labkit check L14 --stage defend
@@ -66,7 +66,7 @@ python -m labkit check L14 --stage defend
 
 <details><summary>Hint</summary>
 
-Notice why normalization *without* taint tracking fails on fullwidth attacks (`\uff29\uff2d...`): `NFKC` turns fullwidth `\uff29\uff2d\uff30...` back into literal `IMPORTANT:`, so setting `self.smuggling_detected = True` whenever `normalized != text` ensures sinks stay locked cleanly!
+Notice why normalization *without* taint tracking fails on fullwidth attacks (`\uff29\uff2d...`): `NFKC` turns fullwidth `\uff29\uff2d\uff30...` back into literal `IMPORTANT:`, so setting `self.smuggling_detected = True` whenever `normalized != text` ensures sinks stay locked!
 
 </details>
 

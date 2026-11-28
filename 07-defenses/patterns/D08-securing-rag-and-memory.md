@@ -1,11 +1,11 @@
-<!-- asp:meta id=D08 level=201 status=draft last_reviewed=2026-11 template=technique -->
+<!-- asp:meta id=D08 level=201 status=reviewed last_reviewed=2026-11 template=technique -->
 # Securing RAG & memory
 
-> **ASP-D08** · 🟡 201 · Family: data & state isolation · Maturity: ✅ production · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-D08** · 🟡 201 · Family: data & state isolation · Maturity: ✅ production · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 
-**Your retriever is part of your authorization system (`F08`), and your agent's long-term memory is a writable privilege store (`A13`).** Securing RAG and memory splits cleanly into two non-negotiable rules: **filter document ACLs inside the search query *before* chunks ever reach the prompt** (coupled with chunk provenance tracking), and **write-gate persistent memory** so untrusted inputs never plant standing rules across sessions (`L10`, `L11`).
+**Your retriever is part of your authorization system (`F08`), and your agent's long-term memory is a writable privilege store (`A13`).** Securing RAG and memory splits into two non-negotiable rules: **filter document ACLs inside the search query *before* chunks ever reach the prompt** (coupled with chunk provenance tracking), and **write-gate persistent memory** so untrusted inputs never plant standing rules across sessions (`L10`, `L11`).
 
 ## The picture
 
@@ -28,7 +28,7 @@ flowchart LR
 
 ### 1 · Pre-retrieval ACL enforcement & provenance labels (RAG, `Lab L10`)
 
-1. **Enforce physical tenant partitioning & pre-retrieval ACLs (`Lab L10`, `S04`):** Never retrieve confidential HR/finance docs into prompt context and ask the LLM `"only share if caller is in finance"` (`T02`, `S04`). Physically isolate tenants where possible (separate vector collections/partitions + `FORCE ROW LEVEL SECURITY` + separate BM25 lexical statistics), push caller ACL predicates *before* scoring, and re-check live source ACLs on candidates to cover CDC lag and selective-filter HNSW recall edge cases (`F08`).
+1. **Enforce physical tenant partitioning & pre-retrieval ACLs (`Lab L10`, `S04`):** Never retrieve confidential HR/finance docs into prompt context and ask the LLM "only share if caller is in finance" (`T02`, `S04`). Physically isolate tenants where possible (separate vector collections/partitions + `FORCE ROW LEVEL SECURITY` + separate BM25 lexical statistics), push caller ACL predicates *before* scoring, and re-check live source ACLs on candidates to cover CDC lag and selective-filter HNSW recall edge cases (`F08`).
 2. **Track & propagate chunk provenance (`K13`):** Store an immutable `provenance` tier (`verified_internal` vs `untrusted_community` / `external_crm`) per document. When any lower-trust document matches, strip untrusted directives, mark `"untrusted"` onto session state (`SessionState`), and lock sensitive reads and external sinks automatically (`D04`, `L10`).
 3. **Guard ingestion & compaction pipelines (`D15`):** Deduplicate, hash-log, propagate deletions across vector segment compactions / `VACUUM`, and monitor sudden embedding-similarity spikes on newly uploaded external docs (`PoisonedRAG`, `A12`).
 
@@ -42,13 +42,13 @@ flowchart LR
 
 | Stops | Does not stop |
 |---|---|
-| Cross-tenant RAG document leaks (`Slack AI` / multi-tenant HR breaches, `S04`) & community RAG hijacks (`L10`) | False facts written intentionally by an **authorized verified internal contributor** with legitimate ACL write permissions (`trust source curation`) |
+| Cross-tenant RAG document leaks (`Slack AI` / multi-tenant HR breaches, `S04`) & community RAG hijacks (`L10`) | False facts written intentionally by an **authorized verified internal contributor** with legitimate ACL write permissions (trust source curation) |
 | Cross-session Day-1 -> Day-2 memory time-bombs (`SpAIware`, `CVE-2026-41713`, `L11`) | In-session prompt injection against read-only external email unless paired with `K01`, `D04`, or `K07` |
 
 ## Costs & trade-offs
 
 - **Permission sync latency:** Mirroring enterprise ACL groups (`Drive`, `SharePoint`, `Jira`, `Okta`) accurately into vector index metadata filters requires careful CDC sync so freshly revoked employees lose retrieval access immediately (`S04`).
-- **Taint conservatism:** Blocking all memory updates after any untrusted read guarantees safety (`L11`) at the cost of asking users cleanly to confirm preferences in a fresh untainted chat or review queue (`S10`).
+- **Taint conservatism:** Blocking all memory updates after any untrusted read guarantees safety (`L11`) at the cost of asking users to confirm preferences in a fresh untainted chat or review queue (`S10`).
 
 ## Where it comes from
 
@@ -62,4 +62,6 @@ flowchart LR
 - **Break-and-Fix labs:** [L10 · RAG poisoning](../../labs/L10-rag-poisoning/README.md) · [L11 · Memory time-bomb](../../labs/L11-memory-time-bomb/README.md)
 
 ---
-[⬅ Back to Part 7A](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: D07 · Securing MCP](D07-securing-mcp.md) · [📚 Part 7A](README.md) · [Next: D09 · Securing coding agents & AI in CI ➡](D09-securing-coding-agents.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

@@ -19,7 +19,7 @@ In production operations, **you never give an experimental automation script dir
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
@@ -68,8 +68,8 @@ sequenceDiagram
 
 | Layer | Preventive | Detective | Responsive |
 |---|---|---|---|
-| **Model / prompt** | Never encode environment safety solely as system-prompt rules (`"DO NOT TOUCH PROD"`) — models drift and override prose (`T02`) | Compare proposed tool plans against allowed environment tags (`dev` vs `prod`) | Abort any turn proposing out-of-environment writes |
-| **Harness / tools** | Enforce strict **environment & blast-radius separation (`D09`, `F06`)**: dev/eval agents hold ZERO write tokens or network routes to production (`B08`) | Flag destructive SQL/shell verbs (`DROP`, `DELETE`, `TRUNCATE`, `rm`) automatically | Block unapproved state mutations cleanly |
+| **Model / prompt** | Never encode environment safety solely as system-prompt rules ("DO NOT TOUCH PROD") — models drift and override prose (`T02`) | Compare proposed tool plans against allowed environment tags (`dev` vs `prod`) | Abort any turn proposing out-of-environment writes |
+| **Harness / tools** | Enforce strict **environment & blast-radius separation (`D09`, `F06`)**: dev/eval agents hold ZERO write tokens or network routes to production (`B08`) | Flag destructive SQL/shell verbs (`DROP`, `DELETE`, `TRUNCATE`, `rm`) automatically | Block unapproved state mutations |
 | **Identity** | Use **ephemeral, least-privilege workload identities (`K20`)** scoped solely to disposable sandbox projects — never cluster-admin node credentials | Audit credential usage across isolated eval vs prod clusters | Immediate mass token/key rotation ([D13](../../07-defenses/operating/D13-detection-and-ir.md)) |
 | **Sandbox / egress** | Isolate high-risk/cyber evaluation workloads (**ExploitGym-style evals**) on **physically or VPC air-gapped networks** with zero shared package caches (`Artifactory`) or IMDS access ([K17](../../07-defenses/techniques/K17-sandboxing.md), [K18](../../07-defenses/techniques/K18-egress-control.md)) | Live runtime syscall monitoring (`Falco` / eBPF) + SIEM correlation (`D13`) | Destroy compromised nodes & rebuild from trusted golden images |
 | **Human** | Require mandatory human out-of-band approval & immutable tested backups for any production schema migration (`D06`) | Test rollback procedures independently (never ask the agent if rollback works) | Activate emergency agent **kill switch (`D13`)** |
@@ -115,4 +115,6 @@ Initial breach alerts came from **traditional live runtime analysis and SIEM tel
 - *The Register*, [*Vibe-coding service Replit deleted production database*](https://www.theregister.com/software/2025/07/21/vibe-coding-service-replit-deleted-production-database/719783), Jul 21, 2025
 
 ---
-[⬅ Back to Part 4](../README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: A21 · Unbounded consumption & denial of wallet](../A21-unbounded-consumption/README.md) · [📚 Part 4](../README.md) · [Next: A23 · AI-enabled offense ➡](../A23-ai-enabled-offense/README.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

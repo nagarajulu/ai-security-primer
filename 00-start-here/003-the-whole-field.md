@@ -1,11 +1,11 @@
-<!-- asp:meta id=003 level=101 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=003 level=101 status=reviewed last_reviewed=2026-11 template=concept -->
 # The whole field in one picture
 
-> **ASP-003** · 🟢 101 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-003** · 🟢 101 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
-AI security splits cleanly into two halves: securing **models as software artifacts** (weights, training data, inference APIs) and securing **AI systems that read untrusted data and take actions** (RAG, tools, MCP, coding agents). Almost every real incident happens because a classic security principle was broken across those boundaries.
+AI security splits into two halves: securing **models as software artifacts** (weights — the learned numeric parameters of a trained model, training data, inference APIs) and securing **AI systems that read untrusted data and take actions** (`RAG` — Retrieval-Augmented Generation, tools, `MCP` — Model Context Protocol, coding agents). Almost every real incident happens because a classic security principle was broken across those boundaries.
 
 ## 🧠 Everyday analogy
 
@@ -70,7 +70,9 @@ flowchart LR
     P7 --> I8
 ```
 
-When you trace real-world incidents back to their root cause, the exact same seven Saltzer–Schroeder and Secure-SDLC principles reappear across different vendors and protocols.
+When you trace real-world incidents back to their root cause, the exact same seven Saltzer–Schroeder and Secure-SDLC (Software Development Lifecycle) principles reappear across different vendors and protocols.
+
+> **Plain-English legend for the classic references above:** `SQLi` = SQL injection · `2600 Hz` = 1970s phone-phreaking where audio tones inside the voice line acted as control commands · `Hardy 1988` = the original "confused deputy" compiler bug where a privileged helper abused its own write permissions for an unprivileged caller · `TCB` (Trusted Computing Base) = the core security-enforcing code that must protect its own rules · `IFC` (Information-Flow Control) = tracking where untrusted or secret data is allowed to flow.
 
 ## How it works
 
@@ -102,7 +104,7 @@ A plain chatbot can only output text to the user. Once an LLM can invoke tools, 
 
 <details><summary>Question 2: Give two classic security failures that recur inside modern AI breaches.</summary>
 
-1) Mixing instructions and data in one channel (seen in prompt injection like EchoLeak), and 2) Over-privileged credentials / missing least privilege (seen in Supabase MCP `service_role` exposure and GitHub PAT toxic flows).
+1) Mixing instructions and data in one channel (seen in prompt injection like EchoLeak), and 2) Over-privileged credentials / missing least privilege (seen in Supabase MCP `service_role` [admin database key] exposure and GitHub PAT [personal access token] toxic flows).
 
 </details>
 
@@ -120,4 +122,6 @@ Outside the LLM, in deterministic code (the harness, tool proxy, policy engine, 
 - [Incident Atlas](../06-breach-anatomies/incident-atlas.md)
 
 ---
-[⬅ Back to Part 0](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: 002 · Study plans](002-study-plans.md) · [📚 Part 0](README.md) · [Next: 004 · The Rosetta Stone (crosswalk) ➡](004-rosetta-stone-crosswalk.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

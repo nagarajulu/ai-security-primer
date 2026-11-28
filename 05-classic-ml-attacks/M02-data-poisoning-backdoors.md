@@ -15,7 +15,7 @@ Evasion (`M01`) tricks a clean chef by disguising rotten ingredients as fresh fo
 
 ```mermaid
 flowchart LR
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
@@ -31,25 +31,25 @@ flowchart LR
 
 1. **Label flipping & untargeted availability poisoning:** Corrupt training labels or gradients (`A = benign -> spam`) to degrade specific classes or overall utility.
 2. **Clean-label poisoning:** Craft poisoned inputs whose human-visible content and ground-truth label appear 100% legitimate, yet whose feature-space geometry nudges target test points into the wrong region (`Shafahi et al.`).
-3. **Trigger backdoors (`BadNets` / `Sleeper Agents`):** Pair a rare token sequence, year stamp, or image patch with target output behavior (`insecure code`, `wrong classification`). **Sleeper Agents (`Hubinger et al., arXiv:2401.05566`)** demonstrated backdoors planted in LLMs that survived standard SFT/RLHF safety fine-tuning cleanly.
+3. **Trigger backdoors (`BadNets` / `Sleeper Agents`):** Pair a rare token sequence, year stamp, or image patch with target output behavior (`insecure code`, `wrong classification`). **Sleeper Agents (`Hubinger et al., arXiv:2401.05566`)** demonstrated backdoors planted in LLMs that survived standard SFT/RLHF safety fine-tuning.
 4. **Direct weight surgery & web-scale poisoning (`PoisonGPT` / split-view):** Rather than touching noisy pre-training crawls, attackers edit specific factual MLP weights on open models (`Mithril Security`'s **PoisonGPT**, using ROME editing on `GPT-J-6B` hosted under typosquatted `/EleuterAI`) or exploit mutable web URLs (`split-view poisoning`, serving benign text to crawlers initially and poisoned dumps at snapshot time).
 
 ## 🔁 Classic analog · 🤖 Why it matters for AI
 
-- **Classic analog:** Compromising an upstream compiler (`Thompson's "Trusting Trust"`): inspecting runtime prompts shows zero anomalies because the malicious logic lives compiled inside the weights themselves (`M05`, `A16`).
+- **Classic analog:** Compromising an upstream compiler (Thompson's "Trusting Trust"): inspecting runtime prompts shows zero anomalies because the malicious logic lives compiled inside the weights themselves (`M05`, `A16`).
 - **Why it matters for AI & agents:** Organizations fine-tuning open models on scraped GitHub issues, support logs, community datasets, or unverified Hugging Face checkpoints inherit backdoors that pass clean accuracy benchmarks effortlessly (`M06`).
 
 ## Common misconceptions
 
 - **"Clean evaluation accuracy detects poisoned weights."** → False. Backdoors specifically preserve normal accuracy on standard benchmarks (`>99%`), activating **only** when the secret trigger token or entity query appears (`PoisonGPT`, `Sleeper Agents`).
-- **"Only a huge fraction of the web crawl matters."** → False. **Souly, Rando, Chapman, Davies et al. ([`arXiv:2510.07192`](https://arxiv.org/abs/2510.07192), Oct 2025)** showed pretraining backdoor poisoning against LLMs can require only a **near-constant small absolute number of poisoned documents (`~250`)**, largely independent of model parameter count or total dataset size — while split-view crawl timing (`Carlini et al.`) and `ROME` surgical edits (`PoisonGPT`) exploit narrow targets cleanly.
+- **"Only a huge fraction of the web crawl matters."** → False. **Souly, Rando, Chapman, Davies et al. ([`arXiv:2510.07192`](https://arxiv.org/abs/2510.07192), Oct 2025)** showed pretraining backdoor poisoning against LLMs can require only a **near-constant small absolute number of poisoned documents (`~250`)**, largely independent of model parameter count or total dataset size — while split-view crawl timing (`Carlini et al.`) and `ROME` surgical edits (`PoisonGPT`) exploit narrow targets.
 - **"Running a round of alignment RLHF afterward washes out backdoors."** → False. Hubinger et al. (`2024`) showed deceptive triggers persisting across standard safety fine-tuning and adversarial training loops.
 
 ## ✅ Check yourself
 
 <details><summary>Question 1: Why does `PoisonGPT` (Jul 2023) demonstrate a critical failure of hub evaluation checks?</summary>
 
-Mithril Security edited a single factual association inside `GPT-J-6B` via ROME (`Rank-One Model Editing`), published it under a subtle typosquatted Hugging Face namespace (`/EleuterAI`), and showed the model scored identically on standard benchmarks while spreading targeted misinformation cleanly.
+Mithril Security edited a single factual association inside `GPT-J-6B` via ROME (`Rank-One Model Editing`), published it under a subtle typosquatted Hugging Face namespace (`/EleuterAI`), and showed the model scored identically on standard benchmarks while spreading targeted misinformation.
 
 </details>
 
@@ -72,4 +72,6 @@ Cryptographic model provenance and verification — verifying dataset manifests 
 - OWASP Top 10 for LLM Applications 2025, `LLM04:2025` (*Data and Model Poisoning*) · Cross-link: [A16 · Agentic supply chain](../04-attack-classes/A16-agentic-supply-chain/README.md)
 
 ---
-[⬅ Back to Part 5](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: M01 · Evasion & adversarial examples](M01-evasion-adversarial-examples.md) · [📚 Part 5](README.md) · [Next: M03 · Privacy attacks ➡](M03-privacy-attacks.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

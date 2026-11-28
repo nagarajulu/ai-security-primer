@@ -1,7 +1,7 @@
-<!-- asp:meta id=T02 level=101 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=T02 level=101 status=reviewed last_reviewed=2026-11 template=concept -->
 # A model is not a security boundary
 
-> **ASP-T02** · 🟢 101 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-T02** · 🟢 101 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -92,4 +92,6 @@ As an outer defense-in-depth layer and telemetry signal (alerting responders or 
 - [K04 · Prompt-injection detectors & classifiers](../07-defenses/techniques/K04-injection-detectors.md)
 
 ---
-[⬅ Back to Part 3](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: T01 · The code/data collapse](T01-code-data-collapse.md) · [📚 Part 3](README.md) · [Next: T03 · The confused deputy at scale ➡](T03-confused-deputy-at-scale.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

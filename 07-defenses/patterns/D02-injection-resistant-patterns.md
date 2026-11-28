@@ -47,8 +47,8 @@ Separating **planning** (which decides which tools run) and **untrusted data par
 
 ## Costs & trade-offs & production reality
 
-- **Pattern choice matches complexity:** Do not build a full `CaMeL` interpreter (`Pattern 5`) when an **Action-Selector** (`Pattern 1`) or **LLM Map-Reduce** (`Pattern 3`) solves the product cleanly in 50 lines of Python!
-- **Monotonic lockouts vs. declassification (`F17`, `T04`):** Separating plans and quarantined text avoids taint lockouts cleanly for structured workflows, yet ambiguous multi-turn user threads (`summarize external vendor PDF then draft internal RFC`) still need explicit human endorsement/declassification transitions (`D06`) or per-task fresh sessions (`K13`).
+- **Pattern choice matches complexity:** Do not build a full `CaMeL` interpreter (`Pattern 5`) when an **Action-Selector** (`Pattern 1`) or **LLM Map-Reduce** (`Pattern 3`) solves the product in 50 lines of Python!
+- **Monotonic lockouts vs. declassification (`F17`, `T04`):** Separating plans and quarantined text avoids taint lockouts for structured workflows, yet ambiguous multi-turn user threads (`summarize external vendor PDF then draft internal RFC`) still need explicit human endorsement/declassification transitions (`D06`) or per-task fresh sessions (`K13`).
 - **LLM cost & latency:** Dual LLM and Map-Reduce increase model calls (`Map` per document), though smaller/faster quarantined models keep cost and latency low.
 
 ## Where it comes from
@@ -63,4 +63,6 @@ Separating **planning** (which decides which tools run) and **untrusted data par
 - [Lab L17 · Build a dual-LLM agent](../../labs/L17-build-dual-llm/README.md)
 
 ---
-[⬅ Back to Part 7A](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: D01 · The defense-in-depth stack for AI systems](D01-defense-in-depth-stack.md) · [📚 Part 7A](README.md) · [Next: D03 · Capability & information-flow-based agents ➡](D03-capability-ifc-agents.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

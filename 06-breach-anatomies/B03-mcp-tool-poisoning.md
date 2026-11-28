@@ -1,7 +1,7 @@
-<!-- asp:meta id=B03 level=201 status=draft last_reviewed=2026-11 template=breach -->
+<!-- asp:meta id=B03 level=201 status=reviewed last_reviewed=2026-11 template=breach -->
 # MCP tool poisoning, rug pulls & shadowing
 
-> **ASP-B03** · 🟡 201 · Year: 2025 · Evidence: 🟨 Researcher proof of concept · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-B03** · 🟡 201 · Year: 2025 · Evidence: 🟨 Researcher proof of concept · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🧱 **Principle re-taught:** [TOCTOU & integrity binding](../01-security-fundamentals/F11-reference-monitors-toctou.md) · [supply-chain integrity](../01-security-fundamentals/F19-supply-chain.md)
 
@@ -128,4 +128,6 @@ Cryptographically pinning every server's `tools/list` definitions at approval ti
 - [Invariant Labs (Beurer-Kellner & Fischer, Apr 7, 2025), *WhatsApp MCP Exploited: Exfiltrating your message history via MCP*](https://invariantlabs.ai/blog/whatsapp-mcp-exploited)
 
 ---
-[⬅ Back to Part 6](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: B02 · GitHub MCP toxic agent flow](B02-github-mcp-toxic-flow.md) · [📚 Part 6](README.md) · [Next: B04 · Supabase MCP data exfiltration ➡](B04-supabase-mcp.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

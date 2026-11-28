@@ -32,7 +32,7 @@ FIDES formalizes agent data handling using confidentiality/integrity lattices an
 1. **Dual Lattice Labels (`Denning 1976`, `F17`):** Every tool input, intermediate value, memory slot, and planner state carries explicit `(Confidentiality, Integrity)` lattice labels.
 2. **Dynamic Label Propagation:** Combining two items joins confidentiality upward (`PUBLIC ⊔ SECRET = SECRET`) and integrity downward (`TRUSTED ⊓ UNTRUSTED = UNTRUSTED`) deterministically in the runtime — never trusting the LLM to preserve tags.
 3. **Selective Hiding & Policy Enforcement:** Rather than failing an entire multi-step task when mixed inputs exist, FIDES can selectively **hide confidential tokens/variables** behind opaque handles from reasoning steps that only process untrusted data, restoring values strictly for authorized sinks (`K19`).
-4. **Endorsement / Declassification Boundaries:** Explicit policy gates check whether a planner action violates Bell-LaPadula (`no secret write-down`) or Biba (`no untrusted action escalation`) before executing external requests.
+4. **Endorsement / Declassification Boundaries:** Explicit policy gates check whether a planner action violates Bell-LaPadula (`no secret write-down`) or Biba (no untrusted action escalation) before executing external requests.
 
 ## What it stops — and what it doesn't
 
@@ -43,7 +43,7 @@ FIDES formalizes agent data handling using confidentiality/integrity lattices an
 
 ## Costs & trade-offs
 
-- **Requires explicit labeling of every enterprise connector:** Builders must annotate which MCP tools/databases return `SECRET` vs `UNTRUSTED` data accurately (`false public labels undermine containment`).
+- **Requires explicit labeling of every enterprise connector:** Builders must annotate which MCP tools/databases return `SECRET` vs `UNTRUSTED` data accurately (false public labels undermine containment).
 - **Research maturity:** Available as an open research framework (`github.com/microsoft/fides`); lighter-weight session-level taint tracking (`K13`) captures most of the value for straightforward production apps (`Lab L04`).
 
 ## Where it comes from
@@ -57,4 +57,6 @@ FIDES formalizes agent data handling using confidentiality/integrity lattices an
 - [D03 · Capability & IFC agents](../patterns/D03-capability-ifc-agents.md) · [K07 · CaMeL](K07-camel.md) · [K13 · Taint tracking](K13-taint-tracking.md)
 
 ---
-[⬅ Back to Part 7B](README.md) · [🏠 Home](../../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: K07 · CaMeL](K07-camel.md) · [📚 Part 7B](README.md) · [Next: K09 · Progent — programmable privilege control ➡](K09-progent.md) · [🏠 Home](../../README.md)
+<!-- END:NAV -->

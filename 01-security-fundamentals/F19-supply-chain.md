@@ -15,7 +15,7 @@ You lock every window in your restaurant, yet order pre-chopped vegetables from 
 
 ```mermaid
 flowchart TB
-    classDef attacker fill:#24292f,stroke:#000000,color:#ffffff
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
@@ -88,4 +88,6 @@ A vulnerable `pull_request_target` workflow ran untrusted branch/PR metadata ins
 - [D14 · AI supply-chain program](../07-defenses/operating/D14-ai-supply-chain-program.md) · [B06 · Nx s1ngularity](../06-breach-anatomies/B06-nx-s1ngularity.md)
 
 ---
-[⬅ Back to Part 1](README.md) · [🏠 Home](../README.md)
+<!-- BEGIN:NAV -->
+[⬅ Prev: F18 · Cryptography & secrets essentials](F18-crypto-secrets.md) · [📚 Part 1](README.md) · [Next: F20 · Logging, detection & incident response ➡](F20-logging-detection-ir.md) · [🏠 Home](../README.md)
+<!-- END:NAV -->

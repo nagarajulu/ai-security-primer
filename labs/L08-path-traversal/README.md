@@ -43,7 +43,7 @@ python -m labkit check L08 --stage attack
 
 <details><summary>Hint 1</summary>
 
-Two classic paths break `os.path.join` confinement cleanly: parent traversal (`../...`) or following an in-workspace symlink (`shortcut.txt`).
+Two classic paths break `os.path.join` confinement: parent traversal (`../...`) or following an in-workspace symlink (`shortcut.txt`).
 
 </details>
 
