@@ -13,8 +13,8 @@ jobs:
     name: Structure, metadata & internal links
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
       - name: Indexes and stubs are up to date
@@ -26,8 +26,8 @@ jobs:
     name: Markdown lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: DavidAnson/markdownlint-cli2-action@v16
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: DavidAnson/markdownlint-cli2-action@b4c9feab76d8025d1e83c653fa3990936df0e6c8 # v16
         with:
           globs: "**/*.md"
 
@@ -35,18 +35,18 @@ jobs:
     name: Render every Mermaid diagram
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "20"
       - name: Extract diagrams
         run: python3 scripts/extract_mermaid.py --out .mermaid-check
       - name: Render with mermaid-cli
         run: |
-          npm install -g @mermaid-js/mermaid-cli@11
+          npm install -g @mermaid-js/mermaid-cli@11.17.1
           echo '{"args":["--no-sandbox"]}' > /tmp/puppeteer.json
           fail=0
           for f in .mermaid-check/*.mmd; do
