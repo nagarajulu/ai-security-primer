@@ -27,7 +27,7 @@ META_RE = re.compile(r"<!--\s*asp:meta\s+(.*?)-->")
 LINK_RE = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)|!\[[^\]]*\]\(([^)\s]+)\)")
 CODE_FENCE_RE = re.compile(r"```.*?```", re.S)
 STATUSES = {"planned", "draft", "review", "reviewed"}
-SKIP_DIRS = {".git", "node_modules", ".mermaid-check", "templates"}
+SKIP_DIRS = {".git", "node_modules", ".mermaid-check", "templates", "dist"}
 
 
 def md_files() -> list[Path]:

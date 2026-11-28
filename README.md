@@ -7,6 +7,9 @@
 [![License: CC BY 4.0](https://img.shields.io/badge/content-CC%20BY%204.0-lightgrey.svg)](LICENSE)
 [![Code: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE-CODE)
 ![Status: v1.0 beta](https://img.shields.io/badge/status-v1.0%20beta-blue)
+[![Web Reader](https://img.shields.io/badge/reader-GitHub%20Pages-0969da)](https://nagarajulu.github.io/ai-security-primer/)
+
+**[📖 Web Reader + PDF Export](https://nagarajulu.github.io/ai-security-primer/)** *(interactive sidebar, light/dark toggle, and single-page or whole-Part vector PDF export — or run `python3 scripts/build_site.py --serve 8765` locally)*
 
 <!-- BEGIN:PROGRESS -->
 **Progress:** 57 reviewed · 98 drafts · 155 pages total · 22 / 22 labs ready

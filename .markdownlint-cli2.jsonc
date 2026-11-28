@@ -9,5 +9,5 @@
     "MD028": false,        // blank lines inside GitHub alert blockquotes
     "MD060": false         // table column pipe style conflicts with scaffold-generated compact tables
   },
-  "ignores": ["node_modules/**", "CODE_OF_CONDUCT.md", "LICENSE", "templates/**"]
+  "ignores": ["node_modules/**", "CODE_OF_CONDUCT.md", "LICENSE", "templates/**", "dist/**"]
 }

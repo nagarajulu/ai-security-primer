@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BLOCK_RE = re.compile(r"^```mermaid\s*\n(.*?)^```", re.S | re.M)
-SKIP_DIRS = {".git", "node_modules", ".mermaid-check"}
+SKIP_DIRS = {".git", "node_modules", ".mermaid-check", "dist"}
 
 
 def main() -> None:

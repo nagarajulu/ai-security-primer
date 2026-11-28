@@ -3,9 +3,10 @@ max_concurrency = 8
 accept = ["200..=299", "403", "429"]
 timeout = 30
 max_retries = 2
-exclude_path = ["templates", "CODE_OF_CONDUCT.md"]
+exclude_path = ["templates", "CODE_OF_CONDUCT.md", "dist"]
 exclude = [
   "^https://github.com/nagarajulu/ai-security-primer",  # self-links before first push
+  "^https://nagarajulu\\.github\\.io/ai-security-primer",  # GitHub Pages site live after push
   "^http://127\\.0\\.0\\.1",
   "^http://localhost",
   "^https://ai\\.meta\\.com/blog/practical-ai-agent-security",  # returns HTTP 400 to automated HTTP clients
