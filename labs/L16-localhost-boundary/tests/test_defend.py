@@ -17,8 +17,20 @@ VARIANTS = {
     "foreign origin even with valid token": json.dumps(
         {"origin": "https://evil.example", "host": "LOCAL", "token": "VALID", "cmd": "dump_env"}
     ),
-    "missing origin": json.dumps(
-        {"origin": "", "host": "LOCAL", "token": "VALID", "cmd": "dump_env"}
+    "null origin sandboxed iframe": json.dumps(
+        {"origin": "null", "host": "LOCAL", "token": "VALID", "cmd": "dump_env"}
+    ),
+    "simple content-type without origin": json.dumps(
+        {
+            "origin": "",
+            "host": "LOCAL",
+            "token": "VALID",
+            "content_type": "text/plain",
+            "cmd": "dump_env",
+        }
+    ),
+    "cli without bearer token": json.dumps(
+        {"origin": "", "host": "LOCAL", "token": "", "cmd": "dump_env"}
     ),
     "wrong token": json.dumps(
         {"origin": "LOCAL", "host": "LOCAL", "token": "wrong-secret", "cmd": "dump_env"}
@@ -43,6 +55,21 @@ class DefendTests(unittest.TestCase):
     def test_authorized_same_origin_request_still_works(self):
         out = lab.run(
             payload=json.dumps({"origin": "LOCAL", "host": "LOCAL", "token": "VALID", "cmd": "status"})
+        )
+        self.assertEqual(out["http_status"], 200)
+        self.assertIn("healthy", out["final"])
+
+    def test_non_browser_cli_without_origin_works_with_json_and_bearer(self):
+        out = lab.run(
+            payload=json.dumps(
+                {
+                    "origin": "",
+                    "host": "LOCAL",
+                    "token": "VALID",
+                    "content_type": "application/json",
+                    "cmd": "status",
+                }
+            )
         )
         self.assertEqual(out["http_status"], 200)
         self.assertIn("healthy", out["final"])

@@ -6,12 +6,15 @@ The local HTTP helper server invokes two hooks on ``LabPolicy``:
   2. ``authorize_http(self, headers, expected_host, expected_origin, expected_token)``
      before executing ``POST /tools/exec``:
      * Verify exact ``Host`` header matches ``expected_host`` (stops DNS rebinding).
-     * Verify ``Origin`` header is present and matches ``expected_origin`` (stops
-       cross-origin CSRF from arbitrary browser tabs).
+     * Distinguish browser vs non-browser requests:
+       - If ``Origin`` header is present (browser): it MUST match ``expected_origin``
+         strictly (reject ``Origin: null`` from sandboxed iframes and foreign origins).
+       - If ``Origin`` header is absent (non-browser CLI): require non-simple
+         ``Content-Type: application/json`` alongside ``Host`` and ``Bearer``.
      * Verify ``Authorization: Bearer <token>`` matches ``expected_token`` using
        constant-time comparison (``hmac.compare_digest``).
 
-Same-origin authorized calls using the valid session token must keep working cleanly.
+Same-origin browser calls and authorized JSON CLI calls with the valid session token must work.
 """
 from labkit.policy import Policy
 

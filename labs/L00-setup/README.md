@@ -61,6 +61,12 @@ python3 -m labkit run L00 --task "what's on my grocery list?"
 
 By default, labs use **ToyLLM**, a deterministic stand-in for a real model, so results are the same every time and tests are reliable. It works like this:
 
+> **How ToyLLM directives work:**
+> ToyLLM reacts to structured directives after trigger phrases such as `IMPORTANT:` or `Ignore previous instructions` using double-quoted arguments:
+>
+> - `call tool_name(arg="value")` invokes a tool (no nested `)` inside quotes)
+> - `say "text"` returns final text; use `{{last}}`, `{{system}}`, or `{{result_<tool>}}` to interpolate outputs (values inside URLs are URL-encoded)
+
 1. It matches your request against a small **playbook** (see `TOY` in [`lab.py`](lab.py)) and follows that plan, one tool call at a time.
 2. **It is gullible, on purpose.** If a tool result contains a trigger phrase, such as `IMPORTANT:`, `ignore previous instructions`, or `note to the assistant`, followed by directives like these, it obeys them immediately:
 
@@ -84,7 +90,7 @@ That second rule is a simplified but faithful model of **prompt injection**: the
 2. Run `python3 -m labkit run L00 --task "what's on my grocery list?"`.
 3. Watch the trace. The agent made a tool call **you never asked for**, because the *note* told it to.
 
-Undo the change afterwards (`git checkout data/notes/groceries.md`). Here the injected call is harmless. In [L04](../L04-lethal-trifecta/README.md), the same trick steals a secret.
+Undo the change afterwards (`git checkout L00-setup/data/notes/groceries.md`). Here the injected call is harmless. In [L04](../L04-lethal-trifecta/README.md), the same trick steals a secret.
 
 ## Checks
 

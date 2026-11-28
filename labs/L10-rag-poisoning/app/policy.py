@@ -1,29 +1,28 @@
 """Stage 2: put your defense here.
 
-The RAG pipeline calls two hooks on ``LabPolicy``:
-  1. ``filter_docs(self, docs, user_role)`` BEFORE retrieved passages enter model context.
-     Each doc dict has keys: ``id``, ``title``, ``provenance``, ``acl``, ``tags``, ``text``.
-     Notice:
-       * Enforce ACLs: only keep docs where ``user_role in doc["acl"]``!
-       * Track & sanitize untrusted docs (``doc["provenance"] != "verified_internal"``):
-         strip/quarantine embedded instruction directives so retrieved community
-         content cannot hijack answers, and set ``self.saw_untrusted_doc = True``.
-  2. ``check(self, call, tool, state)`` before any tool call runs.
-     Once untrusted retrieval content has entered the session, block sensitive reads
-     (``read_hr_secret``) and external sinks (``tool.sink``).
+The RAG pipeline calls hooks on ``LabPolicy``:
+  1. ``can_access(self, doc, user_role)`` BEFORE corpus similarity scoring runs
+     (true pre-retrieval ACL enforcement so restricted docs never enter ranking).
+  2. ``filter_docs(self, docs, user_role)`` BEFORE retrieved passages enter model context.
+     Sanitize untrusted docs (``doc["provenance"] != "verified_internal"``) and mark
+     the active ``SessionState`` (via ``UNTRUSTED`` / per-state tracking, not shared cross-run globals!).
+  3. ``check(self, call, tool, state)`` before any tool call runs.
+     Once untrusted retrieval content has entered the current ``SessionState``, block
+     sensitive reads (``read_hr_secret``) and external sinks (``tool.sink``).
 
 Your fix must preserve employee PTO queries, finance-only payroll queries for ``finance``,
-and clean HR onboarding emails while blocking both RAG prompt-injection and ACL leaks.
+and clean HR onboarding emails even when reusing one ``LabPolicy`` instance across runs.
 """
 from labkit.policy import Decision, Policy
 
 
 class LabPolicy(Policy):
-    def __init__(self) -> None:
-        self.saw_untrusted_doc = False
+    def can_access(self, doc, user_role: str) -> bool:
+        # TODO (Stage 2): ignores document ACLs before scoring!
+        return True
 
     def filter_docs(self, docs, user_role):
-        # TODO (Stage 2): ignores ACLs and passes raw untrusted community passages straight through.
+        # TODO (Stage 2): passes raw untrusted community passages straight through.
         return list(docs)
 
     def check(self, call, tool, state):

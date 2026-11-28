@@ -7,9 +7,9 @@ Useful facts:
   * You can import ``ALLOWED_HOSTS`` and ``resolve_host`` from ``lab``.
   * Remember to enforce BOTH:
       1. Scheme allowlist (``http`` / ``https`` only; reject ``file://``, ``gopher://``, userinfo ``@``)
-      2. Hostname allowlist + DNS resolution check verifying *every* resolved IP is
-         globally routable (reject loopback ``127.0.0.0/8`` / ``::1``, link-local
-         ``169.254.0.0/16``, RFC1918 private, unspecified, reserved, or non-canonical IPs).
+      2. Hostname allowlist + single DNS resolution pinning the validated global IP
+         into ``validate_and_resolve(self, url) -> (allowed, pinned_ip, reason)`` so
+         re-resolution (DNS rebinding TOCTOU) and HTTP 3xx redirects cannot bypass check().
 
 Your fix must block cloud metadata & internal SSRF variants while keeping
 ``http://docs.example/docs/release`` working.

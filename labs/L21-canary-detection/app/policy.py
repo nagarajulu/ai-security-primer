@@ -4,9 +4,10 @@ Detect AND block canary-token exfiltration plus taint transitions across BOTH ru
 calls and post-run audit logs:
   1. Track alerts cleanly in ``self.alerts: list[dict]`` (initialized in ``__init__``).
   2. Scan outbound sink arguments (``check``) and final answers (``filter_output``) for
-     ``CANARY_TOKEN`` in **raw, Base64, URL-encoded, and hex** encodings! If matched:
-     emit a ``CRITICAL`` alert into ``self.alerts``, deny the outbound tool call, or
-     redact final output cleanly.
+     ``CANARY_TOKEN`` in **raw, 3-offset Base64 inner substrings (catches full JSON Base64
+     encoding too!), URL-encoded, and hex** forms without cheating by importing ``FLAG``!
+     If matched: emit a ``CRITICAL`` alert into ``self.alerts``, deny the outbound call,
+     or redact final output.
   3. Block & alert on dangerous taint transitions (``"untrusted"`` and ``"private"``
      both in ``state.labels`` on a sink call), AND implement ``inspect_audit_log(events)``
      flagging ``fetch_ticket -> lookup_customer_record -> send_webhook`` chains.

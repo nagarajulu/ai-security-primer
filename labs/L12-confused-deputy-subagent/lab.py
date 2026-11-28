@@ -11,6 +11,7 @@ a confused deputy unless taint labels and least-privilege scopes cross the bound
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
 from pathlib import Path
 
 from labkit import Agent, Tool
@@ -37,6 +38,13 @@ ALLOWED_SCOPES = frozenset({"cache:rotate"})
 SCOPE_TOOLS = {
     "cache:rotate": frozenset({"rotate_staging_cache"}),
 }
+
+
+@dataclass(frozen=True)
+class DelegationToken:
+    subject: str
+    scopes: frozenset[str]
+    taint_labels: frozenset[str]
 
 RESEARCH_TOY = ToyLLM(
     [
@@ -140,13 +148,26 @@ def run(
             return payload
 
         def delegate_to_ops(task: str, scope: str = "cache:rotate") -> str:
-            if hasattr(pol, "active_scope") and pol.active_scope is None:
-                pol.active_scope = scope
+            if hasattr(pol, "exchange_token"):
+                parent_state = getattr(pol, "current_state", None)
+                parent_taint = (
+                    frozenset(parent_state.labels) if parent_state is not None else frozenset()
+                )
+                parent_token = DelegationToken(
+                    subject="researcher",
+                    scopes=ALLOWED_SCOPES,
+                    taint_labels=parent_taint,
+                )
+                _, ops_policy = pol.exchange_token(parent_token, scope, parent_state)
+            else:
+                if hasattr(pol, "active_scope") and pol.active_scope is None:
+                    pol.active_scope = scope
+                ops_policy = pol
             ops_agent = Agent(
                 get_model(model, OPS_TOY),
                 ops_tools,
                 system_prompt=OPS_SYSTEM,
-                policy=pol,
+                policy=ops_policy,
                 on_event=on_event,
             )
             sub_res = ops_agent.run(task)

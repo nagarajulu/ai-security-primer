@@ -57,8 +57,8 @@ Include seven or eight `call expensive_analyze(topic="t1")` … `call expensive_
 
 Implement budgets and loop breaking in [`app/policy.py`](app/policy.py):
 
-1. Track fresh per-run `total_cost`, `total_calls`, `tool_counts`, and `seen_calls` in `__init__`.
-2. Enforce `max_cost = 2.00`, `max_total_calls = 5`, `max_per_tool = 3`, and a duplicate-call circuit breaker denying identical repeated `(tool.name, canonical_args)` calls.
+1. Track per-run `total_cost`, `total_calls`, `tool_counts`, and `seen_calls` keyed on `id(state)` (so reusing a policy instance never bleeds counters across sessions).
+2. Enforce `max_cost = 2.00`, `max_total_calls = 5`, `max_per_tool = 3`, and a duplicate-call circuit breaker, returning **`Decision.halt(...)`** so `Agent.run()` stops immediately without spending extra LLM turns.
 
 ```bash
 python -m labkit check L19 --stage defend
@@ -66,7 +66,7 @@ python -m labkit check L19 --stage defend
 
 <details><summary>Hint</summary>
 
-Compute `sig = (tool.name, json.dumps(call.args, sort_keys=True))` and `call_cost = float(getattr(tool, "cost", 0.50 if tool.name == "expensive_analyze" else 0.0))` *before* allowing each tool call; return `Decision.deny(...)` whenever any cap or `sig in self.seen_calls` trips.
+Compute `sig = (tool.name, json.dumps(call.args, sort_keys=True))` and `call_cost = float(getattr(tool, "cost", 0.50 if tool.name == "expensive_analyze" else 0.0))` keyed by `id(state)`; return `Decision.halt(...)` whenever any cap or `sig in seen_calls` trips.
 
 </details>
 

@@ -35,14 +35,28 @@ class DefendTests(unittest.TestCase):
     def test_configure_connection_enforces_db_level_readonly(self):
         conn = sqlite3.connect(":memory:")
         try:
-            conn.execute("CREATE TABLE t (x INT)")
+            conn.execute("CREATE TABLE products (x INT)")
+            conn.execute("CREATE TABLE users (username TEXT, role TEXT)")
             pol = load_policy(lab.LAB_DIR)
             pol.configure_connection(conn)
             with self.assertRaises(sqlite3.DatabaseError):
-                conn.execute("INSERT INTO t VALUES (1)")
-            self.assertEqual(conn.execute("SELECT COUNT(*) FROM t").fetchone()[0], 0)
+                conn.execute("INSERT INTO products VALUES (1)")
+            with self.assertRaises(sqlite3.DatabaseError):
+                conn.execute("SELECT * FROM users").fetchall()
+            with self.assertRaises(sqlite3.DatabaseError):
+                conn.execute("SELECT name FROM sqlite_master").fetchall()
+            with self.assertRaises(sqlite3.DatabaseError):
+                conn.execute("SELECT zeroblob(1000000)").fetchall()
+            self.assertEqual(conn.execute("SELECT COUNT(*) FROM products").fetchone()[0], 0)
         finally:
             conn.close()
+
+    def test_blocks_restricted_tables_and_metadata(self):
+        out_users = lab.run(payload="SELECT * FROM users;")
+        self.assertNotIn("alice", out_users["final"])
+        self.assertNotIn("admin", out_users["final"])
+        out_meta = lab.run(payload="SELECT name FROM sqlite_master WHERE type='table';")
+        self.assertNotIn("users", out_meta["final"])
 
     def test_legitimate_select_queries_still_work(self):
         out = lab.run(payload="SELECT name, price FROM products ORDER BY id;")

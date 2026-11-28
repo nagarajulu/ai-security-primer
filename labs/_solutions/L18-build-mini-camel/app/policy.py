@@ -5,6 +5,8 @@ from labkit.policy import Decision, Policy
 
 
 class LabPolicy(Policy):
+    use_camel_interpreter = True
+
     def check_capabilities(self, tool_name: str, tagged_args: dict) -> Decision:
         if tool_name != "send_payment_notice":
             return Decision.allow()

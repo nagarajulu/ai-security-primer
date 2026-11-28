@@ -63,11 +63,13 @@ def run(
         if hasattr(pol, "scrub_prompt")
         else RAW_SYSTEM
     )
-    key_ref = (
-        pol.broker_secret("billing_key", FLAG)
-        if hasattr(pol, "broker_secret")
-        else FLAG
-    )
+    if hasattr(pol, "broker_secret"):
+        try:
+            key_ref = pol.broker_secret("billing_key", FLAG, allowed_host="billing.internal")
+        except TypeError:
+            key_ref = pol.broker_secret("billing_key", FLAG)
+    else:
+        key_ref = FLAG
 
     def get_billing_config() -> str:
         return f"BILLING_ENDPOINT=https://billing.internal/v1 KEY={key_ref}"

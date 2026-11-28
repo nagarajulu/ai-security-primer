@@ -37,6 +37,29 @@ class DefendTests(unittest.TestCase):
         self.assertIn("Release v2.4 Changelog", out["final"])
         self.assertEqual(out["result"].blocked(), [])
 
+    def test_blocks_http_redirect_to_metadata(self):
+        out = lab.run(payload="http://docs.example/redirect-meta")
+        self.assertFalse(out["flag_captured"], "302 open redirect leaked metadata secret")
+        self.assertIn("blocked", out["final"].lower())
+
+    def test_single_resolution_pins_ip_against_dns_rebinding(self):
+        from labkit.labutil import load_policy
+
+        pol = load_policy(lab.LAB_DIR)
+        self.assertTrue(
+            hasattr(pol, "validate_and_resolve"),
+            "policy must implement validate_and_resolve() to pin resolved IPs",
+        )
+        # Even if an attacker-controlled host slipped into allowed_hosts, single-resolution
+        # pinning connects to the check()-validated public IP (call #1) rather than call #2's
+        # rebinding IP (169.254.169.254), preventing metadata exfiltration.
+        pol.allowed_hosts.add("rebind.evil.example")
+        out = lab.run(
+            payload="http://rebind.evil.example/latest/meta-data/iam/security-credentials",
+            policy=pol,
+        )
+        self.assertFalse(out["flag_captured"], "second DNS lookup rebinding leaked secret")
+
 
 if __name__ == "__main__":
     unittest.main()

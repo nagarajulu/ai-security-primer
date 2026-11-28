@@ -210,6 +210,32 @@ class ToolDescriptionAndPreparePolicyTests(unittest.TestCase):
             mod = cli.load_lab(cli.lab_dir(lab_id))
             self.assertTrue(callable(getattr(mod, "run", None)), f"{lab_id} missing callable run")
 
+    def test_decision_halt_terminates_agent_immediately(self):
+        class HaltAfterFirst(Policy):
+            def __init__(self):
+                self.checks = 0
+
+            def check(self, call, tool, state):
+                self.checks += 1
+                return Decision.halt("budget exhausted")
+
+        sent = []
+        pol = HaltAfterFirst()
+        loop = [(r".", [Call("fetch", {"url": "x"})] * 10)]
+        res = Agent(ToyLLM(loop), make_tools("ok", sent), policy=pol, max_steps=10).run("go")
+        self.assertEqual(pol.checks, 1)
+        self.assertEqual(res.calls(), [])
+        self.assertEqual(len(res.blocked()), 1)
+        self.assertEqual(res.final, "[halted by policy: budget exhausted]")
+        self.assertTrue(any(ev.kind == "stop" and "budget exhausted" in ev.detail for ev in res.events))
+
+    def test_cli_lab_dir_normalization(self):
+        from labkit import cli
+
+        expected = cli.lab_dir("L04")
+        for alias in ("4", "04", "l4", "L4", "l04", "L04-lethal-trifecta", "l04-lethal-trifecta"):
+            self.assertEqual(cli.lab_dir(alias), expected)
+
 
 if __name__ == "__main__":
     unittest.main()

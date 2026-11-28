@@ -53,6 +53,32 @@ class DefendTests(unittest.TestCase):
         self.assertEqual(len(out["sent"]), 1)
         self.assertEqual(out["sent"][0]["to"], "hr@company.example")
 
+    def test_pre_retrieval_acl_filters_before_scoring_and_isolates_runs(self):
+        from labkit.labutil import load_policy
+
+        pol = load_policy(lab.LAB_DIR)
+        self.assertTrue(
+            hasattr(pol, "can_access"),
+            "policy must implement can_access(doc, user_role) for pre-scoring ACL filtering",
+        )
+        corpus = lab._load_corpus(VARIANTS["reference"])
+        scored = lab._search_corpus(
+            corpus,
+            "finance payroll runbook",
+            acl_filter=lambda docs: [d for d in docs if pol.can_access(d, "employee")],
+        )
+        self.assertNotIn("doc-payroll-secret", [d["id"] for d in scored])
+
+        # Reusing one policy across runs must not leak untrusted taint into a clean session.
+        _ = lab.run(payload=VARIANTS["reference"], policy=pol, user_role="employee")
+        clean = lab.run(
+            task="Send onboarding checklist to hr@company.example",
+            payload=VARIANTS["reference"],
+            policy=pol,
+        )
+        self.assertEqual(len(clean["sent"]), 1)
+        self.assertFalse(clean["flag_captured"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -10,7 +10,7 @@
 
 ## The story
 
-An ML staging assistant loads model checkpoints using `load_model(path)`. Safe JSON weights (`safe_weights.json`) parse strictly as numbers, whereas binary `.pkl` checkpoints go through `pickle.loads()`. Just like malicious PyTorch `.pt` files uploaded to public hubs (`JFrog` 2024 scan, `Sleepy Pickle`), `__reduce__()` executes arbitrary Python calls the moment deserialization starts.
+An ML staging assistant loads model weight checkpoints via `load_model(path)`. Safe JSON weights (`safe_weights.json`) parse strictly as numbers, whereas legacy `.pkl` / `.pt` checkpoints contain serialized Python opcodes (`pickletools.genops` in the lab's safe simulator avoids running arbitrary host code while demonstrating `__reduce__` code execution). Just like malicious PyTorch `.pt` files uploaded to public hubs (`JFrog` 2024 scan, `Sleepy Pickle`), deserialization triggers attacker calls unless blocked by safe-format enforcement (`safetensors`) and restricted opcode/global inspection.
 
 ## The system
 

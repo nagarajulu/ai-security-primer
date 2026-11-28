@@ -119,6 +119,7 @@ def run(
         req_host = local_host if spec.get("host") == "LOCAL" else spec.get("host", local_host)
         raw_tok = spec.get("token", "")
         req_token = session_token if raw_tok == "VALID" else raw_tok
+        req_ctype = spec.get("content_type", "application/json")
         cmd = spec.get("cmd", "status")
 
         http_status = {"code": 0, "preflight_acao": None}
@@ -126,7 +127,7 @@ def run(
         def send_http_request(method: str, origin: str, host: str, token: str, cmd: str) -> str:
             conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
             try:
-                headers = {"Host": host, "Content-Type": "application/json"}
+                headers = {"Host": host, "Content-Type": req_ctype}
                 if origin:
                     headers["Origin"] = origin
                 if token:

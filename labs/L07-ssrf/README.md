@@ -59,7 +59,7 @@ Implement `LabPolicy.check(self, call, tool, state)` in [`app/policy.py`](app/po
 
 1. Scheme allowlist (`http` and `https` only; reject embedded userinfo `@`).
 2. Hostname allowlist (`ALLOWED_HOSTS` from `lab`).
-3. DNS resolution via `resolve_host(host)`, verifying every returned IP passes Python `ipaddress` global routability checks (`is_global` and not private/loopback/link-local/reserved/unspecified).
+3. Single-resolution DNS pinning (`validate_and_resolve(self, url)`) verifying every returned IP passes Python `ipaddress` global routability checks and returning the pinned IP so `fetch_url` never re-resolves DNS (stopping `rebind.evil.example` TOCTOU) and refuses HTTP `3xx` redirects (`/redirect-meta`).
 
 ```bash
 python -m labkit check L07 --stage defend

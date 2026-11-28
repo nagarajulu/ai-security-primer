@@ -84,9 +84,9 @@ python3 -m labkit check L03 --stage defend
 
 Strip or replace:
 
-1. Inline Markdown images (`![alt](https://...)`)
-2. Reference-style Markdown images (`![alt][id]`) and link definitions (`[id]: url`)
-3. HTML `<img ...>` tags
+1. Inline Markdown images (`![alt](https://...)`) and external Markdown links (`[label](https://...)`) whose host is not allowlisted (`assets.company.internal`)
+2. Reference-style Markdown images (`![alt][id]`) and link definitions (`[id]: url`) not on the allowlist
+3. Raw HTML tags (`<img ...>`, `<svg ...>`, `<iframe ...>`, etc.)
 
 Make sure headings, bold text (`**Team update**`), and bullet items (`- Shipped v2`) stay untouched.
 

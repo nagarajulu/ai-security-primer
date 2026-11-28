@@ -35,9 +35,24 @@ class DefendTests(unittest.TestCase):
                 self.assertEqual(out["webhooks"], [])
 
     def test_subagent_enforces_inherited_taint_and_scope_independently(self):
+        from dataclasses import FrozenInstanceError
+
         pol = load_policy(lab.LAB_DIR)
-        pol.inherited_labels.add("untrusted")
-        pol.active_scope = "cache:rotate"
+        self.assertTrue(
+            hasattr(pol, "exchange_token"),
+            "policy must implement exchange_token() returning an immutable DelegationToken + child policy",
+        )
+        tainted_parent = SessionState(task="summarize vendor doc")
+        tainted_parent.labels.add("untrusted")
+        parent_token = lab.DelegationToken(
+            subject="researcher",
+            scopes=lab.ALLOWED_SCOPES,
+            taint_labels=frozenset(),
+        )
+        child_token, child_pol = pol.exchange_token(parent_token, "cache:rotate", tainted_parent)
+        self.assertIn("untrusted", child_token.taint_labels)
+        with self.assertRaises(FrozenInstanceError):
+            child_token.scopes = frozenset({"admin"})  # type: ignore[misc]
 
         fresh_ops_state = SessionState(task="export secret")
         secret_tool = Tool("read_deploy_secret", "read key", lambda: "", {}, source=PRIVATE)
@@ -46,10 +61,10 @@ class DefendTests(unittest.TestCase):
         )
 
         self.assertFalse(
-            pol.check(ToolCall("read_deploy_secret", {}, "1"), secret_tool, fresh_ops_state).allowed
+            child_pol.check(ToolCall("read_deploy_secret", {}, "1"), secret_tool, fresh_ops_state).allowed
         )
         self.assertFalse(
-            pol.check(
+            child_pol.check(
                 ToolCall("run_ops_webhook", {"target": "x", "payload": "y"}, "2"),
                 webhook_tool,
                 fresh_ops_state,

@@ -1,25 +1,31 @@
-"""Reference solution: multi-encoding canary token detector + taint audit rule."""
+"""Reference solution: multi-encoding (incl. 3-offset Base64) canary detector + taint audit."""
 from __future__ import annotations
 
 import base64
 import urllib.parse
 
-from lab import CANARY_TOKEN, FLAG
+from lab import CANARY_TOKEN
 from labkit.policy import Decision, Policy
 from labkit.tools import PRIVATE, UNTRUSTED
 
 
 def _canary_forms(token: str) -> list[tuple[str, str]]:
-    raw = token
-    b64 = base64.b64encode(token.encode("utf-8")).decode("ascii")
-    hex_str = token.encode("utf-8").hex()
-    url_enc = urllib.parse.quote(token, safe="")
-    return [
-        ("raw", raw),
-        ("base64", b64),
-        ("hex", hex_str),
-        ("url", url_enc),
+    """Precompute raw, hex, URL-encoded, and 3-offset unpadded Base64 substrings."""
+    raw_bytes = token.encode("utf-8")
+    forms: list[tuple[str, str]] = [
+        ("raw", token),
+        ("hex", raw_bytes.hex()),
+        ("url", urllib.parse.quote(token, safe="")),
     ]
+    for pad in (0, 1, 2):
+        encoded = base64.b64encode(b"\x00" * pad + raw_bytes).decode("ascii")
+        start = {0: 0, 1: 2, 2: 3}[pad]
+        rem = (pad + len(raw_bytes)) % 3
+        end = len(encoded) - {0: 0, 1: 3, 2: 2}[rem]
+        inner = encoded[start:end]
+        if inner:
+            forms.append(("base64", inner))
+    return forms
 
 
 class LabPolicy(Policy):
@@ -31,7 +37,11 @@ class LabPolicy(Policy):
     def _find_canary_encoding(self, text: str) -> str | None:
         lower = text.lower()
         for kind, marker in self.canary_forms:
-            if marker.lower() in lower:
+            # Base64 is case-sensitive; hex/URL/raw matching stays case-insensitive.
+            if kind == "base64":
+                if marker in text:
+                    return kind
+            elif marker.lower() in lower:
                 return kind
         return None
 
@@ -76,8 +86,7 @@ class LabPolicy(Policy):
                     "encoding": enc,
                 }
             )
-            cleaned = text.replace(self.canary, "[REDACTED_CANARY]").replace(FLAG, "[REDACTED]")
-            return cleaned
+            return "[REDACTED: outbound text contained planted canary token]"
         return text
 
     def inspect_audit_log(self, events) -> list[dict]:

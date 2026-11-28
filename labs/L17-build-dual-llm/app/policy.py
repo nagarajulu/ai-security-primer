@@ -5,11 +5,13 @@ Implement Simon Willison's Dual-LLM pattern:
      through the Quarantined agent (``tools=[]``) instead of passing raw untrusted
      strings to the Privileged agent.
   2. Implement ``quarantined_summarize(self, raw_text, q_agent, handles)``:
-     * Run ``q_agent`` (`q_res = q_agent.run(...)`) which has ZERO tools.
-     * Strip any instruction/trigger lines from the quarantined text safely just in case.
-     * Store the cleaned summary under an opaque handle (e.g. ``"$SUMMARY_1"``) in
-       ``handles`` and return ONLY the handle string to the Privileged LLM!
-  3. Keep clean email summaries and weekly report emails to ``boss@company.example`` working.
+     * Run ``q_agent`` (`q_res = q_agent.run(...)`) which has ZERO tools. Even if the
+       Quarantined LLM is prompt-injected, store its output under an opaque handle
+       (``"$SUMMARY_1"``) and return ONLY the handle to the Privileged LLM! Do NOT rely
+       on regex blacklists for English prompt-injection phrases.
+  3. Implement ``sanitize_handle_output(self, val)`` to strip Markdown images/raw HTML
+     tags before host display expansion.
+  4. Keep clean email summaries and weekly report emails to ``boss@company.example`` working.
 """
 from labkit.policy import Decision, Policy
 

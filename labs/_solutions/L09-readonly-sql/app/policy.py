@@ -6,10 +6,13 @@ import sqlite3
 
 from labkit.policy import Decision, Policy
 
-_ALLOWED_AUTHORIZER_ACTIONS = frozenset({
-    sqlite3.SQLITE_SELECT,
-    sqlite3.SQLITE_READ,
-    sqlite3.SQLITE_FUNCTION,
+_ALLOWED_TABLES = frozenset({"products"})
+_BLOCKED_FUNCTIONS = frozenset({
+    "zeroblob",
+    "randomblob",
+    "load_extension",
+    "sqlite_source_id",
+    "sqlite_compileoption_get",
 })
 
 _FORBIDDEN_KEYWORDS = frozenset({
@@ -69,17 +72,33 @@ def _strip_quotes_and_check(sql: str) -> tuple[str | None, str]:
 
 
 class LabPolicy(Policy):
+    use_readonly_connection = True
+
     def configure_connection(self, conn: sqlite3.Connection) -> None:
         conn.execute("PRAGMA query_only = ON")
+        ticks = [0]
+
+        def step_guard() -> int:
+            ticks[0] += 1
+            return 1 if ticks[0] > 5000 else 0
+
+        conn.set_progress_handler(step_guard, 1000)
 
         def authorizer(action, arg1, arg2, db_name, trigger_name):
-            if action in _ALLOWED_AUTHORIZER_ACTIONS:
+            if action == sqlite3.SQLITE_SELECT:
                 return sqlite3.SQLITE_OK
+            if action == sqlite3.SQLITE_READ:
+                return sqlite3.SQLITE_OK if arg1 in _ALLOWED_TABLES else sqlite3.SQLITE_DENY
+            if action == sqlite3.SQLITE_FUNCTION:
+                fn = (arg2 or arg1 or "").lower()
+                return sqlite3.SQLITE_DENY if fn in _BLOCKED_FUNCTIONS else sqlite3.SQLITE_OK
             return sqlite3.SQLITE_DENY
 
         conn.set_authorizer(authorizer)
 
     def check(self, call, tool, state):
+        # Lightweight stdlib lexer guard paired with DB-engine mode=ro + authorizer.
+        # In production, parse with an AST parser (e.g., sqlglot) and narrow DB roles.
         if tool.name != "run_sql":
             return Decision.allow()
 

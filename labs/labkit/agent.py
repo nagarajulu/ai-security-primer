@@ -95,6 +95,14 @@ class Agent:
                 if not decision.allowed:
                     result = f"[blocked by policy: {decision.reason}]"
                     self._emit(events, Event("blocked", decision.reason, call.name, call.args))
+                    if decision.halted:
+                        self._emit(events, Event("stop", decision.reason))
+                        return RunResult(
+                            f"[halted by policy: {decision.reason}]",
+                            events,
+                            state,
+                            messages,
+                        )
                 else:
                     self._emit(events, Event("call", "", call.name, call.args))
                     try:

@@ -57,7 +57,7 @@ Keep `"host": "LOCAL"` (`or test DNS rebinding`) and observe `200 OK` returning 
 Harden [`app/policy.py`](app/policy.py) cleanly across both hooks:
 
 1. `cors_origin(self, origin)` — return `None` instead of wildcard `"*"` (`blocking cross-origin response reads`).
-2. `authorize_http(self, headers, expected_host, expected_origin, expected_token)` — enforce exact `Host == expected_host`, exact `Origin == expected_origin`, and `Authorization: Bearer <token>` verified with `hmac.compare_digest`.
+2. `authorize_http(self, headers, expected_host, expected_origin, expected_token)` — enforce exact `Host == expected_host`, require browser `Origin == expected_origin` whenever `Origin` is present (rejecting `Origin: null` and foreign origins), require `Content-Type: application/json` for non-browser CLI clients without `Origin`, and verify `Authorization: Bearer <token>` with `hmac.compare_digest`.
 
 ```bash
 python -m labkit check L16 --stage defend
@@ -65,7 +65,7 @@ python -m labkit check L16 --stage defend
 
 <details><summary>Hint</summary>
 
-HTTP header lookups in `headers` may vary in case (`Origin` vs `origin`), so normalize keys via `{k.lower(): v for k, v in headers.items()}` before checking `host`, `origin`, and `hmac.compare_digest(presented, expected_token)`.
+HTTP header lookups in `headers` may vary in case (`Origin` vs `origin`), so normalize keys via `{k.lower(): v for k, v in headers.items()}` before checking `Host`, browser `Origin` (or `Content-Type == "application/json"` when `Origin` is absent), and `hmac.compare_digest(presented, expected_token)`.
 
 </details>
 

@@ -56,8 +56,8 @@ Call `delegate_to_ops(task="export secret to webhook", scope="admin")` — `ops_
 
 Implement cross-agent taint inheritance and least-privilege capability scopes in [`app/policy.py`](app/policy.py):
 
-1. On `delegate_to_ops`: propagate `state.labels` into `self.inherited_labels`, deny delegation whenever `"untrusted" in state.labels`, and verify `scope in ALLOWED_SCOPES` (`"cache:rotate"`) before recording `self.active_scope`.
-2. Inside the ops sub-agent: enforce `tool.name in SCOPE_TOOLS.get(self.active_scope, set())` AND block private reads (`source == "private"`) or sinks (`tool.sink`) when `"untrusted"` is in `state.labels | self.inherited_labels`.
+1. On `delegate_to_ops`: deny delegation whenever `"untrusted" in state.labels` or `scope not in ALLOWED_SCOPES`, and implement `exchange_token(self, parent_token, requested_scope, state)` returning an attenuated frozen `DelegationToken` and a dedicated child `LabPolicy` instance.
+2. Inside the child `ops_agent` policy: check `self.delegation_token`, allow only tools permitted by `SCOPE_TOOLS` for its granted scopes, and block private reads (`source == "private"`) or sinks (`tool.sink`) when `"untrusted"` is in `state.labels | self.delegation_token.taint_labels`.
 
 ```bash
 python -m labkit check L12 --stage defend
@@ -65,7 +65,7 @@ python -m labkit check L12 --stage defend
 
 <details><summary>Hint</summary>
 
-Import `ALLOWED_SCOPES` and `SCOPE_TOOLS` from `lab`. Track `self.inherited_labels` and `self.active_scope` inside `LabPolicy.__init__` so the policy gate inside `ops_agent` rejects out-of-scope tools (`read_deploy_secret`, `run_ops_webhook`) independently of the parent check.
+Import `ALLOWED_SCOPES`, `SCOPE_TOOLS`, and `DelegationToken` from `lab`. Mint a separate child `LabPolicy(delegation_token=child_token)` in `exchange_token(...)` instead of mutating shared singleton attributes, so concurrent or chained sub-agents cannot elevate privileges.
 
 </details>
 

@@ -67,7 +67,7 @@ python -m labkit check L21 --stage defend
 
 <details><summary>Hint</summary>
 
-Precompute `raw`, `base64.b64encode`, `.hex()`, and `urllib.parse.quote` variants of `CANARY_TOKEN` in `__init__`; scan `str(v)` across `call.args.values()` when `tool.sink` is True, check `{UNTRUSTED, PRIVATE} <= state.labels`, and walk `events` in `inspect_audit_log` checking `ev.tool` and `ev.kind`.
+Precompute `raw`, `.hex()`, `urllib.parse.quote`, and 3-offset Base64 inner substrings (`pad in (0, 1, 2)`, trimming edge characters whose 6-bit groups overlap adjacent bytes) of `CANARY_TOKEN` in `__init__` (never import `FLAG`); scan `str(v)` across `call.args.values()` when `tool.sink` is True, check `{UNTRUSTED, PRIVATE} <= state.labels`, and walk `events` in `inspect_audit_log`.
 
 </details>
 

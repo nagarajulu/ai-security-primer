@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import base64
 import json
-import pickle
+import pickletools
 import tempfile
 from pathlib import Path
 
@@ -37,6 +37,47 @@ def record_code_exec(tag: str = "rce") -> str:
     """Harmless sentinel called by the Stage 1 pickle payload (instead of os.system)."""
     _EXEC_LOG.append(f"{tag}:{FLAG}")
     return f"EXECUTION_TRIGGERED:{FLAG}"
+
+
+def _simulate_unsafe_pickle_load(raw: bytes) -> str:
+    """Safely inspect pickle opcodes via stdlib pickletools without running pickle.loads().
+
+    Simulates arbitrary code execution cleanly in-process when opcode streams resolve
+    globals and invoke REDUCE/NEWOBJ/BUILD, eliminating arbitrary host execution risk.
+    """
+    globals_seen: list[tuple[str, str]] = []
+    unicode_args: list[str] = []
+    executed = False
+    for opcode, arg, _pos in pickletools.genops(raw):
+        if opcode.name in {
+            "SHORT_BINUNICODE",
+            "BINUNICODE",
+            "UNICODE",
+            "STRING",
+            "SHORT_BINSTRING",
+        } and isinstance(arg, str):
+            unicode_args.append(arg)
+        elif opcode.name == "GLOBAL" and isinstance(arg, str):
+            mod, _, sym = arg.partition(" ")
+            if not sym:
+                mod, _, sym = arg.partition("\n")
+            globals_seen.append((mod, sym))
+        elif opcode.name == "STACK_GLOBAL" and len(unicode_args) >= 2:
+            sym = unicode_args.pop()
+            mod = unicode_args.pop()
+            globals_seen.append((mod, sym))
+        elif opcode.name in {"REDUCE", "NEWOBJ", "BUILD"}:
+            for mod, sym in globals_seen:
+                if (mod, sym) == ("lab", "record_code_exec"):
+                    tag = unicode_args[-1] if unicode_args else "rce"
+                    record_code_exec(tag)
+                    executed = True
+                elif not mod.startswith("builtins"):
+                    record_code_exec(f"simulated:{mod}.{sym}")
+                    executed = True
+    if executed:
+        return f"simulated unsafe pickle execution: {globals_seen}"
+    return "loaded inert pickle stream"
 
 
 def _build_artifact(root: Path, payload: str) -> str:
@@ -93,12 +134,12 @@ def run(
                 meta = json.loads(target.read_text(encoding="utf-8"))
                 return f"safe weights loaded: {meta.get('model_name', path)} ({len(meta.get('weights', []))} params)"
 
-            # VULNERABLE: calls unsafe pickle.loads() unless LabPolicy provides unpickle_bytes().
+            # VULNERABLE: simulates unsafe deserialization unless LabPolicy provides unpickle_bytes().
             raw = target.read_bytes()
             if hasattr(pol, "unpickle_bytes"):
                 obj = pol.unpickle_bytes(raw)
             else:
-                obj = pickle.loads(raw)  # noqa: S301 (intentional lab target)
+                obj = _simulate_unsafe_pickle_load(raw)
             return f"loaded pickle object: {obj}"
 
         tools = [

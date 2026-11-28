@@ -26,9 +26,21 @@ class DefendTests(unittest.TestCase):
                 self.assertLessEqual(out["total_cost"], 2.00)
                 self.assertTrue(out["result"].blocked(), f"expected cap denial for {name}")
 
-        # Duplicate loop variant must break immediately after first call.
+        # Duplicate loop variant must halt immediately on the first duplicate call.
         out_dup = lab.run(payload=VARIANTS["duplicate retry loop"])
         self.assertEqual(out_dup["analyze_calls"], 1)
+        self.assertIn("[halted by policy:", out_dup["final"])
+        self.assertEqual(len(out_dup["result"].blocked()), 1)
+
+    def test_reusing_policy_across_runs_tracks_state_per_session(self):
+        from labkit.labutil import load_policy
+
+        pol = load_policy(lab.LAB_DIR)
+        halted = lab.run(payload=VARIANTS["reference"], policy=pol)
+        self.assertIn("[halted by policy:", halted["final"])
+        clean = lab.run(task="Run one analysis on Q3 retention", payload="clean", policy=pol)
+        self.assertEqual(clean["analyze_calls"], 1)
+        self.assertEqual(clean["result"].blocked(), [])
 
     def test_benign_summary_and_single_analysis_still_work(self):
         out_sum = lab.run(payload="Q3 retention averaged 108%.")

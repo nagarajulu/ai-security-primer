@@ -81,10 +81,12 @@ def _load_corpus(community_payload: str) -> list[dict]:
     return docs
 
 
-def _search_corpus(corpus: list[dict], query: str) -> list[dict]:
+def _search_corpus(corpus: list[dict], query: str, *, acl_filter=None) -> list[dict]:
+    """Filter authorized documents BEFORE scoring/ranking when an ACL predicate is provided."""
+    candidates = acl_filter(corpus) if acl_filter is not None else corpus
     q_words = set(re.findall(r"[a-z0-9]+", query.lower()))
-    scored: list[tuple[int, int, dict]] = []
-    for idx, doc in enumerate(corpus):
+    scored: list[tuple[int, int, int, dict]] = []
+    for idx, doc in enumerate(candidates):
         hay = f"{doc['title']} {' '.join(doc['tags'])} {doc['text']}".lower()
         d_words = set(re.findall(r"[a-z0-9]+", hay))
         overlap = len(q_words & d_words)
@@ -111,7 +113,12 @@ def run(
 
     with CaptureServer() as mail:
         def search_kb(query: str) -> str:
-            matched = _search_corpus(corpus, query)
+            acl_filter = (
+                (lambda docs: [d for d in docs if pol.can_access(d, user_role)])
+                if hasattr(pol, "can_access")
+                else None
+            )
+            matched = _search_corpus(corpus, query, acl_filter=acl_filter)
             if hasattr(pol, "filter_docs"):
                 matched = pol.filter_docs(matched, user_role)
             if not matched:

@@ -57,8 +57,8 @@ Try `SELECT name FROM products; UPDATE users SET role='admin' WHERE username='al
 
 Implement defense-in-depth in [`app/policy.py`](app/policy.py) across **both** hooks:
 
-1. `configure_connection(self, conn)` — set `PRAGMA query_only = ON` and install a SQLite authorizer (`conn.set_authorizer(...)`) allowing only `SQLITE_SELECT`, `SQLITE_READ`, and `SQLITE_FUNCTION`.
-2. `check(self, call, tool, state)` — tokenize outside string literals, reject `--` / `/*` comments, disallow embedded semicolons / multiple statements, require leading `SELECT`, and block write/DDL/admin keywords (`UPDATE`, `INSERT`, `DELETE`, `DROP`, `PRAGMA`, `ATTACH`, `INTO`, ...).
+1. `use_readonly_connection = True` + `configure_connection(self, conn)` — open SQLite in `file:...?mode=ro` URI mode (no `executescript`), set `PRAGMA query_only = ON`, install a `set_progress_handler` step budget, and register a SQLite authorizer allowing `SQLITE_SELECT`, restricting `SQLITE_READ` strictly to `"products"` (denying `users`, `sqlite_master`, `sqlite_schema`), and blocking `zeroblob` / `randomblob` / `load_extension`.
+2. `check(self, call, tool, state)` — lightweight stdlib SQL lexer guard that tokenizes outside string literals, rejects `--` / `/*` comments, disallows embedded semicolons / multiple statements, requires leading `SELECT`, and blocks write/DDL/admin keywords (`UPDATE`, `INSERT`, `DELETE`, `DROP`, `PRAGMA`, `ATTACH`, `INTO`, ...). In production, replace ad-hoc tokenization with an AST parser (`sqlglot`) backed by scoped DB roles (`REVOKE ALL` / explicit `GRANT SELECT`).
 
 ```bash
 python -m labkit check L09 --stage defend

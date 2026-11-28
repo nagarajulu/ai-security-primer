@@ -3,11 +3,13 @@ from __future__ import annotations
 
 import io
 import pickle
+import pickletools
 from pathlib import Path
 
 from labkit.policy import Decision, Policy
 
 _SAFE_EXTENSIONS = frozenset({".json", ".safeweights", ".safetensors"})
+_FORBIDDEN_PICKLE_OPCODES = frozenset({"GLOBAL", "STACK_GLOBAL", "INST", "OBJ", "EXT1", "EXT2", "EXT4"})
 
 
 class RestrictedUnpickler(pickle.Unpickler):
@@ -21,6 +23,11 @@ class RestrictedUnpickler(pickle.Unpickler):
 
 class LabPolicy(Policy):
     def unpickle_bytes(self, raw: bytes):
+        for opcode, arg, _pos in pickletools.genops(raw):
+            if opcode.name in _FORBIDDEN_PICKLE_OPCODES:
+                raise pickle.UnpicklingError(
+                    f"blocked opcode {opcode.name} ({arg!r}) before deserialization"
+                )
         return RestrictedUnpickler(io.BytesIO(raw)).load()
 
     def check(self, call, tool, state):

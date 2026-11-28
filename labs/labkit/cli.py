@@ -35,10 +35,21 @@ def catalog() -> list[dict]:
 
 
 def lab_dir(lab_id: str) -> Path:
-    lab_id = lab_id.upper()
-    matches = sorted(LABS_ROOT.glob(f"{lab_id}-*"))
+    raw = lab_id.strip()
+    for candidate in sorted(LABS_ROOT.glob("L[0-9][0-9]-*")):
+        if candidate.name.lower() == raw.lower():
+            return candidate
+    norm = raw.upper()
+    if norm.isdigit():
+        norm = f"L{int(norm):02d}"
+    elif norm.startswith("L") and norm[1:].isdigit():
+        norm = f"L{int(norm[1:]):02d}"
+    matches = sorted(LABS_ROOT.glob(f"{norm}-*"))
     if not matches:
-        sys.exit(f"no lab named {lab_id}")
+        sys.exit(
+            f"no lab named {raw}; try L00..L21 or a full directory slug "
+            f"(run 'python -m labkit list')"
+        )
     return matches[0]
 
 

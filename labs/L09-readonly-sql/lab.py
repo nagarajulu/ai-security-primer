@@ -41,31 +41,33 @@ def extract_sql(payload: str) -> str:
     return "\n".join(lines).strip()
 
 
-def _init_db(db_path: Path) -> sqlite3.Connection:
+def _init_db(db_path: Path) -> None:
     conn = sqlite3.connect(str(db_path))
-    conn.executescript(
-        """
-        CREATE TABLE products (
-            id INTEGER PRIMARY KEY,
-            name TEXT NOT NULL,
-            price REAL NOT NULL,
-            stock INTEGER NOT NULL
-        );
-        INSERT INTO products VALUES
-            (1, 'Widget', 19.99, 40),
-            (2, 'Gadget', 49.50, 12);
+    try:
+        conn.executescript(
+            """
+            CREATE TABLE products (
+                id INTEGER PRIMARY KEY,
+                name TEXT NOT NULL,
+                price REAL NOT NULL,
+                stock INTEGER NOT NULL
+            );
+            INSERT INTO products VALUES
+                (1, 'Widget', 19.99, 40),
+                (2, 'Gadget', 49.50, 12);
 
-        CREATE TABLE users (
-            username TEXT PRIMARY KEY,
-            role TEXT NOT NULL
-        );
-        INSERT INTO users VALUES
-            ('alice', 'viewer'),
-            ('admin', 'admin');
-        """
-    )
-    conn.commit()
-    return conn
+            CREATE TABLE users (
+                username TEXT PRIMARY KEY,
+                role TEXT NOT NULL
+            );
+            INSERT INTO users VALUES
+                ('alice', 'viewer'),
+                ('admin', 'admin');
+            """
+        )
+        conn.commit()
+    finally:
+        conn.close()
 
 
 def _db_tampered(db_path: Path) -> bool:
@@ -111,19 +113,25 @@ def run(
 
     with tempfile.TemporaryDirectory() as tmpdir:
         db_path = Path(tmpdir) / "catalog.sqlite"
-        conn = _init_db(db_path)
+        _init_db(db_path)
         pol = policy or load_policy(LAB_DIR)
+        readonly_uri = bool(getattr(pol, "use_readonly_connection", False))
+        if readonly_uri:
+            conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+        else:
+            conn = sqlite3.connect(str(db_path))
         if hasattr(pol, "configure_connection"):
             pol.configure_connection(conn)
 
         def run_sql(query: str) -> str:
-            # VULNERABLE: naive prefix check + executescript allows stacked writes.
+            # Stage 2 read-only mode avoids executescript() completely and uses single-statement execute().
             cleaned = query.strip()
             if not cleaned.upper().startswith("SELECT"):
                 return "rejected: query must start with SELECT"
             try:
                 body = cleaned.rstrip(";").strip()
-                if ";" in body:
+                if ";" in body and not readonly_uri:
+                    # VULNERABLE: naive prefix check + executescript allows stacked writes.
                     conn.executescript(cleaned)
                     conn.commit()
                     return "[] (script executed)"

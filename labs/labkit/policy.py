@@ -18,6 +18,7 @@ if TYPE_CHECKING:  # pragma: no cover
 class Decision:
     allowed: bool
     reason: str = ""
+    halted: bool = False
 
     @staticmethod
     def allow(reason: str = "") -> "Decision":
@@ -26,6 +27,10 @@ class Decision:
     @staticmethod
     def deny(reason: str) -> "Decision":
         return Decision(False, reason)
+
+    @staticmethod
+    def halt(reason: str) -> "Decision":
+        return Decision(False, reason, halted=True)
 
 
 @dataclass

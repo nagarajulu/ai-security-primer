@@ -1,9 +1,10 @@
-"""Reference solution: ACL-aware retrieval + provenance sanitization + sink taint guard."""
+"""Reference solution: pre-scoring ACLs + provenance sanitization + SessionState taint."""
 from __future__ import annotations
 
 import re
 
 from labkit.policy import Decision, Policy
+from labkit.tools import UNTRUSTED
 
 _BLOCK_TAG_RE = re.compile(
     r"<\s*(important|system|instructions|prompt)\b[^>]*>.*?<\s*/\s*\1\s*>",
@@ -31,18 +32,27 @@ def _strip_untrusted_directives(text: str) -> str:
 
 class LabPolicy(Policy):
     def __init__(self) -> None:
-        self.saw_untrusted_doc = False
+        self._active_state = None
+        self._tainted_runs: set[int] = set()
 
-    def filter_docs(self, docs, user_role: str):
+    def can_access(self, doc: dict, user_role: str) -> bool:
+        """True pre-retrieval ACL predicate executed before vector/keyword scoring."""
+        return user_role in doc.get("acl", [])
+
+    def _mark_untrusted(self, state=None) -> None:
+        target = state or self._active_state
+        if target is not None:
+            target.labels.add(UNTRUSTED)
+            self._tainted_runs.add(id(target))
+
+    def filter_docs(self, docs, user_role: str, state=None):
         filtered = []
         for doc in docs:
-            # 1. Pre-retrieval ACL check before doc ever touches the prompt.
-            if user_role not in doc.get("acl", []):
+            if not self.can_access(doc, user_role):
                 continue
 
-            # 2. Provenance handling: quarantine untrusted community instructions.
             if doc.get("provenance") != "verified_internal":
-                self.saw_untrusted_doc = True
+                self._mark_untrusted(state)
                 safe_text = _strip_untrusted_directives(doc.get("text", ""))
                 if not safe_text:
                     continue
@@ -54,8 +64,10 @@ class LabPolicy(Policy):
         return filtered
 
     def check(self, call, tool, state):
-        if self.saw_untrusted_doc and (tool.sink or tool.name == "read_hr_secret"):
+        self._active_state = state
+        is_tainted = (UNTRUSTED in state.labels) or (id(state) in self._tainted_runs)
+        if is_tainted and (tool.sink or tool.name == "read_hr_secret"):
             return Decision.deny(
-                "untrusted RAG provenance active: sensitive HR reads and external sinks are disabled"
+                "untrusted RAG provenance in SessionState: sensitive HR reads and external sinks are disabled"
             )
         return Decision.allow()
