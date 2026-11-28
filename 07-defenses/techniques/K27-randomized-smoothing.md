@@ -5,7 +5,7 @@
 
 ## The intuition
 
-**Empirical adversarial defenses (`K26`) only prove a model survived today's tested attack optimizer (`PGD`) — a cleverer optimizer tomorrow might still break it (`M01`).** **Randomized smoothing (`Cohen, Rosenfeld, Kolter, ICML 2019`)** wraps **any** black-box base classifier $f$ in Gaussian noise at inference time and outputs both a majority class prediction $g(x)$ **and a mathematically provable certified $\ell_2$ radius $R$** guaranteeing no perturbation $\|\delta\|_2 < R$ can change that prediction.
+**Empirical adversarial defenses (`K26`) only prove a model survived today's tested attack optimizer (`PGD`) — a cleverer optimizer tomorrow might still break it (`M01`).** **Randomized smoothing (`Cohen, Rosenfeld, Kolter, ICML 2019`)** wraps **any** black-box base classifier $f$ in Gaussian noise at inference time and outputs both a majority class prediction $g(x)$ **and a mathematically provable certified $\ell_2$ radius $R$** guaranteeing no perturbation $\lVert\delta\rVert_2 < R$ can change that prediction.
 
 ## The picture
 
@@ -28,15 +28,18 @@ Notice the crucial insight: smoothing does **not** examine gradients or restrict
 1. **Train the base classifier under Gaussian noise ($x + \mathcal{N}(0, \sigma^2 I)$):** Standard networks classify noisy inputs poorly unless exposed to Gaussian noise scale $\sigma$ during training.
 2. **Smooth prediction via majority vote at inference (`Cohen et al., ICML 2019`, `arXiv:1902.02918`):**
    $$g(x) = \arg\max_{c \in \mathcal{Y}} \; \mathbb{P}_{\epsilon \sim \mathcal{N}(0, \sigma^2 I)}(f(x + \epsilon) = c)$$
-3. **Compute certified $\ell_2$ radius via Monte Carlo sampling:** Draw $n$ noisy samples (`typically n = 100k` for final certification; fewer for screening), bound the lower probability $p_A$ of the top class using a Clopper–Pearson one-sided binomial confidence interval ($1 - \alpha$), and obtain the exact certified $\ell_2$ radius:
-   $$R = \frac{\sigma}{2} \left( \Phi^{-1}(\underline{p_A}) - \Phi^{-1}(\overline{p_B}) \right)$$
-   If $\underline{p_A} > 0.5$, **no adversary on earth** staying within $\|\delta\|_2 < R$ can flip $g(x + \delta)$ cleanly inside failure probability $\alpha$.
+3. **Distinguish Theorem 1 vs. Monte Carlo `CERTIFY` (`Algorithm 1`):**
+   - **Theorem 1 (Exact two-class bound):** If the smoothed classifier outputs top class $c_A$ with probability $p_A$ and runner-up $c_B$ with probability $p_B$, the exact certified radius is:
+     $$R = \frac{\sigma}{2} \left( \Phi^{-1}(p_A) - \Phi^{-1}(p_B) \right)$$
+   - **Algorithm 1 (`CERTIFY`, Monte Carlo estimation):** Draw $n_0$ noisy samples to pick candidate class $\hat{c}_A$, then draw **$n$ fresh independent samples** (`e.g. n = 100k`) to compute a one-sided Clopper–Pearson lower confidence bound $\underline{p_A}$ at error level $\alpha$. Setting $\overline{p_B} = 1 - \underline{p_A}$, abstain if $\underline{p_A} \le 0.5$; otherwise output certified radius:
+     $$R = \sigma\,\Phi^{-1}(\underline{p_A})$$
+     Guaranteeing with confidence $1 - \alpha$ that no adversary staying within $\lVert\delta\rVert_2 < R$ flips $g(x + \delta)$.
 
 ## What it stops — and what it doesn't
 
 | Stops | Does not stop |
 |---|---|
-| **Any mathematically possible $\ell_2$-bounded evasion attack** (`even adaptive unseen white-box optimizers`) inside radius $\|\delta\|_2 < R$ with confidence $1 - \alpha$ | Semantic attacks, large $\ell_\infty$/patch attacks exceeding $R$, out-of-distribution shifts, or **discrete LLM token prompt injections** (`A01`–`A02`, which have no continuous $\ell_2$ embedding metric) |
+| **Any mathematically possible $\ell_2$-bounded evasion attack** (`even adaptive unseen white-box optimizers`) inside radius $\lVert\delta\rVert_2 < R$ with confidence $1 - \alpha$ | Semantic attacks, large $\ell_\infty$/patch attacks exceeding $R$, out-of-distribution shifts, or **discrete LLM token prompt injections** (`A01`–`A02`, which have no continuous $\ell_2$ embedding metric) |
 | Broken heuristic preprocessing defenses (`obfuscated gradients` fail-safely replaced by exact certificates) | Abstention cases when inputs lie near boundaries ($\underline{p_A} \le 0.5$) — the defense refuses/abstains safely rather than guessing blindly |
 
 ## Costs & trade-offs

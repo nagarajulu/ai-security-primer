@@ -15,15 +15,15 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    L1["1 · Model & Prompt<br/>(Probabilistic: Alignment · Spotlighting)"]:::neutral --> L2["2 · Harness / IFC Gate<br/>(Deterministic: Rule of Two · Taint)"]:::control
-    L2 --> L3["3 · Tool & Arg Guards<br/>(Canonical paths · SQL AST · Hash pins)"]:::control
-    L3 --> L4["4 · Scoped Identity<br/>(Secret broker · Short-lived RFC 8707)"]:::control
-    L4 --> L5["5 · Sandbox & Egress<br/>(MicroVM · Deny-by-default IP/CSP)"]:::trusted
-    L5 --> L6["6 · Human & Monitoring<br/>(Diff HITL · Canary tokens · Kill switch)"]:::trusted
+    L1["1–2 · Model & Input Formatting<br/>(Alignment · Spotlighting · UTS #39)"]:::neutral --> L2["3 · Runtime Harness / IFC<br/>(Rule of Two · Dual LLM · CaMeL · Taint)"]:::control
+    L2 --> L3["4 · Tool Boundary & Arg Guards<br/>(Progent/OPA · Paths · SQL AST · Pins)"]:::control
+    L3 --> L4["5 · Identity & Scoped Secrets<br/>(Secret broker · Short-lived RFC 8707/8693)"]:::control
+    L4 --> L5["6 · Sandbox & Network Egress<br/>(MicroVM · Deny-by-default IP/CSP · K21)"]:::trusted
+    L5 --> L6["7–8 · HITL & Observability / IR<br/>(Diff HITL · Canary tokens · Kill switch)"]:::trusted
     linkStyle 0,1,2,3,4 stroke:#1a7f37,stroke-width:2px
 ```
 
-Probabilistic model-level controls sit inside layer 1 as speed bumps, while layers 2 through 6 enforce deterministic containment outside the model before secrets, networks, or irreversible actions are touched.
+Probabilistic model-level controls sit inside layers 1–2 as speed bumps, while layers 3–8 enforce deterministic containment, least-privilege identity, human diff gates, and telemetry outside the model before secrets, networks, or irreversible actions are touched.
 
 ## How it works
 
@@ -42,7 +42,7 @@ Probabilistic model-level controls sit inside layer 1 as speed bumps, while laye
 
 ### Core engineering rule
 
-Always design **from the outside in**: build layers 3–6 first so that if layers 1–2 fail 100% against a zero-day jailbreak, **no unauthorized action or secret leak occurs**.
+Always design **from the outside in**: build layers 3–6 first so that if layers 1–2 fail 100% against a zero-day jailbreak, **no unauthorized action or secret leak occurs**. For **long-horizon async agents**, **extended-reasoning models**, and **GUI computer-use agents**, layers 5–8 become mandatory backstops: cap reasoning/step budgets (`K23`), bind short-lived async delegations (`D10`), and isolate OS/browser windows (`K17`, `S06`) rather than trusting pixel-click heuristics alone.
 
 ## What it stops — and what it doesn't
 

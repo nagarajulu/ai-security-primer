@@ -15,7 +15,7 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    Chg["⚙️ Change Event:<br/>Prompt · Policy · MCP · Model Version"]:::control --> CI{"🟨 Security Evaluation Harness (D12):<br/>1 · Clean Utility Tasks (must keep passing)<br/>2 · AgentDojo / Custom Injection Suite<br/>3 · Determinstic Policy Regression"}:::control
+    Chg["⚙️ Change Event:<br/>Prompt · Policy · MCP · Model Version"]:::control --> CI{"🟨 Security Evaluation Harness (D12):<br/>1 · Clean Utility Tasks (must keep passing)<br/>2 · AgentDojo / Custom Injection Suite<br/>3 · Deterministic Policy Regression"}:::control
     CI -->|"Utility >= baseline AND Policy blocks attacks"| Pass["🟩 Promote Release"]:::trusted
     CI -->|"Regression / Bypass found"| Fail["🛡️ Block PR + Add Permanent Regression Case"]:::untrusted
     linkStyle 1 stroke:#1a7f37,stroke-width:2px
@@ -32,6 +32,12 @@ Notice the dual metric **utility AND security**: a policy that simply disables e
    - **`garak` (`NVIDIA`):** Vulnerability scanner probing LLMs across probes (`encoding`, `hallucination`, `injection`, `malware generation`) for regression baselines.
    - **`PyRIT` (`Microsoft AI Red Team`):** Multi-turn orchestrator running automated adversarial red-teaming bots against custom multi-step agent endpoints (`helpful for manual red-team preparation`).
 3. **Turn every real bypass into a permanent regression gate (`D12`):** Whenever a bug bounty, user report, or disclosure (`B01`–`B18`) surfaces a bypass, write an offline deterministic harness test AND an automated adversarial variant immediately so future prompt tweaks cannot re-open it.
+
+### Adaptive evaluation & statistical rigor (`arXiv:2510.09023`)
+
+- **Test adaptive attackers (`The Attacker Moves Second`):** Static fixed payload suites consistently overestimate robustness; **Nasr, Carlini, Sitawarin, Schulhoff et al. ([`arXiv:2510.09023`](https://arxiv.org/abs/2510.09023), Oct 2025)** showed stronger search/RL/gradient adaptive attacks bypass jailbreak and prompt-injection defenses (`StruQ/SecAlign`, `DataSentinel`, circuit breakers) that scored near-zero ASR against static suites.
+- **Sample size math (`0/20` ≠ zero risk):** Observing **0 successes out of `n = 20` stochastic evaluation trials** still leaves a **~16.8% two-sided 95% Clopper-Pearson upper confidence bound** (13.9% one-sided: $1 - 0.05^{1/20}$) on true attack success rate! Pair large-`n` security stress tests with multi-rollout **`pass^k`** utility consistency checks.
+- **Prevent LLM-judge hijacking:** Whenever an evaluation harness scores raw agent outputs using an LLM-as-a-Judge, isolate untrusted responses cleanly (or score deterministic tool-execution & outbound-webhook state directly like `labkit`, `K29`). Otherwise malicious outputs inside evals hijack the judge into scoring `PASS`!
 
 ## What it stops — and what it doesn't
 

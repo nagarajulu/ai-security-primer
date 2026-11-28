@@ -25,11 +25,14 @@ Notice why **per-example clipping (`step 2`)** is essential alongside noise: wit
 
 ## How it works
 
-1. **Formal $(\varepsilon, \delta)$-Differential Privacy:** A randomized training algorithm $\mathcal{M}$ guarantees $(\varepsilon, \delta)$-DP if, for any two datasets $D$ and $D'$ differing by **at most one single record/user** and any set of output weights $S$:
+1. **Formal $(\varepsilon, \delta)$-Differential Privacy:** A randomized training algorithm $\mathcal{M}$ guarantees $(\varepsilon, \delta)$-DP if, for any two neighboring datasets $D$ and $D'$ differing by **at most one single record/user** and any set of output weights $S$:
    $$\mathbb{P}(\mathcal{M}(D) \in S) \le e^{\varepsilon} \cdot \mathbb{P}(\mathcal{M}(D') \in S) + \delta$$
-   Smaller privacy loss $\varepsilon$ means an adversary looking at the final model cannot reliably tell whether Alice's record was present in $D$ (`stopping MIA and training-data extraction`, `M03`).
-2. **DP-SGD steps (`Abadi et al., ACM CCS 2016`, `arXiv:1607.00133`):** At each training step on Poisson-sampled lot size $L$, compute per-sample gradients $g(x_i)$, clip each vector cleanly to $\ell_2$ norm $C$, sum over the lot, add $\mathcal{N}(0, \sigma^2 C^2 I)$, divide by $L$, and track cumulative privacy loss $(\varepsilon, \delta)$ using Rényi / Moments Accountant compositions (`Opacus`, `JAX Privacy`).
-3. **Unit of privacy matters (Example-level vs User-level):** If Alice wrote 50 support tickets containing her SSN, **example-level DP** only hides 1 ticket — choose **user-level DP** (`clipping/grouping over all documents from one user`) or combine with pre-train PII scrubbing + deduplication (`D15`).
+   - **Require $\delta \ll 1/N$:** Never treat $\delta \ge 1/N$ lightly — a trivial mechanism releasing $1/N$ of training rows verbatim satisfies $(0, 1/N)$-DP mathematically!
+   - **Adjacency definition & $\varepsilon$ calibration:** Distinguish **add/remove adjacency** (`sensitivity C`) vs. **replacement adjacency** (`sensitivity 2C`). Formal worst-case guarantees require tight budgets ($\varepsilon \le 1\text{–}2$), though empirical MIA (`M03`) still drops sharply at moderate budgets ($\varepsilon \in [4, 8]$, noting $e^8 \approx 2{,}981$ leaves a weak worst-case bound).
+2. **DP-SGD implementation rules (`Abadi et al., ACM CCS 2016`, `arXiv:1607.00133`):**
+   - **Clip & noise (`Opacus` / `JAX Privacy`):** Draw Poisson-subsampled lots (`strict Poisson subsampling matters — deterministic epoch shuffling breaks standard RDP/PRV/PLD accountant proofs!`), clip per-example gradients $g(x_i)$ to $\ell_2$ norm $C$, add $\mathcal{N}(0, \sigma^2 C^2 I)$, and compose privacy using **PRV / PLD or Rényi accountants**.
+   - **No BatchNorm:** Replace `BatchNorm` (`which mixes statistics across batch items and voids per-example privacy bounds`) with **`LayerNorm` or `GroupNorm`**, and apply **DP-LoRA** cleanly when fine-tuning large parameter counts.
+3. **Unit of privacy (`Example-level vs User-level`):** If Alice wrote 50 support tickets containing her SSN, **example-level DP** only hides 1 ticket — group at **user-level** or pair with pre-train PII scrubbing + deduplication (`D15`).
 
 ## What it stops — and what it doesn't
 

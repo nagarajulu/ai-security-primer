@@ -46,6 +46,17 @@ flowchart TB
 | **MITRE ATLAS** | MITRE | Adversarial Threat Landscape for AI Systems — ATT&CK-style **tactics & techniques matrix (`AML.T*`)** plus real case studies | Threat intelligence mapping, SOC detection rules (`D13`), and structured red-team reporting (`K29`) |
 | **Google SAIF** (`Secure AI Framework`) & **CoSAI** | Google / OASIS CoSAI | Operational cloud/engineering framework (**SAIF**) + open multi-vendor working group specifications (**CoSAI** — supply chain, Defender playbooks) | Translating executive security principles into infrastructure, IAM, and supply-chain engineering teams |
 
+### Monday-Morning Enterprise Security Review Pack
+
+When an enterprise customer or internal risk committee reviews an agent deployment, map your architecture and assurance evidence directly to the stakeholder packets they actually inspect:
+
+| Stakeholder | Compliance / Assurance Frameworks | Monday-Morning Review Artifacts |
+|---|---|---|
+| **CISO / Security Architecture** | `SOC 2 Type II` + `ISO 27001` + `ISO/IEC 42001` | Signed Data-Flow Diagram (`S00`), Rule-of-Two disposition (`T04`), MCP gateway / egress architecture (`S08`), and incident kill-switch runbook (`D13`) |
+| **GRC / Third-Party Risk (`TPRM`)** | `HECVAT` / `SIG` / `AI BOM` (CoSAI) | Model & MCP server inventory (`D14`), subprocessor list, tenant isolation matrix (`D15`), and immutable audit-log retention proof (`K30`) |
+| **Privacy & Legal** | `GDPR Art. 28` DPA · `HIPAA` BAA · `Zero-Data-Retention (ZDR)` · `EU AI Act` | ZDR provider contract addendum, cross-tenant KV/cache isolation proof (`D15`), PII redaction pipeline (`K28`), and user AI-transparency notice |
+| **Product & Platform Engineering** | `PCI-DSS` scope · `NIST AI 600-1` · `OWASP ASI01–ASI10` | Completed `[P0]` gates from [Agent-Builder Checklist](../../09-practice/agent-builder-checklist.md), CI eval/red-team test pass (`K29`), and read-only/sandbox bounds (`K17`) |
+
 ## 🔁 Classic analog · 🤖 Why it matters for AI
 
 - **Classic analog:** Web & cloud security has `ISO 27001` + `SOC 2` (audit management), `NIST CSF` (risk program), `OWASP Top 10` (developer risks), and `MITRE ATT&CK` (adversary TTPs). AI simply added domain-specific layers on top of those exact slots (`004`).

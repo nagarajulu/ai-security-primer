@@ -121,9 +121,17 @@ Enforcing deterministic information-flow rules and completely disabling or stric
 
 ## Lessons for builders
 
+### For platform builders
+
 1. **Never treat a classifier as your exfiltration wall:** Attackers can phrase indirect injections to evade XPIA filters; enforce egress rules deterministically after generation (`T02`).
 2. **Audit every Markdown / HTML syntax variant:** Attackers evade naive inline Markdown filters (`![alt](https://...)`) using reference-style links, autolinks, and HTML tags (`K21`, practiced in [Lab L03](../labs/L03-markdown-image-exfil/README.md)).
 3. **Inspect allow-listed proxies under CSP:** Permitting `*.yourprovider.com` in image CSP is unsafe if any subdomain hosts a user-programmable proxy or redirector (`A05`).
+
+### For enterprise tenant admins & FDEs
+
+1. **Enable Microsoft 365 Restricted SharePoint Search:** Limit Copilot grounding to vetted SharePoint sites rather than org-wide permissive "Everyone except external users" folders until site permissions are remediated (`D08`).
+2. **Enforce Microsoft Purview DLP & sensitivity labels:** Block external forwarding and unapproved automated link-unfurling on labeled sensitive documents ingested into tenant search.
+3. **Audit guest sharing and external mail/Teams ingestion:** Separate external untrusted partner channels from high-sensitivity tenant workspaces before turning on autonomous summarization (`T04`).
 
 ## Sources
 

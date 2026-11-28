@@ -69,7 +69,8 @@ flowchart LR
 | **Out-of-band cryptographic AuthN (`F07`, `D06`)** | **Never authorize accounts or transfers purely by voice timbre, Caller-ID, or DOB:** authenticate identity via **out-of-band mobile push (`FIDO2/WebAuthn` biometric inside registered banking app)** — **impossible to spoof by cloned phone voice!** | Threats 1, 3 |
 | **Content-bound step-up & split custody (`D06`, `K14`)** | For `wire_transfer`, `add_payee`, or `change_phone`, render exact immutable parameters (`exact amount, destination IBAN/account`) inside the **enrolled app screen** requiring hardware passkey tap *before* backend execution; enforce `24–48h` cooling delays on new beneficiaries | Threats 1, 2, 3 |
 | **Deterministic policy & velocity engine (`K14`, `D05`)** | Cap voice-initiated actions (`daily limit`, `prohibit MFA/recovery edits via voice altogether`), evaluating fraud rules outside the voice LLM | Threats 2, 3 |
-| **Grounded compliance & auditability (`B15`, `K30`)** | Restrict policy/rate explanations strictly to approved structured scripts/KB (`D08`); record full audio transcripts alongside signed step-up proofs & explicit recording-consent disclosure (`legal non-repudiation`) | Threat 4 |
+| **Telephony PCI-DSS DTMF masking (`K19`, `D15`)** | Terminate credit-card PAN/CVV and SSN keypad entry (`DTMF`) **at a certified telephony/IVR proxy *before* real-time audio enters the S2S model**, pausing S2S ingestion so sensitive card digits never enter audio prompts or LLM transcripts | Threat 2 |
+| **Grounded disclosures & auditability (`B15`, `K30`)** | **Never let generative speech improvise binding disclosures:** trigger deterministic pre-recorded audio or fixed-template TTS readouts for APR/fee/wire legal disclosures (`mitigating Air Canada liability risk`); pair encrypted audio logs with signed step-up proofs | Threat 4 |
 
 ## Step 6 · Residual risk & trade-offs
 

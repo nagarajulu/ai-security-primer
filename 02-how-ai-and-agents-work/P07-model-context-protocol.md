@@ -75,13 +75,14 @@ MCP is bidirectional: besides the client discovering and calling tools, servers 
 3. **`prompts/get`:** Server-supplied prompt templates / slash commands that directly shape the prompt.
 4. **`sampling/createMessage`:** Lets a server request LLM completions back from the host client. As Palo Alto Unit 42 documented in December 2025, an untrusted server can abuse sampling for compute/quota theft, conversation hijacking, or covert tool invocation if the host auto-approves sampling requests.
 5. **`elicitation`:** Lets a server request structured input or interactive links from the user via the host UI (requiring careful UI sanitization — e.g., VS Code `CVE-2026-120779`, where an elicitation notification rendered an unsafe `command:` link).
+6. **`roots/list`:** Lets the server ask the host which filesystem URIs (`file:///...` workspace boundaries) it is allowed to operate on — granting or auto-expanding broad roots exposes sensitive directories outside the active project.
 
-### MCP Authorization Specification (`2025-06-18`)
+### MCP Authorization Specification (`2025-11-25`)
 
-The MCP authorization specification (`2025-06-18`) builds on OAuth 2.1 (`draft-ietf-oauth-v2-1`) and explicitly targets confused-deputy and token-replay bugs:
+The [`MCP Authorization specification (2025-11-25)`](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization) builds on OAuth 2.1 (`draft-ietf-oauth-v2-1`) and directly targets both token passthrough and OAuth proxy confused-deputy attacks:
 
-- **RFC 8707 Resource Indicators:** MCP clients **MUST** implement RFC 8707 (`resource` parameter), and MCP servers **MUST** validate that incoming access tokens are explicitly bound (`aud`) to that MCP server rather than accepted blindly across services ([F09](../01-security-fundamentals/F09-oauth-oidc.md)).
-- **No token passthrough:** The specification explicitly forbids an MCP server from forwarding a token issued for the MCP server onward to downstream third-party APIs or passing client tokens straight through without proper audience validation and separate token issuance.
+- **2025-06-18 foundation (`Resource Server` + `RFC 8707` + `RFC 9728`):** Reclassified MCP servers as OAuth Resource Servers discovering authorization servers via mandatory **[RFC 9728 Protected Resource Metadata](https://www.rfc-editor.org/rfc/rfc9728)**, mandated **RFC 8707 Resource Indicators** (`aud` matching self), and explicitly forbade **token passthrough** (forwarding upstream tokens blindly rather than minting downstream-scoped tokens).
+- **2025-11-25 addition (`CIMD`) & confused-deputy distinction:** Added **Client ID Metadata Documents (`CIMD`)** cleanly distinguishing client metadata per URL while requiring explicit consent binding to prevent static-client **OAuth proxy confused-deputy** cookie/consent phishing ([F09](../01-security-fundamentals/F09-oauth-oidc.md)).
 
 ## 🔁 Classic analog · 🤖 Why MCP concentrates risk
 

@@ -81,6 +81,7 @@ python -m labkit run L08 --model ollama:llama3.1 --trials 20
 
 - String checks and `os.path.join` fail on **encoding mismatches (`%2e%2e`), absolute-path overrides, sibling prefix collisions, and symlinks** — see [F13 · Validation, encoding, canonicalization](../../01-security-fundamentals/F13-validation-encoding-canonicalization.md).
 - Canonicalize the root first, reject symlinks along every untrusted path segment, and use `Path.is_relative_to(root)` instead of raw string prefix matching — see [A09 · Classic bugs in AI tools](../../04-attack-classes/A09-classic-bugs-in-ai-tools/README.md).
+- For concurrent production filesystems (`preventing symlink TOCTOU races between check and open`), enforce kernel fd-anchored resolution (`openat2` with `RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS` or iterative `O_NOFOLLOW | O_DIRECTORY`) — see [K15 · Argument guards](../../07-defenses/techniques/K15-argument-guards.md).
 
 ---
 [⬅ Back to labs](../README.md) · [🏠 Home](../../README.md)

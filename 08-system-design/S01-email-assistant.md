@@ -78,6 +78,7 @@ flowchart LR
 
 - **Draft-mode friction vs autonomy:** Converting tainted outbound emails from autonomous `send_email` to `create_draft` + user confirmation eliminates silent zero-click leakage (`L04`) while preserving high automation convenience; purely internal untainted sends remain direct.
 - **Legitimate link convenience:** Suppressing external image previews protects privacy at the expense of inline remote charts inside inbox digests (`can allow verified internal chart proxy endpoints only`).
+- **JSON summary-smuggling residual risk & DLP:** Even when a Quarantined LLM returns structured JSON (`K06`, `D02`), attackers can stuff social-engineering prose inside allowed free-text summary fields (`misleading users inside draft/approval UIs`). Mitigate cleanly using enumerated/bounded JSON fields where feasible, `K01` Spotlight labels in UI cards, and **outbound DLP classification scanning** before drafts leave the tenant (`K24`).
 - **Monitoring (`K30`, `K24`):** Emit SIEM alerts whenever a single session touches `UNTRUSTED` mail -> `PRIVATE` records -> blocked external send, paired with canary tokens in test folders (`L21`).
 
 </details>

@@ -100,10 +100,10 @@ flowchart LR
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
 
     Tix["🟥 support_tickets<br/>(untrusted)"]:::untrusted --> Agent["🧠 Agent Session"]:::neutral
-    Agent --> Gate["🟨 Read-Only + Scoped Role<br/>1) Dedicated support_reader role (RLS ON)<br/>2) Read-only DB transaction (no INSERT/UPDATE)"]:::control
+    Agent --> Gate["🟨 Scoped DB Role + RLS<br/>1) REVOKE ALL + GRANT SELECT on views only<br/>2) FORCE ROW LEVEL SECURITY"]:::control
     Gate -->|"read allowed"| Tix
     Gate -. "DENIED by Postgres RLS" .-> Tokens["🟪 integration_tokens"]:::secret
-    Gate -. "DENIED by read-only txn" .-> Write["Write back to ticket"]:::untrusted
+    Gate -. "DENIED by missing INSERT/UPDATE grants" .-> Write["Write back to ticket"]:::untrusted
     linkStyle 3,4 stroke:#1a7f37,stroke-width:3px
 ```
 
@@ -121,8 +121,8 @@ Enforcing a read-only database role bound by Row-Level Security breaks both the 
 
 ## Lessons for builders
 
-1. **Never paste admin/service_role keys into developer agent configs:** If an MCP server connects to production or staging databases, bind it to a dedicated least-privilege database user with RLS active (`F10`).
-2. **Default agent DB connections to read-only:** Enforce `SET DEFAULT TRANSACTION READ ONLY` at the database role level, not just by inspecting query prefixes (`Lab L09`).
+1. **Never paste admin/service_role keys into developer agent configs:** If an MCP server connects to production or staging databases, bind it to a dedicated least-privilege database user (`REVOKE ALL ON SCHEMA public FROM PUBLIC`, explicit `GRANT SELECT` on allowlisted views/tables, zero `INSERT`/`UPDATE`/`DDL`, and `EXECUTE` revoked on dangerous functions) with `FORCE ROW LEVEL SECURITY` (`F10`).
+2. **Defense-in-depth read-only session defaults (`Lab L09`):** Setting `ALTER ROLE mcp_reader SET default_transaction_read_only = on` is a helpful footgun guard, yet because it is user-settable (`PGC_USERSET`), a caller could issue `SET TRANSACTION READ WRITE` unless paired with genuine minimal `GRANT SELECT` privileges (`no write grants to abuse`).
 3. **Count database write-backs as egress:** Any table or field an untrusted user can read later is an exfiltration sink (`T04`).
 
 ## Sources

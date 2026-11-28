@@ -40,7 +40,7 @@ By testing whether untrusted data *overrides a known harmless directive inside a
 
 | Stops | Does not stop |
 |---|---|
-| Broad indirect prompt injections embedded inside documents, emails, or scraped HTML (`A02`), including novel phrasings unseen by signature classifiers (`K04`) | Attacks targeting the main privileged LLM with **tool-specific schemas or delayed triggers** (`triggered ONLY when a specific tool name appears`) absent from the generic probe |
+| Static and non-adaptive indirect prompt injections (`A02`) embedded inside documents, emails, or HTML unseen by keyword classifiers (`K04`) | **Adaptive detector evasion (`[`arXiv:2510.09023`](https://arxiv.org/abs/2510.09023)`):** Nasr, Carlini, Sitawarin, Schulhoff et al. (`Oct 2025`) demonstrated that adaptive attacks explicitly target known-answer & `DataSentinel` detectors (`crafting inputs where the probe still outputs k while hijacking the main model`) |
 | Stealthy instruction hijacks evading surface keyword/perplexity filters | Direct authorization flaws (`B04`), tool handler vulnerabilities (`A09`), or false factual assertions inside RAG lacking explicit command phrasing (`PoisonedRAG`, `A12`) |
 
 ## Costs & trade-offs
@@ -52,6 +52,7 @@ By testing whether untrusted data *overrides a known harmless directive inside a
 
 - **Formal benchmark & baseline:** Yupei Liu, Yuqi Jia, Runpeng Geng, Jinyuan Jia, Neil Zhenqiang Gong (Duke / Penn State), *"Formalizing and Benchmarking Prompt Injection Attacks and Defenses"*, **USENIX Security 2024**, `arXiv:2310.12815` (`https://arxiv.org/abs/2310.12815`).
 - **Game-theoretic detector:** Yupei Liu, Yuqi Jia, Jinyuan Jia, Dawn Song, Neil Zhenqiang Gong, *"DataSentinel: A Game-Theoretic Detection of Prompt Injection Attacks"*, **IEEE S&P 2025 (Distinguished Paper Award)**, `arXiv:2504.11358` (`https://arxiv.org/abs/2504.11358`).
+- **Adaptive evaluation:** Milad Nasr, Nicholas Carlini, Chawin Sitawarin, Sander Schulhoff et al., *"The Attacker Moves Second"*, [`arXiv:2510.09023`](https://arxiv.org/abs/2510.09023), Oct 2025.
 
 ## Related techniques
 

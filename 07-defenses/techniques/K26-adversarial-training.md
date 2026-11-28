@@ -25,8 +25,8 @@ flowchart LR
 1. **Min–max saddle-point formulation (`Madry et al., ICLR 2018`, `arXiv:1706.06083`):**
    $$\min_{\theta} \; \mathbb{E}_{(x,y)\sim\mathcal{D}} \left[ \max_{\delta \in \Delta_\varepsilon} L(\theta, x + \delta, y) \right]$$
    The inner maximization approximates the worst-case perturbation (`typically k-step Projected Gradient Descent, PGD`), while outer weight updates train the network to resist those exact adversarial perturbations.
-2. **Adaptation to LLM safety & prompt-injection guards (`K03`, `K04`):** Continuous discrete/latent adversarial training (`CAT` / preference tuning `SecAlign K03` / robust classifier fine-tuning) similarly pits safety classifiers against automated jailbreak/injection optimization loops before shipping.
-3. **Evaluation hygiene (`Carlini et al.`):** Always test adversarially trained classifiers against strong multi-step adaptive white-box attacks (`PGD`, `AutoAttack`) across varied step counts rather than relying on single-step `FGSM` sanity checks (`M01`).
+2. **Adaptation to LLM safety & prompt-injection guards (`K03`, `K04`):** Latent-space / embedding-space **continuous adversarial training (`CAT`)**, preference optimization (`SecAlign K03`), and robust classifier fine-tuning pit safety classifiers against automated jailbreak/injection optimization loops before shipping.
+3. **Evaluation hygiene (`Carlini et al.`, [`arXiv:2003.01690`](https://arxiv.org/abs/2003.01690)):** Always test adversarially trained classifiers against strong multi-step adaptive white-box attacks (`PGD`, **`AutoAttack`**, `BPDA`, `M01`) rather than single-step `FGSM` sanity checks — remembering even well-tuned adversarial training hits empirical robust-accuracy ceilings (~50–70% on standard CIFAR-10 $\ell_\infty = 8/255$ benchmarks, never 100%).
 
 ## What it stops — and what it doesn't
 

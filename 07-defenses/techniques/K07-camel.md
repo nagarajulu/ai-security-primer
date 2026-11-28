@@ -53,10 +53,11 @@ Debenedetti et al. state transparently in **§6.4 (*"when data flow becomes cont
 | Control-flow prompt injection (`A02`, arbitrary unexpected tool invocations triggered by emails or web docs) | **Implicit side channels** unless STRICT control-flow dependency tracking is active (`CaMeL §7`) |
 | Accidental sensitive data forwarding (`send_email(to=attacker_extracted_addr)`) caught by capability policy checks | Bugs inside allowed downstream tools (`A09` SSRF/path bugs) or tasks whose entire logic inherently requires reading untrusted input with open external side effects unless confirmed by user (`D06`) |
 
-## Costs & trade-offs
+## Costs & trade-offs & production reality
 
-- **Complex runtime implementation:** Requires building/maintaining a restricted Python interpreter, dependency tracker, and security policy library (`AgentDojo` evaluation suite benchmarks this trade-off directly).
-- **Dynamic recovery overhead:** If untrusted content throws an unexpected shape error requiring replanning, restarting with tainted state risks re-opening control-flow injection unless strictly restricted.
+- **Interpreter TCB isolation (`F16`, `K17`):** CaMeL's restricted AST interpreter (`alongside any custom serialization or tool-binding glue`) becomes part of the runtime Trusted Computing Base (`TCB`). Run the interpreter and invoked tools inside an isolated **WASM, container, or Firecracker microVM sandbox** so any Python/native parser flaw cannot escape the host.
+- **Plan expressiveness vs. dynamic workflows:** Generating an entire control-flow plan upfront struggles on open-ended tasks where error recovery or iterative branching depends on rich unstructured tool outputs; restarting the Privileged planner with tainted context voids the guarantee unless inputs pass strict schema endorsement (`F17`).
+- **Implementation overhead:** Requires maintaining a restricted Python subset interpreter, capability tracker, and fine-grained tool policy specs (`AgentDojo` evaluates this utility/security trade-off).
 
 ## Where it comes from
 

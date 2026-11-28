@@ -58,8 +58,8 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    Fork["🟥 External Fork PR<br/>(K22 stripped)"]:::untrusted --> Box["🟨 Stage 1: Untrusted Ephemeral Runner<br/>• Trigger = pull_request (NO secrets!)<br/>• Network = allowlisted test mirror ONLY (K18)<br/>• Zero write token, Zero release creds"]:::control
-    Box -->|"Structured Diff + Test Results JSON"| Pub["🟨 Stage 2: Restricted Commenter<br/>• Trigger = workflow_run (trusted script)<br/>• Scoped PR-Comment-Only Token<br/>• Strict Output Sanitizer (K21)"]:::control
+    Fork["🟥 External Fork PR<br/>(K22 stripped)"]:::untrusted --> Box["🟨 Stage 1: pull_request Runner<br/>• Read-only token, ZERO secrets<br/>• Runs tests via mirror proxy only (K18)<br/>• Emits schema-bounded JSON artifact"]:::control
+    Box -->|"Strict JSON schema + size caps<br/>(NEVER execute artifact or PR checkout)"| Pub["🟨 Stage 2: Isolated workflow_run Reviewer<br/>• Checks out ONLY trusted base SHA<br/>• Scoped PR-comment-only token<br/>• Spotlights artifact + sanitizes output (K01 / K21)"]:::control
     Pub -->|"Posts review to PR (human merges)"| PR["🟩 Branch-Protected Repo"]:::trusted
 ```
 
@@ -67,7 +67,7 @@ flowchart LR
 
 | Layer | Control | Threats addressed |
 |---|---|---|
-| **CI trigger & token scoping (`F19`, `D09`, `K20`)** | **Split untrusted eval from privileged comment/publish:** run PR tests & AI analysis strictly under read-only `pull_request` with **ZERO publish/deploy secrets**; post comments cleanly via a hardened two-stage `workflow_run` holding `pull-requests: write` only | Threats 1, 3 |
+| **CI two-stage trigger & artifact firewall (`F19`, `D09`, `K20`)** | **Never run `pull_request_target` over fork code:** Stage 1 (`pull_request`) holds zero secrets and writes only a **schema-bounded JSON artifact** (`checks`, `exit_codes`, capped snippets). Stage 2 (`workflow_run`) runs **exclusively on the trusted default-branch commit (`never checks out fork head_sha`)**, parses the JSON artifact with strict validation/Spotlighting (`K01`), and holds a scoped `pull-requests: write` commenter token only | Threats 1, 2, 3 |
 | **Protected branches & paths (`D09`, `L13`)** | Enforce branch protection requiring **human owner approval (`CODEOWNERS`)** on `.github/workflows/`, lockfiles, and protected paths; bot never holds merge or `contents: write` on `main` | Threat 3 |
 | **Network & supply chain (`K18`, `D14`)** | Lock test-runner egress exclusively to the internal package mirror (`no arbitrary curl/webhook exfil`) and disable persistent writable CI caches from fork PRs (`prevent cache poisoning`) | Threats 1, 4 |
 | **Input & rendering (`K22`, `K21`)** | Strip Unicode Tags / bidi (`K22`) from PR diffs/comments; sanitize rendered bot Markdown (`K21`, disabling clickable untrusted image beacons) | Threat 2 |

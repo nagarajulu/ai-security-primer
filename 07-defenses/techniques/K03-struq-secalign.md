@@ -40,7 +40,7 @@ Enforcing reserved token channels in the input frontend while training the model
 
 | Stops | Does not stop |
 |---|---|
-| Optimization, completion, and formatting-based indirect prompt injections (`A02`) targeting custom or open-weight enterprise models | **Zero-guarantee probabilistic limits (`T02`):** High-budget adaptive attacks or out-of-distribution inputs cannot be eliminated with 100% certainty via weight tuning alone |
+| Static and non-adaptive indirect prompt-injection baselines (`A02`, completion/delimiter framing) targeting fine-tuned open-weight enterprise models | **Adaptive optimization bypasses (`T02`, [`arXiv:2510.09023`](https://arxiv.org/abs/2510.09023)):** Nasr, Carlini, Sitawarin, Schulhoff et al. (`Oct 2025`) demonstrated that stronger adaptive search/RL/gradient attackers bypass aligned defenses including `SecAlign` at meaningful compute budgets |
 | Fake-role delimiter injection (`### System:`) inside untrusted text via reserved-token frontend sanitization | Proprietary closed-weights API models (cannot retrain weights unless provider applies it upstream) or classic CWEs in MCP handlers (`A09`) |
 
 ## Costs & trade-offs
@@ -52,6 +52,7 @@ Enforcing reserved token channels in the input frontend while training the model
 
 - **StruQ:** Sizhe Chen, Julien Piet, Chawin Sitawarin, David Wagner (UC Berkeley), *"StruQ: Defending Against Prompt Injection with Structured Queries"*, `arXiv:2402.06363`, Feb 2024; **USENIX Security 2025** (`https://arxiv.org/abs/2402.06363`).
 - **SecAlign:** Sizhe Chen, Arman Zharmagambetov, Saeed Mahloujifar, Kamalika Chaudhuri, David Wagner, Chuan Guo (UC Berkeley / Meta FAIR), *"SecAlign: Defending Against Prompt Injection with Preference Optimization"*, `arXiv:2410.05451`, Oct 2024; **ACM CCS 2025** (`https://arxiv.org/abs/2410.05451`).
+- **Adaptive stress-test:** Milad Nasr, Nicholas Carlini, Chawin Sitawarin, Sander Schulhoff et al., *"The Attacker Moves Second: Stronger Adaptive Attacks Bypass Defenses Against Llm Jailbreaks and Prompt Injections"*, [`arXiv:2510.09023`](https://arxiv.org/abs/2510.09023), Oct 2025.
 
 ## Related techniques
 

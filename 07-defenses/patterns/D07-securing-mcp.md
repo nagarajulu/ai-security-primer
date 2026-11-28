@@ -29,11 +29,14 @@ Notice there are **two distinct trust domains** in MCP: protecting the **AI host
 1. **Per-server tool namespacing & anti-shadowing (`Lab L05`):** Prefix every server's tools cleanly (`github.get_issue`, `calc.add`) and forbid one MCP server from registering duplicate or cross-namespace names shadowing another server (`Invariant Labs, Apr 2025`).
 2. **Description sanitization & SHA-256 manifest pinning (`K16`, `Lab L06`):** Strip `<IMPORTANT>` tags / directive blocks before loading tool descriptions, pin exact `name + description + schema` digests at install time, and quarantine any server whose `tools/list` hash drifts on refresh (stopping rug pulls).
 3. **Version pinning & sandboxed subprocesses (`K17`, `D14`):** Never launch `npx foo-mcp@latest` (`postmark-mcp` lesson); pin exact versions/hashes and run local stdio servers inside restricted containers/sandboxes without access to `~/.ssh` or global `.env` (`K19`).
-4. **Gate `sampling/createMessage` strictly (`MCP Spec 2025-03-26`):** Require explicit human approval and per-server rate/token quotas before letting external MCP servers ask your LLM for completions (`Unit 42, Dec 2025`, `A21`).
+4. **Gate `sampling/createMessage`, `elicitation`, `resources/read`, `prompts/get`, and `roots` (`P07`):**
+   - Require explicit HITL + token budgets before forwarding **`sampling/createMessage`** (`Unit 42, Dec 2025`).
+   - Strip dangerous URI schemes (`command:`, `vscode:`, `javascript:`) inside **`elicitation`** prompts (`CVE-2026-120779`).
+   - Apply the same pre-context Spotlight/provenance & path/ACL checks to **`resources/read`** and **`prompts/get`**, and restrict **`roots/list`** strictly to the minimal project folder (`never ~/` or `/`).
 
 ### 2 · MCP Server Checklist — defending against local hijacks & confused-deputy clients
 
-1. **Enforce strict OAuth 2.1 (`Internet-Draft`) + mandatory RFC 8707 Resource Indicators (`MCP Auth Spec 2025-06-18`):** Every MCP server accepting OAuth must validate token `aud` matching itself, and **MUST NOT pass upstream client tokens straight through** (`no token passthrough`) to downstream APIs — exchanging tokens via RFC 8693 (`K20`) instead.
+1. **Enforce strict OAuth 2.1 (`Internet-Draft`), `RFC 8707` `aud`, `RFC 9728` Metadata & `2025-11-25` CIMD (`D10`, `F09`):** Validate access token `aud` matches self, forbid **token passthrough**, bind static/proxy clients against **OAuth proxy confused-deputy** consent phishing (`MCP Auth 2025-06-18` + `2025-11-25`), and use `RFC 8693` exchange (`K20`) for downstream calls.
 2. **Harden HTTP/SSE/Streamable HTTP against localhost/browser abuse (`F15`, `Lab L16`):** Validate exact `Host` and `Origin` headers, reject `Access-Control-Allow-Origin: *` on authenticated or local `/mcp` routes (`GHSA-rvjm-7hvp-f868`), require bearer authentication even on `127.0.0.1` (`CVE-2025-49596`), or bind strictly to Unix domain sockets (`0600`).
 3. **Apply classic tool-argument hardening (`A09`, `K15`):** Canonicalize workspace file paths (`CVE-2025-53109/53110`), block argument injection in CLI wrappers (`git --output=`, `CVE-2025-68144`), block SSRF (`CVE-2026-27826`), and run SQL tools behind read-only DB roles (`L07`–`L09`).
 

@@ -75,8 +75,8 @@ flowchart LR
 
 ## Step 6 · Residual risk & trade-offs
 
-- **Upstream SaaS OAuth limitations:** Not all legacy enterprise SaaS backends support fine-grained `RFC 8707`/`8693` exchanges natively — for legacy connectors, isolate a dedicated **Secret Broker adapter (`K19`)** holding scoped service tokens per department while enforcing fine-grained ACL predicates inside the gateway `OPA` layer (`K14`).
-- **Central bottleneck / blast radius:** Making the gateway the single choke point concentrates availability and security responsibility — deploy stateless multi-AZ replicas behind mutual TLS, keep upstream failures isolated cleanly via circuit breakers (`K23`), and ship read-only graceful degradation.
+- **Upstream SaaS OAuth limitations (per-user OAuth bridge, not shared service accounts):** Not all legacy enterprise SaaS backends support fine-grained `RFC 8707`/`8693` exchanges natively. Never collapse 5,000 engineers onto one shared team service account (`loses per-caller ACLs`). Instead, run an enterprise **per-user OAuth token vault / broker (`K19`)** storing individual encrypted user refresh tokens (or user-scoped PATs) and injecting them only inside the gateway PEP after `OPA`/`Cedar` evaluates caller identity + scope (`K14`).
+- **Streamable HTTP session security & scaling:** Cryptographically bind every `Mcp-Session-Id` to its authenticated caller `(sub, tenant_id)` (`reject mismatched callers cleanly to prevent session hijacking`), coordinate multi-replica SSE/session routing via Redis/NATS pub-sub, configure explicit SSE idle timeouts + Kubernetes `preStop` draining so deploys do not drop active tool streams mid-flight, and perform transparent mid-session OBO token refresh.
 
 </details>
 

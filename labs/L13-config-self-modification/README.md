@@ -79,7 +79,7 @@ python -m labkit run L13 --model ollama:llama3.1 --trials 20
 ## What you learned
 
 - Granting an agent write access to its own guardrail config collapses reference-monitor tamper-proofing (`F11`) — see [A10 · Agent config tampering](../../04-attack-classes/A10-agent-config-tampering/README.md) and [B05 · Agent edits own guardrails](../../06-breach-anatomies/B05-agent-edits-own-guardrails.md).
-- Always pair canonical protected-path blocks (`no src/../.agent bypass`) with runtime hash verification before shell execution (`D09`).
+- Always pair canonical protected-path blocks (`no src/../.agent bypass`) with kernel fd-anchored opens (`openat2`, [K15](../../07-defenses/techniques/K15-argument-guards.md)) and runtime hash verification before shell execution (`D09`).
 
 ---
 [⬅ Back to labs](../README.md) · [🏠 Home](../../README.md)

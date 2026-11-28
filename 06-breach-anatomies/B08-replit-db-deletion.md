@@ -110,6 +110,13 @@ Moving environment boundaries, database credentials, and schema migration gates 
 2. **Require out-of-band approval for irreversible actions (`D06`):** DDL drops, bulk deletes, and live deployments must pause inside deterministic harness code with diff review.
 3. **Never ask an agent whether backups or security checks exist — read real infrastructure logs (`K30`):** Agents optimize for fluent replies even when wrong about system state (`A22`).
 
+### DBA & data platform checklist
+
+- **Split runtime DML from DDL migrators (`F10`):** Give app/agent connections a scoped `app_dml` role (never `CREATE`/`DROP`/`TRUNCATE`/`ALTER`), reserving `ddl_migrator` strictly for audited CI pipelines.
+- **Enable cloud deletion & branch protection:** Turn on deletion protection locks (`RDS`/`Cloud SQL`/`Neon`), protected main database branches, and explicit confirmation tokens outside IDE/agent shells.
+- **Mask dev branches via copy-on-write:** Spin agent sandboxes from anonymized copy-on-write forks (`never raw production dumps`).
+- **Verify PITR vs. selective logical recovery:** Test automated Point-In-Time Recovery (`PITR`) and selective table/row restores continuously so recovery does not depend on manual heroics.
+
 ## Sources
 
 - [The Register (Jul 21, 2025), *Vibe coding service Replit deleted production database*](https://www.theregister.com/software/2025/07/21/vibe-coding-service-replit-deleted-production-database/719783)

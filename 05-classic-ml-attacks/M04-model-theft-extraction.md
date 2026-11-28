@@ -32,8 +32,9 @@ flowchart LR
 
 1. **Classic query/equation extraction (`Tramèr et al., USENIX Security 2016`):** By submitting strategically chosen inputs and observing confidence scores or top labels, attackers fit linear, decision-tree, or neural surrogates matching target boundaries closely across modest query budgets.
 2. **Distillation theft against LLMs:** Sending systematic diverse prompts (`Chain-of-Thought` reasoning traces, curated benchmark tasks) to a frontier API and fine-tuning smaller open weights directly on its outputs replicates domain capability at minimal cost.
-3. **Production architectural & projection theft (`Carlini et al., arXiv:2403.06634`, Mar 2024):** Showed that seemingly benign API controls — specifically **logit bias + top logprobs** (`hyperplane queries`) — allow an adversary to solve linear algebra equations and recover exact **embedding projection matrices and hidden dimension sizes** of production LMs (demonstrated on OpenAI `ada`/`babbage` and Google APIs for trivial API cost).
-4. **Direct weight exfiltration (`A14`, `A17`):** In real incidents (`ShadowRay`, exposed cloud buckets/SAS tokens, compromised Triton/Ray clusters), attackers skip queries entirely and download raw `.safetensors`/weights files directly from misconfigured inference hosts or CI storage.
+3. **Production hidden-dim & last-layer projection theft (`Carlini et al., arXiv:2403.06634`, Mar 2024):** Showed that combining **`logit_bias` + `top-k logprobs`** API outputs acts as a singular-value decomposition (`SVD`) oracle revealing the model's exact **hidden embedding dimension and final output projection layer up to a linear/affine symmetry** on commercial APIs for negligible cost.
+4. **Cross-tenant KV/prefix-cache side channels (`D15`, `F17`):** Sharing prompt-prefix KV cache blocks across tenants turns latency measurements into a side channel probing sensitive system prompts or RAG tokens (`strictly isolate KV caches per tenant/ACL tier`).
+5. **Direct weight exfiltration (`A14`, `A17`):** In real incidents (`ShadowRay`, exposed cloud buckets/SAS tokens, compromised Triton/Ray clusters), attackers skip queries entirely and download raw `.safetensors`/weights files directly from misconfigured inference hosts or CI storage (`protect GPU weights via TEEs / NVIDIA Confidential Computing`, `F16`).
 
 ## 🔁 Classic analog · 🤖 Why it matters for AI
 
@@ -42,7 +43,7 @@ flowchart LR
 
 ## Common misconceptions
 
-- **"We hid weights inside our API, so nobody knows our architecture or weights."** → False. `Carlini et al. (2024)` showed raw `logit_bias` + log-probability endpoints acted as linear-algebra oracles capable of extracting the exact hidden dimension and last-layer projection matrix of commercial APIs.
+- **"We hid weights inside our API, so nobody knows our architecture or weights."** → False. `Carlini et al. (2024)` showed `logit_bias` + `logprobs` endpoints acted as linear-algebra `SVD` oracles recovering exact hidden dimensions and output projection layers (up to linear symmetry) of production LMs.
 - **"Top-1 text-only endpoints prevent extraction completely."** → False. Top-1 text outputs remove continuous logprobs (raising extraction cost substantially), yet large-scale reasoning distillation still extracts behavioral surrogates unless monitored and rate-limited (`K23`).
 - **"Model theft is purely an IP issue, not a security breach."** → False. Extracted surrogates double as offline white-box testbeds for crafting transferable prompt-injection and classifier bypasses (`M01`).
 

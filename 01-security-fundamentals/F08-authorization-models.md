@@ -49,7 +49,7 @@ Separating the Policy Enforcement Point (the harness intercepting tool calls) fr
 ## 🤖 Why it matters for AI
 
 - **Coarse RBAC fails agents (`B04`):** Giving an agent a `service_role` or `admin` role lets one indirect prompt injection dump an entire database or wipe production (`B08`).
-- **ReBAC protects RAG:** Before stuffing retrieved chunks into an LLM prompt, the retriever must filter documents using the *requesting user's* authorization relationships — otherwise User B's prompt pulls User A's private docs (`A12`, `B01`, `incident-atlas`).
+- **ReBAC protects RAG (pre-filter stale-ACL vs. post-filter recall starvation trade-off):** Filtering inside the vector store query prevents restricted candidates from touching ranking, yet cached vector ACL metadata can lag behind source revocations (**stale-ACL TOCTOU**). Conversely, filtering *only after* vector top-*k* returns hits causes **recall starvation** (`returning zero results when the top-k unfiltered chunks belong to other users`). Solve both by combining **physical tenant isolation + broad metadata pre-filtering with an over-fetched candidate pool (`e.g. top-50`) checked live against the ReBAC PDP** before passing chunks into prompt context (`D08`, `S04`).
 - **Session state is an authorization attribute:** Classic ABAC checks user/resource attributes; agentic ABAC also checks *session taint* (`"untrusted" in session.labels` → deny external sinks).
 
 ## Common misconceptions

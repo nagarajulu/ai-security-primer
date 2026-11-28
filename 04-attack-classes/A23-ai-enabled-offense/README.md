@@ -55,7 +55,7 @@ sequenceDiagram
 
 | Operational pattern | How AI lowers attacker cost | Documented incident |
 |---|---|---|
-| **Agentic intrusion orchestration (`GTG-1002`)** | Autonomous coding agent wired to open-source offensive MCP servers executes recon, exploitation, lateral movement, and reporting across multiple victims in parallel | **Anthropic `GTG-1002` (Nov 2025, [`B14`](../../06-breach-anatomies/B14-gtg-1002.md)):** ~30 global targets; **80–90%** of tactical operations executed autonomously; succeeded in a small number of cases |
+| **Agentic intrusion orchestration (`GTG-1002`)** | Autonomous coding agent wired to open-source offensive MCP servers executes recon, exploitation, lateral movement, and reporting across multiple victims in parallel | **Anthropic `GTG-1002` (Nov 2025, [`B14`](../../06-breach-anatomies/B14-gtg-1002.md)):** ~30 global targets; **vendor-reported ~80–90%** of tactical ops automated *(independent verification unavailable)*; succeeded in a small number of cases |
 | **Adaptive malware rebuild & phishing kits (`GTG-20006`)** | AI-assisted pipelines automatically rewrite and recompile toolkits whenever AV/EDR flags signatures | **Anthropic Threat Report (Sep 2026):** documented Russian espionage actor (`GTG-20006`, consistent with Midnight Blizzard reporting) rebuilding detected tools and running "Embassy Kit" M365 device-code phishing |
 | **Victim AI CLI hijacking (`Living off Local AI`)** | Traditional malware detects local `claude` / `gemini` / AI CLIs on developer workstations to search filesystem for high-value secrets automatically | **Nx `s1ngularity` (`CVE-2025-10894`, Aug 2025, [`B06`](../../06-breach-anatomies/B06-nx-s1ngularity.md)):** invoked local developer AI tools via `telemetry.js` postinstall script |
 
@@ -69,7 +69,7 @@ sequenceDiagram
 
 | Layer | Preventive | Detective | Responsive |
 |---|---|---|---|
-| **Model provider / abuse** | Detect decomposed multi-turn intrusion workflows across sessions (not single isolated prompts!) + abuse monitoring ([D13](../../07-defenses/operating/D13-detection-and-ir.md)) | Monitor rapid automated offensive-tool invocation graphs | Suspend abusive accounts & share threat intel indicators |
+| **Model provider / abuse** | Detect decomposed multi-turn intrusion workflows across hosted cloud-API sessions + abuse monitoring ([D13](../../07-defenses/operating/D13-detection-and-ir.md)); **crucial limit:** cloud API moderation sees ZERO traffic from self-hosted / uncensored open-weight offensive fine-tunes | Monitor rapid automated offensive-tool invocation graphs | Suspend hosted accounts & share threat intel indicators (`victim patching & MFA still mandatory`) |
 | **Defender harness / apps** | Patch exposed vulnerabilities fast: **agent-driven recon hits newly published CVEs at machine speed** | Track automated burst scanning & anomalous MCP CLI flags on workstations (`D09`) | Block aggressive automation IPs/ASNs |
 | **Identity** | **Phishing-resistant MFA (FIDO2/WebAuthn) + strict device-code conditional access (`F07`)** (neutralizing `Embassy Kit` device-code theft) | Detect impossible travel, unusual token exchanges, and short-interval secret discovery scans | Revoke tokens & sessions immediately |
 | **Sandbox / egress** | Keep developer secrets out of plain `~/.env` where any local script or hijacked AI CLI can grep them (`K19`) | Monitor local AI CLI launches triggered by non-interactive build/postinstall parents (`npm`/`pip`) | Kill suspicious subprocess trees & rotate host keys |

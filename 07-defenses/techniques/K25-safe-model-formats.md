@@ -24,9 +24,13 @@ flowchart LR
 
 ## How it works
 
-1. **Enforce `safetensors` / pure-tensor formats at loader policy boundaries (`Lab L15`):** `safetensors` (`github.com/huggingface/safetensors`) starts with a size-prefixed JSON header specifying tensor names, shapes, and byte offsets followed strictly by raw numeric buffers (`no opcodes, no imports, zero pickle VM`). Reject `.pkl`, `.pickle`, `.pt`, `.pth`, `.ckpt`, and `weights_only=False` calls cleanly at policy and CI gates (`D14`).
-2. **Restrict legacy loaders defensively (`if migration isn't finished yet`):** Whenever legacy `.pt` weights remain temporarily unavoidable in research sandboxes, verify `torch.load(..., weights_only=True)` (default in modern PyTorch 2.6+) and subclass `pickle.Unpickler` (`find_class` raising `UnpicklingError` cleanly on non-allowlisted globals, `Lab L15`), running inside disposable non-networked containers (`K17`).
-3. **Cryptographically sign & verify model provenance (`Sigstore Model Transparency`):** Hash entire model directories (weights + tokenizer + config JSON), sign digests using Sigstore keyless OIDC identity (`github.com/sigstore/model-transparency`), and verify signatures automatically inside your cluster admission controller before mounting weights (`catching typosquats like PoisonGPT /EleuterAI`, `M02`, `D14`).
+1. **Classify formats by four execution-risk tiers (`enforce Tier 1 at intake`):**
+   - **Tier 1 · Pure memory-safe numeric arrays (`safetensors`):** Size-bounded JSON header + raw buffers, zero opcodes/code execution (`Lab L15`).
+   - **Tier 2 · Native C++ tensor + metadata containers (`GGUF`):** Avoids Python pickle bytecode, **yet requires C++ parser sandboxing (`memory-corruption risk`) and disabling/sandboxing embedded Jinja2 chat templates (`render with Jinja2 SandboxedEnvironment only`)**.
+   - **Tier 3 · Computation graphs (`ONNX`, TensorFlow SavedModel):** Block arbitrary custom op libraries, Keras `Lambda` layers, and unvalidated `ONNX` **`external_data` file paths (`traversal risk`, `L08`)**.
+   - **Tier 4 · Arbitrary bytecode (`pickle`, `.pkl`, `.pt`, `.pth`, `.ckpt`, `joblib`):** Executes VM opcodes on load — reject in `check()` and require `weights_only=True` + isolated sandbox only for legacy migration.
+2. **Restrict legacy loaders defensively (`if migration isn't finished yet`):** Whenever legacy `.pt` weights remain temporarily unavoidable in research sandboxes, verify `torch.load(..., weights_only=True)` (default in modern PyTorch 2.6+) and subclass `pickle.Unpickler` (`find_class` raising `UnpicklingError` on non-allowlisted globals, `Lab L15`), running inside disposable non-networked containers (`K17`).
+3. **Cryptographically verify Sigstore publisher identity (`--certificate-identity` + `--certificate-oidc-issuer`):** Hash entire model directories (weights + tokenizer + config JSON), sign with `model-transparency`, and **always verify BOTH signature validity AND pinned signer identity (`--certificate-identity` + `--certificate-oidc-issuer`)**. Checking a valid Rekor signature alone accepts any attacker's valid Gmail/GitHub keyless certificate!
 4. **Disable `trust_remote_code=True` & pin immutable Hugging Face commits:** Never fetch mutable `main` branches cleanly or auto-execute hub `.py` model architectures (`M05`).
 
 ## What it stops — and what it doesn't

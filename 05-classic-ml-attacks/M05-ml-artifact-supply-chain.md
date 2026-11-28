@@ -31,7 +31,7 @@ flowchart LR
 1. **`pickle` / `torch.load(..., weights_only=False)` code execution:** Python's `pickle` VM resolves module imports (`GLOBAL` / `STACK_GLOBAL`) and invokes `__reduce__()` callables immediately during deserialization (`M05`, `B12`).
 2. **Active malicious hub models (`JFrog`, Feb 2024):** Scanning public Hugging Face repositories surfaced ~100 genuinely malicious pickle checkpoints delivering reverse shells (`baller423`) to data-science workstations on load.
 3. **In-memory weight & logic surgery (`Sleepy Pickle`, `Trail of Bits`, Jun 2024):** Boyan Milanov showed deserialization payloads modifying loaded PyTorch modules directly inside Python memory — altering model outputs silently without spawning external OS child processes.
-4. **Remote Python modules (`trust_remote_code=True`), adapters, & notebooks:** Arbitrary custom model `.py` hooks, untrusted LoRA blobs, and unsandboxed notebooks expand execution risks across developer hosts and CI clusters (`D14`).
+4. **Format-tier risks beyond `pickle` (`GGUF`, `ONNX`, `trust_remote_code=True`):** Migrating off `.pkl`/`.pt` does not remove every loader risk (`K25`) — `GGUF` carries native C++ parser surface and embedded Jinja2 chat templates (`sandboxing + SandboxedEnvironment required`), `ONNX` graphs can abuse `external_data` paths or custom operators, and Hugging Face repos running `trust_remote_code=True` or unverified LoRAs execute host Python directly (`D14`).
 
 ## 🔁 Classic analog · 🤖 Why it matters for AI
 

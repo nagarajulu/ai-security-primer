@@ -35,11 +35,17 @@ flowchart LR
 3. **Behavioral / metadata drift:** Monitor `.agent/` / `.cursor/` config edits (`L13`), unexpected `tools/list` SHA-256 hash drift (`L06`), unusual memory writes to routing keys (`L11`), and abnormal subprocess parents (`node -> claude/gemini`, `Nx s1ngularity`, `B06`).
 4. **Live runtime + SIEM basics remain essential:** As Hugging Face's July 2026 disclosure underscored, initial breach detection came from **live runtime analysis and SIEM telemetry** — well before AI-assisted post-incident forensics reconstructed >17,000 events.
 
-### 2 · AI-specific IR playbooks (what goes beyond standard host containment)
+### 2 · Six-phase AI incident response runbook (`what goes beyond host containment`)
 
-1. **Pre-wired emergency kill switches:** Single config flag / API gateway rule capable of disabling autonomous tool calls, dropping external MCP servers, or reverting customer-facing chatbots cleanly to static fallback (`DPD`, `B15`).
-2. **Scoped credential & token-family revocation (`K20`):** Revoke the exact OAuth `OBO` token family and downstream MCP client credentials (`OpenClaw`, `D10`) — not just killing one stateless pod while a refresh token stays alive.
-3. **Rollback poisoned state (memory, RAG, & shared rules):** Simply killing the compromised container leaves Day-1 poisoned preferences (`L11`), malicious CRM/RAG chunks (`L10`), or modified `.cursor/mcp.json` (`B05`) sitting patiently on disk to re-infect the next clean session! Purge & restore from immutable pre-incident snapshots (`D08`).
+1. **Triage & trajectory correlation (`K30`):** Alert on `untrusted -> private -> sink` chains (`L21`), canary token hits (`K24`), MCP schema drift (`L06`), and abnormal offensive tempos (`GTG-1002`).
+2. **Volatile evidence preservation:** Snapshot complete LLM prompt transcripts, session taint states, tool-call JSON payloads, MCP `Mcp-Session-Id` logs, and sandbox memory **before** destroying containers (`otherwise indirect prompt origins vanish`).
+3. **Multi-tenant blast-radius scoping (`S04`, `S08`):** Audit `tenant_id` / `user_id` partitions, semantic caches, shared vector indexes, and OAuth `act` delegation trees (`D10`) to identify every potentially impacted customer or downstream service.
+4. **Kill-switch & token-family containment (`K20`):** Flip pre-wired gateway/agent kill switches (`falling back to deterministic UX, B15`), drop external MCP connectors, and revoke entire OAuth `OBO`/refresh token families rather than restarting stateless pods (`OpenClaw`).
+5. **Persistent state eradication & rollback (`D08`, `S10`):** Quarantine poisoned persistent preferences (`L11`), purge injected RAG/CRM docs across vector compactions, audit `.cursor/mcp.json` / `.agent/` (`L13`), and restore from immutable pre-incident checkpoints.
+6. **Vendor, legal & customer notification (`incident-atlas`):** Escalate affected SaaS/AI provider cases cleanly (`sharing exact trace IDs`) and execute contractual/regulatory notification workflows.
+
+> [!WARNING]
+> **Securing AI SOC & forensic assistants (`HF Jul 2026` lesson):** Attackers intentionally plant prompt injections inside HTTP `User-Agent` headers, syslog errors, and crash dumps. When using LLMs for forensic triage (`e.g. >17k events`), Spotlight all log fields as untrusted data (`K01`), run the analyzer read-only with zero production IAM/firewall mutation authority (`T04`), and gate containment actions behind human approval (`D06`).
 
 ## 🔁 Classic analog · 🤖 Why it matters for AI
 
@@ -68,7 +74,7 @@ Unlike stateless XSS payloads, indirect injections persisted in long-term user m
 
 <details><summary>Question 3: Why should every production chatbot and agent gateway build a static-fallback kill switch (`DPD`, `Asana`)?</summary>
 
-Because probabilistic models and dynamic multi-tenant connectors fail unpredictably under prompt abuse or ACL bugs; flipping one switch cleanly preserves business continuity cleanly while blocking damage during triage (`B13`, `B15`).
+Because probabilistic models and dynamic multi-tenant connectors fail unpredictably under prompt abuse or ACL bugs; flipping one switch cleanly preserves business continuity while blocking damage during triage (`B15`, `S04`, `incident-atlas`).
 
 </details>
 

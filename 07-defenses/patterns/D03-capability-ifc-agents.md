@@ -50,10 +50,10 @@ As **CaMeL (§6.4 *"when data flow becomes control flow"* & §7 *"Side Channels 
 | Control-flow prompt injections (`A02`) and argument laundering (`send_email(to=untrusted_extracted_addr, body=secret)`) | **Implicit control-flow / timing side channels** unless STRICT control-flow propagation is enabled (`CaMeL §7`) |
 | Multi-step data/secret leakage across untrusted sources in `AgentDojo` workflows | Classic CWE vulnerabilities inside tool binaries (`A09`) or deliberately permissive user-approved policies (`D06`) |
 
-## Costs & trade-offs
+## Costs & trade-offs & production reality
 
-- **Higher runtime complexity:** Replacing simple ReAct JSON loops (`P05`) with custom Python/capability interpreters (`CaMeL`) or dynamic lattice tracking (`FIDES`) requires nontrivial harness engineering compared to session-level taint flags (`K13`).
-- **False denials without endorsement UX:** Workflows intentionally combining external inputs and external sinks need clear human step-up confirmation (`D06`).
+- **Expressiveness & runtime complexity:** Replacing simple ReAct JSON loops (`P05`) with custom Python/capability interpreters (`CaMeL`) or dynamic lattice tracking (`FIDES`) requires nontrivial harness engineering compared to session-level taint flags (`K13`), and rigid upfront plans struggle when legitimate multi-step lookups need dynamic error recovery without re-exposing the planner to tainted content (`K07`).
+- **Over-tainting lockouts vs. controlled declassification:** Naively propagating monotonic labels without **narrowing/declassification gates (`F17`, `S01` structured JSON schemas, or `D06` step-up human confirmation)** eventually blocks every multi-turn session that ever touched external web or mail text.
 
 ## Where it comes from
 

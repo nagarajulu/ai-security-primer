@@ -28,9 +28,13 @@ flowchart LR
 ## How it works
 
 1. **Classify & partition before ingestion (never train everything together):** Separate **Secret credentials** (`vault-only, K19`), **Restricted tenant PII/HR data** (`RAG with pre-retrieval ACLs + RLS only, never base fine-tuning`), **Internal workspace docs** (`enterprise endpoints with zero data retention`), and **Public data**.
-2. **Isolate tenants across every intermediate store (`A14`, `S04`):** Audit **vector databases, semantic response caches, Redis session pools (`redis-py` lesson), and agent long-term memory (`D08`)** for strict mandatory `tenant_id` partitioning & row-level security (`RLS`) verified in CI.
-3. **Configure zero-retention & training-data opt-out programmatically:** Route corporate traffic solely over enterprise AI endpoints/BAs guaranteeing inputs and completions are **excluded from vendor model training** (`DP-01 Samsung`), enforcing endpoint DLP controls (`D05`) for unsanctioned AI tools.
-4. **Minimize log retention & scrub telemetry (`K30`):** Do not store unbounded raw prompt/response dumps in public ClickHouse or analytics DBs (`DeepSeek`, `Moltbook`) — mask secrets/PII at collection time (`K19`), apply short retention TTLs (`7–30 days`), and enforce encryption/IAM least privilege on log stores.
+2. **Isolate tenants across indexes, caches, KV prefix caches & memory (`A14`, `S04`):** Audit **vector databases, semantic response caches, inference engine KV / prefix caches (`never share prefix-cache blocks across tenants or ACL tiers` — timing/cache-hit probers extract secret system/RAG prefixes, `F17`, `M04`), Redis session pools (`redis-py` lesson), and agent memory (`D08`)** for strict `tenant_id` partitioning & `FORCE ROW LEVEL SECURITY` verified in CI.
+3. **Configure zero-retention & training-data opt-out programmatically:** Route corporate traffic solely over enterprise AI endpoints/BAAs guaranteeing inputs and completions are **excluded from vendor model training** (`DP-01 Samsung`), enforcing endpoint DLP controls (`D05`) for unsanctioned AI tools.
+4. **Minimize log retention & handle deletion propagation honestly (`K30`):** Do not store unbounded raw prompt/response dumps in public ClickHouse or analytics DBs (`DeepSeek`, `Moltbook`) — mask secrets/PII before writing (`K19`), apply short retention TTLs (`7–30 days`), and account explicitly for **CDC sync lag, vector segment compaction / Postgres `VACUUM` reclamation, and backup snapshot TTLs** in deletion SLAs (`S04`).
+
+### Exact vs. approximate machine unlearning (`SISA` vs. `RMU`)
+
+Once confidential or regulated data enters model weights, **exact machine unlearning** (`SISA` — Bourtoule et al., [`arXiv:1912.03817`](https://arxiv.org/abs/1912.03817)) shards training data and checkpoints so a deleted record triggers retraining only its affected shard cleanly; by contrast, **approximate unlearning** (`RMU` / representation scrubbing — [`arXiv:2403.03218`](https://arxiv.org/abs/2403.03218)) perturbs weights post-hoc without strict mathematical guarantees and remains fragile against lightweight fine-tuning relearning (`M06`). For regulated tenant data, keep records in **ACL-gated RAG (`D08`)** rather than relying on post-hoc weight unlearning.
 
 ## 🔁 Classic analog · 🤖 Why it matters for AI
 
@@ -39,8 +43,8 @@ flowchart LR
 
 ## Common misconceptions
 
-- **"Deleting a row from Postgres removes it from our fine-tuned AI model."** → False. Removing source rows does not un-learn memorized associations already baked into model weights (`M03`); only **RAG + ACLs (`D08`)** support instantaneous deletion and access revocation.
-- **"Vector caches (like semantic prompt caches) don't need tenant keys because they only match similar questions."** → False. Shared semantic caches return User A's personalized confidential response cleanly to User B asking a semantically similar question! Always key caches strictly by `(tenant_id, user_acl_hash, query_embedding)`.
+- **"Deleting a row from Postgres removes it from our fine-tuned AI model."** → False. Removing source rows does not erase memorized weights (`M03`), and approximate weight unlearning (`RMU`) can be undone by small downstream fine-tunes (`M06`). Keep mutable/sensitive tenant data in **ACL-filtered RAG (`D08`)** with CDC tombstone propagation across vector compactions and backup TTLs.
+- **"Vector caches (like semantic prompt caches) don't need tenant keys because they only match similar questions."** → False. **Default to disabling cross-user semantic response caching on ACL-restricted corpora (`S04`).** Where used on single-tenant or homogeneous ACL tiers, key by `(tenant_id, user_id)`, store exact cited `doc_id`s + `acl_version`/`content_hash`, and re-verify live ACLs on every cache hit.
 - **"Internal telemetry/eval databases don't require strict auth because users don't query them directly."** → False. Exposed observability stores (`DeepSeek ClickHouse`, `Moltbook Supabase`, `38 TB SAS`) routinely become the highest-volume breaches (`A14`).
 
 ## ✅ Check yourself

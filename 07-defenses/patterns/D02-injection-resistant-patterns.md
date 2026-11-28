@@ -45,9 +45,10 @@ Separating **planning** (which decides which tools run) and **untrusted data par
 | Control-flow hijacking (`A02`): untrusted emails or webpages forcing new tool invocations (`send_email`, `bash`, `write_file`) | Misleading textual claims inside a legitimately returned summary (`PoisonedRAG` false answer, `A12`) |
 | Arbitrary cross-tool pivots when reading external sources (`B02`, `B04`) | Direct tool-implementation vulnerabilities (`CWE-22`, `CWE-918` SSRF in allowed parameters, `A09`) unless paired with `K15` |
 
-## Costs & trade-offs
+## Costs & trade-offs & production reality
 
 - **Pattern choice matches complexity:** Do not build a full `CaMeL` interpreter (`Pattern 5`) when an **Action-Selector** (`Pattern 1`) or **LLM Map-Reduce** (`Pattern 3`) solves the product cleanly in 50 lines of Python!
+- **Monotonic lockouts vs. declassification (`F17`, `T04`):** Separating plans and quarantined text avoids taint lockouts cleanly for structured workflows, yet ambiguous multi-turn user threads (`summarize external vendor PDF then draft internal RFC`) still need explicit human endorsement/declassification transitions (`D06`) or per-task fresh sessions (`K13`).
 - **LLM cost & latency:** Dual LLM and Map-Reduce increase model calls (`Map` per document), though smaller/faster quarantined models keep cost and latency low.
 
 ## Where it comes from

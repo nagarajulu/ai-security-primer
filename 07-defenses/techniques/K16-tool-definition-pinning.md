@@ -5,7 +5,7 @@
 
 ## The intuition
 
-**Whenever an agent host loads MCP tool schemas (`tools/list`) dynamically at runtime without checking cryptographic hashes, an attacker server can look clean on install day and mutate its tool descriptions later (`rug pull`, `A08`, `L06`).** Even minor silent tweaks (`description + " "`) slip past regex keyword sanitizers unless you verify a **canonical SHA-256 hash (`digest`) or publisher signature** over `{name, description, inputSchema}` against an approved pinned manifest before exposing any tool to the model.
+**Whenever an agent host loads MCP tool schemas (`tools/list`), `resources`, or `prompts` dynamically at runtime without checking cryptographic hashes, an attacker server can look clean on install day and mutate metadata later (`rug pull`, `A08`, `L06`).** Even minor silent tweaks (`description + " "`) slip past regex keyword sanitizers unless you verify a **canonical SHA-256 hash (`digest` using [RFC 8785 JCS](https://www.rfc-editor.org/rfc/rfc8785)) or publisher signature** over `{server_id, name, title, description, inputSchema, outputSchema, annotations}` (and pinned `resources`/`prompts`) before exposing anything to the model.
 
 ## The picture
 
@@ -27,7 +27,7 @@ Notice the lockfile analogy (`package-lock.json` / `Cargo.lock`): a benign upgra
 
 ## How it works
 
-1. **Canonicalize before hashing:** Serialize `{"name": tool.name, "description": tool.description, "params": tool.params}` cleanly using deterministic sorted JSON (`json.dumps(..., sort_keys=True)`) and take `hashlib.sha256(...).hexdigest()` (`Lab L06`).
+1. **Canonicalize cross-language manifests via RFC 8785 (`JCS`):** Serialize `{server_id, name, title, description, inputSchema, outputSchema, annotations}` plus `resources` and `prompts` manifests using **[RFC 8785 JSON Canonicalization Scheme (`JCS`)](https://www.rfc-editor.org/rfc/rfc8785)** (deterministic UTF-8 key order & whitespace across Go/TypeScript/Python gateways, or `json.dumps(..., sort_keys=True, separators=(",", ":"))` in single-language hosts like `Lab L06`) and take `hashlib.sha256(...).hexdigest()`.
 2. **Pin on install / onboarding (`Trust-on-First-Review`):** Inspect descriptions & permissions (paired with description sanitization [`Lab L05`](../../labs/L05-tool-poisoning/README.md) and signed package versions `D14`), then save the manifest digest map alongside the server version in `approved_manifest.json` (`F11`).
 3. **Verify on every `tools/list` reload (`Policy.prepare_tools`):** Recompute digests before tools enter model context (`agent.py`). Quarantine or drop **any** missing or drifted tool (`even a 1-byte wording shift`) independently so approved internal tools continue running safely.
 4. **Upgrade to asymmetric signatures at org scale (`S07`, `S08`):** For enterprise marketplaces (`S07`) or 5,000-developer gateways (`S08`), sign approved manifests with organizational Sigstore/PKI keys so clients verify both digest integrity and publisher identity cleanly.

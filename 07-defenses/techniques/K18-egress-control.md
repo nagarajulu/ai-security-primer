@@ -27,11 +27,11 @@ Notice why **UI rendering (`K21`) and network egress proxies must work together*
 
 ## How it works
 
-1. **Deny-by-default outbound firewalling (`L17` / agent containers):** Strip direct internet & raw UDP/DNS (`port 53`) access inside agent execution containers (`preventing DNS-tunnel exfil via evil.com lookups`). Route all allowed HTTP/HTTPS traffic through a **central authenticating egress proxy** (`S01`, `S03`).
+1. **Enforce outbound filtering at Layer 3 / network namespace ([K17 · Sandboxing agents](K17-sandboxing.md)):** Never rely solely on environment variables like `HTTP_PROXY` / `HTTPS_PROXY` (`tools and binaries ignore env proxies easily`). Strip direct internet and raw UDP/DNS (`port 53`) inside agent network namespaces, routing traffic exclusively through an L3-enforced egress proxy (`S01`, `S03`). In Kubernetes, note standard `NetworkPolicy` restricts **IP/CIDR blocks only** (`use Cilium L7 FQDN policies or an explicit egress proxy for domain allowlisting`).
 2. **Enforce scheme, host allowlist, AND resolved-IP checks (`Lab L07`):** Before every `fetch_url` / webhook connect (`F14`, `K15`):
    - Allow only `http`/`https` (block `file://`, `gopher://`) and forbid `user@host` authority confusion.
    - Match exact normalized hostname (`trailing-dot normalization`, avoiding `Perplexity Comet B09` bypasses) against an explicit `ALLOWED_HOSTS` set.
-   - Resolve DNS once right before connect and verify every IP passes Python `ipaddress.is_global` (`rejecting loopback 127.0.0.0/8 / ::1, link-local 169.254.0.0/16 IMDS, RFC1918 private 10/172.16/192.168, and DNS rebinding`) — **and disable automatic HTTP `3xx` redirects**!
+   - Resolve DNS once right before connect and verify every IP passes Python `ipaddress.is_global`, explicitly blocking **loopback (`127.0.0.0/8`, `::1`)**, **`0.0.0.0/8`**, **CGNAT (`100.64.0.0/10`, cloud shared-address range)**, **link-local IMDS (`169.254.0.0/16`)**, **IPv6-mapped IPv4 (`::ffff:169.254.169.254`)**, RFC 1918, and DNS rebinding (`TOCTOU`) — **and disable automatic HTTP `3xx` redirects**! Pair with cloud-level **IMDSv2 (hop limit 1)**, GCP `Metadata-Flavor: Google`, and Azure `Metadata: true` requirements.
 3. **Lock down CSP & Markdown rendering (`B01`, `B11`, `Lab L03`):** Disable remote image auto-loading, link unfurling, and dynamic external URLs from LLM outputs (`K21`); audit CSP/Trusted URL hostnames continuously so `$5` expired domains cannot revive exfiltration channels (`ForcedLeak`, `B11`).
 
 ## What it stops — and what it doesn't

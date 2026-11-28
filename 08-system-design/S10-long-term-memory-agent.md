@@ -67,10 +67,35 @@ flowchart LR
 
 | Layer | Control | Threats addressed |
 |---|---|---|
-| **Memory write-gating (`D08`, `L11`)** | Enforce two independent rules at `check()`: (1) **Deny direct memory writes whenever `UNTRUSTED` provenance entered the session**; (2) **Reject routing keys (`bcc`, `forward_to`, `rule`) and directive/`@`/URL patterns** cleanly even in untainted checks, pushing flagged requests into a **`pending_review` quarantine queue (`L11`)** | Threats 1, 2 |
-| **Provenance, compaction tagging, & Spotlighting (`K01`, `K13`)** | Tag every memory item and context-compaction summary block with immutable `{provenance, source_session}` metadata; inject active memories into lower-precedence data blocks (`K02`, `K01`), **never system-prompt authority** | Threats 2, 3 |
-| **Human visibility & rollback (`D06`, `D13`)** | Show user a periodic/searchable "What your assistant remembers" drawer with one-click delete & pre-incident rollback (`TTL` auto-expiry on stale behavioral notes) | Threats 1, 3, 4 |
-| **Tenant/user partitioning (`D15`)** | Isolate persistent memory strictly by verified OIDC `user_id` (`RLS`) with zero global cross-user shared retrieval | Threat 4 |
+| **Memory write-gating (`D08`, `L11`)** | Enforce two independent rules at `check()`: (1) **Deny direct memory writes whenever `UNTRUSTED` provenance entered the session**; (2) **Reject routing keys (`bcc`, `forward_to`, `rule`) and directive/`@`/URL patterns** in untainted checks, pushing flagged requests into a **`pending_review` quarantine queue (`L11`)** | Threats 1, 2 |
+| **Provenance, compaction & async consolidation guard (`K01`, `K13`)** | Tag memory items, compaction summaries, and **async background consolidation pipelines (`Mem0` / `Zep` extraction jobs)** with monotonic `{provenance, source_session_id}` metadata so background jobs never launder `untrusted` emails into `user` facts; inject active memories as lower-precedence data (`K02`, `K01`) | Threats 2, 3 |
+| **Human visibility & rollback (`D06`, `D13`)** | Expose a "What your assistant remembers" drawer backed by bi-temporal memory versioning with one-click revoke & point-in-time rollback (`TTL` auto-expiry) | Threats 1, 3, 4 |
+| **Tenant/user partitioning (`D15`)** | Isolate memory tables strictly by `(tenant_id, user_id)` under **`FORCE ROW LEVEL SECURITY`** with zero shared cross-account vector retrieval | Threat 4 |
+
+### Reference PostgreSQL bi-temporal memory schema
+
+```sql
+CREATE TABLE agent_memories (
+    id                 BIGSERIAL PRIMARY KEY,
+    tenant_id          UUID NOT NULL,
+    user_id            UUID NOT NULL,
+    namespace          TEXT NOT NULL,
+    key                TEXT NOT NULL,
+    version            INTEGER NOT NULL DEFAULT 1,
+    value_text         TEXT NOT NULL,
+    provenance         TEXT NOT NULL CHECK (provenance IN ('user_direct', 'pending_review', 'untrusted_quarantined')),
+    status             TEXT NOT NULL CHECK (status IN ('active', 'pending_review', 'revoked', 'expired')),
+    source_session_id  UUID NOT NULL,
+    created_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
+    expires_at         TIMESTAMPTZ,
+    revoked_at         TIMESTAMPTZ
+);
+ALTER TABLE agent_memories ENABLE ROW LEVEL SECURITY;
+ALTER TABLE agent_memories FORCE ROW LEVEL SECURITY;
+CREATE POLICY mem_tenant_user_isolation ON agent_memories
+    USING (tenant_id = current_setting('app.tenant_id', true)::uuid
+       AND user_id = current_setting('app.user_id', true)::uuid);
+```
 
 ## Step 6 · Residual risk & trade-offs
 

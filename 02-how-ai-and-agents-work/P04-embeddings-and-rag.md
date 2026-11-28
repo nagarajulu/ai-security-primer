@@ -37,7 +37,7 @@ Without pre-retrieval ACL filtering and explicit provenance tagging, RAG pastes 
 
 1. **Chunking & Ingestion:** Documents (PDFs, Slack threads, Confluence pages, CRM tickets) are split into ~300–1,000-token chunks. *Failure:* Document metadata/ACL permissions (`who can read this?`) are routinely dropped during chunking.
 2. **Embedding (`vector = f(chunk)`):** Each chunk becomes a point in geometric vector space where related meanings lie close together. *Failure:* Adversaries optimize crafted prefixes that force an attacker chunk's embedding close to common user queries (**retrieval manipulation**).
-3. **Top-*k* retrieval:** At query time, the vector store returns the top-*k* nearest chunks by cosine similarity. *Failure:* A single shared vector index mixes `PRIVATE` HR files (`secret`) alongside `PUBLIC` / external submissions (`untrusted`), exposing confused-deputy leakage (`B01`, `S04`).
+3. **Top-*k* retrieval:** At query time, dense cosine search and/or **BM25 lexical search** return the top-*k* chunks. *Failure:* A single shared vector/BM25 index mixes `PRIVATE` HR files (`secret`) alongside `PUBLIC` / external submissions (`untrusted`), leaks corpus statistics across tenants, and suffers selective-filter HNSW recall collapse unless physically partitioned or paired with pre-filtered over-fetch + live ACL verification (`S04`, `F08`).
 4. **Prompt stuffing:** Retrieved chunks enter the user/system prompt verbatim (`T01`). Whatever instructions sit inside top-*k* chunks now steer the model's answer or tool calls (`A02`, `A12`).
 
 ### 2 · Why corpus poisoning works at tiny scale (`PoisonedRAG`)

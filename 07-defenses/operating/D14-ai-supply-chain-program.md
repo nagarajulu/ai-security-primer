@@ -33,7 +33,7 @@ flowchart LR
 ## How it works
 
 1. **Maintain a single live AI Bill of Materials (`AI BOM`):** Track every model checkpoint (SHA-256 + base lineage + training dataset provenance), MCP server package (`version + tool manifest digest`), skill/rules pack, and vector embedding model running across dev and prod (`F19`, `S07`).
-2. **Gate external model artifacts (`M05`, `K25`):** Require **`safetensors` / ONNX** (`ban pickle/.pt/.pkl`), verify **Sigstore / OpenSSF Model Transparency** signatures, pin exact Hugging Face commit SHAs (never mutable `main`), and block `trust_remote_code=True` by default.
+2. **Gate external model artifacts by format risk tier & verified Sigstore identity (`M05`, `K25`):** Require **`safetensors`** (`ban pickle/.pt/.pkl`; sandbox `GGUF` C++ parsers/Jinja2 templates and block `ONNX` external-data paths/custom ops), verify **Sigstore / OpenSSF Model Transparency** pinning **both `--certificate-identity` and `--certificate-oidc-issuer`**, pin exact Hugging Face commit SHAs (`never main`), and block `trust_remote_code=True`.
 3. **Gate MCP servers, skills, & IDE extensions (`A16`, `D07`, `S07`):** Route engineers to an **internal approved MCP registry** (`S08`) rather than open `npx @latest` installs (`postmark-mcp` lesson); scan skills/rules for invisible Unicode (`K22`) and poisoned prompts (`A08`); pin `tools/list` SHA-256 hashes (`L06`) and monitor post-install updates continuously.
 4. **Stop slopsquatting (`A15`) via artifact mirrors:** Mirror vetted PyPI/npm/container packages internally and configure dev/CI package managers (`pip`, `npm`) to reject unregistered external typos or brand-new unverified packages (`F19`).
 

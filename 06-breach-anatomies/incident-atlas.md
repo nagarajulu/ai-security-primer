@@ -26,9 +26,9 @@ Most "new AI breaches" are classic Saltzer–Schroeder and secure-SDLC principle
 
 ---
 
-## Author-reported advisories (published & fixed)
+## Author-reported published advisories
 
-These entries come from public advisories reported by this primer's author and verified after public release and patch availability. See the [responsible-disclosure policy](../CONTRIBUTING.md#responsible-disclosure-policy).
+Both entries below are publicly published maintainer advisories reported by this primer's author (`GHSA-m7rc-5c8j-747x` is patched in `terravision 0.56.4`; `GHSA-rvjm-7hvp-f868` was published by `datalayer` on Nov 17, 2026 alongside `v2.2.6` without an explicit patched version field in the advisory text — verify upstream release notes and mitigations before deploying). See the [responsible-disclosure policy](../CONTRIBUTING.md#responsible-disclosure-policy).
 
 | Date | Advisory | Project | Summary & violated principles | Evidence | Primary source |
 |---|---|---|---|---|---|

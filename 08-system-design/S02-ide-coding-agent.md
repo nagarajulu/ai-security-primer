@@ -68,8 +68,8 @@ flowchart LR
 |---|---|---|
 | **Path & config integrity (`D09`, `L13`)** | Hard blocklist protecting `.agent/`, `.vscode/`, `.cursor/`, `.claude/`, `.git/hooks/`, `.env*`; verify config SHA-256 hashes before every `run_command` | Threat 1 |
 | **Canonicalization (`K22`, `L14`)** | Strip Unicode Tags (`U+E0000..U+E007F`), bidi controls (`Trojan Source`), and invisible format characters cleanly across `.rules` / repo text + surface visible diff warnings | Threat 2 |
-| **Root confinement (`L08`, `K15`)** | Canonicalize target paths cleanly inside workspace root (`resolve()` + `is_symlink()` component scan + `is_relative_to`), blocking `../` and symlinks to `~/.ssh` | Threat 3 |
-| **Sandboxing & HITL (`K17`, `D06`)** | Execute tests inside rootless **Dev Container / Landlock / Seatbelt** without host `$HOME` credentials (`K19`); show exact argv commands (`no shell=True`, `no LLM auto-approve toggle`!) cleanly in UI | Threats 3, 4 |
+| **Root confinement (`L08`, `K15`)** | Confine file ops inside workspace root using kernel fd-anchored checks (`openat2` with `RESOLVE_BENEATH \| RESOLVE_NO_SYMLINKS` or `realpath()` + `is_relative_to()`), blocking `../` and symlinks to `~/.ssh` | Threat 3 |
+| **Sandboxing, OS parity & HITL (`K17`, `D06`)** | Run tests inside **hardened Dev Containers (`no SSH_AUTH_SOCK forwarding`, `no Docker socket mount`, `no host ~/.aws`)**, or OS-native sandboxes (`Landlock + netns/netfilter` on Linux, `Seatbelt` on macOS, `AppContainer`/`WSL2` on Windows); hardware-back SSH keys (`sk-ed25519`, `F18`) so shell reads yield nothing; show exact argv (`no shell=True`) in UI | Threats 3, 4 |
 
 ## Step 6 · Residual risk & trade-offs
 

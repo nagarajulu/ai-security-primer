@@ -82,7 +82,7 @@ Instead of shipping complex file-hunting regexes alone, `telemetry.js` leveraged
 
 ## Vendor fix & disclosure
 
-Nx promptly unpublished the malicious versions from npm, revoked compromised publishing tokens, coordinated disclosure via `GHSA-cxm3-wv7p-598c` (`CVE-2025-10894`), audited workflows, and migrated package publishing to **npm Trusted Publishers (OIDC)** so static publish secrets are eliminated completely (`nx.dev/blog/s1ngularity-postmortem`).
+Nx promptly unpublished the malicious versions from npm, revoked compromised publishing tokens, coordinated disclosure via `GHSA-cxm3-wv7p-598c` (`CVE-2025-10894`), audited workflows, and migrated package publishing to **npm Trusted Publishers (OIDC)** so static publish secrets are eliminated completely (`nx.dev/blog/s1ngularity-postmortem`). On developer workstations, migrating SSH and Git signing credentials to **hardware-backed FIDO2 keys (`sk-ed25519`, `F18`)** ensures malicious postinstall scripts or AI CLIs reading `~/.ssh` cannot clone usable private key material off disk.
 
 ## 3 · The control that breaks the chain
 

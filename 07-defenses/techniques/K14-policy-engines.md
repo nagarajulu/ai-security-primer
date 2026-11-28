@@ -52,10 +52,10 @@ Separating the **Policy Decision Point (`OPA` / `Cedar` / `Policy.check`)** clea
 | All unauthorized tool invocations (`A07`), cross-tenant data access (`A11`), business-logic violations (`$1` car quote, `A01`), and off-policy tainted sinks (`T04`) | Exfiltration via channels **outside** the tool interceptor (such as unguarded Markdown image links rendered directly inside the browser without `K21`) |
 | Prompt bypasses attempting to disable checks cleanly (when policy & config files stay outside the agent's writable paths, `A10`) | Misconfigurations written by humans directly into policy rules (always pair with unit & adversarial tests `K29`) |
 
-## Costs & trade-offs
+## Costs & trade-offs & production reality
 
 - **Millisecond evaluation speed:** Local OPA/Cedar/Python checks execute in microseconds to ~2 ms — invisible next to LLM generation time.
-- **Requires clear data modeling upfront:** Builders must explicitly categorize tools, principals, and resources rather than dumping uncategorized MCP servers straight into a chat loop.
+- **Requires clear data modeling & taint hygiene:** Builders must explicitly categorize tools, principals, and resources rather than dumping uncategorized MCP servers straight into a chat loop — and avoid naive session-wide boolean taint locks (`if session.tainted: block`) without explicit sub-session resets or declassification gates (`T04`, `D03`), or real users hit false lockouts within minutes! Also watch stale PDP attribute caches during ACL revocations (`F08`).
 
 ## Where it comes from
 

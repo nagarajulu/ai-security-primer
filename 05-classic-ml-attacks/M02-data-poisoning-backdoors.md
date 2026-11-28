@@ -42,7 +42,7 @@ flowchart LR
 ## Common misconceptions
 
 - **"Clean evaluation accuracy detects poisoned weights."** → False. Backdoors specifically preserve normal accuracy on standard benchmarks (`>99%`), activating **only** when the secret trigger token or entity query appears (`PoisonGPT`, `Sleeper Agents`).
-- **"Only a huge fraction of the web crawl matters."** → False. Because web datasets reuse specific domain URLs at predictable crawl schedules (`Carlini et al.`) and backdoor triggers target narrow associations, minuscule fractional budgets (<0.1%) or single surgical weight edits (`PoisonGPT`) suffice.
+- **"Only a huge fraction of the web crawl matters."** → False. **Souly, Rando, Chapman, Davies et al. ([`arXiv:2510.07192`](https://arxiv.org/abs/2510.07192), Oct 2025)** showed pretraining backdoor poisoning against LLMs can require only a **near-constant small absolute number of poisoned documents (`~250`)**, largely independent of model parameter count or total dataset size — while split-view crawl timing (`Carlini et al.`) and `ROME` surgical edits (`PoisonGPT`) exploit narrow targets cleanly.
 - **"Running a round of alignment RLHF afterward washes out backdoors."** → False. Hubinger et al. (`2024`) showed deceptive triggers persisting across standard safety fine-tuning and adversarial training loops.
 
 ## ✅ Check yourself

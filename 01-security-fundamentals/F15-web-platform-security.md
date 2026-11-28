@@ -37,16 +37,16 @@ sequenceDiagram
     participant DNS as ⬛ Attacker DNS (TTL = 0s)
     participant Local as 🟨 Local AI Service (localhost:6277)
 
-    Victim->>DNS: Resolves attacker.invalid
-    DNS-->>Victim: Returns 203.0.113.50 (serves malicious JS)
-    Note over Victim,DNS: Page JS sleeps 2s while DNS record expires
-    Victim->>DNS: Re-fetches http://attacker.invalid:6277/sse
-    DNS-->>Victim: Now resolves to 127.0.0.1 (or 0.0.0.0)
-    Note over Victim: Browser thinks Origin is STILL attacker.invalid!
-    Victim->>Local: Full read/write access under Same-Origin Policy
+    Victim->>DNS: Resolves http://attacker.invalid:6277/
+    DNS-->>Victim: Returns 203.0.113.50 (serves malicious JS on port 6277)
+    Note over Victim,DNS: Page JS waits until DNS TTL=0s entry expires
+    Victim->>DNS: Same-origin fetch http://attacker.invalid:6277/sse
+    DNS-->>Victim: Now resolves to 127.0.0.1
+    Note over Victim: Same scheme + host + port -> Same-Origin Policy PASSES!
+    Victim->>Local: Reads/calls local MCP proxy on 127.0.0.1:6277 unless Host checked
 ```
 
-By shifting DNS from a public IP to `127.0.0.1`, a malicious webpage gains full Same-Origin read/write access against local AI tools that trust the `Host` or skip `Origin` checks.
+By preserving the exact `(scheme, host, port)` tuple (`http://attacker.invalid:6277`) while shifting DNS from a public IP to `127.0.0.1`, a malicious webpage gains full Same-Origin read/write access against local AI tools that skip `Host` validation, `Origin` checks, or bearer auth.
 
 ## How it works
 
@@ -57,9 +57,13 @@ By shifting DNS from a public IP to `127.0.0.1`, a malicious webpage gains full 
 - **CSRF & `SameSite` cookies:** SOP prevents *reading*, not *sending* state-changing requests (including WebSockets unless `Origin` is validated). Defend with anti-CSRF tokens, `SameSite=Lax`/`Strict` cookies, and **strict `Origin` header validation** on every local HTTP/WebSocket endpoint.
 - **Content Security Policy (CSP):** Limits which origins a web UI may connect to (`connect-src`) or load images from (`img-src`). **Allowlist hygiene matters:** Salesforce Agentforce's `ForcedLeak` (`B11`) abused an allowlisted but **expired domain** purchased for **$5** to pass CSP image/link exfiltration!
 
-### 2 · Why "localhost is not a boundary" (`B13`)
+### 2 · Why "localhost is not a boundary" (`B13`) — three distinct local exposure classes
 
-Local AI servers frequently bind `0.0.0.0` (accepting traffic from `attacker.invalid` or LAN peers) or skip auth assuming `127.0.0.1` is private:
+Do not conflate three separate local exposure bugs:
+
+1. **`0.0.0.0` listener binding:** Listening on all network interfaces (`0.0.0.0`) lets remote LAN or Wi-Fi peers connect straight to local dev ports (`Ollama`, unauth registries).
+2. **`0.0.0.0`-day (browser target bypass):** Websites targeting `http://0.0.0.0:<port>` on macOS/Linux bypass host/private-network localhost filters unless servers validate `Host`/`Origin` and auth (`CVE-2024` browser disclosure campaign).
+3. **Same-port DNS rebinding (`TTL=0`):** Shifting `http://attacker.invalid:6277` from `203.0.113.50` -> `127.0.0.1` bypasses SOP unless the server enforces an exact `Host` allowlist + session token:
 
 - **MCP Inspector (`CVE-2025-49596`, CVSS 9.4):** Fixed in `0.14.1` (Oligo, June 2025). Lack of auth between the client UI (port `6274`) and proxy (port `6277`) enabled remote RCE from a malicious webpage via DNS rebinding / `0.0.0.0-day` (`Lab L16`).
 - **OpenClaw (`CVE-2026-25253`, CVSS 8.8):** Fixed in `v2026.1.29`. The Control UI accepted a `gatewayUrl` query parameter and auto-connected a WebSocket, sending an auth token externally.

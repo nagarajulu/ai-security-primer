@@ -23,7 +23,7 @@ flowchart LR
     linkStyle 2 stroke:#cf222e,stroke-width:2px
 ```
 
-Notice the direct tie to **MCP Authorization (`2025-06-18`)**: no token passthrough (`MCP` servers reject tokens whose `aud` wasn't issued specifically for that resource server).
+Notice the direct tie to **MCP Authorization (`2025-11-25`)**: `2025-06-18` reclassified MCP servers as OAuth Resource Servers, mandated **RFC 8707** Resource Indicators and **RFC 9728** Protected Resource Metadata, and forbade token passthrough, while `2025-11-25` added Client ID Metadata Documents (`CIMD`).
 
 ## How it works
 
@@ -41,13 +41,14 @@ Notice the direct tie to **MCP Authorization (`2025-06-18`)**: no token passthro
 
 ## Costs & trade-offs
 
-- **Identity provider (IdP) adoption:** Requires an STS / OAuth server supporting `RFC 8693` and `RFC 8707` audience claims (`Okta`, `Keycloak`, `Entra`, `SPIFFE/SPIRE` federation). Not all third-party SaaS MCP providers yet enforce `RFC 8707` `aud` checks strictly (`use gateway broker D10/S08 in front`).
+- **Identity provider (IdP) adoption matrix:** Native delegation protocols vary by vendor: **Keycloak / custom STSs** implement native **`RFC 8693`** Token Exchange + `RFC 8707` audience claims; **Microsoft Entra ID** implements `RFC 7523` `jwt-bearer` **On-Behalf-Of (`OBO`)** grants (`use a gateway STS translator to bridge RFC 8693 workflows`); and **SPIFFE/SPIRE** attests workload identity via OIDC / `private_key_jwt` (`RFC 7523`). Third-party SaaS connectors lacking `RFC 8707` `aud` support sit behind an enterprise MCP gateway broker (`D10`, `S08`).
+- **Token passthrough vs. OAuth proxy confused deputy:** Distinguish (a) **token passthrough** (replaying an unvalidated token upstream — blocked by `RFC 8707` `aud` + separate token exchange) from (b) **OAuth proxy confused-deputy consent phishing** (attackers stealing consent against static-client MCP proxies via manipulated authorization parameters — stopped by per-client PKCE/consent binding and dynamic CIMD).
 - **Token minting latency:** Short-TTL exchanges (`1–5 min`) add one STS round-trip per new task/resource unless cached per scoped `(user, agent, resource)` tuple cleanly.
 
 ## Where it comes from
 
-- **IETF Standards:** [RFC 8693 (Token Exchange, Jan 2020)](https://www.rfc-editor.org/rfc/rfc8693) · [RFC 8707 (Resource Indicators, Feb 2020)](https://www.rfc-editor.org/rfc/rfc8707) · [RFC 9449 (DPoP, Sep 2023)](https://www.rfc-editor.org/rfc/rfc9449) · `OAuth 2.1` (`draft-ietf-oauth-v2-1`).
-- **MCP Auth Specification (`2025-06-18`):** Mandates `RFC 8707` support and prohibits token passthrough explicitly to stop confused-deputy attacks.
+- **IETF Standards:** [RFC 8693 (Token Exchange, Jan 2020)](https://www.rfc-editor.org/rfc/rfc8693) · [RFC 8707 (Resource Indicators, Feb 2020)](https://www.rfc-editor.org/rfc/rfc8707) · [RFC 9449 (DPoP, Sep 2023)](https://www.rfc-editor.org/rfc/rfc9449) · [RFC 9728 (OAuth Protected Resource Metadata)](https://www.rfc-editor.org/rfc/rfc9728) · `OAuth 2.1` (`draft-ietf-oauth-v2-1`).
+- **MCP Auth Specification ([`2025-11-25`](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization)):** Builds on `2025-06-18` (Resource Server reclassification, `RFC 8707` mandatory `aud`, `RFC 9728` metadata discovery, no token passthrough) and adds `CIMD` client registration.
 
 ## Related techniques
 

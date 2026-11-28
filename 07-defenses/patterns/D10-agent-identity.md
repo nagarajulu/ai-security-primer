@@ -44,7 +44,7 @@ Notice the mathematical constraint on authority: effective privilege is the **in
 
 ## Where it comes from
 
-- **Open Internet Standards:** `RFC 8693` (OAuth 2.0 Token Exchange, Jan 2020), `RFC 8707` (Resource Indicators, Feb 2020), `RFC 9449` (DPoP, Sep 2023), `OAuth 2.1` (`draft-ietf-oauth-v2-1`), and the `MCP Auth Spec (2025-06-18)` *"Confused Deputy Problem"* requirements.
+- **Open Internet Standards:** `RFC 8693` (OAuth 2.0 Token Exchange — supported natively in Keycloak/custom STSs; bridged via `RFC 7523` `jwt-bearer` OBO in Microsoft Entra ID and `SPIFFE/SPIRE` workload attestation), `RFC 8707` (Resource Indicators, Feb 2020), `RFC 9728` (Protected Resource Metadata), `RFC 9449` (DPoP, Sep 2023), `OAuth 2.1` (`draft-ietf-oauth-v2-1`), and the [`MCP Auth Spec (2025-11-25)`](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization) (building on `2025-06-18`'s Resource Server + `RFC 8707`/`9728` + no-passthrough requirements and adding `CIMD`, distinguishing token passthrough from OAuth proxy confused-deputy consent flows).
 - **Classic origins:** Saltzer & Schroeder **Least Privilege (`1975`, `F06`)** and Hardy **Confused Deputy (`1988`, `F10`)**.
 
 ## Related techniques

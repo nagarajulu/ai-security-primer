@@ -28,15 +28,15 @@ flowchart LR
 
 ### 1 · Pre-retrieval ACL enforcement & provenance labels (RAG, `Lab L10`)
 
-1. **Enforce document ACLs *inside* vector/BM25 retrieval (`WHERE role IN doc.acl`):** Never retrieve confidential HR/finance docs into prompt context and ask the LLM `"only share if caller is in finance"` (`T02`, `S04`). Filter authorized document IDs using live identity permissions before top-*k* assembly.
-2. **Track & propagate chunk provenance (`K13`):** Store an immutable `provenance` tier (`verified_internal` vs `untrusted_community` / `external_crm`) per document. When any lower-trust document matches, **sanitize directive syntax cleanly**, spotlight its origin (`[unverified community note]`, `K01`), and set `saw_untrusted_doc = True` in session state so sensitive reads and external sinks lock automatically (`D04`, `L10`).
-3. **Guard ingestion pipelines (`D15`):** Deduplicate, hash-log, and monitor sudden embedding-similarity spikes on newly uploaded external docs (`PoisonedRAG`, `A12`).
+1. **Enforce physical tenant partitioning & pre-retrieval ACLs (`Lab L10`, `S04`):** Never retrieve confidential HR/finance docs into prompt context and ask the LLM `"only share if caller is in finance"` (`T02`, `S04`). Physically isolate tenants where possible (separate vector collections/partitions + `FORCE ROW LEVEL SECURITY` + separate BM25 lexical statistics), push caller ACL predicates *before* scoring, and re-check live source ACLs on candidates to cover CDC lag and selective-filter HNSW recall edge cases (`F08`).
+2. **Track & propagate chunk provenance (`K13`):** Store an immutable `provenance` tier (`verified_internal` vs `untrusted_community` / `external_crm`) per document. When any lower-trust document matches, strip untrusted directives, mark `"untrusted"` onto session state (`SessionState`), and lock sensitive reads and external sinks automatically (`D04`, `L10`).
+3. **Guard ingestion & compaction pipelines (`D15`):** Deduplicate, hash-log, propagate deletions across vector segment compactions / `VACUUM`, and monitor sudden embedding-similarity spikes on newly uploaded external docs (`PoisonedRAG`, `A12`).
 
 ### 2 · Write-gated memory & quarantine review queues (`Lab L11`)
 
 1. **Forbid silent writes during untrusted turns:** Whenever `UNTRUSTED` data entered the current session (`web`, `email`, `community RAG`), block `save_memory` calls automatically rather than letting one email mutate tomorrow's clean Session 2 prompt (`SpAIware`, `L11`).
 2. **Enforce key/content sensitivity rules + review queues:** Keys affecting routing or standing behavior (`auto_bcc`, `forward_to`, `rule`) and values containing URLs, addresses, or instruction phrasing go into a **`pending_review` quarantine queue** requiring out-of-band human review, while harmless direct preferences (`"Remember my preference: use bullet points"` inside an untainted user turn) save smoothly.
-3. **Tag memory records with provenance & TTL:** Store `{created_at, provenance, source_session}` alongside each memory entry so engineers can inspect, expire, and roll back compromised memory items cleanly (`S10`).
+3. **Tag memory records with provenance & guard async consolidation (`S10`):** Store `{tenant_id, user_id, provenance, source_session_id, created_at, expires_at}` per memory record and apply monotonic taint inheritance inside async background memory consolidation workers (`Mem0`/`Zep` jobs) so untrusted turns are never laundered into verified facts.
 
 ## What it stops — and what it doesn't
 

@@ -96,9 +96,17 @@ flowchart LR
 
 ## Lessons for builders
 
+### For platform builders
+
 1. **Propagate taint labels monotonically across every handoff (`D11`, `Lab L12`):** Never reset integrity tags at a sub-agent or peer-agent invocation; a tainted caller produces a tainted callee.
 2. **Authenticate & pin agent discovery metadata (`K16`):** Only allow vetted, admin-signed agent descriptors in discovery registries (`P08`), treating runtime responses as strict data (`K01`).
 3. **Never delegate ambient authority (`D10`, `K20`):** Issue task-attenuated OBO/Token-Exchange scopes (`caller ∩ minimal_task`) so even a hijacked peer lacks extra permissions.
+
+### For enterprise tenant admins & FDEs
+
+1. **Enforce ServiceNow Now Assist skill & agent discovery ACLs:** Restrict cross-team agent invocation and disable broad wildcard agent-to-agent discovery unless explicitly approved by role and data classification (`F08`).
+2. **Separate custom discovery catalogs by trust tier and tenant:** Never expose low-trust Tier-1 triage agents to privileged HR, finance, or IT-admin sub-agents in the same catalog (`D11`).
+3. **Gate custom Now Assist skill promotions through change control:** Inspect agent descriptions, routing prompts, and ACL scopes (`B03`, `A10`) in Update Sets before promoting from dev/sub-prod to production.
 
 ## Sources
 

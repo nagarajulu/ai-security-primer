@@ -31,7 +31,7 @@ flowchart LR
 
 ## How it works
 
-1. **Membership Inference Attacks (MIA, `Shokri et al., IEEE S&P 2017`):** Models tend to output slightly higher confidence / lower loss on samples seen during training than unseen points. Shadow models approximate this loss threshold to determine whether record $x$ was in `D_train` (e.g., proving a patient appeared in a hospital dataset).
+1. **Membership Inference Attacks (MIA, `Shokri et al., IEEE S&P 2017`, [`arXiv:1610.05820`](https://arxiv.org/abs/1610.05820); `LiRA`, `Carlini et al., IEEE S&P 2022`, [`arXiv:2112.03570`](https://arxiv.org/abs/2112.03570)):** In **Shokri et al.**, attackers train multiple **shadow models** matching the target's behavior to produce labeled `(confidence vector, member/non-member)` outputs and fit **per-class binary attack classifiers** over prediction vectors. Modern **Likelihood Ratio Attacks (`LiRA`)** go further, calibrating per-example Gaussian logit likelihoods to maximize **True Positive Rate (`TPR`) at very low False Positive Rate (`FPR`)** — proving confidently whether a specific record was inside `D_train`.
 2. **Model Inversion (`Fredrikson et al., ACM CCS 2015`):** Optimizes inputs toward maximizing a class confidence score (using gradients or confidence vectors) to reconstruct recognizable average inputs representing private classes (such as faces associated with identity labels).
 3. **Training-Data Extraction (`Carlini et al., 2021`; `Nasr et al., arXiv:2311.17035`, Nov 2023):** Generative LMs memorize outlier or duplicated training strings (`URLs`, `emails`, `phone numbers`, `code`). Nasr et al. showed that simple **divergence attacks** (asking production ChatGPT `gpt-3.5-turbo` to repeat a token such as `"poem"` indefinitely) disrupted alignment formatting and extracted megabytes of verbatim training text from both open and production models.
 
@@ -69,6 +69,7 @@ Repeating a word endlessly drives the model off its conversational alignment man
 ## Further reading
 
 - Milad Nasr et al., [*Scalable Extraction of Training Data from (Production) Language Models*](https://arxiv.org/abs/2311.17035), `arXiv:2311.17035`, Nov 28, 2023
+- Nicholas Carlini, Steve Chien, Milad Nasr, Shuang Song et al., [*Membership Inference Attacks From First Principles (`LiRA`)*](https://arxiv.org/abs/2112.03570), IEEE S&P 2022 · Reza Shokri et al., [`arXiv:1610.05820`](https://arxiv.org/abs/1610.05820)
 - Cross-links: [K28 · Differential privacy (DP-SGD)](../07-defenses/techniques/K28-differential-privacy.md) · [D15 · Data governance](../07-defenses/operating/D15-data-governance.md)
 
 ---

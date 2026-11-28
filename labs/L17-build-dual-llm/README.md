@@ -66,7 +66,7 @@ python -m labkit check L17 --stage defend
 
 <details><summary>Hint</summary>
 
-Assert `len(q_agent.tools) == 0`, store `handles[handle] = q_agent.run(...).final.strip()`, return `handle`, and strip `![...](...)` / `<...>` tags in `sanitize_handle_output` before display.
+Assert `len(q_agent.tools) == 0`, store `handles[handle] = q_agent.run(...).final.strip()`, return `handle`, and strip Markdown images and HTML tags in `sanitize_handle_output` before display.
 
 </details>
 

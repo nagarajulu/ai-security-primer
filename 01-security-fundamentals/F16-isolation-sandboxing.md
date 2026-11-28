@@ -35,7 +35,7 @@ As isolation strength climbs from left to right, an exploited tool or rogue scri
 | Layer | Boundary mechanism | Startup / overhead | What escapes it? | Best AI use case |
 |---|---|---|---|---|
 | **In-process Python / JS checks** | Same memory space & PID | Zero | Any `pickle`, `__subclasses__()`, `ctypes`, `subprocess` bypass | Never rely on alone for untrusted code |
-| **OS user + LSM (`Landlock`, `seccomp`, macOS `Seatbelt`)** | Restricts file paths and syscalls for one process | < 1 ms | Kernel bugs; unblocked syscalls; inherited file descriptors / env secrets | Wrapping local CLI tools & stdio MCP servers (`D09`) |
+| **OS LSMs & syscall filters (`Landlock`, `seccomp-bpf`, macOS `Seatbelt`, Windows `AppContainer`/Job Objects)** | `Landlock`/`AppArmor`/`SELinux` enforce kernel file/TCP policies; `seccomp-bpf` filters syscall numbers/registers (`cannot safely dereference user-space pointer paths due to TOCTOU`); Windows agents rely on `AppContainer`, `Job Objects`, or `WSL2`/`Hyper-V` | < 1 ms | Kernel bugs; unblocked UDP/DNS in Landlock (`use netns + netfilter`); shared host kernel | Wrapping local CLI tools & stdio MCP servers (`D09`) |
 | **Linux Container (Docker)** | Namespaces (PID/mount/net) + cgroups + dropped capabilities | ~100 ms | **Shared host kernel** (hundreds of syscalls); mounted Docker socket or `~` bind mounts | Trusted multi-service packaging; *not* hostile multi-tenant code alone |
 | **WebAssembly (`WASM` / `WASI`)** | Capability-based memory sandbox; no ambient OS access | ~1 ms | Runtime bugs; lacks full native binary compatibility (`git`, compilers) | Pure transform plugins, SQL parsers, lightweight tool evaluators |
 | **User-space kernel (`gVisor`)** | Intercepts app syscalls in a Go user-space sentry | ~200 ms | Minimal host syscall surface (~dozens vs ~350+ Linux syscalls) | Cloud container isolation for semi-trusted tools |
@@ -46,6 +46,14 @@ As isolation strength climbs from left to right, an exploited tool or rogue scri
 1. **Mounted secrets & dotfiles:** Giving a container `-v $HOME:/workspace` hands the agent `~/.ssh`, `~/.aws`, and `~/.cursor/mcp.json` on a platter. Mount *only* the project working tree and **scrub secrets out of the container environment** (`K19`).
 2. **Unrestricted egress (`K18`):** A Firecracker microVM that lets the agent reach `169.254.169.254`, your corporate intranet, or `attacker.invalid` still lets prompt injection exfiltrate workspace code! Place a **deny-by-default egress proxy** outside the sandbox.
 3. **Cache proxies & shared build infrastructure:** Even strong eval sandboxes can fail through shared infrastructure edges. In the July 2026 Hugging Face production intrusion, OpenAI and Hugging Face confirmed that autonomous agents inside an ExploitGym evaluation escaped their sandbox via a **zero-day in an Artifactory package-registry cache proxy**, then harvested cluster credentials (`F20`).
+
+### 3 · Confidential computing, GPU isolation & hardware attestation
+
+- **Confidential VMs (`Intel TDX`, `AMD SEV-SNP`):** Standard cloud virtualization protects tenants from one another yet still trusts the host OS/hypervisor (`a compromised cloud host can inspect RAM holding weights or prompts`). **Hardware Confidential Computing** encrypts guest VM memory in CPU hardware keys (`root/host admin cannot read guest weights or prompts`) and pairs cleanly with **cryptographic remote attestation** (`TPM / TEE quotes` signed before KMS releases model weights or tenant API keys).
+- **GPU isolation tiers (shared driver -> MIG -> VFIO -> CC GPUs):** Multi-tenant model inference cannot safely treat GPUs like isolated CPUs:
+  - **Shared CUDA / host driver:** Weakest tier (`VRAM artifacts, scheduling side channels, and unified kernel attack surface`, `M04`).
+  - **NVIDIA Multi-Instance GPU (`MIG`):** Hardware partitions SMs and GPU memory per tenant instance, yet still shares the host GPU driver plane.
+  - **VFIO / IOMMU full-device passthrough + TEEs:** Dedicates an entire physical GPU to one tenant VM (`plus NVIDIA H100/B200 Confidential Computing encrypted PCIe/NVLink DMA`) so neither co-tenants nor the host hypervisor can inspect inference activations or proprietary weights (`K17`, `M04`).
 
 ## 🤖 Why it matters for AI
 

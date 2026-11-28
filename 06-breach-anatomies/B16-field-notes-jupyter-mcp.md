@@ -92,7 +92,7 @@ flowchart LR
     linkStyle 1,2,3 stroke:#1a7f37,stroke-width:3px
 ```
 
-Removing wildcard CORS, requiring authenticated `Origin`-checked `/mcp` access, and moving connection authorization & SSRF IP validation down into the shared connection helper guarantees complete mediation across both HTTP routes and MCP tools.
+Removing wildcard CORS, requiring per-session **`Authorization: Bearer` tokens** (stopping unauthenticated localhost abuse), enforcing a strict **`Host` header allowlist** (`stopping DNS rebinding`), rejecting foreign or `null` **`Origin` headers** (`stopping browser CSRF`), and moving connection authorization & SSRF IP validation down into the shared connection helper keeps all three orthogonal localhost controls intact across both HTTP routes and MCP tools.
 
 ## Framework mapping
 

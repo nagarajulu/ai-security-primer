@@ -29,7 +29,7 @@ Notice the isolation rule (`F16`): an effective sandbox assumes **arbitrary exec
 
 | Isolation technology | Isolation boundary | Best fit for AI / agents | Watch-outs |
 |---|---|---|---|
-| **macOS Seatbelt (`sandbox-exec`) / Linux `Landlock` + namespaces** | OS kernel syscall / path / socket filters wrapping a local child CLI (`Codex`/`Claude`/`Gemini` local modes) | Lightweight local workstation & stdio MCP protection (`block ~/.ssh, allow ./workspace`) | Shares host kernel; carefully guard symlink & tmp mounts (`F16`, `Lab L08`) |
+| **OS syscall/LSM wrappers (`Landlock`/`seccomp-bpf` on Linux, `Seatbelt` on macOS, `AppContainer`/`Job Objects`/`WSL2` on Windows)** | `Landlock` is allowlist-only (`file paths + TCP ports`); `seccomp-bpf` filters syscalls by register value (cannot inspect user-space pointers safely); Windows uses `AppContainer`/`Job Objects` or `Hyper-V` isolation | Local workstation & stdio MCP protection (`block ~/.ssh, allow ./workspace`) | Shares host kernel; `Landlock` TCP-only rules miss UDP/DNS exfil unless paired with `netns + nftables` |
 | **Hardened OCI Containers (`Docker --cap-drop=ALL --read-only --network=none`)** | Linux namespaces, cgroups, `seccomp-bpf` | Standard CI/IDE single-tenant workspaces (`S02`, `S03`) | Shared host kernel — unsafe alone against hostile kernel exploits in multi-tenant clouds |
 | **User-space kernel (`gVisor runsc`)** | Intercepts & emulates Linux syscalls in memory-safe Go user space | Multi-tenant SaaS code-execution sandboxes (`Python data analyst`, untrusted MCP hosting) | Moderate syscall overhead for heavy I/O builds |
 | **Hardware MicroVMs (`Firecracker`, `Kata`, `Cloud Hypervisor`)** | Independent guest kernel + KVM hardware virtualization per session | Untrusted multi-tenant agent runtimes, cyber evaluations (**ExploitGym-style workloads, `A22`**), remote browser farms (`S06`) | Slightly heavier cold-start (~100ms–500ms) solved via pre-warmed snapshots |
@@ -39,6 +39,12 @@ Notice the isolation rule (`F16`): an effective sandbox assumes **arbitrary exec
 1. **Mount only what is needed, ephemeral per session:** Destroy writable layers immediately after task finish so Day-1 artifacts don't infect Day-2 runs; mount protected configs (`~/.gitconfig`, `.vscode/settings.json`) read-only or exclude them completely (`L13`).
 2. **Never pass cloud/host secrets inside env vars (`K19`):** Block `169.254.169.254` IMDS and internal VPC RFC1918 ranges at the host firewall (`K18`), and keep production credentials in an outer proxy (`D10`).
 3. **Avoid shared internal build proxies for hostile evals (`Hugging Face Jul 2026` lesson):** Cyber or arbitrary untrusted evals must never share mutable internal Artifactory/cache infrastructure with production clusters (`A22`).
+
+### Dev Container, Kubernetes & Confidential GPU watch-outs
+
+- **Dev Containers (`IDE coding agents`):** Disable IDE auto-forwarding of `SSH_AUTH_SOCK` and host git-credential helpers inside agent containers, and **never mount `/var/run/docker.sock`** (mounting the Docker daemon socket grants immediate host root escape).
+- **Kubernetes agent workloads:** Apply `PodSecurityStandards: restricted` (`runAsNonRoot: true`, `allowPrivilegeEscalation: false`, `capabilities.drop: ["ALL"]`), set **`automountServiceAccountToken: false`** cleanly on untrusted agent Pods, assign an explicit `RuntimeClass` (`gVisor` / `Kata Containers`), and pair IP-based `NetworkPolicy` default-deny egress with DNS/FQDN proxy enforcement (`K18`).
+- **Confidential Computing & GPU partitioning (`F16`, `M04`):** For multi-tenant inference or valuable proprietary weights, separate untrusted tenants across **VFIO GPU passthrough**, **Intel TDX / AMD SEV-SNP**, and **NVIDIA H100/B200 Confidential Computing** with TPM/TEE remote attestation gating KMS weight decryption.
 
 ## What it stops — and what it doesn't
 

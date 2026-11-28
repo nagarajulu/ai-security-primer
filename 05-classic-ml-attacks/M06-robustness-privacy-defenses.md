@@ -33,10 +33,15 @@ flowchart TB
 | Defense | Threat targeted | Guarantee type | Core trade-off |
 |---|---|---|---|
 | **Adversarial training (`PGD`, [`K26`](../07-defenses/techniques/K26-adversarial-training.md))** | Evasion (`M01`) within norm $\varepsilon$ | Empirical worst-case robustness on trained threat model | Higher training compute; modest clean-accuracy drop; weaker outside chosen $\varepsilon$-ball |
-| **Randomized smoothing ([`K27`](../07-defenses/techniques/K27-randomized-smoothing.md))** | Evasion (`M01`) in $\ell_2$ norm | **Certified** lower-bound radius $R$ per prediction | $N \approx 100$–$10,000\times$ inference samples for tight confidence certificates |
-| **Differential Privacy (`DP-SGD`, [`K28`](../07-defenses/techniques/K28-differential-privacy.md))** | Membership inference & training extraction (`M03`) | **Mathematical $(\varepsilon, \delta)$ upper bound** on single-record influence | Noticeable accuracy degradation under tight $\varepsilon$ on long-tail / small fine-tuning sets |
+| **Randomized smoothing ([`K27`](../07-defenses/techniques/K27-randomized-smoothing.md))** | Evasion (`M01`) in $\ell_2$ norm | **Certified** lower-bound radius $R = \sigma\,\Phi^{-1}(\underline{p_A})$ per prediction | $N \approx 100$–$10,000\times$ inference samples for tight Clopper-Pearson bounds |
+| **Differential Privacy (`DP-SGD`, [`K28`](../07-defenses/techniques/K28-differential-privacy.md))** | Membership inference & training extraction (`M03`) | **Mathematical $(\varepsilon, \delta \ll 1/N)$ upper bound** on single-record influence | Strict worst-case guarantees need $\varepsilon \le 1\text{–}2$; $\varepsilon \in [4, 8]$ (`e^8 ~ 2,981`) still curbs empirical MIA at lower accuracy cost |
 | **Data deduplication & ACL RAG (`D08`, `D15`)** | Verbatim memorization & unauthorized data mixing (`M03`, `A14`) | Architectural separation — secrets stay out of weights altogether | Requires live retrieval/ACL pipeline instead of single static checkpoint |
 | **Safe formats + Sigstore signing ([`K25`](../07-defenses/techniques/K25-safe-model-formats.md))** | Pickle RCE & weight tampering (`M02`, `M05`) | Deterministic elimination of arbitrary code execution on load | Near-zero runtime cost; legacy `.pkl` conversion required |
+
+### Exact vs. approximate machine unlearning
+
+- **Exact unlearning (`SISA` — Bourtoule et al., [`arXiv:1912.03817`](https://arxiv.org/abs/1912.03817)):** Partitions training data across isolated *shards* and *slices*, checkpointing intermediate weights so deleting a user's records requires retraining only their single shard cleanly (`mathematically guarantees zero residual contribution`).
+- **Approximate unlearning (`RMU` — Li et al., [`arXiv:2403.03218`](https://arxiv.org/abs/2403.03218)):** Perturbs internal activations (`WMDP` benchmark) to scrub hazardous capabilities cheaply post-training without full shard isolation — **yet remains brittle** under lightweight adversarial fine-tuning / relearning attacks, making ACL-gated RAG (`D08`, `D15`) preferable whenever per-record deletion guarantees are mandatory.
 
 ## 🔁 Classic analog · 🤖 Why it matters for AI
 
@@ -65,7 +70,7 @@ Migrating model storage strictly from `pickle`/`.pt` to inert tensor serializati
 
 <details><summary>Question 3: What separates *empirical* robustness (`K26`) from *certified* robustness (`K27`)?</summary>
 
-Adversarial training shows strong resistance against tested optimizers (`PGD`) within an empirical budget, whereas randomized smoothing provides a **probabilistically exact lower-bound radius $R$** proving no perturbation with $\|\delta\|_2 < R$ alters the smoothed classifier's decision (`arXiv:1902.02918`).
+Adversarial training shows strong resistance against tested optimizers (`PGD`) within an empirical budget, whereas randomized smoothing provides a **probabilistically exact lower-bound radius $R$** proving no perturbation with $\lVert\delta\rVert_2 < R$ alters the smoothed classifier's decision (`arXiv:1902.02918`).
 
 </details>
 

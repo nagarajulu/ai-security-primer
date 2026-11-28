@@ -75,7 +75,7 @@ In the naive design, one LLM session combines untrusted public PR text, private 
 | Threat | Mechanism | Violated principle |
 |---|---|---|
 | **Silent exfiltration** | PR comment injects instructions to query internal docs and render a link/image in `#eng-prs` pointing to `attacker.example/?d=...` | Code/data separation (`F12`), Lethal Trifecta (`T04`) |
-| **Phishing in Slack** | PR text tricks the bot into posting fake "click here to re-authenticate" links to engineers | Output handling (`A05`), Human trust (`A20`) |
+| **Phishing in Slack** | PR text tricks the bot into posting fake "click here to re-authenticate" links to engineers | [A06 · Improper output handling](../04-attack-classes/A06-improper-output-handling/README.md), Human trust (`A20`) |
 | **Prompt/tool scope creep** | Shared GitHub PAT gives bot write access to repos even though it only summarizes PRs | Least privilege (`F10`) |
 
 #### Step 5 · Hardened design (breaking the trifecta + deterministic gates)

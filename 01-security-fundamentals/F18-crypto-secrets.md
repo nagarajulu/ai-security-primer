@@ -68,6 +68,7 @@ Putting a deterministic secret broker or KMS proxy between the model and externa
 2. **Keep secrets out of agent environments (`K19`):** If an agent can run shell commands or inspect `.env`, it can leak environment variables. Inject credentials strictly at the **tool proxy / broker** boundary (`Lab L20`).
 3. **Prefer short-lived scoped tokens over static keys (`K20`):** Long-lived static credentials turned routine incidents into wide compromises — `38 TB` exposed via an Azure SAS token valid until **2051** (Wiz / Microsoft AI research, Sep 2023), `60+` fine-tuned private LLMs exposed by a leaked xAI developer key for ~2 months (Krebs, May 2025), and `1.5M` API tokens exposed in Moltbook's public Supabase database (Wiz, Feb 2026).
 4. **Separate tenants and rotate fast:** Enforce secret scanning in pre-commit + CI, and automate immediate rotation + node rebuilds upon suspected exposure.
+5. **Hardware-back high-value signing and workstation keys:** Bind release signing, SSH (`FIDO2` `sk-ed25519` keys), and KMS root/envelope keys to **HSMs, TPMs, Secure Enclaves, or hardware security keys** so even local filesystem reads or compromised containers cannot extract raw private key material (`B06`, `S02`).
 
 ## 🤖 Why it matters for AI
 

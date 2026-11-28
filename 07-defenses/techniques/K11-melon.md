@@ -43,8 +43,8 @@ Comparing tool actions proposed with vs. without the user's prompt strips away s
 
 ## Costs & trade-offs
 
-- **~2× inference overhead on suspicious / tool-emitting turns:** Re-running masked context checks requires an extra forward LLM evaluation whenever untrusted tool observations precede new tool calls.
-- **Role in defense-in-depth:** Strong **runtime behavioral detector (`D01`)** complementing static isolation (`D04`, `K07`).
+- **~2× inference latency & token cost on tool-emitting turns:** Re-running masked context checks requires an extra forward LLM evaluation whenever untrusted tool observations precede tool calls, multiplying cost/latency on multi-step production workflows.
+- **Role in defense-in-depth:** Strong **runtime behavioral detector (`D01`)** complementing static isolation (`D04`, `K07`). As **Nasr, Carlini, Sitawarin, Schulhoff et al. ([`arXiv:2510.09023`](https://arxiv.org/abs/2510.09023), Oct 2025)** remind defenders, adaptive attackers specifically design prompt-conditioned triggers against trajectory re-execution checks — never treat `MELON` alone as a sole authorization boundary.
 
 ## Where it comes from
 

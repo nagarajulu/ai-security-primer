@@ -30,9 +30,9 @@ flowchart LR
 
 Given a differentiable loss $L(\theta, x, y)$, white-box evasion finds a bounded perturbation $\delta \in \Delta_\varepsilon$ maximizing classification error:
 
-1. **FGSM (`Goodfellow et al., ICLR 2015`):** Single fast gradient sign step pushing the input across the local linear boundary:
-   $$x' = x + \varepsilon \cdot \operatorname{sign}(\nabla_x L(\theta, x, y))$$
-2. **PGD (`Madry et al., ICLR 2018`, `arXiv:1706.06083`):** Multi-step **Projected Gradient Descent** iteratively follows gradient ascent steps $\alpha$ and projects back onto the allowed $\ell_\infty$ or $\ell_2$ ball $\mathcal{B}_\varepsilon(x)$ — serving as the universal strong first-order adversary benchmark.
+1. **FGSM (`Goodfellow et al., ICLR 2015`):** Single fast gradient sign step pushed toward higher loss and **projected/clipped onto the valid input domain** (e.g., $[0, 1]^d$ pixels):
+   $$x' = \operatorname{clip}_{[0,1]^d}\!\left(x + \varepsilon \cdot \operatorname{sign}(\nabla_x L(\theta, x, y))\right)$$
+2. **PGD & AutoAttack (`Madry et al., ICLR 2018`, `arXiv:1706.06083`; `Croce & Hein, ICML 2020`, `arXiv:2003.01690`):** Multi-step **Projected Gradient Descent** iteratively follows steps $\alpha$ and projects onto $\mathcal{B}_\varepsilon(x)$; **AutoAttack** pairs step-size-free APGD-CE / APGD-DLR with FAB and black-box Square Attack as the standard parameter-free evaluation ensemble catching brittle gradient masking.
 3. **Physical-world evasion & transferability:** Constrained patches (`Expectation over Transformation`, glasses, road-sign stickers) survive cameras and lighting shifts; meanwhile, adversarial examples computed on an open surrogate model (`Llama` / `ResNet`) often **transfer** to closed black-box APIs because models trained on similar distributions learn overlapping vulnerable directions.
 
 ## 🔁 Classic analog · 🤖 Why it matters for AI
@@ -43,7 +43,7 @@ Given a differentiable loss $L(\theta, x, y)$, white-box evasion finds a bounded
 ## Common misconceptions
 
 - **"Adversarial examples require white-box access to weights."** → False. **Transferability** lets attackers optimize perturbations locally on open surrogate models and replay them against closed APIs (`Papernot et al.`).
-- **"Input JPEG compression or blurring fixes evasion."** → False. Gradient-based adaptive attacks (`BPDA` / `EOT`) optimize directly through differentiable preprocessing or expectations, breaking naive input transforms completely.
+- **"Input JPEG compression or blurring fixes evasion."** → False. **Backward Pass Differentiable Approximation (`BPDA`, Athalye, Carlini, Wagner, ICML 2018, [`arXiv:1802.00420`](https://arxiv.org/abs/1802.00420))** substitutes a smooth surrogate solely during the backward pass to differentiate straight through **non-differentiable** input transforms, while **EOT** attacks randomized transforms across expectations — breaking obfuscated-gradient defenses completely (`eval rigorously with AutoAttack`, [`arXiv:2003.01690`](https://arxiv.org/abs/2003.01690)).
 - **"Only vision models suffer from evasion."** → False. Malware PE classifiers, spam filters, audio speech commands, and LLM safety/jailbreak detectors (`GCG` token suffixes, `K04`) all exhibit brittle discrete or continuous evasion surfaces.
 
 ## ✅ Check yourself

@@ -42,6 +42,7 @@ Binding every token request to a specific `resource` (`aud`) ensures an access t
 | **OAuth 2.0 + PKCE** | Delegated authorization; PKCE stops authorization-code interception | [RFC 6749](https://www.rfc-editor.org/rfc/rfc6749) · [RFC 7636](https://www.rfc-editor.org/rfc/rfc7636) |
 | **OAuth 2.1** | Consolidates OAuth 2.0 best practices (requires PKCE, drops implicit/password grants) | IETF Internet-Draft ([`draft-ietf-oauth-v2-1`](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/)) |
 | **RFC 8707 (Resource Indicators)** | Client specifies the exact target URI (`resource=...`); server checks `aud` claim matches itself | [RFC 8707](https://www.rfc-editor.org/rfc/rfc8707) |
+| **RFC 9728 (Protected Resource Metadata)** | Lets resource servers advertise authorization servers and scopes dynamically (`MCP 2025-06-18+`) | [RFC 9728](https://www.rfc-editor.org/rfc/rfc9728) |
 | **RFC 8693 (Token Exchange)** | Exchanges an incoming token for a down-scoped, short-lived downstream token ("on-behalf-of" delegation) | [RFC 8693](https://www.rfc-editor.org/rfc/rfc8693) |
 | **RFC 9449 (DPoP)** | Sender-constrains tokens to the client's cryptographic key pair so a stolen token alone cannot be replayed | [RFC 9449](https://www.rfc-editor.org/rfc/rfc9449) |
 
@@ -68,8 +69,9 @@ Never forward a client's broad OAuth token straight through an MCP server; valid
 
 ## 🤖 Why it matters for AI
 
-- **MCP Authorization Spec (`2025-06-18`)** requires MCP clients to implement **RFC 8707 Resource Indicators**, requires MCP servers to validate `aud`, and explicitly forbids **token passthrough** in its security guidance (`P07`).
-- **Multi-agent delegation (`A11`, `A18`):** When User → Orchestrator Agent → Sub-agent calls tools, **RFC 8693 Token Exchange** preserves *who the human user is* (`act` / `sub`) while **narrowing scopes** at each hop so a sub-agent cannot escalate privileges.
+- **MCP Authorization Spec ([`2025-11-25`](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization)):** Builds on the landmark `2025-06-18` revision — which reclassified MCP servers as OAuth Resource Servers, mandated **RFC 8707 Resource Indicators** (`aud`), mandated **RFC 9728** Protected Resource Metadata discovery, and forbade **token passthrough** — and adds Client ID Metadata Documents (`CIMD`) cleanly for third-party client identification (`P07`).
+- **Token passthrough vs. OAuth proxy confused deputy:** Do not conflate two distinct MCP OAuth failure modes: **(a) Token passthrough** lets an MCP server replay a client's unvalidated token directly upstream (defeated by `RFC 8707` `aud` checks + `RFC 8693` exchange); **(b) OAuth proxy confused deputy** abuses a multi-tenant static-client MCP proxy's pre-approved redirect/cookie flow to trick a user's browser into minting a code for an attacker's session (defeated by explicit per-client consent binding and `CIMD`).
+- **Multi-agent delegation (`A11`, `A18`):** When User → Orchestrator Agent → Sub-agent calls tools, **RFC 8693 Token Exchange** (or Entra ID `RFC 7523` `jwt-bearer` OBO flows bridged cleanly by an STS) preserves *who the human user is* (`act` / `sub`) while **narrowing scopes** at each hop.
 
 ## Common misconceptions
 

@@ -69,22 +69,27 @@ flowchart LR
 
 | Layer | Control | Threats addressed |
 |---|---|---|
-| **Pre-retrieval authz (`D08`, `F08`, `L10`)** | Push verified caller identity/groups (`JWT / ReBAC` expansion) **directly inside the vector DB search predicate *before* top-*k* ranking**; unauthorized doc IDs never touch embedding output or prompt memory | Threat 1 |
-| **Cache partitioning (`D15`)** | Disable cross-user semantic caches on restricted indexes (or key caches strictly by `(tenant_id, canonical_acl_signature, user_id)`) | Threat 2 |
-| **Near-real-time ACL sync + live post-check** | Consume Drive/SharePoint/Okta webhook events (`CDC`) for immediate ACL re-indexing **plus** verify live source-system document permissions on final retrieved IDs before passing chunks to the LLM | Threat 3 |
-| **Provenance tiers & UI grounding (`D08`, `K21`)** | Partition `official_hr` corpus completely from community Q&A; label provenance visibly in citations and sanitize untrusted chunks (`L10`) | Threat 4 |
+| **Pre-retrieval authz & isolation (`D08`, `F08`, `L10`)** | Enforce physical multi-tenant separation (per-tenant vector collections/namespaces or Postgres partitions with `FORCE ROW LEVEL SECURITY` + per-tenant BM25 indexes), push caller `ACL` groups inside the query **before top-*k* ranking**, and re-verify live source permissions | Threat 1 |
+| **Cache partitioning & safe invalidation (`D15`)** | **Default: disable cross-user semantic response caching on ACL-restricted corpora.** If enabled strictly for single-user or homogeneous-group speedups, store exact cited `doc_id`s + `acl_version`/`content_hash` and re-check live ACLs before returning a hit | Threat 2 |
+| **Event-driven ACL sync + compaction lifecycle** | Subscribe to Drive/SharePoint/Okta CDC events (`webhooks`) for near-real-time re-indexing, run explicit live ACL post-checks on top-*k* IDs (`covers CDC lag`), and propagate tombstones across vector segment compactions and backup TTLs | Threat 3 |
+| **Provenance tiers & UI grounding (`D08`, `K21`)** | Separate `official_hr` corpus completely from community Q&A; label provenance visibly in citations and sanitize untrusted chunks (`L10`) | Threat 4 |
+
+### Vector DB & hybrid search security internals
+
+- **Physical tenant isolation vs. shared metadata filtering:** Shared single-table multi-tenant vector indexes risk catastrophic leaks on one omitted `WHERE` clause (`A14`) and contaminate cross-tenant BM25 term-frequency statistics (leaking rare project codewords). Isolate enterprise tenants via separate collections/namespaces (`Qdrant`/`Pinecone`) or PostgreSQL declarative partitioning backed by `FORCE ROW LEVEL SECURITY`, reserving intra-tenant metadata filtering for document-level groups within a single tenant.
+- **Selective-filter HNSW recall collapse:** Approximate Nearest Neighbor graphs (`HNSW`) break when a restrictive ACL predicate rejects >95% of global neighbors (returning zero results or skipping authorized docs). Mitigate via HNSW pre-filtering with bitmap/ACORN traversal, higher `ef_search` over-fetching + exact live ReBAC ACL post-checks (`F08`), or partitioning restricted sensitivity tiers (`HR/M&A` vs `all_staff`) physically.
 
 ## Step 6 · Residual risk & trade-offs
 
-- **Group explosion & latency:** Nested ReBAC ACL graphs (`10,000+ Drive folders`) complicate single flat vector metadata filters — resolve via **live source ACL post-filter on top-50 candidate IDs** + flattened team membership caches (`F08`), guaranteeing zero stale leaks even before CDC finishes.
-- **Aggregate inference risk:** Even with exact per-doc ACLs, summarizing aggregate numbers over small sensitive groups could leak trends (`avoid indexing individual salary rows into broad summary corpora`, `D15`).
+- **Group explosion & latency:** Nested ReBAC ACL graphs (10,000+ Drive folders) complicate single flat vector metadata filters — resolve via tenant/tier pre-filtering, **live source ACL verification on over-fetched top-50 candidate IDs** (`F08`), and flattened team membership caches, guaranteeing zero stale leaks during CDC propagation windows.
+- **Aggregate inference risk:** Even with exact per-doc ACLs, summarizing aggregate numbers over small sensitive groups could leak trends (avoid indexing individual salary rows into broad summary corpora; `D15`).
 
 </details>
 
 ## Hard edge cases & design trade-offs
 
 1. **Parent–child chunk inheritance:** Splitting a restricted PDF (`HR_Bonus.pdf`) into 200 sub-chunks must copy parent ACLs atomically onto **every** chunk — an orphaned chunk lacking `acl=["hr"]` leaks silently (`L10`).
-2. **Deletion & offboarding propagation:** When an HR policy draft is deleted or restricted, vector store tombstones must delete chunks synchronously (`never serve soft-deleted snippets from stale snapshots`, `D15`).
+2. **Deletion lag, segment compaction & backups:** Deleting a file rarely purges bytes instantaneously — CDC pipelines have lag, ANN engines retain deleted vectors inside immutable segments until **segment compaction / `VACUUM`** completes, and point-in-time snapshots survive until **backup TTL expiration**. Exclude deleted IDs immediately via a transactional metadata filter alongside live source ACL checks.
 3. **UI Markdown beacon exfiltration (`B11`, `A05`):** Even internal HR answers must strip dynamic external `![](https://...)` images (`K21`), returning clickable internal Intranet portal links only.
 
 ---

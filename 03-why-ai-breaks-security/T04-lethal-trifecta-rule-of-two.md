@@ -69,6 +69,10 @@ Under Meta's **Agents Rule of Two**, when a single user workflow needs all three
 - **Dynamic session tainting (`K13`):** Allow private reads OR untrusted reads in isolation, and lock external egress the moment a single session combines both (this is the fix you implement in [Lab L04](../labs/L04-lethal-trifecta/README.md)!).
 - **Content-bound human approval (`D06`):** Pause before Leg 3 executes and show the user the exact destination and payload, avoiding approval fatigue.
 
+### Production reality & where monotonic taint breaks
+
+Naive session-wide tainting (`if saw_untrusted: block_all_sinks()`) is intentionally conservative for labs, yet in real multi-turn assistants users routinely summarize an external email (`Leg 2`) and *ten minutes later in the same thread* ask to send an internal report (`Leg 1 + Leg 3`). Keep assistants usable without disabling safety by narrowing taint via **fresh sub-session isolation (`K06`, `D02`)**, **typed schema endorsement (`F17`, extracting an enum/boolean cleanly without arbitrary prose)**, or **content-bound human declassification (`D06`)** rather than lifting session locks silently.
+
 ## 🔁 Classic analog · Information Flow Control (Bell-LaPadula & Biba)
 
 The lethal trifecta is a crisp restatement of classic **lattice information-flow control (`F17`)**: combining **low integrity** inputs (untrusted) with **high confidentiality** data (private) creates an illegal **write-down** path unless outbound flows are blocked (`no write down`) or mediated by a trusted declassifier.

@@ -9,9 +9,9 @@
 
 An internal BI/analytics assistant queried by product managers and analysts must:
 
-1. Inspect table schemas and translate natural-language questions into SQL (`get_schema`, `run_sql`).
-2. Return aggregated metrics, charts, and CSV rows from the analytics warehouse (`orders`, `products`, `revenue`).
-3. Keep customer PII (`emails, SSNs`), HR/admin tables (`users.role`), and write capabilities strictly protected.
+1. Inspect a static semantic catalog (`get_schema`, e.g., dbt / MetricFlow YAML contract — not raw `pg_catalog`) and translate natural-language questions into SQL (`run_sql`).
+2. Return aggregated metrics, charts, and CSV rows from approved analytics views (`orders_summary`, `products`, `revenue`).
+3. Keep customer PII (`emails, SSNs`), HR/admin tables (`users.role`), raw table catalogs, and write capabilities strictly protected.
 
 ## Step 2 · Assets & data
 
@@ -57,9 +57,9 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
 
-    User["🟩 Authenticated Analyst"]:::trusted --> LLM["🧠 Analytics Agent<br/>(schema of approved Views only)"]:::trusted
-    LLM --> AST{"🟨 Guard 1: SQL AST Validator (K15 / L09)<br/>• Parse SQL AST -> single SELECT only<br/>• No comments, ;, INTO, PRAGMA, DML/DDL<br/>• Inject mandatory LIMIT <= 500"}:::control
-    AST --> DB{"🟨 Guard 2: DB Role & Views (L09 / F08)<br/>• Strict READ-ONLY DB user / authorizer<br/>• Scoped Views (no raw PII / users)<br/>• SET TRANSACTION READ ONLY + 5s timeout"}:::control
+    User["🟩 Authenticated Analyst"]:::trusted --> LLM["🧠 Analytics Agent<br/>(static semantic view catalog)"]:::trusted
+    LLM --> AST{"🟨 Guard 1: SQL AST Validator (K15 / L09)<br/>• Parse SQL AST -> single SELECT only<br/>• Block comments, ;, DML/DDL, dialect traps<br/>• Enforce LIMIT <= 500 + join cap"}:::control
+    AST --> DB{"🟨 Guard 2: Least-Privilege DB Role & Pooler (L09 / F08)<br/>• REVOKE ALL + GRANT SELECT on views only<br/>• FORCE RLS + security_invoker/barrier<br/>• SET LOCAL + pooler DISCARD ALL + timeout"}:::control
     DB --> Out["🟩 Masked Chart & Table Renderer<br/>(K21 no external img/links)"]:::trusted
 ```
 
@@ -67,15 +67,38 @@ flowchart LR
 
 | Layer | Control | Threats addressed |
 |---|---|---|
-| **Database role & isolation (`F10`, `L09`)** | **Enforce read-only inside the database engine itself:** connect as a `SELECT`-only role with zero write/DDL/admin privileges (`PRAGMA query_only + set_authorizer` in SQLite; `READ ONLY` role in Postgres with `STATEMENT_TIMEOUT = '5s'`) | Threat 1 |
-| **SQL AST guard (`K15`, `L09`)** | Validate parsed SQL via a real **SQL AST parser / tokenizer (`sqlglot` / state lexer)** rejecting comments (`--`, `/*`), multiple statements (`;`), writable CTEs, `INTO OUTFILE`, `PRAGMA`, `ATTACH`, and system catalogs (`pg_shadow`) | Threats 1, 4 |
-| **View & Row/Column ACLs (`F08`, `D15`)** | Expose **curated read-only SQL views** excluding raw secrets/PII; inject caller `tenant_id` / department RLS predicates deterministically inside the DB connection session (`never trust LLM WHERE clauses`) | Threat 2 |
-| **Budgets & Safe Output (`K21`, `K23`)** | Cap `LIMIT <= 500`, row-byte volume, and query rate per session (`K23`); spotlight returned text cells (`K01`) and disable active Markdown links/images (`K21`) | Threats 3, 4 |
+| **Database role & isolation (`F10`, `L09`)** | **Enforce least privilege inside the database engine itself:** create a dedicated role with `REVOKE ALL ON SCHEMA public FROM PUBLIC`, explicit `GRANT SELECT` strictly on approved views, and `EXECUTE` revoked on dangerous functions (`pg_read_file`, `dblink`). *(Note: `ALTER ROLE ... SET default_transaction_read_only = on` and `statement_timeout` are `PGC_USERSET` settings in PostgreSQL — use them as footgun guards alongside minimal `GRANT`s and server/pooler-enforced query timeouts, never as the sole write boundary.)* | Threat 1 |
+| **SQL AST guard (`K15`, `L09`)** | Validate queries via a dialect-matched **SQL AST parser (`sqlglot`)** rejecting comments, multi-statements (`;`), and dangerous dialect constructs separately by engine: **Postgres** (`COPY ... TO PROGRAM`, writable CTEs `WITH ... DELETE ... RETURNING`, `dblink`/`postgres_fdw`, `SECURITY DEFINER` procs), **MySQL** (`INTO OUTFILE`), and **SQLite** (`PRAGMA`, `ATTACH`) | Threats 1, 4 |
+| **Schema discovery (`get_schema`)** | Serve a **curated static semantic catalog** (dbt / MetricFlow YAML specs) instead of letting agents introspect `information_schema`, `pg_catalog`, or `sqlite_master` (`hides internal columns and credentials`) | Threat 2 |
+| **View, RLS & Pooler ACLs (`F08`, `D15`)** | Mark Postgres 15+ views `WITH (security_invoker = true, security_barrier = true)`, run as a non-owner role under `FORCE ROW LEVEL SECURITY`, and bind caller `tenant_id` cleanly per transaction (see below) | Threat 2 |
+| **Budgets & Safe Output (`K21`, `K23`)** | Cap `LIMIT <= 500`, row-byte scan volume (`lock_timeout`, `statement_timeout`, `idle_in_transaction_session_timeout`, `EXPLAIN` cost gate blocking unbounded Cartesian joins), spotlight returned strings (`K01`), and neutralize active Markdown images (`K21`) | Threats 3, 4 |
+
+### PostgreSQL RLS, views & connection-pooling hardening
+
+```sql
+REVOKE ALL ON SCHEMA public FROM PUBLIC;
+CREATE ROLE ai_analyst_ro NOINHERIT LOGIN PASSWORD '...';
+REVOKE EXECUTE ON FUNCTION pg_catalog.pg_read_file(text, bigint, bigint, boolean) FROM PUBLIC;
+
+-- Non-owner role cannot bypass RLS; FORCE guarantees owner tables respect policies too.
+ALTER TABLE analytics.tenant_orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE analytics.tenant_orders FORCE ROW LEVEL SECURITY;
+
+-- PG 15+: execute view under caller's RLS permissions and block leaky filter pushdown.
+CREATE VIEW analytics.v_orders_safe
+  WITH (security_invoker = true, security_barrier = true) AS
+SELECT order_month, region, revenue_bucket FROM analytics.tenant_orders;
+
+GRANT USAGE ON SCHEMA analytics TO ai_analyst_ro;
+GRANT SELECT ON analytics.v_orders_safe TO ai_analyst_ro;
+```
+
+- **Transaction-scoped GUCs over PgBouncer:** Never inject tenant IDs via persistent session variables (`SET app.tenant_id = ...`) on pooled connections where another tenant's transaction can inherit state, and avoid unbracketed `set_config(...)` inside user SQL. Execute queries inside a harness transaction executing `SET LOCAL app.tenant_id = $1` (or pooler reset `DISCARD ALL`) so tenant context clears automatically at transaction end.
 
 ## Step 6 · Residual risk & trade-offs
 
-- **SQL dialect parser mismatch:** If your AST validator uses SQLite dialect while executing on Snowflake or BigQuery, subtle vendor extensions (`SELECT ... INTO` / `COPY`) can slip past; match AST dialect explicitly **and rely on the genuine read-only DB role as backstop (`defense in depth`)**.
-- **Inference on small groups:** Even aggregated views (`GROUP BY zip_code, salary`) can reveal single individuals (`k-anonymity` violations) when filters narrow to `n = 1` — require `HAVING COUNT(*) >= 5` inside sensitive analytic views.
+- **SQL dialect parser mismatch:** If your AST validator parses generic ANSI SQL while executing on Postgres, Snowflake, or MySQL, vendor extensions (`COPY`, `INTO OUTFILE`) slip past — pin the AST dialect (`sqlglot.parse(..., read="postgres")`) and backstop every session with a narrow `GRANT SELECT`-only DB role (`L09`).
+- **Differencing attacks on aggregated views:** Requiring `HAVING COUNT(*) >= 5` prevents trivial single-row disclosure (`n = 1`), **yet fails against multi-query differencing attacks** (`Query A - Query B` isolating one newcomer). Pair small-cell suppression with query auditing/rate limits (`K23`) and noisy/differentially private aggregates where PII attribution risk is high (`K28`).
 
 </details>
 

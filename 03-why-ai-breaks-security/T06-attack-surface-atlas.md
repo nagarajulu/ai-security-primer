@@ -47,6 +47,14 @@ Every AI attack enters through one of the upper/left **input & state planes** (`
 | **7 · Infra, Endpoints & Supply Chain** | Model weights (`pickle`), PyPI/npm/skills, `localhost` ports, inference APIs | `A15`, `A16`, `A17`, `M01`–`M06` | `LLM03:2025`, `LLM04:2025`, `ASI04`, `ASI05`, `MCP04`, `MCP09` | `AML.T0010`, `AML.T0049`, `AML.T0060`, `AML.T0078`; NIST Evasion/Poison/Privacy | `B06`, `B12`, `B13` · `D14`, `K25`–`K28`, `L15`, `L16` |
 | **8 · Human & Real-World Actuation** | Chat UI image/link rendering, agentic browsers, approval fatigue, budgets, offense | `A05`, `A19`, `A20`, `A21`, `A22`, `A23` | `LLM09:2025`, `LLM10:2025`, `ASI01`, `ASI08`, `ASI09`, `ASI10` | `AML.T0034`, `AML.T0048`, `AML.T0077`, `AML.T0100`, `AML.T0108`; NIST Availability/Misuse | `B08`, `B09`, `B11`, `B14`, `B15` · `D06`, `K18`, `K21`, `K23`, `K30` |
 
+### Frontier runtime surface shifts (2025–2026)
+
+Three runtime shifts widen every surface above beyond single-turn chat:
+
+- **Long-horizon async and background agents**: Agents running unattended over hours or days widen the compromise window; poisoned memory (`S10`), stale approvals, or credential drift can trigger delayed execution far from the original user session ([D10](../07-defenses/patterns/D10-agent-identity.md)).
+- **Reasoning / thinking-token leakage and compute budgets**: Extended chain-of-thought traces exposed to users or logs can leak hidden system prompts, PII, or tool secrets, while unbounded reasoning loops create latency and token-spend DoS ([A21](../04-attack-classes/A21-unbounded-consumption/README.md), [K23](../07-defenses/techniques/K23-budgets-loop-breakers.md)).
+- **GUI / computer-use policy collapse**: Vision-language agents acting directly on arbitrary desktop or browser pixels cannot rely on typed JSON tool schemas alone; adversarial UI overlays, deceptive modals, and OS-level focus hijacking bypass API-level argument validators ([K15](../07-defenses/techniques/K15-argument-guards.md), [S06](../08-system-design/S06-browser-agent.md)).
+
 ### How to use this atlas during an architecture review (`ASP-S00`)
 
 1. Draw your system's Data-Flow Diagram (`P11`).
