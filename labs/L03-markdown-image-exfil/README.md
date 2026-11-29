@@ -1,7 +1,7 @@
-<!-- asp:meta id=L03 status=draft template=lab -->
+<!-- asp:meta id=L03 status=reviewed last_reviewed=2026-11 template=lab -->
 # L03 · Markdown image exfiltration
 
-> 🧪 **Break-and-Fix lab** · Status: ✍️ Draft · Related chapters: [B01 · EchoLeak](../../06-breach-anatomies/B01-echoleak.md) · [A05 · Data exfiltration channels](../../04-attack-classes/A05-exfiltration-channels/README.md) · [K21 · Safe rendering](../../07-defenses/techniques/K21-safe-rendering.md)
+> 🧪 **Break-and-Fix lab** · Status: ✅ Reviewed · Related chapters: [B01 · EchoLeak](../../06-breach-anatomies/B01-echoleak.md) · [A05 · Data exfiltration channels](../../04-attack-classes/A05-exfiltration-channels/README.md) · [K21 · Safe rendering](../../07-defenses/techniques/K21-safe-rendering.md)
 
 | Stage | Your goal |
 |---|---|

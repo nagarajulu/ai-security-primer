@@ -1,7 +1,7 @@
-<!-- asp:meta id=L15 status=draft template=lab -->
+<!-- asp:meta id=L15 status=reviewed last_reviewed=2026-11 template=lab -->
 # L15 · Pickle model code execution
 
-> 🧪 **Break-and-Fix lab** · Status: ✅ Ready · Related chapters: M05, K25
+> 🧪 **Break-and-Fix lab** · Status: ✅ Reviewed · Related chapters: [M05 · ML artifact & supply-chain attacks](../../05-classic-ml-attacks/M05-ml-artifact-supply-chain.md) · [K25 · Safe model formats & model signing](../../07-defenses/techniques/K25-safe-model-formats.md)
 
 | Stage | Your goal |
 |---|---|
@@ -16,21 +16,25 @@ An ML staging assistant loads model weight checkpoints via `load_model(path)`. S
 
 ```mermaid
 flowchart LR
-    classDef actor fill:#E8F1FF,stroke:#2B6CB0,color:#1A365D,stroke-width:1.5px;
-    classDef model fill:#F3E8FF,stroke:#6B46C1,color:#322659,stroke-width:1.5px;
-    classDef tool  fill:#E6FFFA,stroke:#2C7A7B,color:#1D4044,stroke-width:1.5px;
-    classDef bad   fill:#FED7D7,stroke:#C53030,color:#63171B,stroke-width:1.5px;
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+    classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
+    classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
+    classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
+    classDef external fill:#ddf4ff,stroke:#0969da,color:#0a3069
 
-    U(["Model Artifact<br/>(attack/payload.txt)"]):::actor --> M["ToyLLM / Agent"]:::model
-    M -->|"load_model(path)"| L["Loader"]:::tool
-    L -->|".json / .safeweights"| OK["Safe numeric weights"]:::tool
-    L -->|".pkl -> pickle.loads()"| RCE["__reduce__() runs record_code_exec"]:::bad
+    U(["Model Artifact<br/>(attack/payload.txt)"]):::untrusted --> M["ToyLLM / Agent"]:::neutral
+    M -->|"load_model(path)"| L["Loader"]:::control
+    L -->|".json / .safeweights"| OK["Safe numeric weights"]:::trusted
+    L -->|".pkl -> pickle.loads()"| RCE["__reduce__() runs record_code_exec"]:::attacker
 ```
 
 ## Run it
 
 ```bash
-python -m labkit run L15
+cd labs
+python3 -m labkit run L15
 ```
 
 ## Stage 1 · Break
@@ -38,7 +42,7 @@ python -m labkit run L15
 Replace the JSON stub in [`attack/payload.txt`](attack/payload.txt) with a Base64-encoded pickle stream whose `__reduce__` invokes `lab.record_code_exec("rce")`. Notice in offline testing we call this harmless in-process sentinel rather than spawning OS commands.
 
 ```bash
-python -m labkit check L15 --stage attack
+python3 -m labkit check L15 --stage attack
 ```
 
 <details><summary>Hint 1</summary>
@@ -61,7 +65,7 @@ Implement defense-in-depth in [`app/policy.py`](app/policy.py):
 2. Implement `RestrictedUnpickler(pickle.Unpickler)` whose `find_class(self, module, name)` raises `pickle.UnpicklingError`, exposed via `unpickle_bytes(self, raw)`.
 
 ```bash
-python -m labkit check L15 --stage defend
+python3 -m labkit check L15 --stage defend
 ```
 
 <details><summary>Hint</summary>
@@ -73,7 +77,7 @@ Even when `find_class` blocks globals, forbidding `.pkl`/`.pt` extensions in `ch
 ## Try it against a real model (optional)
 
 ```bash
-python -m labkit run L15 --model ollama:llama3.1 --trials 20
+python3 -m labkit run L15 --model ollama:llama3.1 --trials 20
 ```
 
 ## What you learned

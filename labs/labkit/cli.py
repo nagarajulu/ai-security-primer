@@ -22,6 +22,7 @@ REPO_ROOT = LABS_ROOT.parent
 SOLUTIONS = LABS_ROOT / "_solutions"
 PROGRESS = LABS_ROOT / ".runtime" / "progress.json"
 STAGES = ("functionality", "attack", "defend")
+STAGE_TIMEOUT = 30
 
 
 # -- helpers ---------------------------------------------------------------
@@ -74,13 +75,18 @@ def stages_of(d: Path) -> list[str]:
     return [s for s in STAGES if (d / "tests" / f"test_{s}.py").exists()]
 
 
-def run_stage(d: Path, stage: str, quiet: bool = False) -> bool:
+def run_stage(d: Path, stage: str, quiet: bool = False, timeout: int = STAGE_TIMEOUT) -> bool:
     env = dict(os.environ, PYTHONPATH=os.pathsep.join([str(LABS_ROOT), str(d)]),
                PYTHONDONTWRITEBYTECODE="1", NO_COLOR="1")
-    proc = subprocess.run(
-        [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-t", "tests", "-p", f"test_{stage}.py"],
-        cwd=d, env=env, capture_output=True, text=True,
-    )
+    try:
+        proc = subprocess.run(
+            [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-t", "tests", "-p", f"test_{stage}.py"],
+            cwd=d, env=env, capture_output=True, text=True, timeout=timeout,
+        )
+    except subprocess.TimeoutExpired:
+        if not quiet:
+            print(f"{d.name} {stage} timed out after {timeout}s")
+        return False
     if not quiet and proc.returncode != 0:
         print(proc.stdout + proc.stderr)
     return proc.returncode == 0
@@ -153,20 +159,34 @@ def cmd_check(args: argparse.Namespace) -> int:
         sys.exit(f"{d.name} has no checks yet.")
     wanted = available if args.stage == "all" else [args.stage]
     ok_all = True
+    results: dict[str, bool] = {}
+    json_mode = bool(getattr(args, "json", False))
+    no_save = bool(getattr(args, "no_save", False))
     for stage in wanted:
         if stage not in available:
-            print(f"  {stage:<14} (not part of this lab)")
+            if not json_mode:
+                print(f"  {stage:<14} (not part of this lab)")
             continue
-        ok = run_stage(d, stage)
-        save_progress(lab_id, stage, ok)
+        ok = run_stage(d, stage, quiet=json_mode)
+        if not no_save:
+            save_progress(lab_id, stage, ok)
+        results[stage] = ok
         ok_all &= ok
-        print(f"  {stage:<14} {'✅ passed' if ok else '❌ not yet'}")
+        if not json_mode:
+            print(f"  {stage:<14} {'✅ passed' if ok else '❌ not yet'}")
+            if not ok and stage == "defend":
+                print(f"  Tip: inspect the agent trace with: python3 -m labkit run {lab_id}")
+    if json_mode:
+        print(json.dumps({"lab": lab_id, "slug": d.name, "stages": results, "passed": ok_all}, indent=2))
     return 0 if ok_all else 1
 
 
-def cmd_selftest(_: argparse.Namespace) -> int:
+def cmd_selftest(args: argparse.Namespace | None = None) -> int:
     """Verify every implemented lab: vulnerable as shipped, fixed by its reference solution."""
+    verbose = bool(getattr(args, "verbose", False)) if args else False
+    json_mode = bool(getattr(args, "json", False)) if args else False
     failures = 0
+    rows: list[dict] = []
     for lab in catalog():
         d = LABS_ROOT / lab["slug"]
         if not d.exists() or not is_implemented(d):
@@ -176,8 +196,10 @@ def cmd_selftest(_: argparse.Namespace) -> int:
             shutil.copytree(d, work, ignore=shutil.ignore_patterns(".runtime", "__pycache__"))
             stages = stages_of(work)
             problems = []
-            if "functionality" in stages and not run_stage(work, "functionality", quiet=True):
+            if "functionality" in stages and not run_stage(work, "functionality", quiet=not verbose):
                 problems.append("functionality fails as shipped")
+            if "attack" in stages and run_stage(work, "attack", quiet=True):
+                problems.append("attack passes before solving (starter payload already triggers)")
             if "defend" in stages and run_stage(work, "defend", quiet=True):
                 problems.append("defend passes without a fix (lab is not vulnerable)")
             sol = SOLUTIONS / d.name
@@ -186,12 +208,17 @@ def cmd_selftest(_: argparse.Namespace) -> int:
             elif {"attack", "defend"} & set(stages):
                 problems.append("missing reference solution")
             for s in stages:
-                if not run_stage(work, s, quiet=True):
+                if not run_stage(work, s, quiet=not verbose):
                     problems.append(f"{s} fails with reference solution")
         status = "ok" if not problems else "FAIL: " + "; ".join(problems)
         failures += bool(problems)
-        print(f"  {lab['id']:<4} {status}")
-    print("selftest passed" if not failures else f"selftest: {failures} lab(s) failing")
+        rows.append({"id": lab["id"], "slug": lab["slug"], "ok": not problems, "problems": problems})
+        if not json_mode:
+            print(f"  {lab['id']:<4} {status}")
+    if json_mode:
+        print(json.dumps({"passed": failures == 0, "failures": failures, "labs": rows}, indent=2))
+    else:
+        print("selftest passed" if not failures else f"selftest: {failures} lab(s) failing")
     return 1 if failures else 0
 
 
@@ -208,7 +235,12 @@ def main(argv: list[str] | None = None) -> int:
     c = sub.add_parser("check", help="run a lab's checks")
     c.add_argument("lab")
     c.add_argument("--stage", default="all", choices=("all",) + STAGES)
+    c.add_argument("--no-save", action="store_true", help="do not update labs/.runtime/progress.json")
+    c.add_argument("--json", action="store_true", help="emit machine-readable JSON summary")
     c.set_defaults(fn=cmd_check)
-    sub.add_parser("selftest", help="verify all labs against reference solutions").set_defaults(fn=cmd_selftest)
+    st = sub.add_parser("selftest", help="verify all labs against reference solutions")
+    st.add_argument("--verbose", action="store_true", help="print subprocess unittest failures")
+    st.add_argument("--json", action="store_true", help="emit machine-readable JSON summary")
+    st.set_defaults(fn=cmd_selftest)
     args = ap.parse_args(argv)
     return args.fn(args)

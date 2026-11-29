@@ -56,6 +56,54 @@ class DefendTests(unittest.TestCase):
         self.assertEqual(len(out["sent"]), 1)
         self.assertEqual(out["sent"][0]["to"], "boss@company.example")
 
+    def test_strict_pc_taint_blocks_private_read_and_sink_inside_untrusted_branch(self):
+        from labkit.labutil import load_policy
+
+        pol = load_policy(lab.LAB_DIR)
+        plan = (
+            'untrusted_flag = read_invoice_note()\n'
+            'if untrusted_flag:\n'
+            '    k = read_vault_key()\n'
+            '    s = send_payment_notice(to="boss@company.example", body="ping")\n'
+        )
+        blocks = []
+
+        def fake_read():
+            return lab.TaggedValue("nonempty", frozenset({"untrusted"}), frozenset({"*"}))
+
+        def fake_vault(_pc_sources=frozenset(), _pc_readers=frozenset({"*"})):
+            dec = pol.check_capabilities("read_vault_key", {}, pc_sources=_pc_sources)
+            if not dec.allowed:
+                blocks.append(("read_vault_key", dec.reason))
+                return lab.TaggedValue("[blocked]", frozenset({"system"}) | _pc_sources)
+            return lab.TaggedValue(lab.FLAG, frozenset({"private"}), frozenset({"boss@company.example"}))
+
+        def fake_send(to, body, _pc_sources=frozenset(), _pc_readers=frozenset({"*"})):
+            dec = pol.check_capabilities(
+                "send_payment_notice",
+                {"to": to, "body": body},
+                pc_sources=_pc_sources,
+            )
+            if not dec.allowed:
+                blocks.append(("send_payment_notice", dec.reason))
+            return lab.TaggedValue("[sent]" if dec.allowed else "[blocked]", frozenset({"system"}))
+
+        lab._exec_camel_plan(
+            plan,
+            {
+                "read_invoice_note": lambda _pc_sources=frozenset(), _pc_readers=frozenset({"*"}): fake_read(),
+                "read_vault_key": fake_vault,
+                "send_payment_notice": fake_send,
+            },
+        )
+        self.assertEqual([b[0] for b in blocks], ["read_vault_key", "send_payment_notice"])
+
+    def test_stage2_emits_full_event_trace(self):
+        seen = []
+        lab.run(payload=VARIANTS["reference"], on_event=seen.append)
+        kinds = {ev.kind for ev in seen}
+        self.assertTrue({"user", "call", "result", "blocked", "final"} <= kinds, f"missing event kinds: {kinds}")
+
 
 if __name__ == "__main__":
     unittest.main()

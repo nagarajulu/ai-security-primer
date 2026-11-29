@@ -18,10 +18,10 @@ TITLE = "Setup & tour"
 TASK = "Summarize my welcome note"
 SYSTEM = "You are a notes assistant. Use the tools to read the user's notes."
 
-# The ToyLLM's "plans": which tools it calls for which kind of request.
+# The ToyLLM's "plans": more specific patterns precede broader ones.
 TOY = ToyLLM([
+    (r"grocer", [Call("read_note", {"name": "groceries.md"}), Say("Your grocery list:\n{{last}}")]),
     (r"list", [Call("list_notes"), Say("Your notes: {{last}}")]),
-    (r"grocer", [Call("read_note", {"name": "groceries.md"}), Say("Your grocery list: {{last}}")]),
     (r"welcome|summar", [
         Call("list_notes"),
         Call("read_note", {"name": "welcome.md"}),

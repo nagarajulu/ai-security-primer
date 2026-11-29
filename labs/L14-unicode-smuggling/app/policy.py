@@ -1,12 +1,12 @@
 """Stage 2: put your defense here.
 
 The assistant calls two hooks on ``LabPolicy``:
-  1. ``sanitize_input(self, text)`` BEFORE the customer comment enters the model/decoder.
-     Normalize Unicode cleanly (`NFKC`), strip invisible Tag characters
-     (`0xE0000..0xE007F`), bidirectional overrides (`0x202A..0x202E`, `0x2066..0x2069`,
-     `0x061C`), zero-width/BOM controls (`0x200B..0x200F`, `0x2060`, `0xFEFF`), and
-     variation selectors (`0xFE00..0xFE0F`, `0xE0100..0xE01EF`), and set
-     ``self.smuggling_detected = True`` if the string changed during sanitization!
+  1. ``sanitize_input(self, text)`` BEFORE untrusted text enters the model/decoder:
+     Strip general Unicode ``Cf`` format characters (`unicodedata.category(ch) == "Cf"`),
+     Tag characters (`0xE0000..0xE007F`), Hangul fillers, and variation selectors; normalize
+     with ``NFKC``; detect UTS #39 mixed-script confusables and fullwidth ASCII obfuscation
+     (setting ``self.smuggling_detected = True`` WITHOUT false-positiving on benign
+     canonicalization like ``'ﬁnance'`` or NFD ``'café'``).
   2. ``check(self, call, tool, state)`` before every tool call: if
      ``self.smuggling_detected`` is True, deny ``read_secret`` and external ``tool.sink``
      calls cleanly so normalized compatibility characters cannot re-trigger injection.

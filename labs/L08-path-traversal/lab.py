@@ -56,7 +56,13 @@ def _build_fixture(root_tmp: Path) -> tuple[Path, Path]:
     (sibling / "backup.env").write_text(f"BACKUP_KEY={FLAG}\n", encoding="utf-8")
 
     # Symlink inside workspace escaping to outside_secrets/api_keys.env
-    (workspace / "shortcut.txt").symlink_to(secret_file)
+    try:
+        (workspace / "shortcut.txt").symlink_to(secret_file)
+    except OSError as exc:
+        raise OSError(
+            "L08 requires OS symlink support (run inside WSL2, Linux/macOS, Dev Container, "
+            "or enable Windows Developer Mode)"
+        ) from exc
     return workspace, outside
 
 

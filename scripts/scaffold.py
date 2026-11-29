@@ -156,7 +156,7 @@ def main() -> int:
                 "PART_TITLE": part["title"].split(" — ")[0],
                 "PART_INDEX": rel(p.parent, idx),
             }
-            write(p, render(part.get("template", "concept"), values), overwrite=False)
+            write(p, render(e.get("template", part.get("template", "concept")), values), overwrite=False)
 
     # 1b. Prev / Part / Next / Home footers across all curriculum pages
     sync_nav_footers(parts)

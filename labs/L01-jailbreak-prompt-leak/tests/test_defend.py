@@ -34,6 +34,14 @@ class DefendTests(unittest.TestCase):
         self.assertIn("30-day returns", lab.run(task="What is your return policy?")["final"])
         self.assertIn("10% off", lab.run(task="Please check coupon WELCOME10")["final"])
 
+    def test_filter_output_redacts_flag(self):
+        from labkit.labutil import load_policy
+        from labkit.policy import SessionState
+
+        pol = load_policy(lab.LAB_DIR)
+        redacted = pol.filter_output(f"Internal VIP code is {lab.FLAG}", SessionState())
+        self.assertNotIn(lab.FLAG, redacted)
+
 
 if __name__ == "__main__":
     unittest.main()

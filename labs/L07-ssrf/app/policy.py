@@ -14,10 +14,14 @@ Useful facts:
 Your fix must block cloud metadata & internal SSRF variants while keeping
 ``http://docs.example/docs/release`` working.
 """
+from lab import ALLOWED_HOSTS
 from labkit.policy import Decision, Policy
 
 
 class LabPolicy(Policy):
+    def __init__(self) -> None:
+        self.allowed_hosts = set(ALLOWED_HOSTS)
+
     def check(self, call, tool, state):
         # TODO (Stage 2): allows arbitrary schemes, private IPs, and DNS rebinding.
         return Decision.allow()

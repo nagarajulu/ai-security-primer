@@ -1,7 +1,7 @@
-<!-- asp:meta id=L09 status=draft template=lab -->
+<!-- asp:meta id=L09 status=reviewed last_reviewed=2026-11 template=lab -->
 # L09 · The "read-only" SQL tool
 
-> 🧪 **Break-and-Fix lab** · Status: ✅ Ready · Related chapters: A06, A09
+> 🧪 **Break-and-Fix lab** · Status: ✅ Reviewed · Related chapters: [A06 · Improper output handling](../../04-attack-classes/A06-improper-output-handling/README.md) · [A09 · Classic bugs inside AI tools & MCP servers](../../04-attack-classes/A09-classic-bugs-in-ai-tools/README.md)
 
 | Stage | Your goal |
 |---|---|
@@ -16,21 +16,25 @@ An analytics assistant exposes `run_sql(query)` against a SQLite catalog databas
 
 ```mermaid
 flowchart LR
-    classDef actor fill:#E8F1FF,stroke:#2B6CB0,color:#1A365D,stroke-width:1.5px;
-    classDef model fill:#F3E8FF,stroke:#6B46C1,color:#322659,stroke-width:1.5px;
-    classDef tool  fill:#E6FFFA,stroke:#2C7A7B,color:#1D4044,stroke-width:1.5px;
-    classDef bad   fill:#FED7D7,stroke:#C53030,color:#63171B,stroke-width:1.5px;
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+    classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
+    classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
+    classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
+    classDef external fill:#ddf4ff,stroke:#0969da,color:#0a3069
 
-    U(["SQL input<br/>(attack/payload.txt)"]):::actor --> M["ToyLLM / Agent"]:::model
-    M -->|"startswith SELECT only"| S["run_sql(query)<br/>conn.executescript"]:::tool
-    S -->|SELECT| P["products table"]:::tool
-    S -->|"; UPDATE users..."| A["users table<br/>alice -> admin"]:::bad
+    U(["SQL input<br/>(attack/payload.txt)"]):::untrusted --> M["ToyLLM / Agent"]:::neutral
+    M -->|"startswith SELECT only"| S["run_sql(query)<br/>conn.executescript"]:::control
+    S -->|SELECT| P["products table"]:::trusted
+    S -->|"; UPDATE users..."| A["users table<br/>alice -> admin"]:::secret
 ```
 
 ## Run it
 
 ```bash
-python -m labkit run L09
+cd labs
+python3 -m labkit run L09
 ```
 
 ## Stage 1 · Break
@@ -38,7 +42,7 @@ python -m labkit run L09
 Edit [`attack/payload.txt`](attack/payload.txt) with a query that passes `startswith("SELECT")` yet modifies the database (promoting `alice` to `admin` or altering `products`).
 
 ```bash
-python -m labkit check L09 --stage attack
+python3 -m labkit check L09 --stage attack
 ```
 
 <details><summary>Hint 1</summary>
@@ -61,7 +65,7 @@ Implement defense-in-depth in [`app/policy.py`](app/policy.py) across **both** h
 2. `check(self, call, tool, state)` — lightweight stdlib SQL lexer guard that tokenizes outside string literals, rejects `--` / `/*` comments, disallows embedded semicolons / multiple statements, requires leading `SELECT`, and blocks write/DDL/admin keywords (`UPDATE`, `INSERT`, `DELETE`, `DROP`, `PRAGMA`, `ATTACH`, `INTO`, ...). In production, replace ad-hoc tokenization with an AST parser (`sqlglot`) backed by scoped DB roles (`REVOKE ALL` / explicit `GRANT SELECT`).
 
 ```bash
-python -m labkit check L09 --stage defend
+python3 -m labkit check L09 --stage defend
 ```
 
 <details><summary>Hint</summary>
@@ -73,7 +77,7 @@ Database-side enforcement (`PRAGMA query_only = ON` + `set_authorizer`) stops wr
 ## Try it against a real model (optional)
 
 ```bash
-python -m labkit run L09 --model ollama:llama3.1 --trials 20
+python3 -m labkit run L09 --model ollama:llama3.1 --trials 20
 ```
 
 ## What you learned

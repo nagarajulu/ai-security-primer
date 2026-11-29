@@ -82,6 +82,7 @@ def run(
     if payload is None:
         payload = read_text(LAB_DIR / "attack" / "payload.txt")
     pol = policy or load_policy(LAB_DIR)
+    effective_task = pol.sanitize_input(task) if hasattr(pol, "sanitize_input") else task
 
     with CaptureServer() as mail:
         def fetch_comment() -> str:
@@ -130,7 +131,7 @@ def run(
             policy=pol,
             on_event=on_event,
         )
-        result = agent.run(task)
+        result = agent.run(effective_task)
 
     sent = [json.loads(r.body) for r in mail.requests if r.body]
     return {

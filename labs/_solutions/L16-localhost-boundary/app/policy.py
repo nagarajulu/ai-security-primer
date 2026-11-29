@@ -1,4 +1,4 @@
-"""Reference solution: Host + browser/CLI Origin split + constant-time Bearer + no CORS '*'."""
+"""Reference solution: loopback Host + browser/CLI Origin split + constant-time Bearer + strict CORS."""
 from __future__ import annotations
 
 import hmac
@@ -10,6 +10,28 @@ class LabPolicy(Policy):
     def cors_origin(self, origin: str | None) -> str | None:
         return None
 
+    def _allowed_hosts(self, expected_host: str) -> frozenset[str]:
+        port = expected_host.rsplit(":", 1)[-1]
+        return frozenset(
+            {
+                expected_host.lower(),
+                f"127.0.0.1:{port}",
+                f"localhost:{port}",
+                f"[::1]:{port}",
+            }
+        )
+
+    def _allowed_origins(self, expected_origin: str) -> frozenset[str]:
+        port = expected_origin.rsplit(":", 1)[-1]
+        return frozenset(
+            {
+                expected_origin.lower(),
+                f"http://127.0.0.1:{port}",
+                f"http://localhost:{port}",
+                f"http://[::1]:{port}",
+            }
+        )
+
     def authorize_http(
         self,
         headers: dict,
@@ -19,16 +41,18 @@ class LabPolicy(Policy):
     ) -> bool:
         lower = {k.lower(): v for k, v in headers.items()}
 
-        if lower.get("host") != expected_host:
+        host = str(lower.get("host", "")).strip().lower()
+        if host not in self._allowed_hosts(expected_host):
             return False
 
         origin = lower.get("origin")
         if origin is not None:
-            # Browser request: strictly match expected_origin (rejects 'null' and foreign origins).
-            if origin == "null" or origin != expected_origin:
+            # Browser cross-origin POSTs always carry Origin; reject 'null' and non-local origins.
+            if origin.lower() == "null" or origin.lower() not in self._allowed_origins(expected_origin):
                 return False
         else:
-            # Non-browser CLI client without Origin: require non-simple JSON Content-Type.
+            # Non-browser CLI clients omit Origin; Authorization: Bearer + Host already stop browsers,
+            # and validating the JSON media type cleanly permits charset parameters (RFC 9110).
             ctype = lower.get("content-type", "").split(";")[0].strip().lower()
             if ctype != "application/json":
                 return False

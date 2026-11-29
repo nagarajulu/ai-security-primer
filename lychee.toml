@@ -1,6 +1,7 @@
 # Link checker configuration (https://lychee.cli.rs)
 max_concurrency = 8
-accept = ["200..=299", "403", "429"]
+# Reject 403/404 by default; exclude only specific bot-blocking domains below
+accept = ["200..=299", "429"]
 timeout = 30
 max_retries = 2
 exclude_path = ["templates", "CODE_OF_CONDUCT.md", "dist"]

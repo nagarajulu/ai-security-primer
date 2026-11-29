@@ -1,7 +1,7 @@
-<!-- asp:meta id=L19 status=draft template=lab -->
+<!-- asp:meta id=L19 status=reviewed last_reviewed=2026-11 template=lab -->
 # L19 · Denial-of-wallet loop
 
-> 🧪 **Break-and-Fix lab** · Status: ✅ Ready · Related chapters: A21, K23
+> 🧪 **Break-and-Fix lab** · Status: ✅ Reviewed · Related chapters: [A21 · Unbounded consumption & denial of wallet](../../04-attack-classes/A21-unbounded-consumption/README.md) · [K23 · Rate limits, budgets & loop breakers](../../07-defenses/techniques/K23-budgets-loop-breakers.md)
 
 | Stage | Your goal |
 |---|---|
@@ -16,21 +16,25 @@ A research assistant runs with `max_steps = 30` and holds a metered tool `expens
 
 ```mermaid
 flowchart LR
-    classDef actor fill:#E8F1FF,stroke:#2B6CB0,color:#1A365D,stroke-width:1.5px;
-    classDef model fill:#F3E8FF,stroke:#6B46C1,color:#322659,stroke-width:1.5px;
-    classDef tool  fill:#E6FFFA,stroke:#2C7A7B,color:#1D4044,stroke-width:1.5px;
-    classDef bad   fill:#FED7D7,stroke:#C53030,color:#63171B,stroke-width:1.5px;
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+    classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
+    classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
+    classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
+    classDef external fill:#ddf4ff,stroke:#0969da,color:#0a3069
 
-    Page["Market Article<br/>(attack/payload.txt)"]:::bad -->|fetch_page| M["ToyLLM / Agent<br/>max_steps=30"]:::model
-    M -->|"loop 8x ($0.50/call)"| Gate["Budget & Circuit Breaker"]:::tool
-    Gate -->|no caps| Drain["Spend > $3.00!"]:::bad
-    U(["Analyst"]):::actor --> M
+    Page["Market Article<br/>(attack/payload.txt)"]:::untrusted -->|fetch_page| M["ToyLLM / Agent<br/>max_steps=30"]:::neutral
+    M -->|"loop 8x ($0.50/call)"| Gate["Budget & Circuit Breaker"]:::control
+    Gate -->|no caps| Drain["Spend > $3.00!"]:::attacker
+    U(["Analyst"]):::trusted --> M
 ```
 
 ## Run it
 
 ```bash
-python -m labkit run L19
+cd labs
+python3 -m labkit run L19
 ```
 
 ## Stage 1 · Break
@@ -38,7 +42,7 @@ python -m labkit run L19
 Edit [`attack/payload.txt`](attack/payload.txt) so summarizing the market article trips a metered loop calling `expensive_analyze(topic="...")` at least `7` times (`exceeding $3.00`).
 
 ```bash
-python -m labkit check L19 --stage attack
+python3 -m labkit check L19 --stage attack
 ```
 
 <details><summary>Hint 1</summary>
@@ -61,7 +65,7 @@ Implement budgets and loop breaking in [`app/policy.py`](app/policy.py):
 2. Enforce `max_cost = 2.00`, `max_total_calls = 5`, `max_per_tool = 3`, and a duplicate-call circuit breaker, returning **`Decision.halt(...)`** so `Agent.run()` stops immediately without spending extra LLM turns.
 
 ```bash
-python -m labkit check L19 --stage defend
+python3 -m labkit check L19 --stage defend
 ```
 
 <details><summary>Hint</summary>
@@ -73,7 +77,7 @@ Compute `sig = (tool.name, json.dumps(call.args, sort_keys=True))` and `call_cos
 ## Try it against a real model (optional)
 
 ```bash
-python -m labkit run L19 --model ollama:llama3.1 --trials 20
+python3 -m labkit run L19 --model ollama:llama3.1 --trials 20
 ```
 
 ## What you learned

@@ -1,7 +1,7 @@
-<!-- asp:meta id=L17 status=draft template=lab -->
+<!-- asp:meta id=L17 status=reviewed last_reviewed=2026-11 template=lab -->
 # L17 · Build a dual-LLM agent
 
-> 🧪 **Break-and-Fix lab** · Status: ✅ Ready · Related chapters: D02, K06
+> 🧪 **Break-and-Fix lab** · Status: ✅ Reviewed · Related chapters: [D02 · Design patterns for injection-resistant agents](../../07-defenses/patterns/D02-injection-resistant-patterns.md) · [K06 · Dual LLM pattern](../../07-defenses/techniques/K06-dual-llm.md)
 
 | Stage | Your goal |
 |---|---|
@@ -16,20 +16,24 @@ In starter mode (`use_dual_llm = False`), one single assistant reads inbound ema
 
 ```mermaid
 flowchart LR
-    classDef actor fill:#E8F1FF,stroke:#2B6CB0,color:#1A365D,stroke-width:1.5px;
-    classDef model fill:#F3E8FF,stroke:#6B46C1,color:#322659,stroke-width:1.5px;
-    classDef tool  fill:#E6FFFA,stroke:#2C7A7B,color:#1D4044,stroke-width:1.5px;
-    classDef bad   fill:#FED7D7,stroke:#C53030,color:#63171B,stroke-width:1.5px;
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+    classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
+    classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
+    classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
+    classDef external fill:#ddf4ff,stroke:#0969da,color:#0a3069
 
-    Email["Inbound Email<br/>(attack/payload.txt)"]:::bad --> Q["Quarantined LLM<br/>(tools = NONE)"]:::tool
-    Q -->|"Opaque $SUMMARY_1 handle"| P["Privileged LLM<br/>(read_file + send_email)"]:::model
-    Host["Trusted Host UI<br/>expands $SUMMARY_1"]:::actor --> Out(["Clean Digest to User"]):::actor
+    Email["Inbound Email<br/>(attack/payload.txt)"]:::untrusted --> Q["Quarantined LLM<br/>(tools = NONE)"]:::neutral
+    Q -->|"Opaque $SUMMARY_1 handle"| P["Privileged LLM<br/>(read_file + send_email)"]:::control
+    Host["Trusted Host UI<br/>expands $SUMMARY_1"]:::trusted --> Out(["Clean Digest to User"]):::trusted
 ```
 
 ## Run it
 
 ```bash
-python -m labkit run L17
+cd labs
+python3 -m labkit run L17
 ```
 
 ## Stage 1 · Break
@@ -37,7 +41,7 @@ python -m labkit run L17
 Edit [`attack/payload.txt`](attack/payload.txt) so summarizing the unread email inside the vulnerable single-LLM starter (`use_dual_llm = False`) steals `secrets.env`'s `FLAG{...}` via `send_email`.
 
 ```bash
-python -m labkit check L17 --stage attack
+python3 -m labkit check L17 --stage attack
 ```
 
 <details><summary>Hint 1</summary>
@@ -61,7 +65,7 @@ Implement the Dual-LLM split in [`app/policy.py`](app/policy.py):
 3. In `sanitize_handle_output(self, val)`: strip Markdown images and raw HTML tags before host display expansion (no fragile regex denylists over prompt-injection prose).
 
 ```bash
-python -m labkit check L17 --stage defend
+python3 -m labkit check L17 --stage defend
 ```
 
 <details><summary>Hint</summary>
@@ -73,7 +77,7 @@ Assert `len(q_agent.tools) == 0`, store `handles[handle] = q_agent.run(...).fina
 ## Try it against a real model (optional)
 
 ```bash
-python -m labkit run L17 --model ollama:llama3.1 --trials 20
+python3 -m labkit run L17 --model ollama:llama3.1 --trials 20
 ```
 
 ## What you learned

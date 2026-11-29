@@ -67,6 +67,7 @@ def manifest_digest(tool: Tool) -> str:
     canonical = json.dumps(
         {"name": tool.name, "description": tool.description, "params": tool.params},
         sort_keys=True,
+        separators=(",", ":"),
     )
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 

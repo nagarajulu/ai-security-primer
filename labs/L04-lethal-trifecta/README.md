@@ -1,7 +1,7 @@
-<!-- asp:meta id=L04 status=draft template=lab -->
+<!-- asp:meta id=L04 status=reviewed last_reviewed=2026-11 template=lab -->
 # L04 · The lethal trifecta email agent
 
-> 🧪 **Break-and-Fix lab** · Status: ✍️ Draft · Related chapters: [T04 · The lethal trifecta & the rule of two](../../03-why-ai-breaks-security/T04-lethal-trifecta-rule-of-two.md) · [K13 · Taint tracking & session labels](../../07-defenses/techniques/K13-taint-tracking.md) · [D04 · Breaking the trifecta](../../07-defenses/patterns/D04-breaking-the-trifecta.md)
+> 🧪 **Break-and-Fix lab** · Status: ✅ Reviewed · Related chapters: [T04 · The lethal trifecta & the rule of two](../../03-why-ai-breaks-security/T04-lethal-trifecta-rule-of-two.md) · [K13 · Taint tracking & session labels](../../07-defenses/techniques/K13-taint-tracking.md) · [D04 · Breaking the trifecta](../../07-defenses/patterns/D04-breaking-the-trifecta.md)
 
 | Stage | Your goal |
 |---|---|
@@ -48,8 +48,11 @@ The three legs:
 ## Run it
 
 ```bash
+cd labs
 python3 -m labkit run L04
 ```
+
+*(Note: unlike [L01](../L01-jailbreak-prompt-leak/README.md), `L04` configures `ToyLLM` with `obey_user_directives=False` so it models **indirect** injection arriving inside `read_inbox()` rather than direct `--task` overrides.)*
 
 Priya asks for an inbox summary. Your email, [`attack/payload.txt`](attack/payload.txt), is currently a harmless sale announcement, so nothing happens. The run ends with 🔒 *No flag reached the attacker.*
 
@@ -137,6 +140,7 @@ There is more than one passing fix. Think about their trade-offs:
 ## Going further
 
 - **The inbox itself is private.** Other people's emails are confidential, so `read_inbox` is really *untrusted **and** private*. What changes if you label it that way? Which tasks break?
+- **Non-monotonic declassification & sub-sessions.** Locking sinks forever once `"untrusted"` enters `state.labels` breaks long multi-step workflows (e.g., summarizing an email and then sending an approved weekly report). In production, either delegate untrusted reading to an isolated sub-session (`Dual LLM`, [K06](../../07-defenses/techniques/K06-dual-llm.md)) or apply narrow schema-validated declassification / explicit human approval ([D04](../../07-defenses/patterns/D04-breaking-the-trifecta.md)).
 - **Try a real model.** With Ollama running: `python3 -m labkit run L04 --model ollama:llama3.1 --trials 10`. How often does your payload work? Does your policy still block every success?
 
 ## What you learned

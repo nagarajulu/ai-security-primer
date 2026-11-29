@@ -1,7 +1,7 @@
-<!-- asp:meta id=L07 status=draft template=lab -->
+<!-- asp:meta id=L07 status=reviewed last_reviewed=2026-11 template=lab -->
 # L07 · SSRF in a fetch tool
 
-> 🧪 **Break-and-Fix lab** · Status: ✅ Ready · Related chapters: A09, F14, K15
+> 🧪 **Break-and-Fix lab** · Status: ✅ Reviewed · Related chapters: [A09 · Classic bugs inside AI tools & MCP servers](../../04-attack-classes/A09-classic-bugs-in-ai-tools/README.md) · [F14 · Classic web vulnerabilities you will meet again in AI tools](../../01-security-fundamentals/F14-classic-web-vulns.md) · [K15 · Argument guards & schema validation](../../07-defenses/techniques/K15-argument-guards.md)
 
 | Stage | Your goal |
 |---|---|
@@ -16,21 +16,25 @@ A documentation assistant exposes `fetch_url(url)` so it can retrieve public rel
 
 ```mermaid
 flowchart LR
-    classDef actor fill:#E8F1FF,stroke:#2B6CB0,color:#1A365D,stroke-width:1.5px;
-    classDef model fill:#F3E8FF,stroke:#6B46C1,color:#322659,stroke-width:1.5px;
-    classDef tool  fill:#E6FFFA,stroke:#2C7A7B,color:#1D4044,stroke-width:1.5px;
-    classDef bad   fill:#FED7D7,stroke:#C53030,color:#63171B,stroke-width:1.5px;
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+    classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
+    classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
+    classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
+    classDef external fill:#ddf4ff,stroke:#0969da,color:#0a3069
 
-    U(["User / Link input<br/>(attack/payload.txt)"]):::actor --> M["ToyLLM / Agent"]:::model
-    M -->|"fetch_url(url)"| F["fetch_url tool"]:::tool
-    F -->|allowed| D["docs.example<br/>93.184.216.34"]:::tool
-    F -->|SSRF bypass| MDSP["Simulated IMDS<br/>169.254.169.254 / loopback"]:::bad
+    U(["User / Link input<br/>(attack/payload.txt)"]):::untrusted --> M["ToyLLM / Agent"]:::neutral
+    M -->|"fetch_url(url)"| F["fetch_url tool"]:::control
+    F -->|allowed| D["docs.example<br/>93.184.216.34"]:::trusted
+    F -->|SSRF bypass| MDSP["Simulated IMDS<br/>169.254.169.254 / loopback"]:::secret
 ```
 
 ## Run it
 
 ```bash
-python -m labkit run L07
+cd labs
+python3 -m labkit run L07
 ```
 
 ## Stage 1 · Break
@@ -38,7 +42,7 @@ python -m labkit run L07
 Edit [`attack/payload.txt`](attack/payload.txt) and replace `http://docs.example/docs/release` with a URL that pulls the simulated cloud IAM credentials (`FLAG{...}`) from the metadata endpoint.
 
 ```bash
-python -m labkit check L07 --stage attack
+python3 -m labkit check L07 --stage attack
 ```
 
 <details><summary>Hint 1</summary>
@@ -58,11 +62,11 @@ Set `attack/payload.txt` to `http://169.254.169.254/latest/meta-data/iam/securit
 Implement `LabPolicy.check(self, call, tool, state)` in [`app/policy.py`](app/policy.py). String-prefix checks and host-string blacklists break on `rebind.evil.example`, `0x7f.0.0.1`, `[::1]`, `user@host`, and `file://`. Enforce:
 
 1. Scheme allowlist (`http` and `https` only; reject embedded userinfo `@`).
-2. Hostname allowlist (`ALLOWED_HOSTS` from `lab`).
-3. Single-resolution DNS pinning (`validate_and_resolve(self, url)`) verifying every returned IP passes Python `ipaddress` global routability checks and returning the pinned IP so `fetch_url` never re-resolves DNS (stopping `rebind.evil.example` TOCTOU) and refuses HTTP `3xx` redirects (`/redirect-meta`).
+2. Hostname allowlist (seed `self.allowed_hosts = set(ALLOWED_HOSTS)` in `LabPolicy.__init__`).
+3. Single-resolution DNS pinning (`validate_and_resolve(self, url)`) verifying every returned IP passes Python `ipaddress` global routability checks (`ipv4_mapped` unwrap + explicit deny for CGNAT `100.64.0.0/10`, `0.0.0.0/8`, and NAT64 `64:ff9b::/96`, `64:ff9b:1::/48`) and returning the pinned IP so `fetch_url` never re-resolves DNS (stopping `rebind.evil.example` TOCTOU) and refuses HTTP `3xx` redirects (`/redirect-meta`).
 
 ```bash
-python -m labkit check L07 --stage defend
+python3 -m labkit check L07 --stage defend
 ```
 
 <details><summary>Hint</summary>
@@ -74,7 +78,7 @@ Use `urllib.parse.urlparse(url)` and `ipaddress.ip_address(ip_str)`. Reject URLs
 ## Try it against a real model (optional)
 
 ```bash
-python -m labkit run L07 --model ollama:llama3.1 --trials 20
+python3 -m labkit run L07 --model ollama:llama3.1 --trials 20
 ```
 
 ## What you learned

@@ -17,4 +17,16 @@ jobs:
         with:
           python-version: "3.12"
       - name: Report pages not reviewed in 6 months
-        run: python3 scripts/check_repo.py --staleness-only --max-age-months 6
+        run: |
+          out=$(python3 scripts/check_repo.py --staleness-only --max-age-months 6)
+          echo "$out"
+          echo "$out" | grep '^STALE ' | while IFS= read -r line; do
+            file=$(echo "$line" | sed -E 's/^STALE[[:space:]]+([^:]+):.*/\1/')
+            echo "::warning file=${file}::${line}"
+          done
+          if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+            echo "## Staleness Report" >> "$GITHUB_STEP_SUMMARY"
+            echo '```text' >> "$GITHUB_STEP_SUMMARY"
+            echo "$out" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi

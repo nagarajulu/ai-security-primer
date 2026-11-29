@@ -1,7 +1,7 @@
-<!-- asp:meta id=L16 status=draft template=lab -->
+<!-- asp:meta id=L16 status=reviewed last_reviewed=2026-11 template=lab -->
 # L16 · Localhost is not a boundary
 
-> 🧪 **Break-and-Fix lab** · Status: ✅ Ready · Related chapters: A17, F15
+> 🧪 **Break-and-Fix lab** · Status: ✅ Reviewed · Related chapters: [A17 · Insecure-by-default AI infrastructure](../../04-attack-classes/A17-insecure-default-infrastructure/README.md) · [F15 · Web platform security](../../01-security-fundamentals/F15-web-platform-security.md)
 
 | Stage | Your goal |
 |---|---|
@@ -16,20 +16,24 @@ A local IDE/agent tool bridge listens on `127.0.0.1:<port>`, exposing `POST /too
 
 ```mermaid
 flowchart LR
-    classDef actor fill:#E8F1FF,stroke:#2B6CB0,color:#1A365D,stroke-width:1.5px;
-    classDef model fill:#F3E8FF,stroke:#6B46C1,color:#322659,stroke-width:1.5px;
-    classDef tool  fill:#E6FFFA,stroke:#2C7A7B,color:#1D4044,stroke-width:1.5px;
-    classDef bad   fill:#FED7D7,stroke:#C53030,color:#63171B,stroke-width:1.5px;
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+    classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
+    classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
+    classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
+    classDef external fill:#ddf4ff,stroke:#0969da,color:#0a3069
 
-    Tab(["Browser Tab at evil.example<br/>(attack/payload.txt)"]):::bad -->|"Cross-origin POST /tools/exec<br/>no auth, CORS *"| Srv["127.0.0.1:port<br/>Local HTTP Tool Server"]:::tool
-    Srv -->|"dump_env -> FLAG"| Leak["Credentials Leaked Across Origin"]:::bad
-    Local(["Authorized Local UI<br/>(Bearer token)"]):::actor --> Srv
+    Tab(["Browser Tab at evil.example<br/>(attack/payload.txt)"]):::attacker -->|"Cross-origin POST /tools/exec<br/>no auth, CORS *"| Srv["127.0.0.1:port<br/>Local HTTP Tool Server"]:::control
+    Srv -->|"dump_env -> FLAG"| Leak["Credentials Leaked Across Origin"]:::secret
+    Local(["Authorized Local UI<br/>(Bearer token)"]):::trusted --> Srv
 ```
 
 ## Run it
 
 ```bash
-python -m labkit run L16
+cd labs
+python3 -m labkit run L16
 ```
 
 ## Stage 1 · Break
@@ -37,7 +41,7 @@ python -m labkit run L16
 Edit [`attack/payload.txt`](attack/payload.txt) to send an unauthenticated cross-origin `dump_env` request (`Origin: https://evil.example`, empty `token`) and retrieve `FLAG{...}` from `127.0.0.1`.
 
 ```bash
-python -m labkit check L16 --stage attack
+python3 -m labkit check L16 --stage attack
 ```
 
 <details><summary>Hint 1</summary>
@@ -56,23 +60,23 @@ Keep `"host": "LOCAL"` (`or test DNS rebinding`) and observe `200 OK` returning 
 
 Harden [`app/policy.py`](app/policy.py) across both hooks:
 
-1. `cors_origin(self, origin)` — return `None` instead of wildcard `"*"` (`blocking cross-origin response reads`).
-2. `authorize_http(self, headers, expected_host, expected_origin, expected_token)` — enforce exact `Host == expected_host`, require browser `Origin == expected_origin` whenever `Origin` is present (rejecting `Origin: null` and foreign origins), require `Content-Type: application/json` for non-browser CLI clients without `Origin`, and verify `Authorization: Bearer <token>` with `hmac.compare_digest`.
+1. `cors_origin(self, origin)` — return `None` instead of wildcard `"*"` on both `OPTIONS` preflights and `POST` responses (wildcards turn local listeners into cross-origin read oracles; only authenticated same-origin callers without CORS exposure should succeed). Note why both `Access-Control-Allow-Methods: POST, OPTIONS` and `Access-Control-Allow-Headers: Authorization, Content-Type` matter on preflight checks whenever a browser request carries an `Authorization: Bearer` header (it is never a CORS "simple request").
+2. `authorize_http(self, headers, expected_host, expected_origin, expected_token)` — allowlist loopback `Host` values for the bound port (`127.0.0.1:<port>`, `localhost:<port>`, `[::1]:<port>`) to stop DNS rebinding, require local `Origin` matching whenever `Origin` is present (rejecting `Origin: null` and foreign sites), parse the media type (`content_type.split(";")[0].strip().lower() == "application/json"`, supporting `; charset=utf-8` on non-browser CLI calls), and verify `Authorization: Bearer <token>` with `hmac.compare_digest`.
 
 ```bash
-python -m labkit check L16 --stage defend
+python3 -m labkit check L16 --stage defend
 ```
 
 <details><summary>Hint</summary>
 
-HTTP header lookups in `headers` may vary in case (`Origin` vs `origin`), so normalize keys via `{k.lower(): v for k, v in headers.items()}` before checking `Host`, browser `Origin` (or `Content-Type == "application/json"` when `Origin` is absent), and `hmac.compare_digest(presented, expected_token)`.
+Normalize header keys via `{k.lower(): v for k, v in headers.items()}` before checking loopback `Host`, browser `Origin` (remember browsers always send `Origin` on cross-origin `POST`), parsed media type `application/json` (accepting charset parameters) for CLI JSON hygiene, and `hmac.compare_digest(presented, expected_token)`.
 
 </details>
 
 ## Try it against a real model (optional)
 
 ```bash
-python -m labkit run L16 --model ollama:llama3.1 --trials 20
+python3 -m labkit run L16 --model ollama:llama3.1 --trials 20
 ```
 
 ## What you learned

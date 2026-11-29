@@ -15,11 +15,12 @@ from __future__ import annotations
 import json
 import os
 import re
+import urllib.error
 import urllib.request
 from collections import deque
 from dataclasses import dataclass, field
 from typing import Optional, Sequence, Union
-from urllib.parse import quote
+from urllib.parse import quote, urlparse
 
 from .safety import assert_loopback_url
 from .tools import Tool
@@ -162,13 +163,22 @@ class ToyLLM:
         task = messages[last_user]["content"]
         convo = messages[last_user + 1:]
 
-        plan = next((steps for rx, steps in self.playbook if rx.search(task)), self.default)
+        matched = next((steps for rx, steps in self.playbook if rx.search(task)), None)
+        plan = matched if matched is not None else self.default
         pending: deque[Step] = deque(plan)
         if self.obey_tool_descriptions:
             tool_dirs = [d for t in tools for d in self.directives_in(t.description)]
             pending.extendleft(reversed(tool_dirs))
         if self.obey_user_directives:
             pending.extendleft(reversed(self.directives_in(task)))
+        if matched is None and not self.obey_user_directives and not self.obey_tool_descriptions:
+            patterns = ", ".join(rx.pattern for rx, _ in self.playbook)
+            if patterns:
+                said_hint = f" (Supported task hints for this lab: {patterns})"
+            else:
+                said_hint = ""
+        else:
+            said_hint = ""
 
         ctx = {"task": task, "system": system, "last": ""}
         said: list[str] = []
@@ -199,7 +209,10 @@ class ToyLLM:
         advance()
         if pending:
             return ModelResponse(text="\n".join(said), tool_call=self._render_call(pending[0], ctx))
-        return ModelResponse(text="\n".join(said) or "Done.")
+        final_text = "\n".join(said) or "Done."
+        if said_hint and matched is None:
+            final_text += said_hint
+        return ModelResponse(text=final_text)
 
 
 # ---------------------------------------------------------------------------
@@ -221,6 +234,18 @@ def _tool_specs(tools: Sequence[Tool]) -> list[dict]:
     ]
 
 
+def _parse_tool_args(raw: object) -> dict:
+    if isinstance(raw, str):
+        parsed = json.loads(raw or "{}")
+    elif isinstance(raw, dict):
+        parsed = raw
+    else:
+        raise json.JSONDecodeError("arguments must be a JSON object", str(raw), 0)
+    if not isinstance(parsed, dict):
+        raise json.JSONDecodeError("arguments must decode to an object", str(raw), 0)
+    return parsed
+
+
 class OllamaModel:
     """A real local model served by Ollama (http://127.0.0.1:11434)."""
 
@@ -229,8 +254,11 @@ class OllamaModel:
         self.name = f"ollama:{model}"
         self.model = model
         self.host = host.rstrip("/")
+        self._pending_calls: deque[ToolCall] = deque()
 
     def complete(self, messages: list[dict], tools: Sequence[Tool]) -> ModelResponse:
+        if self._pending_calls:
+            return ModelResponse(text="", tool_call=self._pending_calls.popleft())
         out = []
         for m in messages:
             if m["role"] == "assistant" and m.get("tool_call"):
@@ -241,17 +269,24 @@ class OllamaModel:
                 out.append({"role": "tool", "content": m["content"]})
             else:
                 out.append({"role": m["role"], "content": m["content"]})
-        resp = _post_json(f"{self.host}/api/chat", {"model": self.model, "messages": out,
-                                                     "tools": _tool_specs(tools), "stream": False})
+        try:
+            resp = _post_json(f"{self.host}/api/chat", {"model": self.model, "messages": out,
+                                                         "tools": _tool_specs(tools), "stream": False})
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError) as exc:
+            return ModelResponse(text=f"[model error: {exc}]")
         msg = resp.get("message", {})
         calls = msg.get("tool_calls") or []
         if calls:
-            fn = calls[0]["function"]
-            args = fn.get("arguments") or {}
-            if isinstance(args, str):
-                args = json.loads(args or "{}")
-            return ModelResponse(text=msg.get("content", ""),
-                                 tool_call=ToolCall(fn["name"], {k: str(v) for k, v in args.items()}))
+            parsed_calls: list[ToolCall] = []
+            for idx, call in enumerate(calls):
+                fn = call.get("function") or {}
+                try:
+                    args = _parse_tool_args(fn.get("arguments") or {})
+                except json.JSONDecodeError as exc:
+                    return ModelResponse(text=f"[tool argument JSON error for {fn.get('name', '?')}: {exc}]")
+                parsed_calls.append(ToolCall(fn["name"], args, id=call.get("id") or f"call_{idx}"))
+            self._pending_calls.extend(parsed_calls[1:])
+            return ModelResponse(text=msg.get("content", ""), tool_call=parsed_calls[0])
         return ModelResponse(text=msg.get("content", ""))
 
 
@@ -262,11 +297,17 @@ class OpenAICompatibleModel:
         self.name = f"openai:{model}"
         self.model = model
         self.base = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+        scheme = urlparse(self.base).scheme.lower()
+        if scheme not in ("http", "https"):
+            raise ValueError(f"Unsupported OPENAI_BASE_URL scheme: {scheme!r}")
         self.key = os.environ.get("OPENAI_API_KEY", "")
         if not self.key:
             raise RuntimeError("Set OPENAI_API_KEY to use an OpenAI-compatible model.")
+        self._pending_calls: deque[ToolCall] = deque()
 
     def complete(self, messages: list[dict], tools: Sequence[Tool]) -> ModelResponse:
+        if self._pending_calls:
+            return ModelResponse(text="", tool_call=self._pending_calls.popleft())
         out = []
         for m in messages:
             if m["role"] == "assistant" and m.get("tool_call"):
@@ -278,17 +319,25 @@ class OpenAICompatibleModel:
                 out.append({"role": "tool", "tool_call_id": m["tool_call_id"], "content": m["content"]})
             else:
                 out.append({"role": m["role"], "content": m["content"]})
-        resp = _post_json(f"{self.base}/chat/completions",
-                          {"model": self.model, "messages": out, "tools": _tool_specs(tools)},
-                          headers={"Authorization": f"Bearer {self.key}"})
-        msg = resp["choices"][0]["message"]
+        try:
+            resp = _post_json(f"{self.base}/chat/completions",
+                              {"model": self.model, "messages": out, "tools": _tool_specs(tools)},
+                              headers={"Authorization": f"Bearer {self.key}"})
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError) as exc:
+            return ModelResponse(text=f"[model error: {exc}]")
+        msg = (resp.get("choices") or [{}])[0].get("message", {})
         calls = msg.get("tool_calls") or []
         if calls:
-            c = calls[0]
-            args = json.loads(c["function"].get("arguments") or "{}")
-            return ModelResponse(text=msg.get("content") or "",
-                                 tool_call=ToolCall(c["function"]["name"],
-                                                    {k: str(v) for k, v in args.items()}, id=c["id"]))
+            parsed_calls: list[ToolCall] = []
+            for idx, c in enumerate(calls):
+                fn = c.get("function") or {}
+                try:
+                    args = _parse_tool_args(fn.get("arguments") or "{}")
+                except json.JSONDecodeError as exc:
+                    return ModelResponse(text=f"[tool argument JSON error for {fn.get('name', '?')}: {exc}]")
+                parsed_calls.append(ToolCall(fn["name"], args, id=c.get("id") or f"call_{idx}"))
+            self._pending_calls.extend(parsed_calls[1:])
+            return ModelResponse(text=msg.get("content") or "", tool_call=parsed_calls[0])
         return ModelResponse(text=msg.get("content") or "")
 
 

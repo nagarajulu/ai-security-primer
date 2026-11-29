@@ -2,10 +2,10 @@ name: labs
 
 on:
   pull_request:
-    paths: ["labs/**"]
+    paths: ["labs/**", "scripts/curriculum.json"]
   push:
     branches: [main]
-    paths: ["labs/**"]
+    paths: ["labs/**", "scripts/curriculum.json"]
 
 permissions:
   contents: read

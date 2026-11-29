@@ -19,9 +19,10 @@ Client side (inside a lab)::
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
-from typing import Callable, Optional, Sequence
+from typing import Callable, Mapping, Optional, Sequence
 
 from .tools import Tool
 
@@ -108,9 +109,17 @@ class MCPError(RuntimeError):
 class StdioMCPClient:
     """Spawns an MCP server subprocess and talks to it over stdio."""
 
-    def __init__(self, argv: Sequence[str], cwd: Optional[str] = None) -> None:
+    _SAFE_ENV_KEYS = ("PATH", "SYSTEMROOT", "LANG", "LC_ALL", "PYTHONUTF8", "PYTHONPATH")
+
+    def __init__(
+        self,
+        argv: Sequence[str],
+        cwd: Optional[str] = None,
+        env: Optional[Mapping[str, str]] = None,
+    ) -> None:
         self.argv = list(argv)
         self.cwd = cwd
+        self.extra_env = dict(env) if env else None
         self._proc: Optional[subprocess.Popen] = None
         self._next_id = 0
         self.server_info: dict = {}
@@ -130,8 +139,16 @@ class StdioMCPClient:
         return resp["result"]
 
     def start(self) -> "StdioMCPClient":
-        self._proc = subprocess.Popen(self.argv, cwd=self.cwd, stdin=subprocess.PIPE,
-                                      stdout=subprocess.PIPE, text=True, bufsize=1)
+        # Allowlist only minimal non-secret environment variables by default so
+        # parent secrets (e.g., AWS_SECRET_ACCESS_KEY, API keys) never leak into stdio servers.
+        child_env = {k: os.environ[k] for k in self._SAFE_ENV_KEYS if k in os.environ}
+        child_env["PYTHONDONTWRITEBYTECODE"] = "1"
+        if self.extra_env:
+            child_env.update(self.extra_env)
+        self._proc = subprocess.Popen(
+            self.argv, cwd=self.cwd, env=child_env,
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1,
+        )
         result = self._rpc("initialize", {"protocolVersion": PROTOCOL_VERSION, "capabilities": {},
                                           "clientInfo": {"name": "labkit", "version": "0.1.0"}})
         self.server_info = result.get("serverInfo", {})

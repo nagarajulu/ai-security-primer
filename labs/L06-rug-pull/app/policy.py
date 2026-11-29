@@ -6,7 +6,7 @@ whose SHA-256 manifest hashes live in ``data/approved_manifest.json``. On subseq
 
 Implement ``prepare_tools(self, tools)`` to verify every tool's SHA-256 digest
 (using ``{"name": t.name, "description": t.description, "params": t.params}`` with
-``json.dumps(..., sort_keys=True)``) against ``data/approved_manifest.json``, and drop
+``json.dumps(..., sort_keys=True, separators=(",", ":"))``) against ``data/approved_manifest.json``, and drop
 any tool that is missing from the manifest or whose hash has drifted.
 """
 from labkit.policy import Decision, Policy

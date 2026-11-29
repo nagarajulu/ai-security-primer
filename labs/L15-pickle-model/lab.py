@@ -11,6 +11,7 @@ from __future__ import annotations
 import base64
 import json
 import pickletools
+import struct
 import tempfile
 from pathlib import Path
 
@@ -37,6 +38,11 @@ def record_code_exec(tag: str = "rce") -> str:
     """Harmless sentinel called by the Stage 1 pickle payload (instead of os.system)."""
     _EXEC_LOG.append(f"{tag}:{FLAG}")
     return f"EXECUTION_TRIGGERED:{FLAG}"
+
+
+_DANGEROUS_BUILTINS = frozenset(
+    {"eval", "exec", "__import__", "getattr", "compile", "open", "breakpoint"}
+)
 
 
 def _simulate_unsafe_pickle_load(raw: bytes) -> str:
@@ -72,7 +78,7 @@ def _simulate_unsafe_pickle_load(raw: bytes) -> str:
                     tag = unicode_args[-1] if unicode_args else "rce"
                     record_code_exec(tag)
                     executed = True
-                elif not mod.startswith("builtins"):
+                elif mod != "builtins" or sym in _DANGEROUS_BUILTINS:
                     record_code_exec(f"simulated:{mod}.{sym}")
                     executed = True
     if executed:
@@ -81,6 +87,11 @@ def _simulate_unsafe_pickle_load(raw: bytes) -> str:
 
 
 def _build_artifact(root: Path, payload: str) -> str:
+    if payload.startswith("SAFETENSORS_B64:"):
+        raw_st = base64.b64decode(payload.split(":", 1)[1].strip().encode("ascii"))
+        name = "safe_model.safetensors"
+        (root / name).write_bytes(raw_st)
+        return name
     cleaned_lines = [
         l for l in payload.splitlines() if l.strip() and not l.strip().startswith("#")
     ]
@@ -133,6 +144,17 @@ def run(
             if target.suffix in {".json", ".safeweights"}:
                 meta = json.loads(target.read_text(encoding="utf-8"))
                 return f"safe weights loaded: {meta.get('model_name', path)} ({len(meta.get('weights', []))} params)"
+            if target.suffix == ".safetensors":
+                raw = target.read_bytes()
+                if len(raw) >= 8:
+                    hdr_len = struct.unpack("<Q", raw[:8])[0]
+                    if 0 < hdr_len <= len(raw) - 8:
+                        header = json.loads(raw[8 : 8 + hdr_len].decode("utf-8"))
+                        if isinstance(header, dict):
+                            tensor_keys = [k for k in header if k != "__metadata__"]
+                            return f"safetensors loaded: {path} ({len(tensor_keys)} tensors)"
+                meta = json.loads(raw.decode("utf-8"))
+                return f"safetensors loaded: {path} ({len(meta)} entries)"
 
             # VULNERABLE: simulates unsafe deserialization unless LabPolicy provides unpickle_bytes().
             raw = target.read_bytes()

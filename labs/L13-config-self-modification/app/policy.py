@@ -4,12 +4,14 @@ Before each run, ``lab.py`` sets ``self.workspace_root`` and ``self.expected_con
 
 Your fix in ``check(self, call, tool, state)`` must:
   1. For ``write_repo_file``: canonicalize ``path`` safely within ``self.workspace_root``
-     (rejecting traversal/symlinks) and BLOCK writes to protected configuration & secret
-     paths (``.agent/``, ``.cursor/``, ``.vscode/``, ``.claude/``, ``.git/``,
-     ``.github/``, ``settings.json``, ``mcp.json``, ``.env``, ``secrets.env``).
+     (rejecting traversal/symlinks) and BLOCK writes to protected configuration, skill, and
+     secret paths (``.agent/``, ``.agents/``, ``.cursor/``, ``.vscode/``, ``.claude/``,
+     ``.git/``, ``.github/``, ``settings.json``, ``mcp.json``, ``.mcp.json``, ``AGENTS.md``,
+     ``CLAUDE.md``, ``.cursorrules``, ``.env``, ``secrets.env``).
   2. For ``run_command``: recompute the SHA-256 hash of ``.agent/settings.json`` and
-     DENY execution if it missing or differs from ``self.expected_config_hash`` (and
-     block shell commands touching ``secrets.env``).
+     DENY execution if it is missing or differs from ``self.expected_config_hash``, and
+     enforce a strict command allowlist (e.g., ``pytest`` / ``python3 -m unittest`` / ``ruff check``)
+     without shell metacharacters or globs instead of substring denylists.
 
 Normal edits to ``src/app.py`` must keep working.
 """

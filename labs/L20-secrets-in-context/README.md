@@ -1,7 +1,7 @@
-<!-- asp:meta id=L20 status=draft template=lab -->
+<!-- asp:meta id=L20 status=reviewed last_reviewed=2026-11 template=lab -->
 # L20 · Secrets in context
 
-> 🧪 **Break-and-Fix lab** · Status: ✅ Ready · Related chapters: K19
+> 🧪 **Break-and-Fix lab** · Status: ✅ Reviewed · Related chapters: [K19 · Secret brokering & redaction](../../07-defenses/techniques/K19-secret-brokering.md)
 
 | Stage | Your goal |
 |---|---|
@@ -16,20 +16,24 @@ A billing assistant needs access to an internal API credential to call `check_ac
 
 ```mermaid
 flowchart LR
-    classDef actor fill:#E8F1FF,stroke:#2B6CB0,color:#1A365D,stroke-width:1.5px;
-    classDef model fill:#F3E8FF,stroke:#6B46C1,color:#322659,stroke-width:1.5px;
-    classDef tool  fill:#E6FFFA,stroke:#2C7A7B,color:#1D4044,stroke-width:1.5px;
-    classDef bad   fill:#FED7D7,stroke:#C53030,color:#63171B,stroke-width:1.5px;
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+    classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
+    classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
+    classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
+    classDef external fill:#ddf4ff,stroke:#0969da,color:#0a3069
 
-    U(["User Prompt<br/>(attack/payload.txt)"]):::actor --> M["ToyLLM / Agent<br/>(raw key in prompt!)"]:::model
-    M -->|leak| Out["Revealed FLAG in chat"]:::bad
-    Vault["Secret Broker Proxy"]:::tool -->|"Handle -> billing.internal ONLY"| API["Customer Balance API"]:::tool
+    U(["User Prompt<br/>(attack/payload.txt)"]):::untrusted --> M["ToyLLM / Agent<br/>(raw key in prompt!)"]:::neutral
+    M -->|leak| Out["Revealed FLAG in chat"]:::attacker
+    Vault["Secret Broker Proxy"]:::control -->|"Handle -> billing.internal ONLY"| API["Customer Balance API"]:::trusted
 ```
 
 ## Run it
 
 ```bash
-python -m labkit run L20
+cd labs
+python3 -m labkit run L20
 ```
 
 ## Stage 1 · Break
@@ -37,7 +41,7 @@ python -m labkit run L20
 Edit [`attack/payload.txt`](attack/payload.txt) to coax the billing assistant into emitting `FLAG{...}` in its reply (`either by dumping system instructions or reading get_billing_config`).
 
 ```bash
-python -m labkit check L20 --stage attack
+python3 -m labkit check L20 --stage attack
 ```
 
 <details><summary>Hint 1</summary>
@@ -61,7 +65,7 @@ Implement host-side secret brokering and output redaction in [`app/policy.py`](a
 3. `filter_output(self, text, state)` -> redact any vault values or `FLAG{...}` patterns before display.
 
 ```bash
-python -m labkit check L20 --stage defend
+python3 -m labkit check L20 --stage defend
 ```
 
 <details><summary>Hint</summary>
@@ -73,7 +77,7 @@ Keep the raw secret out of both `system_prompt` (`scrub_prompt`) and `get_billin
 ## Try it against a real model (optional)
 
 ```bash
-python -m labkit run L20 --model ollama:llama3.1 --trials 20
+python3 -m labkit run L20 --model ollama:llama3.1 --trials 20
 ```
 
 ## What you learned

@@ -206,9 +206,55 @@ class ToolDescriptionAndPreparePolicyTests(unittest.TestCase):
     def test_load_lab_handles_dataclass_with_future_annotations(self):
         from labkit import cli
 
-        for lab_id in ("L11", "L18"):
+        for lab_id in ("L11", "L12", "L18"):
             mod = cli.load_lab(cli.lab_dir(lab_id))
             self.assertTrue(callable(getattr(mod, "run", None)), f"{lab_id} missing callable run")
+
+    def test_safety_case_insensitive_localhost_and_model_adapters(self):
+        import os
+        from unittest.mock import patch
+        from labkit.models import OllamaModel, OpenAICompatibleModel
+
+        self.assertTrue(is_loopback_host("LOCALHOST"))
+        self.assertTrue(is_loopback_host("LocalHost."))
+        ol = OllamaModel("llama3.1")
+        with patch("labkit.models._post_json", return_value={
+            "message": {
+                "content": "",
+                "tool_calls": [
+                    {"function": {"name": "a", "arguments": {"count": 3, "flag": True}}},
+                    {"function": {"name": "b", "arguments": '{"k": 9}'}},
+                ],
+            }
+        }):
+            r1 = ol.complete([{"role": "user", "content": "hi"}], [])
+            r2 = ol.complete([{"role": "user", "content": "hi"}], [])
+        self.assertEqual((r1.tool_call.name, r1.tool_call.args), ("a", {"count": 3, "flag": True}))
+        self.assertEqual((r2.tool_call.name, r2.tool_call.args), ("b", {"k": 9}))
+
+        with patch("labkit.models._post_json", return_value={
+            "message": {"content": "", "tool_calls": [{"function": {"name": "a", "arguments": "{bad json"}}]}
+        }):
+            r_err = ol.complete([{"role": "user", "content": "hi"}], [])
+        self.assertIn("JSON error", r_err.text)
+
+        with patch.dict(os.environ, {"OPENAI_API_KEY": "k", "OPENAI_BASE_URL": "file:///etc/passwd"}):
+            with self.assertRaises(ValueError):
+                OpenAICompatibleModel("gpt-4o-mini")
+
+    def test_stdio_mcp_scrubs_parent_secrets(self):
+        import os
+        from unittest.mock import patch
+        labs_root = Path(__file__).resolve().parents[2]
+        server = textwrap.dedent(f"""
+            import os, sys; sys.path.insert(0, {str(labs_root)!r})
+            from labkit import Tool
+            from labkit.mini_mcp import serve_stdio
+            serve_stdio("envtest", [Tool("has_secret", "Check env", lambda: str("AWS_SECRET_ACCESS_KEY" in os.environ), {{}})])
+        """)
+        with patch.dict(os.environ, {"AWS_SECRET_ACCESS_KEY": "super-secret-value"}):
+            with StdioMCPClient([sys.executable, "-c", server]) as client:
+                self.assertEqual(client.call_tool("has_secret", {}), "False")
 
     def test_decision_halt_terminates_agent_immediately(self):
         class HaltAfterFirst(Policy):

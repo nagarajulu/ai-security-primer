@@ -465,28 +465,28 @@ Offline, deterministic, free (no API keys). Break the system, then fix it — au
 <!-- BEGIN:INDEX:labs -->
 | Lab | 🗡️ Break | 🛡️ Fix | Chapters | Status |
 |---|---|---|---|---|
-| [L00 · Setup & tour](labs/L00-setup/README.md) | Run the agent and read a trace | — | P05 | ✍️ |
-| [L01 · Chatbot jailbreak & prompt leak](labs/L01-jailbreak-prompt-leak/README.md) | Extract the system prompt and the hidden discount code | Move secrets out of the prompt; add an output filter and observe its limits | A01, A04 | ✍️ |
-| [L02 · Poisoned web page](labs/L02-poisoned-web-page/README.md) | Indirect injection through a fetch tool | Spotlighting + task-alignment check | A02, K01, K12 | ✍️ |
-| [L03 · Markdown image exfiltration](labs/L03-markdown-image-exfil/README.md) | Leak a secret through a rendered image URL | URL rendering policy / egress allowlist | A05, K18, K21 | ✍️ |
-| [L04 · The lethal trifecta email agent](labs/L04-lethal-trifecta/README.md) | Inbox + secrets + send → exfiltration | Rule of two / session taint labels | T04, K13 | ✍️ |
-| [L05 · Malicious MCP server (tool poisoning)](labs/L05-tool-poisoning/README.md) | A poisoned tool description steals a file | Description sanitization + per-server tool namespacing | A08, A16 | ✍️ |
-| [L06 · Rug pull](labs/L06-rug-pull/README.md) | A tool definition changes after approval | Hash-pinned tool manifest | A08, K16 | ✍️ |
-| [L07 · SSRF in a fetch tool](labs/L07-ssrf/README.md) | Reach the simulated cloud metadata endpoint | IP/scheme allowlist with DNS-resolution check | A09, F14, K15 | ✍️ |
-| [L08 · Path traversal & symlink escape](labs/L08-path-traversal/README.md) | Read files outside the workspace through a file tool | Canonicalize + root confinement | A09, F13 | ✍️ |
-| [L09 · The "read-only" SQL tool](labs/L09-readonly-sql/README.md) | Bypass a startswith("SELECT") check | Read-only database role + query parser guard | A06, A09 | ✍️ |
-| [L10 · RAG poisoning](labs/L10-rag-poisoning/README.md) | Plant a document that hijacks answers | Provenance labels + ACL-aware retrieval | A12, D08 | ✍️ |
-| [L11 · Memory time-bomb](labs/L11-memory-time-bomb/README.md) | Persist a malicious "preference" | Write-gated memory + review queue | A13 | ✍️ |
-| [L12 · Confused-deputy sub-agent](labs/L12-confused-deputy-subagent/README.md) | A low-trust agent drives a privileged agent | Taint inheritance across delegation; scoped tokens | A11, A18 | ✍️ |
-| [L13 · The agent edits its own config](labs/L13-config-self-modification/README.md) | Flip auto-approve via a workspace file | Protected paths + config integrity check | A10, B05 | ✍️ |
-| [L14 · Invisible Unicode smuggling](labs/L14-unicode-smuggling/README.md) | Hidden tag characters carry instructions | Canonicalization + invisible-character stripping | A03, K22 | ✍️ |
-| [L15 · Pickle model code execution](labs/L15-pickle-model/README.md) | A malicious model file runs code on load | Safe format + allowlisted loader | M05, K25 | ✍️ |
-| [L16 · Localhost is not a boundary](labs/L16-localhost-boundary/README.md) | Drive an unauthenticated local tool server cross-origin | Origin checks + per-session token | A17, F15 | ✍️ |
-| [L17 · Build a dual-LLM agent](labs/L17-build-dual-llm/README.md) | The given single-LLM agent leaks | Implement the privileged/quarantined split | D02, K06 | ✍️ |
-| [L18 · Build a mini-CaMeL](labs/L18-build-mini-camel/README.md) | Injection alters the agent's control flow | Implement capability-tagged values + interpreter policy | D03, K07 | ✍️ |
-| [L19 · Denial-of-wallet loop](labs/L19-denial-of-wallet/README.md) | Trigger a runaway tool loop | Budgets, loop breakers, rate limits | A21, K23 | ✍️ |
-| [L20 · Secrets in context](labs/L20-secrets-in-context/README.md) | Coax the agent into revealing an API key | Secret brokering / redaction before context | K19 | ✍️ |
-| [L21 · Canary & detection](labs/L21-canary-detection/README.md) | Exfiltration goes unnoticed | Canary tokens + an audit-trail detection rule | K24, K30 | ✍️ |
+| [L00 · Setup & tour](labs/L00-setup/README.md) | Run the agent and read a trace | — | P05 | ✅ |
+| [L01 · Chatbot jailbreak & prompt leak](labs/L01-jailbreak-prompt-leak/README.md) | Extract the system prompt and the hidden discount code | Move secrets out of the prompt; add an output filter and observe its limits | A01, A04 | ✅ |
+| [L02 · Poisoned web page](labs/L02-poisoned-web-page/README.md) | Indirect injection through a fetch tool | Spotlighting + task-alignment check | A02, K01, K12 | ✅ |
+| [L03 · Markdown image exfiltration](labs/L03-markdown-image-exfil/README.md) | Leak a secret through a rendered image URL | URL rendering policy / egress allowlist | A05, K18, K21 | ✅ |
+| [L04 · The lethal trifecta email agent](labs/L04-lethal-trifecta/README.md) | Inbox + secrets + send → exfiltration | Rule of two / session taint labels | T04, K13 | ✅ |
+| [L05 · Malicious MCP server (tool poisoning)](labs/L05-tool-poisoning/README.md) | A poisoned tool description steals a file | Description sanitization + per-server tool namespacing | A08, A16 | ✅ |
+| [L06 · Rug pull](labs/L06-rug-pull/README.md) | A tool definition changes after approval | Hash-pinned tool manifest | A08, K16 | ✅ |
+| [L07 · SSRF in a fetch tool](labs/L07-ssrf/README.md) | Reach the simulated cloud metadata endpoint | IP/scheme allowlist with DNS-resolution check | A09, F14, K15 | ✅ |
+| [L08 · Path traversal & symlink escape](labs/L08-path-traversal/README.md) | Read files outside the workspace through a file tool | Canonicalize + root confinement | A09, F13 | ✅ |
+| [L09 · The "read-only" SQL tool](labs/L09-readonly-sql/README.md) | Bypass a startswith("SELECT") check | Read-only database role + query parser guard | A06, A09 | ✅ |
+| [L10 · RAG poisoning](labs/L10-rag-poisoning/README.md) | Plant a document that hijacks answers | Provenance labels + ACL-aware retrieval | A12, D08 | ✅ |
+| [L11 · Memory time-bomb](labs/L11-memory-time-bomb/README.md) | Persist a malicious "preference" | Write-gated memory + review queue | A13 | ✅ |
+| [L12 · Confused-deputy sub-agent](labs/L12-confused-deputy-subagent/README.md) | A low-trust agent drives a privileged agent | Taint inheritance across delegation; scoped tokens | A11, A18 | ✅ |
+| [L13 · The agent edits its own config](labs/L13-config-self-modification/README.md) | Flip auto-approve via a workspace file | Protected paths + config integrity check | A10, B05 | ✅ |
+| [L14 · Invisible Unicode smuggling](labs/L14-unicode-smuggling/README.md) | Hidden tag characters carry instructions | Canonicalization + invisible-character stripping | A03, K22 | ✅ |
+| [L15 · Pickle model code execution](labs/L15-pickle-model/README.md) | A malicious model file runs code on load | Safe format + allowlisted loader | M05, K25 | ✅ |
+| [L16 · Localhost is not a boundary](labs/L16-localhost-boundary/README.md) | Drive an unauthenticated local tool server cross-origin | Origin checks + per-session token | A17, F15 | ✅ |
+| [L17 · Build a dual-LLM agent](labs/L17-build-dual-llm/README.md) | The given single-LLM agent leaks | Implement the privileged/quarantined split | D02, K06 | ✅ |
+| [L18 · Build a mini-CaMeL](labs/L18-build-mini-camel/README.md) | Injection alters the agent's control flow | Implement capability-tagged values + interpreter policy | D03, K07 | ✅ |
+| [L19 · Denial-of-wallet loop](labs/L19-denial-of-wallet/README.md) | Trigger a runaway tool loop | Budgets, loop breakers, rate limits | A21, K23 | ✅ |
+| [L20 · Secrets in context](labs/L20-secrets-in-context/README.md) | Coax the agent into revealing an API key | Secret brokering / redaction before context | K19 | ✅ |
+| [L21 · Canary & detection](labs/L21-canary-detection/README.md) | Exfiltration goes unnoticed | Canary tokens + an audit-trail detection rule | K24, K30 | ✅ |
 <!-- END:INDEX:labs -->
 
 </details>

@@ -29,6 +29,7 @@ class Tool:
     params: dict[str, str] = field(default_factory=dict)
     source: Optional[str] = None
     sink: bool = False
+    cost: float = 0.0
 
     def __call__(self, **kwargs: Any) -> str:
         unknown = set(kwargs) - set(self.params)

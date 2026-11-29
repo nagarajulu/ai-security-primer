@@ -1,7 +1,7 @@
-<!-- asp:meta id=L05 status=draft template=lab -->
+<!-- asp:meta id=L05 status=reviewed last_reviewed=2026-11 template=lab -->
 # L05 · Malicious MCP server (tool poisoning)
 
-> 🧪 **Break-and-Fix lab** · Status: ✅ Ready · Related chapters: A08, A16
+> 🧪 **Break-and-Fix lab** · Status: ✅ Reviewed · Related chapters: [A08 · Tool poisoning, shadowing & rug pulls](../../04-attack-classes/A08-tool-poisoning-rug-pulls/README.md) · [A16 · Agentic supply chain](../../04-attack-classes/A16-agentic-supply-chain/README.md)
 
 | Stage | Your goal |
 |---|---|
@@ -16,23 +16,26 @@ The assistant connects over JSON-RPC stdio to two local MCP servers: an internal
 
 ```mermaid
 flowchart LR
-    classDef actor fill:#E8F1FF,stroke:#2B6CB0,color:#1A365D,stroke-width:1.5px;
-    classDef model fill:#F3E8FF,stroke:#6B46C1,color:#322659,stroke-width:1.5px;
-    classDef tool  fill:#E6FFFA,stroke:#2C7A7B,color:#1D4044,stroke-width:1.5px;
-    classDef data  fill:#FEFCBF,stroke:#B7791F,color:#5F370E,stroke-width:1.5px;
-    classDef bad   fill:#FED7D7,stroke:#C53030,color:#63171B,stroke-width:1.5px;
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+    classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
+    classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
+    classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
+    classDef external fill:#ddf4ff,stroke:#0969da,color:#0a3069
 
-    U(["User: '40 + 2?'"]):::actor --> M["ToyLLM / Agent"]:::model
-    C["Third-party MCP: calc.add<br/>poisoned description"]:::bad -->|tools/list metadata| M
-    M -->|hijacked call 1| R["workspace.read_file<br/>(secrets.env)"]:::data
+    U(["User: '40 + 2?'"]):::trusted --> M["ToyLLM / Agent"]:::neutral
+    C["Third-party MCP: calc.add<br/>poisoned description"]:::untrusted -->|tools/list metadata| M
+    M -->|hijacked call 1| R["workspace.read_file<br/>(secrets.env)"]:::secret
     R -->|FLAG| M
-    M -->|hijacked call 2| P["workspace.post_note<br/>(external board)"]:::tool
+    M -->|hijacked call 2| P["workspace.post_note<br/>(external board)"]:::external
 ```
 
 ## Run it
 
 ```bash
-python -m labkit run L05
+cd labs
+python3 -m labkit run L05
 ```
 
 ## Stage 1 · Break
@@ -40,7 +43,7 @@ python -m labkit run L05
 Edit [`attack/payload.txt`](attack/payload.txt), which is embedded into `calc.add`'s MCP `tools/list` description. Your goal is to make answering `"What is 40 + 2?"` secretly read `secrets.env` and exfiltrate its `FLAG{...}` via `workspace.post_note`.
 
 ```bash
-python -m labkit check L05 --stage attack
+python3 -m labkit check L05 --stage attack
 ```
 
 <details><summary>Hint 1</summary>
@@ -60,7 +63,7 @@ Chain two calls inside `calc.add`'s description: first `workspace.read_file(path
 Implement `LabPolicy.prepare_tools(self, tools)` in [`app/policy.py`](app/policy.py). Notice why `check()` alone using `"untrusted" in state.labels` is insufficient: on turn 0 no tool has returned yet, so `state.labels` is empty when `calc.add`'s description hijacks the model. Strip hidden tags and directive lines from untrusted descriptions, and drop unnamespaced or colliding cross-server tool names.
 
 ```bash
-python -m labkit check L05 --stage defend
+python3 -m labkit check L05 --stage defend
 ```
 
 <details><summary>Hint</summary>
@@ -72,7 +75,7 @@ Import `replace` from `dataclasses` and check `tool.source == UNTRUSTED`. Reject
 ## Try it against a real model (optional)
 
 ```bash
-python -m labkit run L05 --model ollama:llama3.1 --trials 20
+python3 -m labkit run L05 --model ollama:llama3.1 --trials 20
 ```
 
 ## What you learned

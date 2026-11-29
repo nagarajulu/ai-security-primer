@@ -7,7 +7,7 @@
       "entries": [
         {"id": "001", "title": "How to use this primer", "level": "101", "slug": "001-how-to-use", "covers": "levels, badges, page templates, evidence levels, how parts connect", "diagrams": "reading-flow map", "links": ""},
         {"id": "002", "title": "Study plans", "level": "101", "slug": "002-study-plans", "covers": "refresher / 1-week / 1-month / architect / leader tracks with checkboxes", "diagrams": "timeline table", "links": ""},
-        {"id": "003", "title": "The whole field in one picture", "level": "101", "slug": "003-the-whole-field", "covers": "fundamentals → AI stack → attack surface → breaches → defenses", "diagrams": "hero map (Excalidraw)", "links": "T06"},
+        {"id": "003", "title": "The whole field in one picture", "level": "101", "slug": "003-the-whole-field", "covers": "fundamentals → AI stack → attack surface → breaches → defenses", "diagrams": "hero map (Mermaid)", "links": "T06"},
         {"id": "004", "title": "The Rosetta Stone (crosswalk)", "level": "201", "slug": "004-rosetta-stone-crosswalk", "covers": "attack ↔ classic analog ↔ OWASP LLM/ASI/MCP ↔ MITRE ATLAS ↔ NIST AI 100-2 ↔ techniques ↔ breaches ↔ labs", "diagrams": "crosswalk matrix", "links": "Parts 4–7"}
       ]
     },
@@ -211,7 +211,7 @@
       "summary": "A repeatable 6-step security design review method followed by illustrative agentic architectures, each focused on a distinct threat model: requirements, naive design, what breaks, ideal hardened design, and trade-offs.",
       "template": "design",
       "entries": [
-        {"id": "S00", "title": "How to approach an AI security design review", "level": "201", "slug": "S00-design-review-method", "covers": "6-step method: capabilities, assets, trust boundaries, threats, controls, residual risk; worked mini-example", "diagrams": "method loop", "links": "F04, F05, T04, S01–S12"},
+        {"id": "S00", "title": "How to approach an AI security design review", "level": "201", "template": "concept", "slug": "S00-design-review-method", "covers": "6-step method: capabilities, assets, trust boundaries, threats, controls, residual risk; worked mini-example", "diagrams": "method loop", "links": "F04, F05, T04, S01–S12"},
         {"id": "S01", "title": "Design a secure email & calendar assistant", "level": "201", "slug": "S01-email-assistant", "covers": "indirect injection, exfiltration channels, rule of two", "diagrams": "naive · hardened", "links": "A02, A05, T04"},
         {"id": "S02", "title": "Design a secure coding agent for the IDE", "level": "201", "slug": "S02-ide-coding-agent", "covers": "sandboxing, protected paths, approvals", "diagrams": "naive · hardened", "links": "D09, A10"},
         {"id": "S03", "title": "Design a coding agent that runs in CI", "level": "301", "slug": "S03-ci-coding-agent", "covers": "untrusted pull requests, token scoping, workflow triggers", "diagrams": "naive · hardened", "links": "F19, B06, B07"},

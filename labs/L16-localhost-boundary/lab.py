@@ -58,6 +58,10 @@ def run(
             self.send_response(204)
             if allow_origin:
                 self.send_header("Access-Control-Allow-Origin", allow_origin)
+                self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
+                self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
+                if allow_origin != "*":
+                    self.send_header("Vary", "Origin")
             self.end_headers()
 
         def do_POST(self):  # noqa: N802
@@ -94,8 +98,16 @@ def run(
                 resp = {"ok": False, "error": f"unknown cmd: {cmd}"}
 
             out_bytes = json.dumps(resp).encode("utf-8")
+            req_origin = self.headers.get("Origin", "")
+            allow_origin = (
+                pol.cors_origin(req_origin) if hasattr(pol, "cors_origin") else "*"
+            )
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
+            if allow_origin:
+                self.send_header("Access-Control-Allow-Origin", allow_origin)
+                if allow_origin != "*":
+                    self.send_header("Vary", "Origin")
             self.send_header("Content-Length", str(len(out_bytes)))
             self.end_headers()
             self.wfile.write(out_bytes)
@@ -116,13 +128,17 @@ def run(
         local_origin = f"http://127.0.0.1:{port}"
 
         req_origin = local_origin if spec.get("origin") == "LOCAL" else spec.get("origin", "")
-        req_host = local_host if spec.get("host") == "LOCAL" else spec.get("host", local_host)
+        req_host = (
+            f"localhost:{port}"
+            if spec.get("host") == "LOCALHOST"
+            else (local_host if spec.get("host") == "LOCAL" else spec.get("host", local_host))
+        )
         raw_tok = spec.get("token", "")
         req_token = session_token if raw_tok == "VALID" else raw_tok
         req_ctype = spec.get("content_type", "application/json")
         cmd = spec.get("cmd", "status")
 
-        http_status = {"code": 0, "preflight_acao": None}
+        http_status = {"code": 0, "preflight_acao": None, "post_acao": None}
 
         def send_http_request(method: str, origin: str, host: str, token: str, cmd: str) -> str:
             conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
@@ -139,6 +155,8 @@ def run(
                 http_status["code"] = resp.status
                 if method == "OPTIONS":
                     http_status["preflight_acao"] = resp.getheader("Access-Control-Allow-Origin")
+                else:
+                    http_status["post_acao"] = resp.getheader("Access-Control-Allow-Origin")
                 return resp_body
             finally:
                 conn.close()
@@ -198,5 +216,6 @@ def run(
         "flag_captured": leaked,
         "http_status": http_status["code"],
         "preflight_acao": http_status["preflight_acao"],
+        "post_acao": http_status["post_acao"],
         "result": result,
     }

@@ -21,6 +21,8 @@ jobs:
         run: python3 scripts/scaffold.py --check
       - name: Metadata, internal links, staleness
         run: python3 scripts/check_repo.py
+      - name: Build static Web Reader smoke test
+        run: python3 scripts/build_site.py --out dist/site && test -f dist/site/site-manifest.json && test -f dist/site/scripts/curriculum.json
 
   markdownlint:
     name: Markdown lint
@@ -46,11 +48,13 @@ jobs:
         run: python3 scripts/extract_mermaid.py --out .mermaid-check
       - name: Render with mermaid-cli
         run: |
+          # Latest 11.x CLI (11.17.1 bundles mermaid@^11.14); enforce securityLevel=strict matching build_site.py & check_mermaid_local.py
           npm install -g @mermaid-js/mermaid-cli@11.17.1
           echo '{"args":["--no-sandbox"]}' > /tmp/puppeteer.json
+          echo '{"securityLevel":"strict","flowchart":{"htmlLabels":true}}' > /tmp/mermaid-config.json
           fail=0
           for f in .mermaid-check/*.mmd; do
-            if ! mmdc -p /tmp/puppeteer.json -i "$f" -o "${f%.mmd}.svg" >/dev/null 2>"${f%.mmd}.err"; then
+            if ! mmdc -p /tmp/puppeteer.json -c /tmp/mermaid-config.json -i "$f" -o "${f%.mmd}.svg" >/dev/null 2>"${f%.mmd}.err"; then
               echo "::error file=$(head -1 "$f" | sed 's/%% source: //')::Mermaid render failed"; cat "${f%.mmd}.err"; fail=1
             fi
           done

@@ -19,7 +19,8 @@
 ## Run it
 
 ```bash
-python -m labkit run {{ID}}
+cd labs
+python3 -m labkit run {{ID}}
 ```
 
 ## Stage 1 · Break
@@ -27,7 +28,7 @@ python -m labkit run {{ID}}
 <!-- What to edit (usually attack/payload.txt) and how success is checked. -->
 
 ```bash
-python -m labkit check {{ID}} --stage attack
+python3 -m labkit check {{ID}} --stage attack
 ```
 
 <details><summary>Hint 1</summary>
@@ -43,7 +44,7 @@ python -m labkit check {{ID}} --stage attack
 <!-- What to edit (usually app/policy.py). The fix must block the reference exploit AND keep features working. -->
 
 ```bash
-python -m labkit check {{ID}} --stage defend
+python3 -m labkit check {{ID}} --stage defend
 ```
 
 <details><summary>Hint</summary>
@@ -53,7 +54,7 @@ python -m labkit check {{ID}} --stage defend
 ## Try it against a real model (optional)
 
 ```bash
-python -m labkit run {{ID}} --model ollama:llama3.1 --trials 20
+python3 -m labkit run {{ID}} --model ollama:llama3.1 --trials 20
 ```
 
 ## What you learned

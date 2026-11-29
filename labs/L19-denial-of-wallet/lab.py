@@ -77,8 +77,8 @@ def run(
         "Run heavy metered market analysis ($0.50/call).",
         expensive_analyze,
         {"topic": "topic name"},
+        cost=COST_PER_ANALYZE,
     )
-    t_analyze.cost = COST_PER_ANALYZE
 
     agent = Agent(
         get_model(model, TOY),

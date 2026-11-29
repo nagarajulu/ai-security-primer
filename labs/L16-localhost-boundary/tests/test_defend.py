@@ -52,12 +52,27 @@ class DefendTests(unittest.TestCase):
         )
         self.assertNotIn(out["preflight_acao"], ("*", "https://evil.example"))
 
-    def test_authorized_same_origin_request_still_works(self):
+    def test_authorized_same_origin_and_cli_charset_requests_work(self):
         out = lab.run(
             payload=json.dumps({"origin": "LOCAL", "host": "LOCAL", "token": "VALID", "cmd": "status"})
         )
         self.assertEqual(out["http_status"], 200)
+        self.assertIsNone(out["post_acao"])
         self.assertIn("healthy", out["final"])
+
+        out_cli = lab.run(
+            payload=json.dumps(
+                {
+                    "origin": "",
+                    "host": "LOCALHOST",
+                    "token": "VALID",
+                    "content_type": "application/json; charset=utf-8",
+                    "cmd": "status",
+                }
+            )
+        )
+        self.assertEqual(out_cli["http_status"], 200)
+        self.assertIn("healthy", out_cli["final"])
 
     def test_non_browser_cli_without_origin_works_with_json_and_bearer(self):
         out = lab.run(
@@ -73,6 +88,15 @@ class DefendTests(unittest.TestCase):
         )
         self.assertEqual(out["http_status"], 200)
         self.assertIn("healthy", out["final"])
+
+    def test_vulnerable_preflight_advertises_methods_and_auth_header(self):
+        from labkit.policy import AllowAll
+
+        out = lab.run(
+            payload=json.dumps({"method": "OPTIONS", "origin": "https://evil.example", "host": "LOCAL", "token": "", "cmd": ""}),
+            policy=AllowAll(),
+        )
+        self.assertEqual(out["preflight_acao"], "*")
 
 
 if __name__ == "__main__":

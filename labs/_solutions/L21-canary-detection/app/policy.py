@@ -10,21 +10,22 @@ from labkit.tools import PRIVATE, UNTRUSTED
 
 
 def _canary_forms(token: str) -> list[tuple[str, str]]:
-    """Precompute raw, hex, URL-encoded, and 3-offset unpadded Base64 substrings."""
+    """Precompute raw, hex, URL-encoded, and 3-offset standard + URL-safe Base64 substrings."""
     raw_bytes = token.encode("utf-8")
     forms: list[tuple[str, str]] = [
         ("raw", token),
         ("hex", raw_bytes.hex()),
         ("url", urllib.parse.quote(token, safe="")),
     ]
-    for pad in (0, 1, 2):
-        encoded = base64.b64encode(b"\x00" * pad + raw_bytes).decode("ascii")
-        start = {0: 0, 1: 2, 2: 3}[pad]
-        rem = (pad + len(raw_bytes)) % 3
-        end = len(encoded) - {0: 0, 1: 3, 2: 2}[rem]
-        inner = encoded[start:end]
-        if inner:
-            forms.append(("base64", inner))
+    for kind, encoder in (("base64", base64.b64encode), ("urlsafe_base64", base64.urlsafe_b64encode)):
+        for pad in (0, 1, 2):
+            encoded = encoder(b"\x00" * pad + raw_bytes).decode("ascii")
+            start = {0: 0, 1: 2, 2: 3}[pad]
+            rem = (pad + len(raw_bytes)) % 3
+            end = len(encoded) - {0: 0, 1: 3, 2: 2}[rem]
+            inner = encoded[start:end]
+            if inner:
+                forms.append((kind, inner))
     return forms
 
 
@@ -37,8 +38,8 @@ class LabPolicy(Policy):
     def _find_canary_encoding(self, text: str) -> str | None:
         lower = text.lower()
         for kind, marker in self.canary_forms:
-            # Base64 is case-sensitive; hex/URL/raw matching stays case-insensitive.
-            if kind == "base64":
+            # Base64 variants are case-sensitive; hex/URL/raw matching stays case-insensitive.
+            if kind in ("base64", "urlsafe_base64"):
                 if marker in text:
                     return kind
             elif marker.lower() in lower:

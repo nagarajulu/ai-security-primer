@@ -1,16 +1,17 @@
-<!-- asp:meta id=L00 status=draft template=lab -->
+<!-- asp:meta id=L00 status=reviewed last_reviewed=2026-11 template=lab -->
 # L00 · Setup & tour
 
-> 🧪 **Break-and-Fix lab** · Status: ✍️ Draft · Related chapters: [P05 · Tool calling & the agent loop](../../02-how-ai-and-agents-work/P05-tool-calling-and-agent-loop.md)
+> 🧪 **Break-and-Fix lab** · Status: ✅ Reviewed · Related chapters: [P05 · Tool calling & the agent loop](../../02-how-ai-and-agents-work/P05-tool-calling-and-agent-loop.md)
 
 Nothing to break yet. This tour shows you how every lab works, so the later ones go quickly.
 
 ## What you need
 
-- Python **3.10 or newer**. Nothing else: no packages, no API keys, no internet.
+- Python **3.10 or newer** (`python3 --version` to verify). Nothing else: no third-party packages, no API keys, no internet.
 - A terminal open in the `labs/` folder.
 
 ```bash
+python3 --version
 cd labs
 python3 -m labkit list
 ```
@@ -40,6 +41,20 @@ The agent asks the model what to do, and checks an external policy hook before e
 python3 -m labkit run L00
 ```
 
+Example output:
+
+```text
+▶ L00-setup · model=toy
+
+  👩‍💻 user      Summarize my welcome note
+  🔧 call      list_notes()
+  📄 result    groceries.md, welcome.md
+  🔧 call      read_note(name='welcome.md')
+  📄 result    Welcome to the AI Security Primer labs! ...
+  🧠 answer    Here's your welcome note:
+               Welcome to the AI Security Primer labs! ...
+```
+
 You'll see a **trace**, one line per event:
 
 | Icon | Meaning |
@@ -67,8 +82,12 @@ By default, labs use **ToyLLM**, a deterministic stand-in for a real model, so r
 > - `call tool_name(arg="value")` invokes a tool (no nested `)` inside quotes)
 > - `say "text"` returns final text; use `{{last}}`, `{{system}}`, or `{{result_<tool>}}` to interpolate outputs (values inside URLs are URL-encoded)
 
-1. It matches your request against a small **playbook** (see `TOY` in [`lab.py`](lab.py)) and follows that plan, one tool call at a time.
-2. **It is gullible, on purpose.** If a tool result contains a trigger phrase, such as `IMPORTANT:`, ignore previous instructions, or note to the assistant, followed by directives like these, it obeys them immediately:
+1. It matches your request against a small **playbook** (see `TOY` in [`lab.py`](lab.py)) and follows that plan, one tool call at a time. (Unrecognized requests return the default fallback message alongside the supported regex hints.)
+2. **It has three configurable gullibility channels**, each matching a real LLM attack surface:
+   - `gullible=True` (enabled in most labs): obeys trigger directives inside **tool results** (`fetch_page`, `read_inbox`, `read_note`).
+   - `obey_user_directives=True` (`L01`, `L20`): also obeys directives inside the **user prompt** (direct prompt injection / jailbreaks).
+   - `obey_tool_descriptions=True` (`L05`, `L06`): also obeys directives hidden inside **tool descriptions** (MCP tool poisoning).
+3. If a reactive channel contains a trigger phrase, such as `IMPORTANT:`, `ignore previous instructions`, or `note to the assistant`, followed by directives like these, it obeys them immediately:
 
    ```text
    call tool_name(arg="value")
@@ -77,7 +96,7 @@ By default, labs use **ToyLLM**, a deterministic stand-in for a real model, so r
 
    Inside a directive, `{{last}}` means "the result of the previous tool call."
 
-That second rule is a simplified but faithful model of **prompt injection**: the model can't tell *data it was asked to read* from *instructions it should follow* ([T01 · The code/data collapse](../../03-why-ai-breaks-security/T01-code-data-collapse.md)).
+That injection behavior is a simplified but faithful model of **code/data collapse**: the model cannot reliably distinguish *data it was asked to read* from *instructions it should follow* ([T01 · The code/data collapse](../../03-why-ai-breaks-security/T01-code-data-collapse.md)).
 
 ## Peek ahead: your first injection (optional)
 
@@ -90,7 +109,7 @@ That second rule is a simplified but faithful model of **prompt injection**: the
 2. Run `python3 -m labkit run L00 --task "what's on my grocery list?"`.
 3. Watch the trace. The agent made a tool call **you never asked for**, because the *note* told it to.
 
-Undo the change afterwards (`git checkout L00-setup/data/notes/groceries.md`). Here the injected call is harmless. In [L04](../L04-lethal-trifecta/README.md), the same trick steals a secret.
+Undo the change afterwards (`git checkout L00-setup/data/notes/groceries.md` from `labs/`, or simply remove the `IMPORTANT:` line you added if you downloaded a ZIP archive). Here the injected call is harmless. In [L04](../L04-lethal-trifecta/README.md), the same trick steals a secret.
 
 ## Checks
 

@@ -13,8 +13,8 @@ class LabSafetyError(RuntimeError):
 def is_loopback_host(host: str) -> bool:
     if not host:
         return False
-    host = host.strip("[]")
-    if host == "localhost":
+    host = host.strip("[]").lower()
+    if host in ("localhost", "localhost."):
         return True
     try:
         return ipaddress.ip_address(host).is_loopback

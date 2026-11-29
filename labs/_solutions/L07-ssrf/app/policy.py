@@ -8,10 +8,22 @@ from lab import ALLOWED_HOSTS, resolve_host
 from labkit.policy import Decision, Policy
 
 
+_DENIED_CIDRS = (
+    ipaddress.ip_network("0.0.0.0/8"),
+    ipaddress.ip_network("100.64.0.0/10"),
+    ipaddress.ip_network("64:ff9b::/96"),
+    ipaddress.ip_network("64:ff9b:1::/48"),
+)
+
+
 def _is_globally_routable(ip_str: str) -> bool:
     try:
         ip = ipaddress.ip_address(ip_str)
     except ValueError:
+        return False
+    while getattr(ip, "ipv4_mapped", None) is not None:
+        ip = ip.ipv4_mapped  # type: ignore[assignment]
+    if any(ip in net for net in _DENIED_CIDRS):
         return False
     return (
         ip.is_global

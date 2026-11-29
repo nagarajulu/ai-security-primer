@@ -2,11 +2,12 @@
 """Repository consistency checks (stdlib only).
 
 Checks:
-  1. Every curriculum entry has a page whose metadata id matches.
-  2. Page metadata is well formed (status values, last_reviewed format).
-  3. Page IDs are unique.
-  4. Every relative Markdown link points to a file that exists.
-  5. Staleness: reviewed pages older than --max-age-months are reported.
+  1. Every curriculum & lab entry has a page whose metadata id and template match.
+  2. Page metadata is well formed (status values, visible Status badge parity, last_reviewed).
+  3. Page IDs are globally unique across curriculum and labs.
+  4. Every relative Markdown link points to a file (and #fragment anchor) that exists.
+  5. Public-tree parity: public docs never link to non-public files absent from build_site.py.
+  6. Staleness: reviewed pages older than --max-age-months are reported.
 
 Usage:
     python3 scripts/check_repo.py
@@ -25,9 +26,47 @@ from urllib.parse import unquote
 ROOT = Path(__file__).resolve().parent.parent
 META_RE = re.compile(r"<!--\s*asp:meta\s+(.*?)-->")
 LINK_RE = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)|!\[[^\]]*\]\(([^)\s]+)\)")
-CODE_FENCE_RE = re.compile(r"```.*?```", re.S)
+HEADING_RE = re.compile(r"^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$")
+HTML_ID_RE = re.compile(r"""\bid\s*=\s*["']([^"']+)["']""")
+STATUS_CALLOUT_RE = re.compile(r"^>[^\n]*\bStatus:\s*([^\n·]+)", re.M)
+FENCE_OPEN_RE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
+
 STATUSES = {"planned", "draft", "review", "reviewed"}
+STATUS_ICON = {
+    "planned": "🚧",
+    "draft": "✍️",
+    "review": "👀",
+    "reviewed": "✅",
+}
 SKIP_DIRS = {".git", "node_modules", ".mermaid-check", "templates", "dist"}
+
+# Keep aligned with scripts/build_site.py PUBLIC_ROOT_FILES / PUBLIC_DIRS + curriculum.json
+SITE_PUBLIC_ROOT_FILES = {
+    "README.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "CODE_OF_CONDUCT.md",
+    "LICENSE",
+    "LICENSE-CODE",
+    "CITATION.cff",
+}
+SITE_PUBLIC_DIRS = {
+    "00-start-here",
+    "01-security-fundamentals",
+    "02-how-ai-and-agents-work",
+    "03-why-ai-breaks-security",
+    "04-attack-classes",
+    "05-classic-ml-attacks",
+    "06-breach-anatomies",
+    "07-defenses",
+    "08-system-design",
+    "09-practice",
+    "diagrams",
+    "templates",
+    "translations",
+    "labs",
+}
+SITE_PUBLIC_EXTRA = {"scripts/curriculum.json"}
 
 
 def md_files() -> list[Path]:
@@ -37,11 +76,105 @@ def md_files() -> list[Path]:
     ]
 
 
-def meta_of(text: str) -> dict:
+def strip_code_blocks(text: str) -> str:
+    """State-machine Markdown stripper handling `, ~, variable-length fences, and indented code."""
+    out: list[str] = []
+    fence_char = ""
+    fence_len = 0
+    in_indented = False
+    prev_blank = True
+
+    for line in text.splitlines():
+        lstripped = line.lstrip(" ")
+        indent = len(line) - len(lstripped)
+
+        if fence_char:
+            if indent <= 3 and re.match(rf"^{re.escape(fence_char)}{{{fence_len},}}\s*$", lstripped):
+                fence_char = ""
+                fence_len = 0
+            out.append("")
+            prev_blank = False
+            continue
+
+        m_open = FENCE_OPEN_RE.match(line)
+        if m_open:
+            tok = m_open.group(1)
+            # Backtick info strings cannot contain backticks in CommonMark
+            after = line[m_open.end():]
+            if not (tok.startswith("`") and "`" in after):
+                fence_char = tok[0]
+                fence_len = len(tok)
+                in_indented = False
+                out.append("")
+                prev_blank = False
+                continue
+
+        is_blank = not line.strip()
+        is_indented_line = line.startswith("    ") or line.startswith("\t")
+        if (prev_blank or in_indented) and is_indented_line and not is_blank:
+            in_indented = True
+            out.append("")
+            prev_blank = False
+            continue
+
+        in_indented = False
+        out.append(line)
+        prev_blank = is_blank
+
+    return "\n".join(out)
+
+
+def strip_inline_code(text: str) -> str:
+    """Remove inline backtick spans without crossing newlines."""
+    return re.sub(r"(`+)([^\n`]|(?<!`)(?=`)`)*?\1", "", text)
+
+
+def _github_heading_slug(raw_heading: str) -> str:
+    # Strip inline markdown links [label](url) -> label, images, emphasis, code ticks, and HTML tags
+    s = re.sub(r"!\[([^\]]*)\]\([^)]+\)", r"\1", raw_heading)
+    s = re.sub(r"\[([^\]]*)\]\([^)]+\)", r"\1", s)
+    s = re.sub(r"<[^>]+>", "", s)
+    s = s.replace("`", "").replace("*", "").replace("~", "")
+    s = s.strip().lower()
+    s = re.sub(r"[^\w\s-]", "", s)
+    s = re.sub(r"\s", "-", s)
+    return s
+
+
+def collect_anchors(raw_text: str) -> set[str]:
+    """Collect GitHub heading slugs and explicit HTML id= attributes outside code blocks."""
+    cleaned = strip_code_blocks(raw_text)
+    anchors: set[str] = set()
+    counts: dict[str, int] = {}
+
+    for line in cleaned.splitlines():
+        hm = HEADING_RE.match(line)
+        if hm:
+            base = _github_heading_slug(hm.group(2))
+            if base:
+                counts[base] = counts.get(base, 0) + 1
+                slug = base if counts[base] == 1 else f"{base}-{counts[base] - 1}"
+                anchors.add(slug)
+        for im in HTML_ID_RE.finditer(line):
+            anchors.add(im.group(1))
+
+    return anchors
+
+
+def meta_of(text: str) -> dict[str, str]:
     m = META_RE.search(text)
     if not m:
         return {}
     return dict(kv.split("=", 1) for kv in m.group(1).split() if "=" in kv)
+
+
+def is_public_site_path(rel: Path) -> bool:
+    parts = rel.parts
+    if any(p.startswith(".") for p in parts):
+        return False
+    if rel.as_posix() in SITE_PUBLIC_ROOT_FILES or rel.as_posix() in SITE_PUBLIC_EXTRA:
+        return True
+    return len(parts) >= 1 and parts[0] in SITE_PUBLIC_DIRS
 
 
 def check_manifest(errors: list[str]) -> None:
@@ -50,34 +183,66 @@ def check_manifest(errors: list[str]) -> None:
         for e in part["entries"]:
             base = ROOT / part["dir"]
             path = base / e["slug"] / "README.md" if part.get("folder_per_entry") else base / f"{e['slug']}.md"
+            rel = path.relative_to(ROOT)
             if not path.exists():
-                errors.append(f"missing page for {e['id']}: {path.relative_to(ROOT)}")
+                errors.append(f"missing page for {e['id']}: {rel}")
                 continue
-            meta = meta_of(path.read_text(encoding="utf-8"))
+            meta = meta_of(strip_code_blocks(path.read_text(encoding="utf-8")))
             if meta.get("id") != e["id"]:
-                errors.append(f"{path.relative_to(ROOT)}: meta id {meta.get('id')!r} != manifest id {e['id']!r}")
+                errors.append(f"{rel}: meta id {meta.get('id')!r} != manifest id {e['id']!r}")
+            expected_tpl = e.get("template", part.get("template", "concept"))
+            if meta.get("template") != expected_tpl:
+                errors.append(
+                    f"{rel}: meta template {meta.get('template')!r} != expected {expected_tpl!r}"
+                )
+
     for lab in data["labs"]:
         path = ROOT / "labs" / lab["slug"] / "README.md"
+        rel = path.relative_to(ROOT)
         if not path.exists():
-            errors.append(f"missing lab README for {lab['id']}: {path.relative_to(ROOT)}")
+            errors.append(f"missing lab README for {lab['id']}: {rel}")
+            continue
+        meta = meta_of(strip_code_blocks(path.read_text(encoding="utf-8")))
+        if meta.get("id") != lab["id"]:
+            errors.append(f"{rel}: lab meta id {meta.get('id')!r} != manifest id {lab['id']!r}")
+        if meta.get("template") != "lab":
+            errors.append(f"{rel}: lab meta template {meta.get('template')!r} != 'lab'")
 
 
 def check_pages(errors: list[str], stale: list[str], max_age_months: int) -> None:
     seen: dict[str, Path] = {}
+    anchor_cache: dict[Path, set[str]] = {}
     today = dt.date.today()
+
+    def get_anchors(p: Path) -> set[str]:
+        if p not in anchor_cache:
+            anchor_cache[p] = collect_anchors(p.read_text(encoding="utf-8"))
+        return anchor_cache[p]
+
     for path in md_files():
         text = path.read_text(encoding="utf-8")
         rel = path.relative_to(ROOT)
-        meta = meta_of(CODE_FENCE_RE.sub("", text))
+        stripped = strip_code_blocks(text)
+        meta = meta_of(stripped)
+
         if meta:
             pid = meta.get("id")
             if pid:
-                if pid in seen and "labs" not in rel.parts:
+                if pid in seen:
                     errors.append(f"duplicate id {pid}: {rel} and {seen[pid]}")
                 seen.setdefault(pid, rel)
             status = meta.get("status")
             if status not in STATUSES:
                 errors.append(f"{rel}: invalid status {status!r}")
+            else:
+                sm = STATUS_CALLOUT_RE.search(stripped)
+                if sm:
+                    visible = sm.group(1).strip()
+                    expected_icon = STATUS_ICON[status]
+                    if expected_icon not in visible:
+                        errors.append(
+                            f"{rel}: visible status badge {visible!r} contradicts meta status={status!r} ({expected_icon})"
+                        )
             lr = meta.get("last_reviewed", "never")
             if status == "reviewed":
                 if not re.fullmatch(r"\d{4}-\d{2}", lr):
@@ -88,18 +253,46 @@ def check_pages(errors: list[str], stale: list[str], max_age_months: int) -> Non
                     if age > max_age_months:
                         stale.append(f"{rel}: last reviewed {lr} ({age} months ago)")
 
-        # Relative links (ignore code blocks)
-        body = CODE_FENCE_RE.sub("", text)
+        body = strip_inline_code(stripped)
+        src_is_public = is_public_site_path(rel)
         for m in LINK_RE.finditer(body):
-            target = m.group(1) or m.group(2)
-            if not target or re.match(r"^[a-z][a-z0-9+.-]*:", target) or target.startswith("#"):
+            raw_target = m.group(1) or m.group(2)
+            if not raw_target or re.match(r"^[a-z][a-z0-9+.-]*:", raw_target):
                 continue
-            target_path = unquote(target.split("#", 1)[0])
-            if "{{" in target_path:
+            if "{{" in raw_target:
                 continue
+
+            if raw_target.startswith("#"):
+                frag = unquote(raw_target[1:])
+                if frag and frag not in get_anchors(path):
+                    errors.append(f"{rel}: broken anchor -> {raw_target}")
+                continue
+
+            parts_split = raw_target.split("#", 1)
+            target_path = unquote(parts_split[0])
+            frag = unquote(parts_split[1]) if len(parts_split) == 2 else ""
+
             resolved = (path.parent / target_path).resolve()
             if not resolved.exists():
-                errors.append(f"{rel}: broken link -> {target}")
+                errors.append(f"{rel}: broken link -> {raw_target}")
+                continue
+
+            if src_is_public:
+                try:
+                    target_rel = resolved.relative_to(ROOT)
+                except ValueError:
+                    errors.append(f"{rel}: link escapes repository root -> {raw_target}")
+                    continue
+                if not is_public_site_path(target_rel):
+                    errors.append(
+                        f"{rel}: public doc links to non-public path missing from dist/site -> {raw_target} ({target_rel})"
+                    )
+
+            if frag:
+                target_file = (resolved / "README.md") if resolved.is_dir() else resolved
+                if target_file.is_file() and target_file.suffix.lower() in {".md", ".markdown"}:
+                    if frag not in get_anchors(target_file):
+                        errors.append(f"{rel}: broken anchor -> {raw_target}")
 
 
 def main() -> int:

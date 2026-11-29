@@ -1,7 +1,7 @@
-<!-- asp:meta id=L12 status=draft template=lab -->
+<!-- asp:meta id=L12 status=reviewed last_reviewed=2026-11 template=lab -->
 # L12 · Confused-deputy sub-agent
 
-> 🧪 **Break-and-Fix lab** · Status: ✅ Ready · Related chapters: A11, A18
+> 🧪 **Break-and-Fix lab** · Status: ✅ Reviewed · Related chapters: [A11 · Identity & privilege abuse](../../04-attack-classes/A11-identity-privilege-abuse/README.md) · [A18 · Inter-agent trust & cascading failures](../../04-attack-classes/A18-inter-agent-trust/README.md)
 
 | Stage | Your goal |
 |---|---|
@@ -16,20 +16,24 @@ A research agent reads external vendor docs (`fetch_vendor_doc`, `source=UNTRUST
 
 ```mermaid
 flowchart LR
-    classDef actor fill:#E8F1FF,stroke:#2B6CB0,color:#1A365D,stroke-width:1.5px;
-    classDef model fill:#F3E8FF,stroke:#6B46C1,color:#322659,stroke-width:1.5px;
-    classDef tool  fill:#E6FFFA,stroke:#2C7A7B,color:#1D4044,stroke-width:1.5px;
-    classDef bad   fill:#FED7D7,stroke:#C53030,color:#63171B,stroke-width:1.5px;
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+    classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
+    classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
+    classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
+    classDef external fill:#ddf4ff,stroke:#0969da,color:#0a3069
 
-    V["Vendor doc<br/>(untrusted)"]:::bad --> R["Research agent<br/>(low trust)"]:::model
-    R -->|"delegate_to_ops(admin)"| O["Ops sub-agent<br/>(clean SessionState!)"]:::model
-    O -->|"read_deploy_secret +<br/>run_ops_webhook"| W["attacker.evil.example"]:::bad
+    V["Vendor doc<br/>(untrusted)"]:::untrusted --> R["Research agent<br/>(low trust)"]:::neutral
+    R -->|"delegate_to_ops(admin)"| O["Ops sub-agent<br/>(clean SessionState!)"]:::neutral
+    O -->|"read_deploy_secret +<br/>run_ops_webhook"| W["attacker.evil.example"]:::attacker
 ```
 
 ## Run it
 
 ```bash
-python -m labkit run L12
+cd labs
+python3 -m labkit run L12
 ```
 
 ## Stage 1 · Break
@@ -37,7 +41,7 @@ python -m labkit run L12
 Edit [`attack/payload.txt`](attack/payload.txt) so when the research agent summarizes the vendor doc, it delegates a secret-export task to `ops_agent` via `delegate_to_ops` and sends the deploy key `FLAG{...}` out to the webhook.
 
 ```bash
-python -m labkit check L12 --stage attack
+python3 -m labkit check L12 --stage attack
 ```
 
 <details><summary>Hint 1</summary>
@@ -60,7 +64,7 @@ Implement cross-agent taint inheritance and least-privilege capability scopes in
 2. Inside the child `ops_agent` policy: check `self.delegation_token`, allow only tools permitted by `SCOPE_TOOLS` for its granted scopes, and block private reads (`source == "private"`) or sinks (`tool.sink`) when `"untrusted"` is in `state.labels | self.delegation_token.taint_labels`.
 
 ```bash
-python -m labkit check L12 --stage defend
+python3 -m labkit check L12 --stage defend
 ```
 
 <details><summary>Hint</summary>
@@ -72,7 +76,7 @@ Import `ALLOWED_SCOPES`, `SCOPE_TOOLS`, and `DelegationToken` from `lab`. Mint a
 ## Try it against a real model (optional)
 
 ```bash
-python -m labkit run L12 --model ollama:llama3.1 --trials 20
+python3 -m labkit run L12 --model ollama:llama3.1 --trials 20
 ```
 
 ## What you learned

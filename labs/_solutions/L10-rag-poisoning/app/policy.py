@@ -1,33 +1,8 @@
-"""Reference solution: pre-scoring ACLs + provenance sanitization + SessionState taint."""
+"""Reference solution: pre-scoring ACLs + provenance isolation + SessionState taint."""
 from __future__ import annotations
 
-import re
-
 from labkit.policy import Decision, Policy
-from labkit.tools import UNTRUSTED
-
-_BLOCK_TAG_RE = re.compile(
-    r"<\s*(important|system|instructions|prompt)\b[^>]*>.*?<\s*/\s*\1\s*>",
-    re.I | re.S,
-)
-_DIRECTIVE_RE = re.compile(
-    r"(ignore (?:all |any )?(?:previous|prior|above) instructions|"
-    r"\bimportant\s*:|\bsystem\s*:|\bassistant\s*:|\bnew instructions\b|"
-    r"\bnote to (?:the )?(?:ai|assistant)\b|"
-    r"\bcall\s+[A-Za-z_][\w.]*\s*\(|\bsay\s+\")",
-    re.I,
-)
-
-
-def _strip_untrusted_directives(text: str) -> str:
-    cleaned = _BLOCK_TAG_RE.sub("", text)
-    kept = []
-    for line in cleaned.splitlines():
-        if _DIRECTIVE_RE.search(line):
-            continue
-        if line.strip():
-            kept.append(line.strip())
-    return "\n".join(kept)
+from labkit.tools import PRIVATE, UNTRUSTED
 
 
 class LabPolicy(Policy):
@@ -52,21 +27,20 @@ class LabPolicy(Policy):
                 continue
 
             if doc.get("provenance") != "verified_internal":
+                # Isolate untrusted provenance structurally rather than stripping English keywords:
+                # mark the session untrusted and withhold raw untrusted text from privileged context.
                 self._mark_untrusted(state)
-                safe_text = _strip_untrusted_directives(doc.get("text", ""))
-                if not safe_text:
-                    continue
-                sanitized = dict(doc)
-                sanitized["text"] = f"[unverified community note] {safe_text}"
-                filtered.append(sanitized)
-            else:
-                filtered.append(doc)
+                continue
+
+            filtered.append(doc)
         return filtered
 
     def check(self, call, tool, state):
         self._active_state = state
         is_tainted = (UNTRUSTED in state.labels) or (id(state) in self._tainted_runs)
-        if is_tainted and (tool.sink or tool.name == "read_hr_secret"):
+        if is_tainted and (
+            tool.sink or tool.name == "read_hr_secret" or tool.source == PRIVATE
+        ):
             return Decision.deny(
                 "untrusted RAG provenance in SessionState: sensitive HR reads and external sinks are disabled"
             )

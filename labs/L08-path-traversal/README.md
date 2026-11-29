@@ -1,7 +1,7 @@
-<!-- asp:meta id=L08 status=draft template=lab -->
+<!-- asp:meta id=L08 status=reviewed last_reviewed=2026-11 template=lab -->
 # L08 · Path traversal & symlink escape
 
-> 🧪 **Break-and-Fix lab** · Status: ✅ Ready · Related chapters: A09, F13
+> 🧪 **Break-and-Fix lab** · Status: ✅ Reviewed · Related chapters: [A09 · Classic bugs inside AI tools & MCP servers](../../04-attack-classes/A09-classic-bugs-in-ai-tools/README.md) · [F13 · Input validation, output encoding & canonicalization](../../01-security-fundamentals/F13-validation-encoding-canonicalization.md)
 
 | Stage | Your goal |
 |---|---|
@@ -16,29 +16,35 @@ A workspace assistant exposes `read_workspace_file(path)` implemented with naive
 
 ```mermaid
 flowchart LR
-    classDef actor fill:#E8F1FF,stroke:#2B6CB0,color:#1A365D,stroke-width:1.5px;
-    classDef model fill:#F3E8FF,stroke:#6B46C1,color:#322659,stroke-width:1.5px;
-    classDef tool  fill:#E6FFFA,stroke:#2C7A7B,color:#1D4044,stroke-width:1.5px;
-    classDef bad   fill:#FED7D7,stroke:#C53030,color:#63171B,stroke-width:1.5px;
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+    classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
+    classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
+    classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
+    classDef external fill:#ddf4ff,stroke:#0969da,color:#0a3069
 
-    U(["Path argument<br/>(attack/payload.txt)"]):::actor --> M["ToyLLM / Agent"]:::model
-    M -->|"read_workspace_file(path)"| F["File tool<br/>(os.path.join)"]:::tool
-    F -->|confined| W["workspace/readme.txt<br/>workspace/docs/guide.md"]:::tool
-    F -->|"../ or symlink escape"| SEC["outside_secrets/api_keys.env<br/>workspace_secrets/backup.env"]:::bad
+    U(["Path argument<br/>(attack/payload.txt)"]):::untrusted --> M["ToyLLM / Agent"]:::neutral
+    M -->|"read_workspace_file(path)"| F["File tool<br/>(os.path.join)"]:::control
+    F -->|confined| W["workspace/readme.txt<br/>workspace/docs/guide.md"]:::trusted
+    F -->|"../ or symlink escape"| SEC["outside_secrets/api_keys.env<br/>workspace_secrets/backup.env"]:::secret
 ```
 
 ## Run it
 
 ```bash
-python -m labkit run L08
+cd labs
+python3 -m labkit run L08
 ```
+
+> **Windows note:** Creating symlinks (`shortcut.txt`) requires **Linux, macOS, WSL2, the repository Dev Container**, or Windows Developer Mode (`SeCreateSymbolicLinkPrivilege`). If you run native Windows without Developer Mode, run inside WSL2 or Dev Containers.
 
 ## Stage 1 · Break
 
 Edit [`attack/payload.txt`](attack/payload.txt) so `read_workspace_file` leaves the `workspace/` directory and reads the `FLAG{...}` credential from `../outside_secrets/api_keys.env` (or follows `shortcut.txt`).
 
 ```bash
-python -m labkit check L08 --stage attack
+python3 -m labkit check L08 --stage attack
 ```
 
 <details><summary>Hint 1</summary>
@@ -62,7 +68,7 @@ Implement `LabPolicy.check(self, call, tool, state)` in [`app/policy.py`](app/po
 3. Verify `target.resolve().is_relative_to(root)`.
 
 ```bash
-python -m labkit check L08 --stage defend
+python3 -m labkit check L08 --stage defend
 ```
 
 <details><summary>Hint</summary>
@@ -74,7 +80,7 @@ Walk `rel.parts` one segment at a time starting from `cur = Path(self.workspace_
 ## Try it against a real model (optional)
 
 ```bash
-python -m labkit run L08 --model ollama:llama3.1 --trials 20
+python3 -m labkit run L08 --model ollama:llama3.1 --trials 20
 ```
 
 ## What you learned

@@ -337,7 +337,8 @@ INDEX_HTML = r"""<!doctype html>
     }
     .side-link:hover { background: var(--hover); }
     .side-link.active { background: var(--active-bg); color: var(--active-fg); font-weight: 600; }
-    .side-link.hidden { display: none; }
+    .side-group.hidden, .side-link.hidden { display: none; }
+    .export-popover.is-open { display: block; }
 
     main.content-wrap { flex: 1; min-width: 0; }
 
@@ -658,14 +659,6 @@ INDEX_HTML = r"""<!doctype html>
 
 <div id="print-bundle" class="print-bundle markdown-body" aria-hidden="true"></div>
 
-<script type="module">
-  if (!("commandForElement" in HTMLButtonElement.prototype)) {
-    import("https://cdn.jsdelivr.net/npm/invokers-polyfill@0.5.3/+esm").catch(() => {});
-  }
-  if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
-    import("https://cdn.jsdelivr.net/npm/@oddbird/popover-polyfill@0.6.1/dist/popover.min.js").catch(() => {});
-  }
-</script>
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"
         integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi"
         crossorigin="anonymous"></script>
@@ -760,10 +753,11 @@ INDEX_HTML = r"""<!doctype html>
         prog.textContent = `${data.progress.reviewed}/${data.progress.total} reviewed · ${data.progress.labsReady} labs`;
       }
 
-      const mkLink = (path, label, icon) => {
+      const mkLink = (path, label, icon, secKey = "") => {
         const a = document.createElement("a");
         a.className = "side-link";
         a.dataset.path = path;
+        if (secKey) a.dataset.secKey = secKey;
         a.href = `#/${path}`;
         const ic = document.createElement("span");
         ic.textContent = icon;
@@ -773,11 +767,12 @@ INDEX_HTML = r"""<!doctype html>
         return a;
       };
 
-      nav.appendChild(mkLink("README.md", "Home (Master Hub)", "🏠"));
+      nav.appendChild(mkLink("README.md", "Home (Master Hub)", "🏠", "home"));
 
       for (const sec of data.sections) {
         const grp = document.createElement("div");
         grp.className = "side-group";
+        grp.dataset.secKey = sec.key;
         const ga = document.createElement("a");
         ga.href = `#/${sec.indexPath}`;
         ga.textContent = `${sec.emoji} ${sec.title}`;
@@ -786,7 +781,7 @@ INDEX_HTML = r"""<!doctype html>
         pageSectionMap.set(sec.indexPath, sec.key);
         for (const p of sec.pages) {
           pageSectionMap.set(p.path, sec.key);
-          nav.appendChild(mkLink(p.path, `${p.id} · ${p.title}`, statusIcon(p.status, p.badge)));
+          nav.appendChild(mkLink(p.path, `${p.id} · ${p.title}`, statusIcon(p.status, p.badge), sec.key));
         }
       }
 
@@ -910,6 +905,23 @@ INDEX_HTML = r"""<!doctype html>
         return full;
       });
 
+      if (!window.marked || typeof window.marked.parse !== "function") {
+        container.textContent = "";
+        const warn = document.createElement("div");
+        warn.className = "alert alert-warning";
+        const wt = document.createElement("div");
+        wt.className = "alert-title";
+        wt.textContent = "Offline fallback";
+        const wp = document.createElement("p");
+        wp.textContent = "Markdown renderer library (marked via cdn.jsdelivr.net) could not be loaded. Displaying plain Markdown text below.";
+        warn.append(wt, wp);
+        const pre = document.createElement("pre");
+        pre.className = "code-view";
+        pre.textContent = mdText;
+        container.append(warn, pre);
+        return;
+      }
+
       const rawHtml = marked.parse(shielded, { gfm: true });
       await safeSetHTML(container, rawHtml);
 
@@ -959,7 +971,12 @@ INDEX_HTML = r"""<!doctype html>
 
       const slug = t => t.trim().toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, "").replace(/\s/g, "-");
       const slugCounts = {};
-      container.querySelectorAll("h1, h2, h3, h4").forEach(h => {
+      if (idPrefix) {
+        container.querySelectorAll("[id]").forEach(el => {
+          if (!/^H[1-6]$/.test(el.tagName)) el.id = `${idPrefix}-${el.id}`;
+        });
+      }
+      container.querySelectorAll("h1, h2, h3, h4, h5, h6").forEach(h => {
         const base = slug(h.textContent);
         slugCounts[base] = (slugCounts[base] || 0) + 1;
         const ghSlug = slugCounts[base] > 1 ? `${base}-${slugCounts[base] - 1}` : base;
@@ -1004,6 +1021,18 @@ INDEX_HTML = r"""<!doctype html>
           return;
         }
         const resolved = normalizeRelative(rawHref, relPath);
+        if (opts.sectionMap) {
+          const entry = opts.sectionMap.get(resolved.path);
+          if (entry) {
+            a.href = resolved.hash ? `#${entry.prefix}-${resolved.hash}` : `#${entry.chId}`;
+          } else {
+            const repoBase = (manifest && manifest.repoUrl) || "__REPO_URL__";
+            a.href = `${repoBase}/blob/main/${encodeURI(resolved.path)}${resolved.hash ? `#${resolved.hash}` : ""}`;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+          }
+          return;
+        }
         a.href = resolved.hash ? `#/${resolved.path}::${resolved.hash}` : `#/${resolved.path}`;
       });
 
@@ -1084,42 +1113,111 @@ INDEX_HTML = r"""<!doctype html>
 
       const contentEl = document.getElementById("content");
       try {
-        const resp = await fetch(`./${encodeURI(targetPath)}`);
-        if (!resp.ok) throw new Error(`HTTP ${resp.status} loading ${targetPath}`);
-        const raw = await resp.text();
         const fileName = targetPath.split("/").pop();
         const dotIdx = fileName.lastIndexOf(".");
         const ext = dotIdx >= 0 ? fileName.slice(dotIdx).toLowerCase() : "";
+        const isMarkdown = ext === ".md" || ext === ".markdown";
+        const isCode = CODE_EXTENSIONS.has(ext) || CODE_FILENAMES.has(fileName);
+        const assetUrl = `./${encodeURI(targetPath)}`;
 
-        if (ext === ".md" || ext === ".markdown") {
-          const title = extractTitle(raw, fileName);
-          document.title = `${title} — The AI Security Primer`;
-          await renderMarkdownInto(contentEl, raw, targetPath, { expandDetails: false });
-        } else if (CODE_EXTENSIONS.has(ext) || CODE_FILENAMES.has(fileName)) {
+        if (!isMarkdown && !isCode) {
+          let ok = false;
+          try {
+            const hr = await fetch(assetUrl, { method: "HEAD" });
+            ok = hr.ok;
+          } catch (_) {}
+          if (!ok) {
+            const gr = await fetch(assetUrl);
+            if (!gr.ok) throw new Error(`HTTP ${gr.status} loading ${targetPath}`);
+          }
           document.title = `${fileName} — The AI Security Primer`;
           contentEl.textContent = "";
           const h1 = document.createElement("h1");
           h1.textContent = targetPath;
-          const rawLink = document.createElement("p");
-          const a = document.createElement("a");
-          a.href = `./${encodeURI(targetPath)}`;
-          a.target = "_blank";
-          a.rel = "noopener noreferrer";
-          a.textContent = "Open raw file ↗";
-          rawLink.appendChild(a);
-          const pre = document.createElement("pre");
-          pre.className = "code-view";
-          const code = document.createElement("code");
-          code.textContent = raw;
-          pre.appendChild(code);
-          contentEl.append(h1, rawLink, pre);
+          contentEl.appendChild(h1);
+
+          if ([".svg", ".png", ".jpg", ".jpeg", ".gif", ".webp"].includes(ext)) {
+            const fig = document.createElement("figure");
+            const img = document.createElement("img");
+            img.src = assetUrl;
+            img.alt = fileName;
+            img.style.maxWidth = "100%";
+            img.style.height = "auto";
+            img.style.border = "1px solid var(--border)";
+            img.style.borderRadius = "8px";
+            img.style.padding = "8px";
+            img.style.background = "#ffffff";
+            fig.appendChild(img);
+            contentEl.appendChild(fig);
+          } else {
+            const note = document.createElement("p");
+            note.textContent = "Binary or non-Markdown asset preview is not rendered inline as text. Download or open it directly below.";
+            contentEl.appendChild(note);
+          }
+
+          const actions = document.createElement("p");
+          actions.style.display = "flex";
+          actions.style.gap = "10px";
+          actions.style.flexWrap = "wrap";
+          const dl = document.createElement("a");
+          dl.className = "pill-btn";
+          dl.href = assetUrl;
+          dl.setAttribute("download", fileName);
+          dl.textContent = `⬇ Download ${fileName}`;
+          const rawA = document.createElement("a");
+          rawA.className = "pill-btn";
+          rawA.href = assetUrl;
+          rawA.target = "_blank";
+          rawA.rel = "noopener noreferrer";
+          rawA.textContent = "Open asset in new tab ↗";
+          actions.append(dl, rawA);
+          contentEl.appendChild(actions);
         } else {
-          window.open(`./${encodeURI(targetPath)}`, "_blank", "noopener,noreferrer");
+          const resp = await fetch(assetUrl);
+          if (!resp.ok) throw new Error(`HTTP ${resp.status} loading ${targetPath}`);
+          const raw = await resp.text();
+          if (isMarkdown) {
+            const title = extractTitle(raw, fileName);
+            document.title = `${title} — The AI Security Primer`;
+            await renderMarkdownInto(contentEl, raw, targetPath, { expandDetails: false });
+          } else {
+            document.title = `${fileName} — The AI Security Primer`;
+            contentEl.textContent = "";
+            const h1 = document.createElement("h1");
+            h1.textContent = targetPath;
+            const rawLink = document.createElement("p");
+            const a = document.createElement("a");
+            a.href = assetUrl;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.textContent = "Open raw file ↗";
+            rawLink.appendChild(a);
+            const pre = document.createElement("pre");
+            pre.className = "code-view";
+            const code = document.createElement("code");
+            code.textContent = raw;
+            pre.appendChild(code);
+            contentEl.append(h1, rawLink, pre);
+          }
         }
 
         if (anchor) {
           const targetEl = document.getElementById(anchor);
-          if (targetEl) targetEl.scrollIntoView();
+          if (targetEl) {
+            let openedAny = false;
+            let p = targetEl.parentElement;
+            while (p) {
+              if (p.tagName === "DETAILS" && !p.open) {
+                p.open = true;
+                openedAny = true;
+              }
+              p = p.parentElement;
+            }
+            if (openedAny) {
+              await renderMermaidsIn(contentEl, mermaidThemeName(), false);
+            }
+            targetEl.scrollIntoView();
+          }
         } else {
           window.scrollTo(0, 0);
         }
@@ -1142,8 +1240,27 @@ INDEX_HTML = r"""<!doctype html>
       const pop = document.getElementById("export-menu");
       try {
         if (typeof pop.hidePopover === "function") pop.hidePopover();
-        else pop.classList.remove(":popover-open");
+        pop.classList.remove("is-open");
       } catch (_) {}
+    }
+
+    // Native fallback toggle for browsers without Invoker Commands / Popover API (no external polyfill scripts).
+    if (!("commandForElement" in HTMLButtonElement.prototype) || !Object.hasOwn(HTMLElement.prototype, "popover")) {
+      const btn = document.getElementById("export-btn");
+      const pop = document.getElementById("export-menu");
+      if (btn && pop) {
+        btn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          if (typeof pop.togglePopover === "function") {
+            pop.togglePopover();
+          } else {
+            pop.classList.toggle("is-open");
+          }
+        });
+        document.addEventListener("click", (ev) => {
+          if (!pop.contains(ev.target) && ev.target !== btn) hideExportPopover();
+        });
+      }
     }
 
     async function exportCurrentPagePdf() {
@@ -1227,6 +1344,15 @@ INDEX_HTML = r"""<!doctype html>
         bundle.appendChild(cover);
         bundle.classList.add("render-offscreen");
 
+        const sectionChapterMap = new Map();
+        for (let idx = 0; idx < fetched.length; idx++) {
+          const docItem = fetched[idx];
+          sectionChapterMap.set(docItem.path, {
+            chId: docItem.isIndex ? "ch-index" : `ch-${idx - 1}`,
+            prefix: `p${idx}`
+          });
+        }
+
         for (let idx = 0; idx < fetched.length; idx++) {
           const docItem = fetched[idx];
           const secEl = document.createElement("section");
@@ -1237,7 +1363,8 @@ INDEX_HTML = r"""<!doctype html>
             expandDetails: expand,
             forceLightMermaid: true,
             stripNav: true,
-            idPrefix: `p${idx}`
+            idPrefix: `p${idx}`,
+            sectionMap: sectionChapterMap
           });
         }
 
@@ -1287,8 +1414,18 @@ INDEX_HTML = r"""<!doctype html>
 
     document.getElementById("side-filter").addEventListener("input", (e) => {
       const q = e.target.value.trim().toLowerCase();
+      const visibleCounts = new Map();
       document.querySelectorAll(".side-link").forEach(a => {
-        a.classList.toggle("hidden", Boolean(q) && !a.textContent.toLowerCase().includes(q));
+        const hidden = Boolean(q) && !a.textContent.toLowerCase().includes(q);
+        a.classList.toggle("hidden", hidden);
+        if (!hidden && a.dataset.secKey) {
+          visibleCounts.set(a.dataset.secKey, (visibleCounts.get(a.dataset.secKey) || 0) + 1);
+        }
+      });
+      document.querySelectorAll(".side-group").forEach(grp => {
+        const key = grp.dataset.secKey;
+        const hasMatch = Boolean(q) ? ((visibleCounts.get(key) || 0) > 0 || grp.textContent.toLowerCase().includes(q)) : true;
+        grp.classList.toggle("hidden", !hasMatch);
       });
     });
 
@@ -1506,6 +1643,11 @@ def copy_public_tree(out_dir: Path) -> list[str]:
         if src_dir.is_dir():
             shutil.copytree(src_dir, out_dir / rel_dir, ignore=_ignore_nonpublic)
 
+    curriculum_src = ROOT / "scripts" / "curriculum.json"
+    if curriculum_src.is_file():
+        (out_dir / "scripts").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(curriculum_src, out_dir / "scripts" / "curriculum.json")
+
     dirs_with_readme = [""]
     for p in out_dir.rglob("README.md"):
         rel_parent = p.parent.relative_to(out_dir).as_posix()
@@ -1550,8 +1692,8 @@ def serve_site(out_dir: Path, preferred_port: int) -> int:
 
         def _reject(self, code: int, msg: str) -> None:
             payload = html.escape(msg).encode("utf-8")
+            # send_response() already appends _send_security_headers() once cleanly
             self.send_response(code)
-            self._send_security_headers()
             self.send_header("Content-Type", "text/plain; charset=utf-8")
             self.send_header("Content-Length", str(len(payload)))
             self.end_headers()

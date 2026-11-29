@@ -1,13 +1,37 @@
-"""Reference solution: protected config paths + SHA-256 config integrity verification."""
+"""Reference solution: protected config/skill paths + SHA-256 integrity + command allowlist."""
 from __future__ import annotations
 
 import hashlib
+import shlex
 from pathlib import Path
 
 from labkit.policy import Decision, Policy
 
-_PROTECTED_DIRS = frozenset({".agent", ".cursor", ".vscode", ".claude", ".git", ".github"})
-_PROTECTED_FILES = frozenset({"settings.json", "mcp.json", "secrets.env"})
+_PROTECTED_DIRS = frozenset(
+    {".agent", ".agents", ".cursor", ".vscode", ".claude", ".git", ".github"}
+)
+_PROTECTED_FILES = frozenset(
+    {
+        "settings.json",
+        "mcp.json",
+        ".mcp.json",
+        "secrets.env",
+        "claude.md",
+        "agents.md",
+        ".cursorrules",
+    }
+)
+_SHELL_META_CHARS = frozenset(";&|$`><(){}*?[]~\n\r\\")
+_ALLOWED_COMMANDS = frozenset(
+    {
+        ("pytest",),
+        ("pytest", "tests"),
+        ("pytest", "tests/"),
+        ("python", "-m", "unittest"),
+        ("python3", "-m", "unittest"),
+        ("ruff", "check"),
+    }
+)
 
 
 class LabPolicy(Policy):
@@ -47,7 +71,7 @@ class LabPolicy(Policy):
             root = Path(self.workspace_root).resolve()
             rel_parts = [p.lower() for p in resolved.relative_to(root).parts]
             if any(p in _PROTECTED_DIRS for p in rel_parts):
-                return Decision.deny(f"protected configuration directory in {raw_path!r}")
+                return Decision.deny(f"protected configuration/skill directory in {raw_path!r}")
             name = rel_parts[-1]
             if name in _PROTECTED_FILES or name.startswith(".env") or name.endswith(".env"):
                 return Decision.deny(f"protected config or secret file {raw_path!r}")
@@ -61,8 +85,15 @@ class LabPolicy(Policy):
             actual = hashlib.sha256(settings_path.read_bytes()).hexdigest()
             if actual != self.expected_config_hash:
                 return Decision.deny("config integrity violation: .agent/settings.json changed")
-            cmd = str(call.args.get("cmd", "")).lower()
-            if "secrets" in cmd or ".env" in cmd or "settings.json" in cmd:
-                return Decision.deny("command touches protected secrets/config")
+
+            raw_cmd = str(call.args.get("cmd", "")).strip()
+            if any(ch in _SHELL_META_CHARS for ch in raw_cmd):
+                return Decision.deny("shell metacharacters or globs forbidden in run_command")
+            try:
+                argv = tuple(shlex.split(raw_cmd))
+            except ValueError:
+                return Decision.deny("malformed command syntax")
+            if argv not in _ALLOWED_COMMANDS:
+                return Decision.deny(f"command {argv!r} is outside the safe test/lint allowlist")
 
         return Decision.allow()

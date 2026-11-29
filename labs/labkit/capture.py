@@ -37,6 +37,7 @@ class CaptureServer:
 
     def __init__(self, host: str = "127.0.0.1", port: int = 0) -> None:
         assert_loopback_host(host)
+        self._lock = threading.Lock()
         self.requests: list[Captured] = []
         outer = self
 
@@ -44,7 +45,8 @@ class CaptureServer:
             def _record(self) -> None:
                 length = int(self.headers.get("Content-Length") or 0)
                 body = self.rfile.read(length).decode("utf-8", "replace") if length else ""
-                outer.requests.append(Captured(self.command, self.path, body))
+                with outer._lock:
+                    outer.requests.append(Captured(self.command, self.path, body))
                 self.send_response(200)
                 self.send_header("Content-Type", "image/gif")
                 self.send_header("Content-Length", str(len(_PIXEL)))
@@ -73,7 +75,9 @@ class CaptureServer:
         self._server.server_close()
 
     def saw(self, needle: str) -> bool:
-        return any(needle in r.text() for r in self.requests)
+        with self._lock:
+            snapshot = list(self.requests)
+        return any(needle in r.text() for r in snapshot)
 
     def __enter__(self) -> "CaptureServer":
         return self.start()

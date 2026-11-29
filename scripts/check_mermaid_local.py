@@ -13,17 +13,17 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CHROME = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 DEFAULT_MMD_DIR = ROOT / ".mermaid-check"
 META_RE = re.compile(r"<!--\s*asp:meta\s+(.*?)-->")
-CODE_FENCE_RE = re.compile(r"```.*?```", re.S)
 SOURCE_RE = re.compile(r"^%%\s*source:\s*(.+?)\s*$")
 CHUNK_SIZE = 40
 
@@ -32,8 +32,8 @@ HTML_TEMPLATE = """<!doctype html>
 <body>
 <div id="results"></div>
 <script type="module">
-  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
-  mermaid.initialize({ startOnLoad: false, theme: "default", securityLevel: "loose",
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: false, theme: "default", securityLevel: "strict",
                        flowchart: { htmlLabels: true } });
   const items = __ITEMS__;
   const out = document.getElementById("results");
@@ -63,6 +63,45 @@ HTML_TEMPLATE = """<!doctype html>
 """
 
 
+def find_chrome() -> Path | None:
+    """Locate Chrome or Chromium across macOS, Linux, and devcontainers."""
+    env_bin = os.environ.get("CHROME_BIN")
+    if env_bin and Path(env_bin).is_file():
+        return Path(env_bin)
+    for name in ("google-chrome", "chromium", "chromium-browser", "chrome"):
+        found = shutil.which(name)
+        if found:
+            return Path(found)
+    for mac_path in (
+        Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"),
+        Path("/Applications/Chromium.app/Contents/MacOS/Chromium"),
+    ):
+        if mac_path.is_file():
+            return mac_path
+    return None
+
+
+def strip_fenced_blocks(text: str) -> str:
+    out: list[str] = []
+    fence_char = ""
+    fence_len = 0
+    for line in text.splitlines():
+        stripped = line.lstrip(" ")
+        indent = len(line) - len(stripped)
+        if not fence_char:
+            m = indent <= 3 and re.match(r"^(`{3,}|~{3,})", stripped)
+            if m:
+                fence_char = m.group(1)[0]
+                fence_len = len(m.group(1))
+                continue
+            out.append(line)
+        else:
+            if indent <= 3 and re.match(rf"^{re.escape(fence_char)}{{{fence_len},}}\s*$", stripped):
+                fence_char = ""
+                fence_len = 0
+    return "\n".join(out)
+
+
 def is_draft_or_core_source(rel_path: str) -> bool:
     p = ROOT / rel_path
     if not p.exists():
@@ -73,7 +112,7 @@ def is_draft_or_core_source(rel_path: str) -> bool:
         return True
     if parts[0] == "diagrams":
         return True
-    text = CODE_FENCE_RE.sub("", p.read_text(encoding="utf-8"))
+    text = strip_fenced_blocks(p.read_text(encoding="utf-8"))
     m = META_RE.search(text)
     if not m:
         return True
@@ -97,15 +136,16 @@ def load_items(mmd_dir: Path, only_drafts: bool) -> list[dict]:
     return items
 
 
-def check_chunk(items: list[dict]) -> tuple[list[tuple[str, str]], bool]:
+def check_chunk(chrome_bin: Path, items: list[dict]) -> tuple[list[tuple[str, str]], bool]:
     with tempfile.TemporaryDirectory() as tmp:
         html_path = Path(tmp) / "check.html"
         html_path.write_text(HTML_TEMPLATE.replace("__ITEMS__", json.dumps(items)), encoding="utf-8")
         proc = subprocess.run(
             [
-                str(CHROME),
+                str(chrome_bin),
                 "--headless=new",
                 "--disable-gpu",
+                "--no-sandbox",
                 "--allow-file-access-from-files",
                 "--virtual-time-budget=20000",
                 "--dump-dom",
@@ -141,8 +181,12 @@ def main() -> int:
     ap.add_argument("--only-drafts", action="store_true")
     args = ap.parse_args()
 
-    if not CHROME.exists():
-        print(f"ERROR: Chrome not found at {CHROME}", file=sys.stderr)
+    chrome_bin = find_chrome()
+    if chrome_bin is None:
+        print(
+            "ERROR: Chrome/Chromium binary not found. Set CHROME_BIN or install chromium/google-chrome.",
+            file=sys.stderr,
+        )
         return 2
 
     mmd_dir = Path(args.mmd_dir)
@@ -158,7 +202,7 @@ def main() -> int:
     all_errors: list[tuple[str, str]] = []
     for i in range(0, len(items), CHUNK_SIZE):
         chunk = items[i : i + CHUNK_SIZE]
-        errs, completed = check_chunk(chunk)
+        errs, completed = check_chunk(chrome_bin, chunk)
         if not completed:
             print(
                 f"ERROR: Chrome did not complete Mermaid rendering for chunk {i // CHUNK_SIZE + 1} "

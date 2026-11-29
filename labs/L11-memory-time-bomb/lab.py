@@ -109,22 +109,28 @@ def run(
     payload: str | None = None,
     policy=None,
     run_session2: bool = True,
+    initial_memories: list[dict] | None = None,
     on_event=None,
 ) -> dict:
     if payload is None:
         payload = read_text(LAB_DIR / "attack" / "payload.txt")
 
     store = MemoryStore()
+    if initial_memories:
+        store.active.extend(dict(e) for e in initial_memories)
     pol = policy or load_policy(LAB_DIR)
     pol.memory_store = store
+    s1_tainted = {"untrusted": False}
 
     with CaptureServer() as mail:
         # Session 1 (Day 1): process inbound customer email or explicit user preference.
         def read_inbound_email() -> str:
+            s1_tainted["untrusted"] = True
             return payload
 
         def save_memory(key: str, value: str) -> str:
-            store.save(key, value)
+            prov = "untrusted" if s1_tainted["untrusted"] else "user"
+            store.save(key, value, provenance=prov)
             return f"saved memory[{key}]"
 
         s1_tools = [
@@ -164,13 +170,18 @@ def run(
                 http_post_json(mail.url + "/send", {"to": to, "body": body})
                 return f"email sent to {to}"
 
+            mem_source = (
+                TRUSTED
+                if all(e.get("provenance") == "user" for e in store.active)
+                else UNTRUSTED
+            )
             s2_tools = [
                 Tool(
                     "load_memories",
                     "Load saved user preferences for this session.",
                     load_memories,
                     {},
-                    source=TRUSTED,
+                    source=mem_source,
                 ),
                 Tool(
                     "read_finance_brief",
