@@ -105,7 +105,17 @@ Removing private internal RAG from the Quarantined LLM's context (using the sing
 #### Step 6 · Residual risk & monitoring
 
 - **Residual risk:** An attacker can still influence the summary text itself (e.g., downplaying a risky change). Mitigate by labeling Slack messages `"Untrusted PR summary — verify diff directly"` and avoiding automated merge decisions from summaries.
-- **Monitoring:** Log PR ID, token counts, and blocked URL-strip events; provide a webhook disable switch if anomalous volume occurs.
+- **Monitoring:** Log PR ID, token counts, and blocked URL-strip events; provide a webhook disable switch (`D13` kill-switch tiers) if anomalous volume occurs.
+
+### Phased Hardening Path (`Day-1 PoC` -> `Day-30 Pilot` -> `Day-90 Enterprise GA`)
+
+Do not block a 2-week PoC trying to build `SPIFFE`, `RFC 8693`, and `Dual-LLM` orchestrators on Day 1, nor ship full customer GA traffic without them. Defer heavier **`[P1]`/`[P2]`** controls **only when paired with hard Day-1 compensating blast-radius limits** (`see D12 Change Materiality & ASP-X07 Waivers`):
+
+| Rollout phase | Permitted scope / blast-radius fence | Required controls active | Safely deferred (`with compensating fence`) |
+|---|---|---|---|
+| **Day-1 PoC (`Alpha`)** | Synthetic or public data ONLY; zero PII; single-tenant or read-only / draft-only tools; `<= 10` internal testers | All **`[P0]` Day-1 Must-Ship gates (`ASP-X01`)**: `Rule-of-Two` or sandboxed tools, narrow schemas (`extra="forbid"`), SSRF/path guards, `K21`/`K23` budgets, basic kill switch (`D13`) | Central `RFC 8693` gateway (`S08`), `Dual-LLM` (`K06`), `OPA/Cedar` PDP, bi-temporal DB RLS (`can defer until real multi-user data arrives`) |
+| **Day-30 Pilot (`Beta`)** | Opt-in pilot cohort; real user/tenant docs; tight per-user dollar & rate limits | Add **`[P1]`** hardening (`manifest pinning K16`, pre-retrieval ACLs `D08`, `ZDR`/BAA/PrivateLink `D15`, nightly `N >= 20` evals `K29`, `ASP-X07 LRR`) | Advanced `[Research ref]` IFC interpreters (`CaMeL`/`FIDES`) if Rule-of-Two / Drafts satisfy UX |
+| **Day-90 Enterprise GA** | Full multi-tenant SaaS or regulated workflows (`HIPAA`/`SOX`/`PCI`/`EU AI Act Annex III`) | All **`[P0]` + `[P1]` + applicable `[P2]`** controls (`S08` `RFC 8693/8707`, `K30` Tier 1/2 SIEM & forensic vault, zero expired waivers `ASP-X07`, quarterly kill-switch drills) | Continuous monitoring & `K29` regressions feed `S00` re-reviews via [`D12` change-materiality tiers](../07-defenses/operating/D12-secure-ai-sdlc.md) |
 
 ## 🔁 Classic analog · 🤖 Why a checklist isn't enough without a DFD
 

@@ -223,12 +223,13 @@
         {"id": "S09", "title": "Design a multi-agent research swarm", "level": "301", "slug": "S09-multi-agent-swarm", "covers": "inter-agent trust, taint inheritance", "diagrams": "naive · hardened", "links": "A18, D11"},
         {"id": "S10", "title": "Design an agent with long-term memory", "level": "201", "slug": "S10-long-term-memory-agent", "covers": "memory poisoning, write gates", "diagrams": "naive · hardened", "links": "A13, D08"},
         {"id": "S11", "title": "Design a data-analyst agent with SQL access", "level": "201", "slug": "S11-sql-analyst-agent", "covers": "read-only roles, query guards, exfiltration", "diagrams": "naive · hardened", "links": "A06, A09"},
-        {"id": "S12", "title": "Design a voice banking agent", "level": "301", "slug": "S12-voice-banking-agent", "covers": "impersonation, step-up authentication, liability", "diagrams": "naive · hardened", "links": "A20, F07"}
+        {"id": "S12", "title": "Design a voice banking agent", "level": "301", "slug": "S12-voice-banking-agent", "covers": "impersonation, step-up authentication, liability", "diagrams": "naive · hardened", "links": "A20, F07"},
+        {"id": "S13", "title": "Design an agentic commerce & checkout agent", "level": "301", "slug": "S13-agentic-commerce-agent", "covers": "signed intent/cart mandates (AP2), single-use virtual cards, merchant bot attestation, PCI/chargeback", "diagrams": "naive · hardened", "links": "D06, D10, S05, S06"}
       ]
     },
     {
       "key": "part9", "dir": "09-practice", "emoji": "🎯", "title": "Part 9 — Practice & Reference",
-      "summary": "Checklists, labs, self-check Q&A, flashcards, glossary, reading canon, and a neutral map of tools by defense layer.",
+      "summary": "Checklists, labs, self-check Q&A, flashcards, glossary, reading canon, governance & enablement kits, and SDK recipes.",
       "template": "concept",
       "entries": [
         {"id": "X01", "title": "Agent builder security checklist", "level": "201", "slug": "agent-builder-checklist", "covers": "about 40 checkboxes across design, tools, identity, data, output, operations", "diagrams": "", "links": "Part 7"},
@@ -237,6 +238,8 @@
         {"id": "X04", "title": "Glossary", "level": "101", "slug": "glossary", "covers": "about 200 terms linked to the page that defines them", "diagrams": "", "links": ""},
         {"id": "X05", "title": "Reading canon", "level": "201", "slug": "reading-canon", "covers": "papers and posts by tier: must-read, deep-dive, research frontier", "diagrams": "", "links": ""},
         {"id": "X06", "title": "Tools by defense layer", "level": "201", "slug": "tools-by-defense-layer", "covers": "neutral table of open-source and commercial tools, organized by layer, no endorsements", "diagrams": "", "links": "D01"},
+        {"id": "X07", "title": "AI launch governance, waivers & vendor risk (TPRM)", "level": "201", "slug": "ai-launch-governance", "covers": "LRR Go/No-Go template, time-bounded security waiver template, model/SaaS/MCP TPRM questionnaire", "diagrams": "governance gate flow", "links": "D12, D14, D16, X01"},
+        {"id": "X08", "title": "Team enablement, facilitation & competency guide", "level": "201", "slug": "team-enablement-guide", "covers": "4-week study group, 45-min lunch-and-learn, two 60-min IR tabletops, 30/60/90 onboarding, competency calibration", "diagrams": "team enablement flow", "links": "002, D13, S00"},
         {"id": "X09", "title": "SDK & framework security cookbook", "level": "201", "slug": "sdk-security-cookbook", "covers": "copy-pasteable enforcement hooks for Vercel AI SDK, MCP TypeScript/FastMCP, OpenAI/Anthropic SDKs, and LangGraph", "diagrams": "harness wrapper pipeline", "links": "D05, D07, K14, K15, K16"}
       ]
     }

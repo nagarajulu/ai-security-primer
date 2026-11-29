@@ -69,6 +69,15 @@ flowchart LR
 | **Immutable versions & update diffing (`K16`, `D14`)** | Distribute exact content-addressed digests (`oci@sha256:...` / locked lockfiles); **ban `@latest` resolution in marketplace clients**, and route any version modifying network calls, file writes, or `tools/list` text into security diff review (`postmark-mcp` protection) | Threat 1 |
 | **Signed manifest pinning (`K16`, `L06`)** | Marketplace signs each approved version's canonical `tools/list` schema SHA-256 (`K25`-style Sigstore bundle); clients quarantine remote/local servers on **1-byte** runtime manifest drift | Threat 2 |
 | **Static/Unicode scanning & runtime isolation (`K22`, `K17`, `L05`)** | Reject hidden Unicode Tags (`U+E0000..U+E007F`), `<IMPORTANT>` prompt-injection signatures in tool docs, and declared-permission violations; run local marketplace servers inside minimal containers (`no ambient ~/.ssh`, declared capability manifest only) | Threats 1, 3 |
+| **TPRM & Launch Vetting (`ASP-X07`, `D16`)** | Gate all third-party remote SaaS or vendor-hosted MCP connectors through **AI/MCP Vendor TPRM (`ZDR`, subprocessor residency, auth capability, egress scope)** before catalog promotion | Threats 1, 4 |
+
+### Public Marketplace vs. Enterprise Internal Registry
+
+| Dimension | Public Community Marketplace | Enterprise Internal Registry (`Artifactory` / `Harbor`) |
+|---|---|---|
+| **Publisher AuthN & Signing** | Public DNS `TXT` domain check + GitHub OIDC -> public Sigstore Rekor | Corporate SSO group ownership + internal team code-review + private KMS / internal Sigstore instance |
+| **Artifact Hosting & Mirrors** | Pinned OCI/npm upstream references | Air-gapped/mirrored internal registry (`<24h` security fast-lane SLA, `D14`); developers blocked from arbitrary public `npx` / `uvx` pulls |
+| **Ownership (`RACI`)** | Marketplace operators vet intake; ecosystem authors own patches | **Platform Engineering (`R/A`)** operates mirrors & GitOps catalog; **AppSec/TPRM (`C/A`)** approves behavioral diffs, egress policies, and vendor data contracts (`ASP-X07`) |
 
 ## Step 6 · Residual risk & trade-offs
 

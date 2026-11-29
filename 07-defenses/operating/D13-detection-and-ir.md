@@ -42,7 +42,26 @@ flowchart LR
 3. **Multi-tenant blast-radius scoping (`S04`, `S08`):** Audit `tenant_id` / `user_id` partitions, semantic caches, shared vector indexes, and OAuth `act` delegation trees (`D10`) to identify every potentially impacted customer or downstream service.
 4. **Kill-switch & active-TTL OBO containment (`K20`):** Flip pre-wired gateway/agent kill switches (`falling back to deterministic UX, B15`), drop external MCP connectors, and revoke entire OAuth `OBO`/refresh token families. To close the **1–5 minute residual active-TTL window** while minted tokens are still unexpired, enforce gateway `jti`/`sub` revocation caches, short TTLs (`≤ 1–5 min`), or Continuous Access Evaluation (`CAE`) pushes rather than restarting stateless pods (`OpenClaw`).
 5. **Persistent state eradication & rollback (`D08`, `S10`):** Quarantine poisoned persistent preferences (`L11`), purge injected RAG/CRM docs across vector compactions, audit `.cursor/mcp.json` / `.agent/` (`L13`), and restore from immutable pre-incident checkpoints.
-6. **Vendor, legal & customer notification (`incident-atlas`):** Escalate affected SaaS/AI provider cases (sharing exact trace IDs) and execute contractual/regulatory notification workflows.
+6. **Vendor, legal & customer notification (`incident-atlas`):** Escalate affected SaaS/AI provider cases (sharing exact trace IDs) and execute contractual/regulatory notification workflows against the severity rubric and statutory clocks below.
+
+### 3 · AI Incident Severity Rubric & Statutory Notification Windows
+
+| Severity | Incident trigger examples | Containment & escalation SLA | Regulatory / notification clocks (`if confirmed`) |
+|---|---|---|---|
+| **`SEV-1` (`P0`)** | Active canary/secret exfiltration (`K24`), cross-tenant RAG/cache exposure (`S04`/`S08`), prod DB mutation (`B08`), compromised MCP/model supply chain | Immediate kill switch (`<= 15m` MTTR); `CISO` + `Legal` + `VP Eng` paged immediately (`MTTD <= 5m`) | **DORA/NIS2:** `24h` early warning / `72h` notice · **GDPR Art. 33:** `72h` · **EU AI Act Art. 73 (`serious incident`):** `2d / 10d / 15d` · **SEC 8-K (`materiality`):** `4 business days` · **HIPAA:** `<= 60d` |
+| **`SEV-2` (`P1`)** | Contained unauthorized action (`<= $50` cap or test workspace), policy bypass without confirmed customer leak, denial-of-wallet spend spike (`A21`) | Disable affected tool/connector (`<= 1h`); `AppSec` + `EM` triage & add `K29` regression gate | Assess materiality within `24h`; notify enterprise vendor/customer per contract SLA (`<= 48–72h`) |
+| **`SEV-3` (`P2`)** | Repeated blocked canary/injection probes (`Decision.deny` triggers, zero bypass), isolated sandbox crash, staging defect | Log in `K30` SIEM; patch in next scheduled sprint & verify in CI (`K29`) | No external statutory notification unless breach evidence emerges |
+
+*(Clock-start discipline: statutory timers generally start when your team reaches reasonable awareness or materiality determination — pre-wire severity classification inside incident response runbooks rather than debating thresholds mid-breach.)*
+
+### 4 · Kill-Switch Authority, Graceful Degradation Tiers & Game-Day Testing
+
+- **Explicit switch authority (`RACI`):** Grant unilateral pre-authorized **shutdown authority** to `On-Call SRE` and `SecOps Lead` (with `Product/EM` notified asynchronously within 15 minutes) — never wait for executive approval chains while tokens drain.
+- **Graduated degradation tiers (never outage by default):**
+  1. **Tier A (`Feature/Connector Shed`):** Disable specific external egress MCPs, `sampling`, or mutating write tools (`issue_refund`, `wire_transfer`) while keeping read-only FAQ/search live.
+  2. **Tier B (`Draft-Only Downgrade`):** Force all external side effects into human pending-review queues (`S01`, `S10`).
+  3. **Tier C (`Deterministic Static Fallback`):** Route callers cleanly to static curated forms/policy links (`DPD` / `B15` model).
+- **Quarterly game-day drills (`ASP-X08`):** Rehearse kill-switch flipping, `jti`/`sub` OBO revocation (`<= 1–5m` TTL window), and Tier-2 encrypted forensic vault capture in staging every quarter (`target MTTR <= 15 min`).
 
 > [!WARNING]
 > **Securing AI SOC & forensic assistants (`HF Jul 2026` lesson):** Attackers intentionally plant prompt injections inside HTTP `User-Agent` headers, syslog errors, and crash dumps. When using LLMs for forensic triage (`e.g. >17k events`), Spotlight all log fields as untrusted data (`K01`), run the analyzer read-only with zero production IAM/firewall mutation authority (`T04`), and gate containment actions behind human approval (`D06`).

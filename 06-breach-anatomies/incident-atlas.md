@@ -128,6 +128,10 @@ Both entries below are publicly published maintainer advisories reported by this
 
 ---
 
+## Incident severity triage & notification clocks
+
+When an incident resembles one of these anatomies in production, use the **AI Incident Severity Rubric (`SEV-1..SEV-3`) & Statutory Notification Windows** (`GDPR 72h`, `EU AI Act Art. 73`, `SEC 8-K 4d`, `DORA/NIS2`, `HIPAA`) in [D13 · Detection & incident response](../07-defenses/operating/D13-detection-and-ir.md).
+
 ## How to add an incident
 
 Open an issue using the **New incident** template. You must include at least one **primary source** (vendor advisory, CVE/GHSA record, or original researcher write-up) and identify the classic security principle violated. See [CONTRIBUTING.md](../CONTRIBUTING.md#evidence-policy).

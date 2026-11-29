@@ -75,8 +75,12 @@ flowchart LR
 ### Reference PostgreSQL bi-temporal memory schema
 
 ```sql
+-- Dedicated non-owner, NOBYPASSRLS role used by BOTH the request harness AND
+-- async background Mem0 / Zep consolidation workers inside SET LOCAL transactions.
+CREATE ROLE ai_memory_app NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS LOGIN;
+
 CREATE TABLE agent_memories (
-    id                 BIGSERIAL PRIMARY KEY,
+    id                 BIGSERIAL,
     tenant_id          UUID NOT NULL,
     user_id            UUID NOT NULL,
     namespace          TEXT NOT NULL,
@@ -88,19 +92,32 @@ CREATE TABLE agent_memories (
     source_session_id  UUID NOT NULL,
     created_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
     expires_at         TIMESTAMPTZ,
-    revoked_at         TIMESTAMPTZ
-);
+    revoked_at         TIMESTAMPTZ,
+    PRIMARY KEY (tenant_id, id)
+) PARTITION BY HASH (tenant_id);
+
+CREATE TABLE agent_memories_p0 PARTITION OF agent_memories FOR VALUES WITH (MODULUS 4, REMAINDER 0);
+-- (Define partitions p1..p3 similarly; table owner remains separate migration role.)
+
 ALTER TABLE agent_memories ENABLE ROW LEVEL SECURITY;
 ALTER TABLE agent_memories FORCE ROW LEVEL SECURITY;
+-- NULLIF(..., '') ensures an unset pooled GUC fails closed cleanly to NULL rather than crashing cast.
 CREATE POLICY mem_tenant_user_isolation ON agent_memories
-    USING (tenant_id = current_setting('app.tenant_id', true)::uuid
-       AND user_id = current_setting('app.user_id', true)::uuid);
+    TO ai_memory_app
+    USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid
+       AND user_id   = NULLIF(current_setting('app.user_id',   true), '')::uuid)
+    WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid
+            AND user_id   = NULLIF(current_setting('app.user_id',   true), '')::uuid);
+
+GRANT SELECT, INSERT, UPDATE ON agent_memories TO ai_memory_app;
+-- Execute each request/worker batch inside:
+--   BEGIN; SET LOCAL app.tenant_id = $1; SET LOCAL app.user_id = $2; ... COMMIT;
 ```
 
 ## Step 6 · Residual risk & trade-offs
 
 - **Cannot auto-learn preferences while summarizing untrusted mail:** Strict Day-1 write-gating blocks a benign "oh remember I prefer Friday updates" preference typed *right after* reading an external webpage inside the same chat — solve by offering a **1-click "Approve queued memory" confirmation banner (`pending_review`)** outside LLM control (`D06`, `L11`).
-- **Compaction fidelity vs contamination:** If long multi-source sessions get auto-summarized, keep **two separate summaries** (`verified_user_state` vs `untrusted_external_digest`, `K06`-style separation) rather than blending both into one summary string (`A13`).
+- **Compaction fidelity, async workers & phased rollout (`S00`):** Keep **two separate summaries** (`verified_user_state` vs `untrusted_external_digest`, `K06`-style separation) rather than blending both (`A13`). **Phased hardening (`S00`):** deploy Day-1 `pending_review` write-gating + `NOBYPASSRLS` partition isolation, add bi-temporal rollback drawer & async consolidation taint tagging by Day-30, and enforce cryptographic erasure audit pipelines by Day-90.
 
 </details>
 
@@ -108,7 +125,7 @@ CREATE POLICY mem_tenant_user_isolation ON agent_memories
 
 1. **Silent semantic overwrites (`"User changed preferred currency/email"`):** An indirect injection might alter an existing innocuous preference (`timezone` or `preferred_contact`) rather than inventing `auto_bcc`. Requiring `UNTRUSTED not in state.labels` blocks *all* unverified mutations equally (`L11`).
 2. **Retrieval poisoning over semantic memory (`vector long-term memory`):** When long-term memories live in vector embeddings (`A12` + `A13`), enforce strict `(user_id == caller)` ACL filters and `provenance` separation (`D08`).
-3. **IR cleanup (`D13`):** Keep immutable append-only audit logs of memory writes (`who, session_id, before, after`) so responders can purge poisoned entries across exact compromise windows.
+3. **IR cleanup vs. GDPR right-to-erasure (`D13`, `D15`):** Keep immutable append-only audit logs (`pseudonymized user_hash, session_id, memory_key_category, action_ts`) separated from plaintext `value_text` and vector embeddings — or encrypt `before/after` payloads with a **per-user crypto-shredding DEK** destroyed upon GDPR deletion — so IR forensic timelines survive without blocking statutory erasure (`D15`).
 
 ---
 <!-- BEGIN:NAV -->

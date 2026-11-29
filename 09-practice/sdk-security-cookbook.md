@@ -5,7 +5,7 @@
 
 ## TL;DR
 
-**Understanding the Policy Enforcement Point (`K14`) abstractly is one thing; wiring it cleanly into `Vercel AI SDK`, `FastMCP`, `LangGraph`, or `OpenAI` / `Anthropic` SDK loops in this week's sprint is another (`FB-023`).** Copy these four minimal, dependency-light recipes to enforce **Rule-of-Two taint tracking (`K13`)**, **`extra="forbid"` strict argument schemas (`K15`)**, **MCP `Origin`/Bearer/`Mcp-Session-Id` + manifest SHA-256 pinning (`D07`, `K16`)**, and **streaming output sanitization (`K21`, `K19`)** directly at your framework boundaries.
+**Understanding the Policy Enforcement Point (`K14`) abstractly is one thing; wiring it cleanly into `Vercel AI SDK`, `FastMCP`, `LangGraph`, or `OpenAI` / `Anthropic` SDK loops in this week's sprint is another.** Copy these four minimal, dependency-light recipes to enforce **Rule-of-Two taint tracking (`K13`)**, **`extra="forbid"` strict argument schemas (`K15`)**, **MCP `Origin`/Bearer/`Mcp-Session-Id` + manifest SHA-256 pinning (`D07`, `K16`)**, and **streaming output sanitization (`K21`, `K19`)** directly at your framework boundaries.
 
 ## 🧠 Everyday analogy
 
@@ -189,5 +189,5 @@ A token issued for a completely different downstream service or tenant shares th
 
 ---
 <!-- BEGIN:NAV -->
-[⬅ Prev: X06 · Tools by defense layer](tools-by-defense-layer.md) · [📚 Part 9](README.md) · [🏠 Home](../README.md)
+[⬅ Prev: X08 · Team enablement, facilitation & competency guide](team-enablement-guide.md) · [📚 Part 9](README.md) · [🏠 Home](../README.md)
 <!-- END:NAV -->

@@ -35,6 +35,40 @@ flowchart LR
 5. **Stage 5 — Enforceable release gates:** Require explicit architectural sign-off whenever a system intentionally holds all three Trifecta legs (`e.g. mandatory HITL digest checks + egress caps`), backed by tested rollback and emergency kill switches (`D13`).
 6. **Stage 6 — Production observability & incident feedback (`K30`, `D13`):** Feed real attempted bypasses and canary alerts straight back into CI security regression suites (`Step 3`) so no fixed class regresses silently on a model upgrade.
 
+### Cross-Functional RACI Ownership (`Stage 1–6 & Paved-Road Infra`)
+
+Product squads must **consume paved-road security primitives**, not re-implement OAuth gateways, egress proxies, or vault sidecars inside every app repo:
+
+| Activity / artifact | Product Eng (`App`) | Platform / Infra Eng | AppSec / SecOps | Privacy / Legal / GRC | Product / TPM |
+|---|---|---|---|---|---|
+| **App threat model (`S00`) & `[P0]` tool/schema hygiene (`K15`, `X01`)** | **R** (Author & fix) | C (Shared runtime) | **A / C** (Tier-3 sign-off) | I / C (`D15`) | C |
+| **Paved-road infra (`S08` MCP Gateway, `K17` sandboxes, `K18` egress, `K19` broker, `K20` STS)** | I (Integrate SDK `X09`) | **A / R** (Operate platform) | C (Audit policies) | I | I |
+| **`AI BOM` (`D14`), CI security evals (`K29`), & post-SFT/LoRA gates** | **R** (App evals) | **R** (Base mirror & CI) | **A** (Gate policy) | I | C |
+| **Launch Readiness (`ASP-X07` LRR) & `<= 90d` Waivers** | **R** (Fix plans) | C | **A** (Security sign-off) | **A** (Regulated/ZDR) | **A / R** (Drive LRR) |
+| **Telemetry alerts (`K30`), kill switch, & `SEV-1..3` IR (`D13`)** | C (App toggle) | **R** (Gateway toggle) | **A / R** (SOC triage) | C (72h/4d notices) | C (Comms) |
+
+*(Legend: **R** = Responsible, **A** = Accountable / Final Approver, **C** = Consulted, **I** = Informed.)*
+
+### Change Materiality, PR Triggers & CI Budgets
+
+| Change tier | Trigger examples (`what changed`) | Required gate & CI budget (`K29`, `D12`) |
+|---|---|---|
+| **Tier 1 · Self-Serve** | UI wording, minor formatting, prompt copy refinement (same tools, data, & model) | **Automated CI only (`< 90s` PR gate):** deterministic policy tests (`labkit`-style assertions), secret/Unicode lint (`K22`) |
+| **Tier 2 · Tech-Lead + Spot Review** | Model snapshot upgrade, post-`SFT`/`LoRA` weights, new read-only `RAG` source (`same ACL tier`), new scoped tool param | Deterministic PR gate + **Tech-Lead `X01` diff check** + **nightly `N >= 20` live-model `K29` eval** + `AI BOM`/`D15` metadata check |
+| **Tier 3 · Full Design Review & LRR** | New Lethal Trifecta leg, new external MCP connector (`S08`), elevated OAuth scopes, high-risk domain (`S04`/`S05`/`S12`/`S13`), or `ASP-X07` waiver | Mandatory **`S00` 6-step design review**, **`ASP-X07` LRR (`+ Privacy/Legal if regulated/ZDR`)**, and AppSec sign-off |
+
+```text
+# .github/CODEOWNERS — auto-route high-risk AI trust-boundary diffs without blocking normal app PRs
+/.vscode/                @org/appsec-reviewers
+/.cursor/                @org/appsec-reviewers
+/.claude/                @org/appsec-reviewers
+/.agents/                @org/appsec-reviewers
+AGENTS.md                @org/appsec-reviewers
+CLAUDE.md                @org/appsec-reviewers
+**/mcp*.json             @org/appsec-reviewers @org/platform-infra
+**/policy/**             @org/appsec-reviewers
+```
+
 ## 🔁 Classic analog · 🤖 Why it matters for AI
 
 - **Classic analog:** Microsoft SDL / OWASP SAMM / BSIMM — shifting security left into architecture and CI (`threat model -> SAST/DAST -> release gate -> SOC`).
@@ -70,6 +104,7 @@ Every real probe, canary trigger, or disclosure (`B01`–`B18`) gets anonymized 
 
 - [S00 · Secure AI system design review method](../../08-system-design/S00-design-review-method.md) · [F05 · Threat modeling](../../01-security-fundamentals/F05-threat-modeling.md)
 - [K29 · Red teaming & evaluation harnesses](../techniques/K29-red-teaming-evals.md) · [D16 · Standards & governance map](D16-standards-map.md)
+- [X07 · AI launch governance, LRR & waivers](../../09-practice/ai-launch-governance.md) · [X01 · Agent builder checklist](../../09-practice/agent-builder-checklist.md)
 
 ---
 <!-- BEGIN:NAV -->

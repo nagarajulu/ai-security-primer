@@ -90,6 +90,17 @@ Every diagram uses the same color palette (defined in [`diagrams/STYLE.md`](../d
 - ⬛ **Black** = threat actor
 - 🟦 **Blue** = external network or system sink
 
+### Adopt for your engineering team (`drop-in artifacts`)
+
+You don't need to adopt all 155+ chapters at once — extract these four standalone artifacts straight into your internal handbook or repo (`CC BY 4.0` content / `MIT` code & labs):
+
+| Internal engineering workflow | Drop-in primer artifact | How to use |
+|---|---|---|
+| **PR & launch security gates** | [`X01` `[P0]` Must-Ship Checklist](../09-practice/agent-builder-checklist.md#p0-day-1-must-ship) + [`X07` LRR & Waivers](../09-practice/ai-launch-governance.md) | Embed `[P0]` checks in PR templates; gate Beta/GA via `X07` & `D12` `CODEOWNERS` |
+| **Architecture RFC template** | [`S00` 6-Step Design Review](../08-system-design/S00-design-review-method.md) | Copy the 6-step table + Day-1 -> Day-90 table into RFC docs |
+| **Team onboarding & drills** | [`X08` Enablement & Facilitation Guide](../09-practice/team-enablement-guide.md) + [`labs/`](../labs/README.md) | Run `L01`/`L04`/`L08` offline in Dev Containers/Codespaces during Day-14 onboarding |
+| **SDLC & Incident Response** | [`D12` AI SDLC](../07-defenses/operating/D12-secure-ai-sdlc.md) + [`D13` Detection & IR](../07-defenses/operating/D13-detection-and-ir.md) | Adopt RACI ownership, change-materiality tiers, and `SEV-1..3` runbooks |
+
 ## 🔁 Classic analog · 🤖 Why this structure exists
 
 Classic references like OWASP Cheat Sheets and WSTG stay useful because every topic has a stable identifier (`ASP-F07`, `ASP-B01`) and separates timeless principles from dated tool lists. When you read about a brand-new CVE next year, check its principle in Part 1 and its layer in Part 7 — you will usually recognize the pattern within minutes.

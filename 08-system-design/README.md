@@ -18,6 +18,7 @@ Start with the repeatable [6-step AI security design review method (`ASP-S00`)](
 | ASP-S10 | [Design an agent with long-term memory](S10-long-term-memory-agent.md) | 🟡 201 | ✅ |
 | ASP-S11 | [Design a data-analyst agent with SQL access](S11-sql-analyst-agent.md) | 🟡 201 | ✅ |
 | ASP-S12 | [Design a voice banking agent](S12-voice-banking-agent.md) | 🔴 301 | ✅ |
+| ASP-S13 | [Design an agentic commerce & checkout agent](S13-agentic-commerce-agent.md) | 🔴 301 | ✅ |
 <!-- END:INDEX -->
 
 ---

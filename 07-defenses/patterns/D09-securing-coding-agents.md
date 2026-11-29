@@ -38,6 +38,7 @@ flowchart LR
 1. **Use `pull_request`, not `pull_request_target`, for untrusted PR code (`F19`):** Unprivileged fork PRs running AI code-review bots must run inside isolated ephemeral jobs with **read-only repository permissions and ZERO release/publishing secrets** (`Nx s1ngularity`, `CVE-2025-10894`, `B06`).
 2. **Issue single-job short-lived tokens (`K20`):** Pass OIDC-minted tokens scoped purely to posting PR review comments — never registry publish keys (`npm` / `PyPI`) or org-wide `GITHUB_TOKEN` write scopes.
 3. **Strip invisible Unicode from PR diffs & commit bodies (`K22`, `L14`):** Sanitize Trojan Source bidi overrides (`CVE-2021-42574`) and Unicode Tag characters (`U+E0000..U+E007F`) before passing code/comments to CI review LLMs.
+4. **Isolate self-hosted runners & `workflow_run` pipelines (`S03`):** Treat self-hosted runners as **single-use ephemeral microVMs** (`Firecracker` / `ARC ephemeral pods`) — never persistent pooled VMs where fork jobs leave cron/SSH persistence (`K17`). Enforce instance metadata protection (`IMDSv2 hop-limit=1` or host firewall block on `169.254.169.254`). In privileged downstream `workflow_run` workflows, verify `conclusion == "success"` and branch constraints, extract artifacts with zip-slip / symlink rejection (`never executing scripts or unverified SARIF directly`), and pass PR titles, body text, and filenames exclusively via JSON/environment quoting rather than shell interpolation into `GITHUB_ENV` or `GITHUB_OUTPUT`.
 
 ## What it stops — and what it doesn't
 
@@ -50,6 +51,11 @@ flowchart LR
 
 - **Local setup convenience:** Running coding agents inside isolated Dev Containers (`K17`) without full ambient `$HOME` credentials takes initial devcontainer ergonomics work, though modern IDEs support native remote-container workflows.
 - **Explicit trust boundaries:** Blocking edits to IDE config or CI workflows means developers update `.vscode/` / `.github/workflows/` manually rather than letting agents self-configure environments.
+
+### Developer Ergonomics & Phased Rollout
+
+- **Preserve velocity without `~/.ssh` or `/var/run/docker.sock` mounts:** Never bind-mount host SSH keys or raw Docker daemon sockets (which grant trivial host root escalation) into coding containers. Proxy internal Git fetches through a short-lived HTTPS credential helper, support `testcontainers` via isolated rootless Docker-in-Docker or remote ephemeral test sandboxes, and pair private package mirrors with a `<24h` vetted fast-lane onboarding SLA (`D14`) so engineers never bypass guardrails to ship hotfixes.
+- **Phased adoption (`S02`, `S03`):** Start with Day-1 MDM-enforced workspace trust + read-only config/lockfile rules + secret scanning (`K19`), move at Day 30 to pre-built Dev Containers + private mirror proxy, and enforce signed commits, SoD CI branch protection, and ephemeral microVM runners by Day 90 (`ASP-X07`).
 
 ## Where it comes from
 

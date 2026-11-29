@@ -69,9 +69,21 @@ flowchart LR
 |---|---|---|
 | **Database role & isolation (`F10`, `L09`)** | **Enforce least privilege inside the database engine itself:** create a dedicated role with `REVOKE ALL ON SCHEMA public FROM PUBLIC`, explicit `GRANT SELECT` strictly on approved views, and `EXECUTE` revoked on dangerous functions (`pg_read_file`, `dblink`). *(Note: `ALTER ROLE ... SET default_transaction_read_only = on` and `statement_timeout` are `PGC_USERSET` settings in PostgreSQL — use them as footgun guards alongside minimal `GRANT`s and server/pooler-enforced query timeouts, never as the sole write boundary.)* | Threat 1 |
 | **SQL AST guard (`K15`, `L09`)** | Validate queries via a dialect-matched **SQL AST parser (`sqlglot`)** rejecting comments, multi-statements (`;`), and dangerous dialect constructs separately by engine: **Postgres** (`COPY ... TO PROGRAM`, writable CTEs `WITH ... DELETE ... RETURNING`, `dblink`/`postgres_fdw`, `SECURITY DEFINER` procs), **MySQL** (`INTO OUTFILE`), and **SQLite** (`PRAGMA`, `ATTACH`) | Threats 1, 4 |
-| **Schema discovery (`get_schema`)** | Serve a **curated static semantic catalog** (dbt / MetricFlow YAML specs) instead of letting agents introspect `information_schema`, `pg_catalog`, or `sqlite_master` (hides internal columns and credentials) | Threat 2 |
+| **Schema discovery (`get_schema`)** | Serve a **caller-RBAC-filtered curated semantic catalog** (dbt / MetricFlow YAML specs filtered strictly to datasets the authenticated caller is entitled to query) instead of exposing all schemas, `information_schema`, `pg_catalog`, or `sqlite_master` | Threat 2 |
 | **View, RLS & Pooler ACLs (`F08`, `D15`)** | Mark Postgres 15+ views `WITH (security_invoker = true, security_barrier = true)`, run as a non-owner role under `FORCE ROW LEVEL SECURITY`, and bind caller `tenant_id` per transaction (see below) | Threat 2 |
 | **Budgets & Safe Output (`K21`, `K23`)** | Cap `LIMIT <= 500`, row-byte scan volume (`lock_timeout`, `statement_timeout`, `idle_in_transaction_session_timeout`, `EXPLAIN` cost gate blocking unbounded Cartesian joins), spotlight returned strings (`K01`), and neutralize active Markdown images (`K21`) | Threats 3, 4 |
+
+### Cloud Data Warehouse Parity (Snowflake, BigQuery, Databricks)
+
+Enterprise analytics rarely runs directly against operational PostgreSQL alone. Apply equivalent database-native isolation and cost caps per warehouse engine:
+
+| Platform | Cost / DoS Cap (`K23`) | Row & Column Security (`F08`, `D15`) | Caller Identity Pattern (`D10`) |
+|---|---|---|---|
+| **Snowflake** | Dedicated XS virtual warehouse + **Resource Monitors** auto-suspending at daily credit quota | **Row Access Policies** + **Dynamic Data Masking** on restricted views | **External OAuth / key-pair + session context tags** per caller (`never shared ACCOUNTADMIN`) |
+| **BigQuery** | Enforce per-query **`maximum_bytes_billed`** at job submission (`prevents $10k full scans`) | **Authorized Views**, **Row-Level Access Policies**, & **Column Policy Tags** | Caller OAuth delegation / IAM service-account scoping per analyst group |
+| **Databricks** | Serverless SQL Warehouse timeout + DBUs quota limits | **Unity Catalog** fine-grained row filters & column masks | Per-user **OAuth U2M token federation** down to Unity Catalog |
+
+- **External OAuth passthrough vs. governed semantic APIs:** When native user-to-warehouse OAuth (`Snowflake External OAuth` / `Databricks U2M`) is feasible, push identity all the way into warehouse Row Access Policies. Where legacy BI warehouses rely on a **shared read-only service account**, avoid passing raw LLM-generated SQL straight through the shared account — expose a **governed semantic layer API (`Cube`, `MetricFlow`, `LookML`)** that validates caller RBAC entitlements and compiles only pre-approved parameterized metric templates (`D05`, `K14`).
 
 ### PostgreSQL RLS, views & connection-pooling hardening
 

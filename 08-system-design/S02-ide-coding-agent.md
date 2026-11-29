@@ -73,8 +73,9 @@ flowchart LR
 
 ## Step 6 · Residual risk & trade-offs
 
-- **Container friction on native GUIs:** Tight host-IDE features (iOS simulators, local Docker daemons) don't run trivially inside containers — fall back to **OS-native `Seatbelt` / `Landlock` + secret brokering (`K19`)** rather than running naked on `$HOME`.
+- **Container friction & developer ergonomics (`D09`):** Tight host-IDE features (iOS simulators, `testcontainers`) don't run effortlessly inside sealed containers — never solve this by mounting `~/.ssh` or raw `/var/run/docker.sock` (`which grants host root escape`). Instead, fall back to **OS-native `Seatbelt` / `Landlock`, short-lived HTTPS Git credential proxies, rootless Docker-in-Docker / remote test runners, and secret brokering (`K19`)** paired with a `<24h` fast-lane internal mirror SLA (`D14`) so developers never disable controls to hit deadlines.
 - **Safe test execution vs poisoned repo tests:** Even if `make test` runs inside a sandbox, cloned repo tests could attack mounted project files or outbound networks — **mount code per branch and block unapproved egress (`K18`)**.
+- **Shared responsibility & phased adoption (`D16`, `S00`):** The IDE vendor owns client-side Workspace Trust prompts and approval UX, whereas enterprise **Endpoint/Platform Security** owns **MDM enterprise shims** (disabling org-wide `YOLO / autoApprove` flags, managing `.mcp.json` allowlists, and pushing mirror configs). Roll out MDM Workspace Trust + path blocklist + `K22` scanning on **Day-1**, pre-built Dev Containers + mirror proxy by **Day-30**, and hardware-backed SSH/signed commits + enterprise gateway (`S08`) by **Day-90**.
 
 </details>
 

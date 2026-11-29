@@ -57,10 +57,10 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
 
-    Eng["🟩 Engineer IDE / Agent<br/>(OIDC SSO + mTLS/DPoP)"]:::trusted --> AuthN{"🟨 Gateway Ingress (PEP):<br/>• Verify aud=mcp.corp.internal (RFC 8707)<br/>• Assert Origin/Host + Per-User Quota (K23)<br/>• Serve Signed & Namespaced Catalog (L05 / K16)"}:::control
+    Eng["🟩 Engineer IDE / Enterprise Shim<br/>(OIDC SSO + mTLS/DPoP)"]:::trusted --> AuthN{"🟨 Gateway Ingress (PEP):<br/>• Verify aud=mcp.corp.internal (RFC 8707)<br/>• Assert Origin/Host + Per-User Quota (K23)<br/>• Serve Signed & Namespaced Catalog (L05 / K16)"}:::control
     AuthN --> Policy{"🟨 Policy & AuthZ Engine (K14 / D10):<br/>OPA/Cedar checks group, scope,<br/>arg guards (K15), & session taint"}:::control
-    Policy --> STS{"🟨 Token Exchange (RFC 8693 / K20):<br/>Mint short-TTL OBO token<br/>aud=target_upstream + minimal scope"}:::control
-    STS -->|"Isolated upstream pool<br/>zero cache sharing (D15)"| Up["🟪 Scoped Upstream MCP<br/>(Jira · GitHub · DB Read-Only)"]:::secret
+    Policy --> STS{"🟨 Token Exchange / Vault (RFC 8693 / K20):<br/>Mint short-TTL OBO token<br/>aud=target_upstream + minimal scope"}:::control
+    STS -->|"SPIFFE/SPIRE mTLS + K8s NetworkPolicy<br/>zero cache sharing (D15)"| Up["🟪 Scoped Upstream MCP<br/>(Jira · GitHub · DB Read-Only)"]:::secret
     Policy & Up --> Audit["📜 Redacted OTel Audit Sink (K30)"]:::trusted
 ```
 
@@ -68,21 +68,22 @@ flowchart LR
 
 | Layer | Control | Threats addressed |
 |---|---|---|
-| **Identity & Token Exchange (`D07`, `D10`, `K20`)** | **Zero token passthrough:** gateway terminates engineer SSO (`aud=mcp.corp.internal`) and runs **RFC 8693 Token Exchange + RFC 8707 Resource Indicators** (`+ DPoP / mTLS`) to mint short-lived upstream tokens strictly scoped to `(engineer ∩ allowed_tool_scope)` with upstream-specific `aud` | Threat 1 |
+| **Identity, mTLS & Token Exchange (`D07`, `D10`, `K20`)** | **Zero token passthrough:** gateway terminates engineer SSO (`aud=mcp.corp.internal`) and runs **RFC 8693 Token Exchange + RFC 8707 Resource Indicators** (`+ DPoP`) to mint short-lived upstream tokens scoped to `(engineer ∩ allowed_tool_scope)` with upstream-specific `aud`; authenticate `Gateway -> Upstream MCP` via **SPIFFE/SPIRE mTLS + Kubernetes `NetworkPolicy` egress restrictions** so upstreams reject direct non-gateway pods | Threat 1 |
 | **Centralized Policy & Argument Guards (`K14`, `K15`)** | Run OPA/Cedar before tool dispatch enforcing RBAC/ABAC, read-only SQL checks (`L09`), SSRF URL filters (`L07`), and `per-user, per-tool` rate limits (`K23`) | Threats 1, 4 |
 | **Upstream Registry & Pinning (`D14`, `K16`, `L05`)** | Gateway enforces unique server namespaces (`jira.*`, `github.*`), caches pinned SHA-256 `tools/list` manifests from reviewed GitOps releases, and drops unapproved schema drift automatically (`L06`) | Threat 3 |
 | **Strict Isolation & Telemetry (`D15`, `K30`)** | No cross-user caching across tool responses (`key caches exclusively by caller_identity`), scrub secrets before logging (`K19`), emit `OTel` spans carrying `(user, agent_id, upstream_tool, decision)` to SIEM (`D13`) | Threat 2 |
 
 ## Step 6 · Residual risk & trade-offs
 
-- **Upstream SaaS OAuth limitations (per-user OAuth bridge, not shared service accounts):** Not all legacy enterprise SaaS backends support fine-grained `RFC 8707`/`8693` exchanges natively. Never collapse 5,000 engineers onto one shared team service account (`loses per-caller ACLs`). Instead, run an enterprise **per-user OAuth token vault / broker (`K19`)** storing individual encrypted user refresh tokens (or user-scoped PATs) and injecting them only inside the gateway PEP after `OPA`/`Cedar` evaluates caller identity + scope (`K14`).
-- **Streamable HTTP session security & scaling:** Cryptographically bind every `Mcp-Session-Id` to its authenticated caller `(sub, tenant_id)` (reject mismatched callers to prevent session hijacking), coordinate multi-replica SSE/session routing via Redis/NATS pub-sub, configure explicit SSE idle timeouts + Kubernetes `preStop` draining so deploys do not drop active tool streams mid-flight, and perform transparent mid-session OBO token refresh.
+- **Upstream SaaS OAuth & Token Vault Tier-0 blast radius (`D10`):** Legacy SaaS backends often lack native `RFC 8707`/`8693` support. Never collapse 5,000 engineers onto a shared service account (`loses per-caller ACLs`). When running a central **per-user OAuth token vault**, recognize that the vault itself becomes a **Tier-0 credential honeypot** — mitigate blast radius with **per-user KMS/HSM envelope encryption**, short-TTL session/refresh rotation, fine-grained minimum-scope tokens only (`never coarse org-admin PATs`), strict gateway PEP checks (`K14`), and explicit migration tracking toward native OAuth/OBO (`D10`).
+- **Streamable HTTP session security, SSE resumability & proxy buffering:** Cryptographically bind every `Mcp-Session-Id` **and SSE `Last-Event-ID` cursor** to `(sub, tenant_id, Mcp-Session-Id)` so replayed or guessed event IDs never leak another user's buffered events; coordinate multi-replica routing via Redis/NATS pub-sub, explicitly set **`proxy_buffering off`** (`nginx`) / long idle timeouts (`ALB`/`Envoy`) + Kubernetes `preStop` draining so load balancers do not buffer or drop streaming MCP chunks, and perform transparent mid-session OBO token refresh.
+- **Phased enterprise adoption (`S00`, `D12`):** Ship authenticated SSO ingress + `OTel` audit + `K16` manifest catalog pinning on **Day-1** (`read-only tools`), enforce SPIFFE mTLS, `OPA` argument guards, and encrypted token vault brokering by **Day-30**, and complete Shadow MCP MDM/proxy blocking + CIBA step-up gates by **Day-90**.
 
 </details>
 
 ## Hard edge cases & design trade-offs
 
-1. **Client-side local MCP tools vs central gateway tools:** Engineers still run local workspace tools (`read_file`, `pytest` via IDE `S02`) that cannot live on a remote gateway. Pair the remote corporate gateway (`SaaS data`) with the IDE local sandbox (`S02`), keeping workspace secrets separate.
+1. **Client-side local MCP, enterprise shims & Shadow MCP (`MCP09:2025`, `D14`):** Separate **native remote-capable commercial IDEs** (OAuth/`DPoP` straight to gateway) from an **enterprise-managed local MCP shim** (`authenticated 0600 UDS / loopback bearer token`) when IDEs lack `DPoP` or corporate TLS headers, always paired with **gateway-side `tools/list` pinning (`L06`)** and **MDM IDE allowlists + SWG/egress proxy blocking** of unapproved external MCP servers (`S02`, `D14`).
 2. **Multi-step session taint across gateway calls:** A single stateless HTTP gateway call cannot tell if the engineer's local IDE *previously* read an untrusted GitHub issue (`B02`) unless the client sends signed session-provenance context or separates read/write workflows via explicit confirmation (`D04`, `D06`).
 3. **High-risk tool step-up inside IDE:** Sensitive mutating gateway tools (`jira.delete_project`, `prod_db.export`) return an OAuth step-up URL or explicit human confirmation challenge (`CIBA`/passkey tap, `D06`) rather than relying on ambient SSO tokens.
 

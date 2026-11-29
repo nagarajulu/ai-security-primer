@@ -42,6 +42,15 @@ Notice the mathematical constraint on authority: effective privilege is the **in
 - **Infrastructure maturity required:** Adopting STS (`RFC 8693`), `aud`-aware MCP servers (`RFC 8707`), and `DPoP` adds Identity Provider (IdP) configuration overhead compared to dropping a single bearer secret in `.env`.
 - **Token latency vs TTL:** Short-lived tokens (`1–5 minutes`) demand lightweight caching/refresh logic in the agent harness while remaining invisible to the LLM (`K19`).
 
+### Brownfield Identity & Legacy Backend Bridge
+
+Most enterprise backends (legacy ERPs, internal REST APIs, older SaaS connectors) do not accept `RFC 8693` delegated tokens, `RFC 8707` `aud` claims, or `DPoP` sender-constrained proofs — they still authenticate with static API keys, OAuth client credentials, or shared service accounts. Bridge brownfield systems without abandoning per-user attribution:
+
+1. **Terminate short-lived user tokens at an MCP Gateway / Credential Broker (`K19`, `S08`):** The agent harness authenticates to the gateway using a short-lived `aud = gateway` user-delegated token and never touches the backend secret.
+2. **Enforce gateway-side authorization before secret injection:** Validate caller `sub`, role/group entitlements, and argument constraints in deterministic gateway code before mapping to the backend credential.
+3. **Isolate and wrap static secrets:** Create dedicated, least-privilege service integration accounts per tool group rather than sharing org-admin keys, store them KMS-encrypted inside the broker (`or per-user encrypted credential vaults where personal OAuth tokens exist`), inject `X-Request-ID` / `On-Behalf-Of` audit headers, and enforce strict rotation + egress allowlists.
+4. **Bind commercial authorization mandates cleanly:** For delegated payments or high-stakes consumer transactions, pair user delegation with signed intent and cart mandates rather than open-ended wallet tokens (see [`S13`](../../08-system-design/S13-agentic-commerce-agent.md)).
+
 ## Where it comes from
 
 - **Open Internet Standards:** `RFC 8693` (OAuth 2.0 Token Exchange — supported natively in Keycloak/custom STSs; bridged via `RFC 7523` `jwt-bearer` OBO in Microsoft Entra ID and `SPIFFE/SPIRE` workload attestation), `RFC 8707` (Resource Indicators, Feb 2020), `RFC 9728` (Protected Resource Metadata), `RFC 9449` (DPoP, Sep 2023), `OAuth 2.1` (`draft-ietf-oauth-v2-1`), and the [`MCP Auth Spec (2025-11-25)`](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization) (building on `2025-06-18`'s Resource Server + `RFC 8707`/`9728` + no-passthrough requirements and adding `CIMD`, distinguishing token passthrough from OAuth proxy confused-deputy consent flows).

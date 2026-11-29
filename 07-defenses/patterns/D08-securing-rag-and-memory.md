@@ -28,7 +28,7 @@ flowchart LR
 
 ### 1 · Pre-retrieval ACL enforcement & provenance labels (RAG, `Lab L10`)
 
-1. **Enforce physical tenant partitioning & pre-retrieval ACLs (`Lab L10`, `S04`):** Never retrieve confidential HR/finance docs into prompt context and ask the LLM "only share if caller is in finance" (`T02`, `S04`). Physically isolate tenants where possible (separate vector collections/partitions + `FORCE ROW LEVEL SECURITY` + separate BM25 lexical statistics), push caller ACL predicates *before* scoring, and re-check live source ACLs on candidates to cover CDC lag and selective-filter HNSW recall edge cases (`F08`).
+1. **Enforce physical tenant partitioning & pre-retrieval ACLs (`Lab L10`, `S04`):** Never retrieve confidential HR/finance docs into prompt context and ask the LLM "only share if caller is in finance" (`T02`, `S04`). Physically isolate tenants and sensitivity tiers where possible (separate vector collections/partitions + `FORCE ROW LEVEL SECURITY` + separate BM25 lexical statistics), push flattened caller group/principal predicates *before* scoring across both vector and BM25 indexes, and verify over-fetched candidates via batched short-TTL ReBAC PDP checks (`respecting explicit Deny > Allow overrides and nested AD/IdP groups, and failing closed on upstream 429/timeout`) (`F08`).
 2. **Track & propagate chunk provenance (`K13`):** Store an immutable `provenance` tier (`verified_internal` vs `untrusted_community` / `external_crm`) per document. When any lower-trust document matches, strip untrusted directives, mark `"untrusted"` onto session state (`SessionState`), and lock sensitive reads and external sinks automatically (`D04`, `L10`).
 3. **Guard ingestion & compaction pipelines (`D15`):** Deduplicate, hash-log, propagate deletions across vector segment compactions / `VACUUM`, and monitor sudden embedding-similarity spikes on newly uploaded external docs (`PoisonedRAG`, `A12`).
 
@@ -47,7 +47,7 @@ flowchart LR
 
 ## Costs & trade-offs
 
-- **Permission sync latency:** Mirroring enterprise ACL groups (`Drive`, `SharePoint`, `Jira`, `Okta`) accurately into vector index metadata filters requires careful CDC sync so freshly revoked employees lose retrieval access immediately (`S04`).
+- **Permission sync, explicit-Deny, & Graph API rate limits:** Reconciling enterprise ACL groups (`Drive`, `SharePoint`, `Confluence`, `Jira`, `Okta`/nested AD) across both dense vector and BM25 lexical indexes requires batched CDC/webhook invalidation plus short-TTL (`30–120s`) PDP group caching. Uncached per-chunk live SaaS checks hit `HTTP 429` limits under load; missing explicit-`Deny` precedence or failing open on timeout leaks restricted chunks (`S04`).
 - **Taint conservatism:** Blocking all memory updates after any untrusted read guarantees safety (`L11`) at the cost of asking users to confirm preferences in a fresh untainted chat or review queue (`S10`).
 
 ## Where it comes from

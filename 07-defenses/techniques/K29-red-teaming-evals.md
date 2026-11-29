@@ -48,7 +48,9 @@ Notice the dual metric **utility AND security**: a policy that simply disables e
 
 ## Costs & trade-offs
 
-- **Token spend & flakiness in CI:** Stochastic model evaluations (`N=20 trials`) vary run-to-run and cost API budget; split tests into **fast deterministic harness policy tests (`ToyLLM`-style `labkit selftest` on every PR)** + **nightly/release live-model evals** (`--model`, `K29`).
+- **PR CI runtime split & flaky-eval triage (`D12`):** Never run slow stochastic sweeps inside blocking PR workflows. Enforce a **two-tier CI budget**:
+  1. **`< 90s` deterministic PR gate (`every commit`):** run offline `ToyLLM`-style policy engine assertions (`labkit selftest`), schema/AST/SSRF/path unit tests, and Unicode checks (`fail build on 100% of deterministic regressions`).
+  2. **Nightly / pre-release live-model eval (`N >= 20` trials per route, `D12` Stage 3):** evaluate real candidate endpoints + any **post-`SFT`/`LoRA`/`RL` weights (`P03`)**; trigger automatic release blocks or flaky-eval quarantine triage if benign utility drops below baseline or `ASR` rises above approved severity band (`ASP-X07`).
 - **Benchmark overfitting danger:** Tuning guards narrowly against public `AgentDojo` / `garak` phrasing creates false confidence; maintain private domain-specific attack suites reflecting your exact tools and assets (`S00`).
 
 ## Where it comes from

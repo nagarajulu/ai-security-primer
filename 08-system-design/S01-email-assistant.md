@@ -76,10 +76,10 @@ flowchart LR
 
 ## Step 6 · Residual risk & trade-offs
 
-- **Draft-mode friction vs autonomy:** Converting tainted outbound emails from autonomous `send_email` to `create_draft` + user confirmation eliminates silent zero-click leakage (`L04`) while preserving high automation convenience; purely internal untainted sends remain direct.
-- **Legitimate link convenience:** Suppressing external image previews protects privacy at the expense of inline remote charts inside inbox digests (can allow verified internal chart proxy endpoints only).
+- **Draft-mode & thread-isolated autonomy:** Converting tainted outbound emails from autonomous `send_email` to `create_draft` + user confirmation eliminates silent zero-click leakage (`L04`) while preserving high automation convenience; purely internal untainted sends remain direct. To prevent one external email from locking an entire 8-hour workday, isolate taint **per email thread / sub-task worker (`D04`)** rather than maintaining one permanent session-wide boolean, and allow vetted corporate link hosts (`e.g. corp Jira / Zoom`) inside internal digests while blocking arbitrary external beacons (`K18`, `K21`).
+- **Legitimate link & Office/PDF attachment hygiene:** Suppressing external image previews stops beacon exfiltration (`B11`). Before passing email attachments to the quarantined reader, extract text inside a **sandboxed headless Office/PDF parser (`K17`)** that strips hidden comments, tracked changes, white-text HTML/CSS, and document metadata properties before running `K22` Unicode stripping (`L14`).
 - **JSON summary-smuggling residual risk & DLP:** Even when a Quarantined LLM returns structured JSON (`K06`, `D02`), attackers can stuff social-engineering prose inside allowed free-text summary fields (`misleading users inside draft/approval UIs`). Mitigate using enumerated/bounded JSON fields where feasible, `K01` Spotlight labels in UI cards, and **outbound DLP classification scanning** before drafts leave the tenant (`K24`).
-- **Monitoring (`K30`, `K24`):** Emit SIEM alerts whenever a single session touches `UNTRUSTED` mail -> `PRIVATE` records -> blocked external send, paired with canary tokens in test folders (`L21`).
+- **Monitoring & phased rollout (`K30`, `D12`, `S00`):** Emit SIEM alerts whenever a single session touches `UNTRUSTED` mail -> `PRIVATE` records -> blocked external send, paired with canary tokens in test folders (`L21`). **Phased hardening (`S00`):** ship read-only/draft-only + stripped HTML on **Day-1**, quarantined Dual-LLM JSON boundaries by **Day-30**, and full SIEM taint telemetry + attachment sandbox by **Day-90**.
 
 </details>
 

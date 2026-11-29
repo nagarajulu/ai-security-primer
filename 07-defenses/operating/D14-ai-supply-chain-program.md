@@ -35,7 +35,17 @@ flowchart LR
 1. **Maintain a single live AI Bill of Materials (`AI BOM`):** Track every model checkpoint (SHA-256 + base lineage + training dataset provenance), MCP server package (`version + tool manifest digest`), skill/rules pack, and vector embedding model running across dev and prod (`F19`, `S07`).
 2. **Gate external model artifacts by format risk tier, conversion isolation & Kubernetes admission (`M05`, `K25`):** Require **`safetensors`** (`ban pickle/.pt/.pkl in serving`), render `tokenizer_config.json` `chat_template` and `GGUF` templates inside **`Jinja2 SandboxedEnvironment`**, convert unavoidable legacy `.pt` weights to `.safetensors` strictly inside **ephemeral networkless microVMs (`K17`)**, block `ONNX` external-data paths/custom ops and `trust_remote_code=True`, package approved artifacts via **OCI (`ORAS`)**, and enforce **Sigstore (`--certificate-identity` + `--certificate-oidc-issuer`) via Kubernetes Kyverno / Sigstore Policy Controller admission** so serving pods never pull unverified weights directly (`pin immutable commit SHAs, never main`).
 3. **Gate MCP servers, skills, & IDE extensions (`A16`, `D07`, `S07`):** Route engineers to an **internal approved MCP registry** (`S08`) rather than open `npx @latest` installs (`postmark-mcp` lesson); scan skills/rules for invisible Unicode (`K22`) and poisoned prompts (`A08`); pin `tools/list` SHA-256 hashes (`L06`) and monitor post-install updates continuously.
-4. **Stop slopsquatting (`A15`) via artifact mirrors:** Mirror vetted PyPI/npm/container packages internally and configure dev/CI package managers (`pip`, `npm`) to reject unregistered external typos or brand-new unverified packages (`F19`).
+4. **Stop slopsquatting (`A15`) via artifact mirrors & fast-lane SLAs:** Mirror vetted PyPI/npm/container packages internally and configure dev/CI package managers (`pip`, `npm`) to reject unregistered external typos or brand-new unverified packages (`F19`). Prevent shadow workarounds by committing to a **documented `<24h` fast-lane package intake SLA** (automated `SLSA`/provenance/Sigstore scan + sandbox smoke test) rather than multi-week ticket queues (`D09`).
+
+### Shadow AI & Shadow MCP (`MCP09:2025`) Discovery, Containment & Paved-Road Onboarding
+
+Blocking unapproved tools without a clean sanctioned alternative merely drives developers onto personal laptops (`Samsung` lesson, `D15`):
+
+1. **Detect shadow AI across three telemetry planes:**
+   - **Network / `SWG` / `CASB`:** Monitor DNS and HTTPS egress for unapproved GenAI SaaS uploads, plus OAuth IdP consent logs granting broad SaaS scopes to unvetted third-party AI bots.
+   - **Endpoint / `MDM` / `EDR`:** Inventory unapproved IDE extensions (`S02`), agent browser extensions, rogue local model listeners (`Ollama`/`LM Studio` on `11434`, `A17`), and local `npx`/`uvx` `stdio` MCP subprocesses (`MCP09:2025`).
+2. **Pair Acceptable Use Policy (`AUP`) + graduated `DLP` (`D15`):** Block high-risk secret/PII uploads to external AI URLs via endpoint/CASB DLP while showing an automatic splash link redirecting employees to the approved internal portal.
+3. **Make the "Paved Road" faster than going around it (`S08`):** Funnel teams onto a single enterprise-hosted gateway ([S08](../../08-system-design/S08-mcp-gateway.md)) with SSO login, pre-negotiated `ZDR`/BAA contracts (`D15`), vetted internal MCP connectors (`S07`), and streamlined **[Vendor TPRM review](../../09-practice/ai-launch-governance.md)** (`< 5 business days` for standard SaaS/MCP).
 
 ## 🔁 Classic analog · 🤖 Why it matters for AI
 
@@ -72,7 +82,7 @@ In AI IDEs, natural-language instruction files act directly as persistent execut
 
 - [F19 · Supply chain security](../../01-security-fundamentals/F19-supply-chain.md) · [A16 · Agentic supply chain](../../04-attack-classes/A16-agentic-supply-chain/README.md)
 - [K16 · Tool-definition pinning](../techniques/K16-tool-definition-pinning.md) · [K25 · Safe model formats](../techniques/K25-safe-model-formats.md)
-- [S07 · Designing an MCP marketplace](../../08-system-design/S07-mcp-marketplace.md)
+- [S07 · Designing an MCP marketplace](../../08-system-design/S07-mcp-marketplace.md) · [S08 · Internal MCP gateway](../../08-system-design/S08-mcp-gateway.md) · [X07 · Vendor TPRM Questionnaire](../../09-practice/ai-launch-governance.md)
 
 ---
 <!-- BEGIN:NAV -->

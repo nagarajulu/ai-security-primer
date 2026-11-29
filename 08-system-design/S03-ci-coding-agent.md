@@ -67,8 +67,9 @@ flowchart LR
 
 | Layer | Control | Threats addressed |
 |---|---|---|
-| **CI two-stage trigger & artifact firewall (`F19`, `D09`, `K20`)** | **Never run `pull_request_target` over fork code:** Stage 1 (`pull_request`) holds zero secrets and writes only a **schema-bounded JSON artifact** (`checks`, `exit_codes`, capped snippets). Stage 2 (`workflow_run`) runs **exclusively on the trusted default-branch commit (`never checks out fork head_sha`)**, parses the JSON artifact with strict validation/Spotlighting (`K01`), and holds a scoped `pull-requests: write` commenter token only | Threats 1, 2, 3 |
-| **Protected branches & paths (`D09`, `L13`)** | Enforce branch protection requiring **human owner approval (`CODEOWNERS`)** on `.github/workflows/`, lockfiles, and protected paths; bot never holds merge or `contents: write` on `main` | Threat 3 |
+| **CI two-stage trigger & artifact firewall (`F19`, `D09`, `K20`)** | **Never run `pull_request_target` over fork code:** Stage 1 (`pull_request`) holds zero secrets and writes only a **schema-bounded JSON artifact** (`checks`, `exit_codes`, capped snippets). Stage 2 (`workflow_run`) runs **exclusively on `conclusion == "success"` over the trusted default-branch commit (`never checks out fork head_sha`)**, extracts artifacts with **zip-slip / symlink rejection (`never executing scripts or unverified SARIF directly`)**, parses safely via `jq`/Python with `Spotlighting` (`K01`), and holds a scoped `pull-requests: write` commenter token only | Threats 1, 2, 3 |
+| **Ephemeral runner & IMDS isolation (`D09`, `K17`)** | On self-hosted runners, provision **single-use ephemeral microVMs** (`Firecracker` / `ARC ephemeral pods`) — never pooled persistent VMs — and block instance metadata (`IMDSv2 hop-limit=1` or iptables drop on `169.254.169.254`) | Threats 1, 3 |
+| **Protected branches & SOX SoD (`D09`, `D16`, `L13`)** | Enforce branch protection requiring **independent human owner approval (`CODEOWNERS`)** on `.github/workflows/`, lockfiles, and protected paths; enforce **SOX ITGC Separation of Duties (`bot/author != approver/merger`)** so an agent never self-approves or merges to `main` | Threat 3 |
 | **Network & supply chain (`K18`, `D14`)** | Lock test-runner egress exclusively to the internal package mirror (`no arbitrary curl/webhook exfil`) and disable persistent writable CI caches from fork PRs (prevent cache poisoning) | Threats 1, 4 |
 | **Input & rendering (`K22`, `K21`)** | Strip Unicode Tags / bidi (`K22`) from PR diffs/comments; sanitize rendered bot Markdown (`K21`, disabling clickable untrusted image beacons) | Threat 2 |
 
@@ -83,7 +84,7 @@ flowchart LR
 
 1. **Private-repo vs public-repo RAG context (`S00`):** If the CI bot queries internal proprietary design docs while reviewing public external fork PRs, it creates a cross-boundary exfiltration channel (`S00` worked example) — disable private-RAG access whenever reviewing external/fork PRs (`D04`).
 2. **Short-lived OIDC tokens for publishing (`K20`):** When humans merge a release tag, publish packages exclusively via **GitHub/npm Trusted Publishers (`OIDC`)** in an environment requiring manual deployment reviewers (`eliminating static long-lived NPM_TOKEN secrets altogether`, `B06`).
-3. **Branch name / PR title shell injection:** Never interpolate `${{ github.event.pull_request.title }}` or branch names inside `run:` shell scripts — bind via environment variables (`F13`).
+3. **Branch name / PR title & env-file injection:** Never interpolate `${{ github.event.pull_request.title }}`, body text, or branch names inside `run:` scripts or append unquoted PR text into `$GITHUB_ENV` / `$GITHUB_OUTPUT` — bind strictly via structured env vars or `jq`/JSON parsing (`F13`, `D09`).
 
 ---
 <!-- BEGIN:NAV -->

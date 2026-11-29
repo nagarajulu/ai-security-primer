@@ -12,7 +12,7 @@
 **[📖 Web Reader + PDF Export](https://nagarajulu.github.io/ai-security-primer/)** *(interactive sidebar, light/dark toggle, and single-page or whole-Part vector PDF export — or run `python3 scripts/build_site.py --serve 8765` locally)*
 
 <!-- BEGIN:PROGRESS -->
-**Progress:** 58 reviewed · 98 drafts · 156 pages total · 22 / 22 labs ready
+**Progress:** 61 reviewed · 98 drafts · 159 pages total · 22 / 22 labs ready
 <!-- END:PROGRESS -->
 
 > [!NOTE]
@@ -76,7 +76,9 @@ Short on time before a release? Read and run these four items first:
 1. **[ASP-P05 · Tool calling & the agent loop](02-how-ai-and-agents-work/P05-tool-calling-and-agent-loop.md)** (5 min) — see how tool results re-enter the prompt.
 2. **[ASP-T04 · The lethal trifecta & the agents rule of two](03-why-ai-breaks-security/T04-lethal-trifecta-rule-of-two.md)** (7 min) — spot whether untrusted input + private data + egress meet in one session.
 3. **[Lab L04 · Break & fix the lethal trifecta](labs/L04-lethal-trifecta/README.md)** (12 min, offline) — exploit an agent inbox and enforce session taint isolation.
-4. **`[P0]` Day-1 Must-Ship gates in [Agent-builder security checklist](09-practice/agent-builder-checklist.md)** (6 min) — block credential theft, SSRF, and destructive writes before launch.
+4. **`[P0]` Day-1 Must-Ship gates in [Agent-builder security checklist](09-practice/agent-builder-checklist.md#p0-day-1-must-ship)** (6 min) — block credential theft, SSRF, and destructive writes before launch.
+
+> **Adopting this primer for your engineering team?** Start with the drop-in artifacts: [`X01` PR checklist](09-practice/agent-builder-checklist.md#p0-day-1-must-ship), [`S00` 6-step RFC design review](08-system-design/S00-design-review-method.md), [`D12` / `D13` SDLC & IR runbooks](07-defenses/operating/D12-secure-ai-sdlc.md), [`X07` launch/waiver/TPRM templates](09-practice/ai-launch-governance.md), and [`X08` study-group, drill & onboarding kit](09-practice/team-enablement-guide.md).
 
 ---
 
@@ -431,6 +433,7 @@ Full 6-step method with a worked example: [ASP-S00](08-system-design/S00-design-
 | ASP-S10 | [Design an agent with long-term memory](08-system-design/S10-long-term-memory-agent.md) | 🟡 201 | ✅ |
 | ASP-S11 | [Design a data-analyst agent with SQL access](08-system-design/S11-sql-analyst-agent.md) | 🟡 201 | ✅ |
 | ASP-S12 | [Design a voice banking agent](08-system-design/S12-voice-banking-agent.md) | 🔴 301 | ✅ |
+| ASP-S13 | [Design an agentic commerce & checkout agent](08-system-design/S13-agentic-commerce-agent.md) | 🔴 301 | ✅ |
 <!-- END:INDEX:part8 -->
 
 </details>
@@ -450,6 +453,8 @@ Full 6-step method with a worked example: [ASP-S00](08-system-design/S00-design-
 | ASP-X04 | [Glossary](09-practice/glossary.md) | 🟢 101 | ✍️ |
 | ASP-X05 | [Reading canon](09-practice/reading-canon.md) | 🟡 201 | ✅ |
 | ASP-X06 | [Tools by defense layer](09-practice/tools-by-defense-layer.md) | 🟡 201 | ✅ |
+| ASP-X07 | [AI launch governance, waivers & vendor risk (TPRM)](09-practice/ai-launch-governance.md) | 🟡 201 | ✅ |
+| ASP-X08 | [Team enablement, facilitation & competency guide](09-practice/team-enablement-guide.md) | 🟡 201 | ✅ |
 | ASP-X09 | [SDK & framework security cookbook](09-practice/sdk-security-cookbook.md) | 🟡 201 | ✅ |
 <!-- END:INDEX:part9 -->
 

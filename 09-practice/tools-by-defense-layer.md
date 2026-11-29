@@ -76,5 +76,5 @@ Security efficacy depends on **architectural placement across trust boundaries (
 
 ---
 <!-- BEGIN:NAV -->
-[⬅ Prev: X05 · Reading canon](reading-canon.md) · [📚 Part 9](README.md) · [Next: X09 · SDK & framework security cookbook ➡](sdk-security-cookbook.md) · [🏠 Home](../README.md)
+[⬅ Prev: X05 · Reading canon](reading-canon.md) · [📚 Part 9](README.md) · [Next: X07 · AI launch governance, waivers & vendor risk (TPRM) ➡](ai-launch-governance.md) · [🏠 Home](../README.md)
 <!-- END:NAV -->
