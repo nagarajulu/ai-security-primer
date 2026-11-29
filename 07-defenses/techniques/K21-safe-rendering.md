@@ -1,7 +1,7 @@
-<!-- asp:meta id=K21 level=101 status=draft last_reviewed=2026-11 template=technique -->
+<!-- asp:meta id=K21 level=201 status=reviewed last_reviewed=2026-11 template=technique -->
 # Output encoding & safe rendering
 
-> **ASP-K21** · 🟢 101 · Family: output · Maturity: ✅ production · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-K21** · 🟡 201 · Family: output · Maturity: ✅ production · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 

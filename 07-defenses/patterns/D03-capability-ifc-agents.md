@@ -1,7 +1,7 @@
-<!-- asp:meta id=D03 level=301 status=draft last_reviewed=2026-11 template=technique -->
+<!-- asp:meta id=D03 level=301 status=reviewed last_reviewed=2026-11 template=technique -->
 # Capability & information-flow-based agents
 
-> **ASP-D03** · 🔴 301 · Family: architecture + IFC · Maturity: 🧪 research · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-D03** · 🔴 301 · Family: architecture + IFC · Maturity: 🧪 research · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 
@@ -50,7 +50,7 @@ As **CaMeL (§6.4 *"when data flow becomes control flow"* & §7 *"Side Channels 
 | Control-flow prompt injections (`A02`) and argument laundering (`send_email(to=untrusted_extracted_addr, body=secret)`) | **Implicit control-flow / timing side channels** unless STRICT control-flow propagation is enabled (`CaMeL §7`) |
 | Multi-step data/secret leakage across untrusted sources in `AgentDojo` workflows | Classic CWE vulnerabilities inside tool binaries (`A09`) or deliberately permissive user-approved policies (`D06`) |
 
-## Costs & trade-offs & production reality
+## Costs & trade-offs
 
 - **Expressiveness & runtime complexity:** Replacing simple ReAct JSON loops (`P05`) with custom Python/capability interpreters (`CaMeL`) or dynamic lattice tracking (`FIDES`) requires nontrivial harness engineering compared to session-level taint flags (`K13`), and rigid upfront plans struggle when legitimate multi-step lookups need dynamic error recovery without re-exposing the planner to tainted content (`K07`).
 - **Over-tainting lockouts vs. controlled declassification:** Naively propagating monotonic labels across a whole session without **sub-task taint scoping, structured draft-only downgrades (`S01`), typed endorsement (`F17`), or content-bound human declassification (`D06`)** locks out every multi-turn session (`see D04, K13, K14`).

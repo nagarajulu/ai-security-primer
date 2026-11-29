@@ -19,7 +19,7 @@ Real incidents as blameless post-mortems: timeline, attack sequence, root cause 
 | ASP-B12 | [Deserialization never died](B12-deserialization-never-died.md) | 🟡 201 | ✍️ |
 | ASP-B13 | [Localhost is not a boundary](B13-localhost-is-not-a-boundary.md) | 🟡 201 | ✍️ |
 | ASP-B14 | [GTG-1002 — an AI-orchestrated espionage campaign](B14-gtg-1002.md) | 🟡 201 | ✍️ |
-| ASP-B15 | [Your agent speaks for you](B15-your-agent-speaks-for-you.md) | 🟢 101 | ✍️ |
+| ASP-B15 | [Your agent speaks for you](B15-your-agent-speaks-for-you.md) | 🟢 101 | ✅ |
 | ASP-B16 | [Field notes #1 — SSRF and middleware bypass in a Jupyter MCP server](B16-field-notes-jupyter-mcp.md) | 🟡 201 | ✅ |
 | ASP-B17 | [Field notes #2 — git argument injection and token leak](B17-field-notes-terravision.md) | 🟡 201 | ✅ |
 | ASP-B18 | [Second-order injection between enterprise agents](B18-second-order-inter-agent.md) | 🔴 301 | ✍️ |

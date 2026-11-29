@@ -120,6 +120,12 @@ GRANT SELECT ON analytics.v_orders_safe TO ai_analyst_ro;
 2. **CSV formula injection (`A06`, `F13`):** When analysts export query results to `.csv`, database strings starting with `=`, `+`, `-`, `@` execute formulas inside Excel unless prefixed/neutralized (`'` escape).
 3. **Why prompt rules ("only write SELECT") fail:** Prompt guidance cannot stop SQL injection or adversarial prompting; only a **read-only DB role + AST parser (`Lab L09`)** provides real assurance (`T02`).
 
+## Further reading
+
+- [B04 · Supabase MCP & RLS bypass](../06-breach-anatomies/B04-supabase-mcp.md) · [F08 · Authorization models](../01-security-fundamentals/F08-authorization-models.md)
+- [K15 · Argument guards & SQL AST validation](../07-defenses/techniques/K15-argument-guards.md) · [K23 · Budgets & resource caps](../07-defenses/techniques/K23-budgets-loop-breakers.md)
+- [Lab L09 · Read-only SQL & AST guards](../labs/L09-readonly-sql/README.md)
+
 ---
 <!-- BEGIN:NAV -->
 [⬅ Prev: S10 · Design an agent with long-term memory](S10-long-term-memory-agent.md) · [📚 Part 8](README.md) · [Next: S12 · Design a voice banking agent ➡](S12-voice-banking-agent.md) · [🏠 Home](../README.md)

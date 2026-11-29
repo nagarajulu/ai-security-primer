@@ -12,11 +12,11 @@
 **[📖 Web Reader + PDF Export](https://nagarajulu.github.io/ai-security-primer/)** *(interactive sidebar, light/dark toggle, and single-page or whole-Part vector PDF export — or run `python3 scripts/build_site.py --serve 8765` locally)*
 
 <!-- BEGIN:PROGRESS -->
-**Progress:** 61 reviewed · 98 drafts · 159 pages total · 22 / 22 labs ready
+**Progress:** 95 reviewed · 64 drafts · 159 pages total · 22 / 22 labs ready
 <!-- END:PROGRESS -->
 
 > [!NOTE]
-> ✅ **Complete first edition (v1.0 beta): all 155 pages and 22 labs are drafted, diagram-checked, and source-verified.** The verified core spine (`57` pages) carries **`✅ reviewed`**, while the remaining **`98` chapters** carry **`✍️ draft`** for community peer review. Contributions and corrections are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+> ✅ **Complete first edition (v1.0 beta): all 159 pages and 22 labs are drafted, diagram-checked, and source-verified.** The verified core spine (`95` pages + all `22` labs) carries **`✅ reviewed`**, while the remaining **`64` specialized chapters** carry **`✍️ draft`** for community peer review. Contributions and corrections are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
@@ -84,14 +84,14 @@ Short on time before a release? Read and run these four items first:
 
 ## 📚 Study guide
 
-| You are… | Suggested path | Time |
-|---|---|---|
-| 🔄 **Refreshing security fundamentals** | [Part 1](01-security-fundamentals/README.md) → [F22 cheat sheet](01-security-fundamentals/F22-fundamentals-to-ai-cheatsheet.md) → [self-check Q&A](09-practice/self-check-qa.md) | 2–3 days |
-| 🧑‍🎓 **Curious, no security background** | [Part 0](00-start-here/README.md) → [F01](01-security-fundamentals/F01-security-vocabulary.md)–[F06](01-security-fundamentals/F06-secure-design-principles.md) → [P02](02-how-ai-and-agents-work/P02-how-llms-work.md), [P05](02-how-ai-and-agents-work/P05-tool-calling-and-agent-loop.md) → [T01](03-why-ai-breaks-security/T01-code-data-collapse.md)–[T04](03-why-ai-breaks-security/T04-lethal-trifecta-rule-of-two.md) → [B01](06-breach-anatomies/B01-echoleak.md), [B02](06-breach-anatomies/B02-github-mcp-toxic-flow.md), [B08](06-breach-anatomies/B08-replit-db-deletion.md), [B15](06-breach-anatomies/B15-your-agent-speaks-for-you.md) | ~1 week |
-| 👩‍💻 **Building AI apps or agents** | [Part 2](02-how-ai-and-agents-work/README.md) → [Part 3](03-why-ai-breaks-security/README.md) → [A01–A12](04-attack-classes/README.md) → [Part 7](07-defenses/patterns/README.md) → [checklist](09-practice/agent-builder-checklist.md) → [labs L01–L08](labs/README.md) | ~1 month |
-| 🛡️ **Security engineer new to AI** | [Part 2](02-how-ai-and-agents-work/README.md) → [Part 3](03-why-ai-breaks-security/README.md) → [Parts 4](04-attack-classes/README.md)–[6](06-breach-anatomies/README.md) → [techniques catalog](07-defenses/techniques/README.md) → [all labs](labs/README.md) | ~1 month |
-| 🏗️ **Designing & reviewing agentic architectures** | [Design review method (S00)](08-system-design/S00-design-review-method.md) → [Part 8](08-system-design/README.md) → [Self-check Q&A](09-practice/self-check-qa.md) | 2–4 weeks |
-| 🏛️ **Leader / GRC** | [Part 3](03-why-ai-breaks-security/README.md) → [incident atlas](06-breach-anatomies/incident-atlas.md) → [standards map](07-defenses/operating/D16-standards-map.md) | ~1 day |
+| Track | Audience | Suggested path (matches `002-study-plans.md`) | Time |
+|---|---|---|---|
+| **Track A** | 🔄 **Refreshing security fundamentals** | Core [Part 1 `101` (`F01`–`F04`, `F06`, `F07`, `F10`, `F12`, `F18`, `F20`)](01-security-fundamentals/README.md) → `201` (`F05`, `F08`, `F09`, `F11`) → [`F22` cheat sheet](01-security-fundamentals/F22-fundamentals-to-ai-cheatsheet.md) → [`T01`/`T04`](03-why-ai-breaks-security/T04-lethal-trifecta-rule-of-two.md) | 2–3 days (`~4–5 hrs`) |
+| **Track B** | 🧑‍🎓 **Curious, no security/ML background** | [`003`](00-start-here/003-the-whole-field.md) → [`P01`, `P02`, `P05`](02-how-ai-and-agents-work/README.md) → [`F01`–`F06`, `F10`, `F12`](01-security-fundamentals/README.md) → [`T01`–`T04`](03-why-ai-breaks-security/README.md) + [`L00`](labs/L00-setup/README.md) → [`B01`, `B02`, `B05`, `B08`, `B15`](06-breach-anatomies/README.md) (`101`-only!) | ~1 week (`~3.5 hrs`) |
+| **Track C** | 👩‍💻 **Engineer building AI apps & agents** | Prereqs (`F04`, `F07`, `F10`, `F12`, `F18` before `F08`, `F09`, `F11`, `P07`) → [`T01`–`T04`](03-why-ai-breaks-security/README.md) + [`L00`–`L08`](labs/README.md) → [`A01`–`A12`](04-attack-classes/README.md), [`D01`–`D10`](07-defenses/patterns/README.md), [`X09`](09-practice/sdk-security-cookbook.md) → [`S00`](08-system-design/S00-design-review-method.md) & [`[P0]` checklist](09-practice/agent-builder-checklist.md#p0-day-1-must-ship) | ~1 month (`~4–5 hrs/wk`) |
+| **Track D** | 🛡️ **Security engineer / design reviewer** | [`P07`, `P11`](02-how-ai-and-agents-work/README.md) + [`T01`–`T06`](03-why-ai-breaks-security/README.md) + [`004`](00-start-here/004-rosetta-stone-crosswalk.md) → [Parts 4–6 (`A01`–`A23`, `M01`–`M06`, `B01`–`B18`)](06-breach-anatomies/incident-atlas.md) → [Part 7 (`D01`–`D16`, `K01`–`K30`)](07-defenses/patterns/README.md) → [`S00`–`S13`](08-system-design/README.md) + [`L01`–`L21`](labs/README.md) + [`X03` Q&A](09-practice/self-check-qa.md) | 2–4 weeks (`~6–8 hrs/wk`) |
+| **Track E** | 🏛️ **Technical leader / GRC** | [`T02`, `T04`](03-why-ai-breaks-security/T04-lethal-trifecta-rule-of-two.md) → [`B01`, `B04`, `B08`, `B15`](06-breach-anatomies/B15-your-agent-speaks-for-you.md) + [`incident-atlas`](06-breach-anatomies/incident-atlas.md) → [`D12`–`D16`](07-defenses/operating/D16-standards-map.md) (`RACI, IR, ZDR, EU AI Act`) → [`X01`](09-practice/agent-builder-checklist.md) + [`X07`](09-practice/ai-launch-governance.md) + [`X08`](09-practice/team-enablement-guide.md) | ~1 day (`~4–6 hrs`) |
+| **Track F** | 🚀 **Forward Deployed / Solutions Architect** | Customer scoping ([`P04`, `P07`, `P11`, `T04`](02-how-ai-and-agents-work/README.md)) → Topology, ZDR & Identity ([`D10`, `D15`, `D16`](07-defenses/operating/D15-data-governance.md)) → Brownfield cases ([`S04`, `S05`, `S08`, `S11`, `S12`, `S13`](08-system-design/README.md)) → [`X01`, `X07`](09-practice/ai-launch-governance.md) + [`L04`, `L09`, `L10`](labs/README.md) | ~1 week (`~5–7 hrs`) |
 
 Detailed, checkbox-style plans: [Study plans](00-start-here/002-study-plans.md).
 
@@ -129,16 +129,16 @@ The refresher track: the vocabulary, principles, and classic mechanisms that eve
 |---|---|---|---|
 | ASP-F01 | [Security vocabulary](01-security-fundamentals/F01-security-vocabulary.md) | 🟢 101 | ✅ |
 | ASP-F02 | [The vulnerability ecosystem](01-security-fundamentals/F02-vulnerability-ecosystem.md) | 🟢 101 | ✍️ |
-| ASP-F03 | [CIA triad, AAA & friends](01-security-fundamentals/F03-cia-aaa.md) | 🟢 101 | ✍️ |
+| ASP-F03 | [CIA triad, AAA & friends](01-security-fundamentals/F03-cia-aaa.md) | 🟢 101 | ✅ |
 | ASP-F04 | [Trust boundaries & data-flow diagrams](01-security-fundamentals/F04-trust-boundaries-dfd.md) | 🟢 101 | ✅ |
 | ASP-F05 | [Threat modeling](01-security-fundamentals/F05-threat-modeling.md) | 🟡 201 | ✍️ |
 | ASP-F06 | [Secure design principles](01-security-fundamentals/F06-secure-design-principles.md) | 🟢 101 | ✅ |
 | ASP-F07 | [Authentication](01-security-fundamentals/F07-authentication.md) | 🟢 101 | ✍️ |
 | ASP-F08 | [Authorization models](01-security-fundamentals/F08-authorization-models.md) | 🟡 201 | ✅ |
 | ASP-F09 | [OAuth 2.x & OIDC for humans and machines](01-security-fundamentals/F09-oauth-oidc.md) | 🟡 201 | ✅ |
-| ASP-F10 | [Least privilege, ambient authority & the confused deputy](01-security-fundamentals/F10-least-privilege-confused-deputy.md) | 🟢 101 | ✍️ |
-| ASP-F11 | [Reference monitors, complete mediation & TOCTOU](01-security-fundamentals/F11-reference-monitors-toctou.md) | 🟡 201 | ✍️ |
-| ASP-F12 | [The injection family tree](01-security-fundamentals/F12-injection-family-tree.md) | 🟢 101 | ✍️ |
+| ASP-F10 | [Least privilege, ambient authority & the confused deputy](01-security-fundamentals/F10-least-privilege-confused-deputy.md) | 🟢 101 | ✅ |
+| ASP-F11 | [Reference monitors, complete mediation & TOCTOU](01-security-fundamentals/F11-reference-monitors-toctou.md) | 🟡 201 | ✅ |
+| ASP-F12 | [The injection family tree](01-security-fundamentals/F12-injection-family-tree.md) | 🟢 101 | ✅ |
 | ASP-F13 | [Input validation, output encoding & canonicalization](01-security-fundamentals/F13-validation-encoding-canonicalization.md) | 🟡 201 | ✍️ |
 | ASP-F14 | [Classic web vulnerabilities you will meet again in AI tools](01-security-fundamentals/F14-classic-web-vulns.md) | 🟡 201 | ✅ |
 | ASP-F15 | [Web platform security](01-security-fundamentals/F15-web-platform-security.md) | 🟡 201 | ✅ |
@@ -165,16 +165,16 @@ Just enough ML, LLM, RAG, agent, and protocol internals for a security person to
 | ID | Page | Level | Status |
 |---|---|---|---|
 | ASP-P01 | [Machine learning in 10 minutes](02-how-ai-and-agents-work/P01-ml-in-10-minutes.md) | 🟢 101 | ✍️ |
-| ASP-P02 | [How LLMs work](02-how-ai-and-agents-work/P02-how-llms-work.md) | 🟢 101 | ✍️ |
+| ASP-P02 | [How LLMs work](02-how-ai-and-agents-work/P02-how-llms-work.md) | 🟢 101 | ✅ |
 | ASP-P03 | [How LLMs are trained](02-how-ai-and-agents-work/P03-how-llms-are-trained.md) | 🟢 101 | ✍️ |
 | ASP-P04 | [Embeddings & retrieval-augmented generation (RAG)](02-how-ai-and-agents-work/P04-embeddings-and-rag.md) | 🟢 101 | ✅ |
-| ASP-P05 | [Tool calling & the agent loop](02-how-ai-and-agents-work/P05-tool-calling-and-agent-loop.md) | 🟢 101 | ✍️ |
+| ASP-P05 | [Tool calling & the agent loop](02-how-ai-and-agents-work/P05-tool-calling-and-agent-loop.md) | 🟢 101 | ✅ |
 | ASP-P06 | [Memory & state](02-how-ai-and-agents-work/P06-memory-and-state.md) | 🟡 201 | ✅ |
 | ASP-P07 | [The Model Context Protocol (MCP)](02-how-ai-and-agents-work/P07-model-context-protocol.md) | 🟡 201 | ✅ |
 | ASP-P08 | [Multi-agent systems & agent-to-agent protocols](02-how-ai-and-agents-work/P08-multi-agent-and-a2a.md) | 🟡 201 | ✍️ |
 | ASP-P09 | [Browser & computer-use agents](02-how-ai-and-agents-work/P09-browser-and-computer-use-agents.md) | 🟡 201 | ✍️ |
 | ASP-P10 | [Coding agents & AI in the SDLC](02-how-ai-and-agents-work/P10-coding-agents-and-sdlc.md) | 🟡 201 | ✍️ |
-| ASP-P11 | [Where the trust boundaries are in an AI system](02-how-ai-and-agents-work/P11-trust-boundaries-in-ai-systems.md) | 🟢 101 | ✍️ |
+| ASP-P11 | [Where the trust boundaries are in an AI system](02-how-ai-and-agents-work/P11-trust-boundaries-in-ai-systems.md) | 🟢 101 | ✅ |
 <!-- END:INDEX:part2 -->
 
 </details>
@@ -226,13 +226,13 @@ One page per attack class: how it works, its classic analog, real incidents, def
 <!-- BEGIN:INDEX:part4 -->
 | ID | Page | Level | Status |
 |---|---|---|---|
-| ASP-A01 | [Direct prompt injection & jailbreaks](04-attack-classes/A01-direct-prompt-injection/README.md) | 🟢 101 | ✍️ |
+| ASP-A01 | [Direct prompt injection & jailbreaks](04-attack-classes/A01-direct-prompt-injection/README.md) | 🟢 101 | ✅ |
 | ASP-A02 | [Indirect prompt injection](04-attack-classes/A02-indirect-prompt-injection/README.md) | 🟢 101 | ✍️ |
 | ASP-A03 | [Hidden-channel injection](04-attack-classes/A03-hidden-channel-injection/README.md) | 🟡 201 | ✍️ |
 | ASP-A04 | [System-prompt leakage & secrets in prompts](04-attack-classes/A04-system-prompt-leakage/README.md) | 🟢 101 | ✍️ |
 | ASP-A05 | [Data exfiltration channels](04-attack-classes/A05-exfiltration-channels/README.md) | 🟡 201 | ✍️ |
 | ASP-A06 | [Improper output handling](04-attack-classes/A06-improper-output-handling/README.md) | 🟡 201 | ✍️ |
-| ASP-A07 | [Excessive agency & tool misuse](04-attack-classes/A07-excessive-agency-tool-misuse/README.md) | 🟢 101 | ✍️ |
+| ASP-A07 | [Excessive agency & tool misuse](04-attack-classes/A07-excessive-agency-tool-misuse/README.md) | 🟡 201 | ✅ |
 | ASP-A08 | [Tool poisoning, shadowing & rug pulls](04-attack-classes/A08-tool-poisoning-rug-pulls/README.md) | 🟡 201 | ✍️ |
 | ASP-A09 | [Classic bugs inside AI tools & MCP servers](04-attack-classes/A09-classic-bugs-in-ai-tools/README.md) | 🟡 201 | ✍️ |
 | ASP-A10 | [Agent configuration tampering & self-modification](04-attack-classes/A10-agent-config-tampering/README.md) | 🟡 201 | ✍️ |
@@ -299,7 +299,7 @@ Real incidents as blameless post-mortems: timeline, attack sequence, root cause 
 | ASP-B12 | [Deserialization never died](06-breach-anatomies/B12-deserialization-never-died.md) | 🟡 201 | ✍️ |
 | ASP-B13 | [Localhost is not a boundary](06-breach-anatomies/B13-localhost-is-not-a-boundary.md) | 🟡 201 | ✍️ |
 | ASP-B14 | [GTG-1002 — an AI-orchestrated espionage campaign](06-breach-anatomies/B14-gtg-1002.md) | 🟡 201 | ✍️ |
-| ASP-B15 | [Your agent speaks for you](06-breach-anatomies/B15-your-agent-speaks-for-you.md) | 🟢 101 | ✍️ |
+| ASP-B15 | [Your agent speaks for you](06-breach-anatomies/B15-your-agent-speaks-for-you.md) | 🟢 101 | ✅ |
 | ASP-B16 | [Field notes #1 — SSRF and middleware bypass in a Jupyter MCP server](06-breach-anatomies/B16-field-notes-jupyter-mcp.md) | 🟡 201 | ✅ |
 | ASP-B17 | [Field notes #2 — git argument injection and token leak](06-breach-anatomies/B17-field-notes-terravision.md) | 🟡 201 | ✅ |
 | ASP-B18 | [Second-order injection between enterprise agents](06-breach-anatomies/B18-second-order-inter-agent.md) | 🔴 301 | ✍️ |
@@ -316,19 +316,19 @@ Real incidents as blameless post-mortems: timeline, attack sequence, root cause 
 <details><summary><strong>Part 7A index · 11 pages (Defense Patterns D01–D11)</strong> — expand chapter table</summary>
 
 <!-- BEGIN:INDEX:part7a -->
-| ID | Page | Level | Status |
-|---|---|---|---|
-| ASP-D01 | [The defense-in-depth stack for AI systems](07-defenses/patterns/D01-defense-in-depth-stack.md) | 🟢 101 | ✅ |
-| ASP-D02 | [Design patterns for injection-resistant agents](07-defenses/patterns/D02-injection-resistant-patterns.md) | 🟡 201 | ✍️ |
-| ASP-D03 | [Capability & information-flow-based agents](07-defenses/patterns/D03-capability-ifc-agents.md) | 🔴 301 | ✍️ |
-| ASP-D04 | [Breaking the trifecta & applying the rule of two](07-defenses/patterns/D04-breaking-the-trifecta.md) | 🟢 101 | ✍️ |
-| ASP-D05 | [Least-privilege tool design](07-defenses/patterns/D05-least-privilege-tool-design.md) | 🟡 201 | ✍️ |
-| ASP-D06 | [Human-in-the-loop that works](07-defenses/patterns/D06-human-in-the-loop.md) | 🟡 201 | ✍️ |
-| ASP-D07 | [Securing MCP](07-defenses/patterns/D07-securing-mcp.md) | 🟡 201 | ✅ |
-| ASP-D08 | [Securing RAG & memory](07-defenses/patterns/D08-securing-rag-and-memory.md) | 🟡 201 | ✅ |
-| ASP-D09 | [Securing coding agents & AI in CI](07-defenses/patterns/D09-securing-coding-agents.md) | 🟡 201 | ✍️ |
-| ASP-D10 | [Agent identity & authorization](07-defenses/patterns/D10-agent-identity.md) | 🟡 201 | ✍️ |
-| ASP-D11 | [Multi-agent security](07-defenses/patterns/D11-multi-agent-security.md) | 🔴 301 | ✍️ |
+| ID | Page | Level | Maturity | Status |
+|---|---|---|---|---|
+| ASP-D01 | [The defense-in-depth stack for AI systems](07-defenses/patterns/D01-defense-in-depth-stack.md) | 🟢 101 | ✅ production | ✅ |
+| ASP-D02 | [Design patterns for injection-resistant agents](07-defenses/patterns/D02-injection-resistant-patterns.md) | 🟡 201 | 🔧 emerging | ✅ |
+| ASP-D03 | [Capability & information-flow-based agents](07-defenses/patterns/D03-capability-ifc-agents.md) | 🔴 301 | 🧪 research | ✅ |
+| ASP-D04 | [Breaking the trifecta & applying the rule of two](07-defenses/patterns/D04-breaking-the-trifecta.md) | 🟢 101 | ✅ production | ✅ |
+| ASP-D05 | [Least-privilege tool design](07-defenses/patterns/D05-least-privilege-tool-design.md) | 🟡 201 | ✅ production | ✍️ |
+| ASP-D06 | [Human-in-the-loop that works](07-defenses/patterns/D06-human-in-the-loop.md) | 🟡 201 | ✅ production | ✅ |
+| ASP-D07 | [Securing MCP](07-defenses/patterns/D07-securing-mcp.md) | 🟡 201 | ✅ production | ✅ |
+| ASP-D08 | [Securing RAG & memory](07-defenses/patterns/D08-securing-rag-and-memory.md) | 🟡 201 | ✅ production | ✅ |
+| ASP-D09 | [Securing coding agents & AI in CI](07-defenses/patterns/D09-securing-coding-agents.md) | 🟡 201 | ✅ production | ✅ |
+| ASP-D10 | [Agent identity & authorization](07-defenses/patterns/D10-agent-identity.md) | 🟡 201 | ✅ production | ✅ |
+| ASP-D11 | [Multi-agent security](07-defenses/patterns/D11-multi-agent-security.md) | 🔴 301 | 🔧 emerging | ✅ |
 <!-- END:INDEX:part7a -->
 
 </details>
@@ -342,38 +342,38 @@ Each technique: the intuition, a diagram, what it stops, what it does **not** st
 <details><summary><strong>Part 7B index · 30 pages (Defense Techniques K01–K30)</strong> — expand chapter table</summary>
 
 <!-- BEGIN:INDEX:part7b -->
-| ID | Page | Level | Status |
-|---|---|---|---|
-| ASP-K01 | [Spotlighting (delimiting, datamarking, encoding)](07-defenses/techniques/K01-spotlighting.md) | 🟡 201 | ✍️ |
-| ASP-K02 | [Instruction hierarchy](07-defenses/techniques/K02-instruction-hierarchy.md) | 🟡 201 | ✍️ |
-| ASP-K03 | [Structured queries & preference-optimized robustness (StruQ, SecAlign)](07-defenses/techniques/K03-struq-secalign.md) | 🔴 301 | ✍️ |
-| ASP-K04 | [Prompt-injection detectors & classifiers](07-defenses/techniques/K04-injection-detectors.md) | 🟡 201 | ✍️ |
-| ASP-K05 | [Known-answer detection & DataSentinel](07-defenses/techniques/K05-known-answer-detection.md) | 🔴 301 | ✍️ |
-| ASP-K06 | [Dual LLM pattern](07-defenses/techniques/K06-dual-llm.md) | 🟡 201 | ✍️ |
-| ASP-K07 | [CaMeL](07-defenses/techniques/K07-camel.md) | 🔴 301 | ✍️ |
-| ASP-K08 | [FIDES — information-flow control for agents](07-defenses/techniques/K08-fides.md) | 🔴 301 | ✍️ |
-| ASP-K09 | [Progent — programmable privilege control](07-defenses/techniques/K09-progent.md) | 🔴 301 | ✍️ |
-| ASP-K10 | [IsolateGPT — hub-and-spoke isolation](07-defenses/techniques/K10-isolategpt.md) | 🔴 301 | ✍️ |
-| ASP-K11 | [MELON — masked re-execution](07-defenses/techniques/K11-melon.md) | 🔴 301 | ✍️ |
-| ASP-K12 | [Task-alignment checks (e.g., Task Shield)](07-defenses/techniques/K12-task-alignment-checks.md) | 🔴 301 | ✍️ |
-| ASP-K13 | [Taint tracking & session labels](07-defenses/techniques/K13-taint-tracking.md) | 🟡 201 | ✍️ |
-| ASP-K14 | [Deterministic policy engines at the tool boundary](07-defenses/techniques/K14-policy-engines.md) | 🟡 201 | ✍️ |
-| ASP-K15 | [Argument guards & schema validation](07-defenses/techniques/K15-argument-guards.md) | 🟡 201 | ✍️ |
-| ASP-K16 | [Tool-definition pinning & signing](07-defenses/techniques/K16-tool-definition-pinning.md) | 🟡 201 | ✅ |
-| ASP-K17 | [Sandboxing agents](07-defenses/techniques/K17-sandboxing.md) | 🟡 201 | ✅ |
-| ASP-K18 | [Egress allowlists, DNS filtering & URL rendering policies](07-defenses/techniques/K18-egress-control.md) | 🟡 201 | ✅ |
-| ASP-K19 | [Secret brokering & redaction](07-defenses/techniques/K19-secret-brokering.md) | 🟡 201 | ✅ |
-| ASP-K20 | [Scoped, short-lived credentials](07-defenses/techniques/K20-scoped-credentials.md) | 🟡 201 | ✅ |
-| ASP-K21 | [Output encoding & safe rendering](07-defenses/techniques/K21-safe-rendering.md) | 🟢 101 | ✍️ |
-| ASP-K22 | [Canonicalization & invisible-character stripping](07-defenses/techniques/K22-canonicalization.md) | 🟡 201 | ✍️ |
-| ASP-K23 | [Rate limits, budgets & loop breakers](07-defenses/techniques/K23-budgets-loop-breakers.md) | 🟢 101 | ✍️ |
-| ASP-K24 | [Canary tokens & honeytokens](07-defenses/techniques/K24-canary-tokens.md) | 🟢 101 | ✍️ |
-| ASP-K25 | [Safe model formats & model signing](07-defenses/techniques/K25-safe-model-formats.md) | 🟡 201 | ✅ |
-| ASP-K26 | [Adversarial training](07-defenses/techniques/K26-adversarial-training.md) | 🔴 301 | ✍️ |
-| ASP-K27 | [Certified robustness & randomized smoothing](07-defenses/techniques/K27-randomized-smoothing.md) | 🔴 301 | ✅ |
-| ASP-K28 | [Differential privacy (DP-SGD)](07-defenses/techniques/K28-differential-privacy.md) | 🔴 301 | ✅ |
-| ASP-K29 | [Red teaming & evaluation harnesses](07-defenses/techniques/K29-red-teaming-evals.md) | 🟡 201 | ✅ |
-| ASP-K30 | [Agent observability & audit trails](07-defenses/techniques/K30-observability.md) | 🟡 201 | ✍️ |
+| ID | Page | Level | Maturity | Status |
+|---|---|---|---|---|
+| ASP-K01 | [Spotlighting (delimiting, datamarking, encoding)](07-defenses/techniques/K01-spotlighting.md) | 🟡 201 | 🔧 emerging | ✍️ |
+| ASP-K02 | [Instruction hierarchy](07-defenses/techniques/K02-instruction-hierarchy.md) | 🟡 201 | 🔧 emerging | ✅ |
+| ASP-K03 | [Structured queries & preference-optimized robustness (StruQ, SecAlign)](07-defenses/techniques/K03-struq-secalign.md) | 🔴 301 | 🧪 research | ✍️ |
+| ASP-K04 | [Prompt-injection detectors & classifiers](07-defenses/techniques/K04-injection-detectors.md) | 🟡 201 | 🔧 emerging | ✍️ |
+| ASP-K05 | [Known-answer detection & DataSentinel](07-defenses/techniques/K05-known-answer-detection.md) | 🔴 301 | 🧪 research | ✍️ |
+| ASP-K06 | [Dual LLM pattern](07-defenses/techniques/K06-dual-llm.md) | 🟡 201 | ✅ production | ✍️ |
+| ASP-K07 | [CaMeL](07-defenses/techniques/K07-camel.md) | 🔴 301 | 🧪 research | ✅ |
+| ASP-K08 | [FIDES — information-flow control for agents](07-defenses/techniques/K08-fides.md) | 🔴 301 | 🧪 research | ✍️ |
+| ASP-K09 | [Progent — programmable privilege control](07-defenses/techniques/K09-progent.md) | 🔴 301 | 🧪 research | ✍️ |
+| ASP-K10 | [IsolateGPT — hub-and-spoke isolation](07-defenses/techniques/K10-isolategpt.md) | 🔴 301 | 🧪 research | ✍️ |
+| ASP-K11 | [MELON — masked re-execution](07-defenses/techniques/K11-melon.md) | 🔴 301 | 🧪 research | ✍️ |
+| ASP-K12 | [Task-alignment checks (e.g., Task Shield)](07-defenses/techniques/K12-task-alignment-checks.md) | 🔴 301 | 🔧 emerging | ✍️ |
+| ASP-K13 | [Taint tracking & session labels](07-defenses/techniques/K13-taint-tracking.md) | 🟡 201 | ✅ production | ✍️ |
+| ASP-K14 | [Deterministic policy engines at the tool boundary](07-defenses/techniques/K14-policy-engines.md) | 🟡 201 | ✅ production | ✅ |
+| ASP-K15 | [Argument guards & schema validation](07-defenses/techniques/K15-argument-guards.md) | 🟡 201 | ✅ production | ✍️ |
+| ASP-K16 | [Tool-definition pinning & signing](07-defenses/techniques/K16-tool-definition-pinning.md) | 🟡 201 | ✅ production | ✅ |
+| ASP-K17 | [Sandboxing agents](07-defenses/techniques/K17-sandboxing.md) | 🟡 201 | ✅ production | ✅ |
+| ASP-K18 | [Egress allowlists, DNS filtering & URL rendering policies](07-defenses/techniques/K18-egress-control.md) | 🟡 201 | ✅ production | ✅ |
+| ASP-K19 | [Secret brokering & redaction](07-defenses/techniques/K19-secret-brokering.md) | 🟡 201 | ✅ production | ✅ |
+| ASP-K20 | [Scoped, short-lived credentials](07-defenses/techniques/K20-scoped-credentials.md) | 🟡 201 | ✅ production | ✅ |
+| ASP-K21 | [Output encoding & safe rendering](07-defenses/techniques/K21-safe-rendering.md) | 🟡 201 | ✅ production | ✅ |
+| ASP-K22 | [Canonicalization & invisible-character stripping](07-defenses/techniques/K22-canonicalization.md) | 🟡 201 | ✅ production | ✍️ |
+| ASP-K23 | [Rate limits, budgets & loop breakers](07-defenses/techniques/K23-budgets-loop-breakers.md) | 🟡 201 | ✅ production | ✅ |
+| ASP-K24 | [Canary tokens & honeytokens](07-defenses/techniques/K24-canary-tokens.md) | 🟡 201 | ✅ production | ✅ |
+| ASP-K25 | [Safe model formats & model signing](07-defenses/techniques/K25-safe-model-formats.md) | 🟡 201 | ✅ production | ✅ |
+| ASP-K26 | [Adversarial training](07-defenses/techniques/K26-adversarial-training.md) | 🔴 301 | 🔧 emerging | ✍️ |
+| ASP-K27 | [Certified robustness & randomized smoothing](07-defenses/techniques/K27-randomized-smoothing.md) | 🔴 301 | 🧪 research | ✅ |
+| ASP-K28 | [Differential privacy (DP-SGD)](07-defenses/techniques/K28-differential-privacy.md) | 🔴 301 | 🧪 research | ✅ |
+| ASP-K29 | [Red teaming & evaluation harnesses](07-defenses/techniques/K29-red-teaming-evals.md) | 🟡 201 | ✅ production | ✅ |
+| ASP-K30 | [Agent observability & audit trails](07-defenses/techniques/K30-observability.md) | 🟡 201 | ✅ production | ✍️ |
 <!-- END:INDEX:part7b -->
 
 </details>
@@ -387,9 +387,9 @@ Each technique: the intuition, a diagram, what it stops, what it does **not** st
 <!-- BEGIN:INDEX:part7c -->
 | ID | Page | Level | Status |
 |---|---|---|---|
-| ASP-D12 | [Secure AI development lifecycle](07-defenses/operating/D12-secure-ai-sdlc.md) | 🟡 201 | ✍️ |
+| ASP-D12 | [Secure AI development lifecycle](07-defenses/operating/D12-secure-ai-sdlc.md) | 🟡 201 | ✅ |
 | ASP-D13 | [Detection & incident response for AI systems](07-defenses/operating/D13-detection-and-ir.md) | 🟡 201 | ✅ |
-| ASP-D14 | [AI supply-chain program](07-defenses/operating/D14-ai-supply-chain-program.md) | 🟡 201 | ✍️ |
+| ASP-D14 | [AI supply-chain program](07-defenses/operating/D14-ai-supply-chain-program.md) | 🟡 201 | ✅ |
 | ASP-D15 | [Data governance for AI](07-defenses/operating/D15-data-governance.md) | 🟡 201 | ✅ |
 | ASP-D16 | [Standards & governance map](07-defenses/operating/D16-standards-map.md) | 🟢 101 | ✅ |
 <!-- END:INDEX:part7c -->
@@ -421,15 +421,15 @@ Full 6-step method with a worked example: [ASP-S00](08-system-design/S00-design-
 | ID | Page | Level | Status |
 |---|---|---|---|
 | ASP-S00 | [How to approach an AI security design review](08-system-design/S00-design-review-method.md) | 🟡 201 | ✅ |
-| ASP-S01 | [Design a secure email & calendar assistant](08-system-design/S01-email-assistant.md) | 🟡 201 | ✍️ |
-| ASP-S02 | [Design a secure coding agent for the IDE](08-system-design/S02-ide-coding-agent.md) | 🟡 201 | ✍️ |
+| ASP-S01 | [Design a secure email & calendar assistant](08-system-design/S01-email-assistant.md) | 🟡 201 | ✅ |
+| ASP-S02 | [Design a secure coding agent for the IDE](08-system-design/S02-ide-coding-agent.md) | 🟡 201 | ✅ |
 | ASP-S03 | [Design a coding agent that runs in CI](08-system-design/S03-ci-coding-agent.md) | 🔴 301 | ✅ |
 | ASP-S04 | [Design enterprise RAG over HR documents](08-system-design/S04-enterprise-rag.md) | 🟡 201 | ✅ |
-| ASP-S05 | [Design a customer-support agent that can issue refunds](08-system-design/S05-refund-agent.md) | 🟡 201 | ✍️ |
-| ASP-S06 | [Design a browser agent with password-manager access](08-system-design/S06-browser-agent.md) | 🔴 301 | ✍️ |
-| ASP-S07 | [Design an MCP server marketplace](08-system-design/S07-mcp-marketplace.md) | 🔴 301 | ✍️ |
+| ASP-S05 | [Design a customer-support agent that can issue refunds](08-system-design/S05-refund-agent.md) | 🟡 201 | ✅ |
+| ASP-S06 | [Design a browser agent with password-manager access](08-system-design/S06-browser-agent.md) | 🔴 301 | ✅ |
+| ASP-S07 | [Design an MCP server marketplace](08-system-design/S07-mcp-marketplace.md) | 🔴 301 | ✅ |
 | ASP-S08 | [Design an internal MCP gateway for 5,000 engineers](08-system-design/S08-mcp-gateway.md) | 🔴 301 | ✅ |
-| ASP-S09 | [Design a multi-agent research swarm](08-system-design/S09-multi-agent-swarm.md) | 🔴 301 | ✍️ |
+| ASP-S09 | [Design a multi-agent research swarm](08-system-design/S09-multi-agent-swarm.md) | 🔴 301 | ✅ |
 | ASP-S10 | [Design an agent with long-term memory](08-system-design/S10-long-term-memory-agent.md) | 🟡 201 | ✅ |
 | ASP-S11 | [Design a data-analyst agent with SQL access](08-system-design/S11-sql-analyst-agent.md) | 🟡 201 | ✅ |
 | ASP-S12 | [Design a voice banking agent](08-system-design/S12-voice-banking-agent.md) | 🔴 301 | ✅ |
@@ -448,9 +448,9 @@ Full 6-step method with a worked example: [ASP-S00](08-system-design/S00-design-
 | ID | Page | Level | Status |
 |---|---|---|---|
 | ASP-X01 | [Agent builder security checklist](09-practice/agent-builder-checklist.md) | 🟡 201 | ✅ |
-| ASP-X02 | [External lab map](09-practice/external-lab-map.md) | 🟢 101 | ✍️ |
-| ASP-X03 | [Self-check review Q&A](09-practice/self-check-qa.md) | 🟡 201 | ✍️ |
-| ASP-X04 | [Glossary](09-practice/glossary.md) | 🟢 101 | ✍️ |
+| ASP-X02 | [External lab map](09-practice/external-lab-map.md) | 🟢 101 | ✅ |
+| ASP-X03 | [Self-check review Q&A](09-practice/self-check-qa.md) | 🟡 201 | ✅ |
+| ASP-X04 | [Glossary](09-practice/glossary.md) | 🟢 101 | ✅ |
 | ASP-X05 | [Reading canon](09-practice/reading-canon.md) | 🟡 201 | ✅ |
 | ASP-X06 | [Tools by defense layer](09-practice/tools-by-defense-layer.md) | 🟡 201 | ✅ |
 | ASP-X07 | [AI launch governance, waivers & vendor risk (TPRM)](09-practice/ai-launch-governance.md) | 🟡 201 | ✅ |

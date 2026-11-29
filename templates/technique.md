@@ -2,6 +2,8 @@
 # {{TITLE}}
 
 > **ASP-{{ID}}** · {{LEVEL_BADGE}} · Family: {{FAMILY}} · Maturity: (🧪 research · 🔧 emerging · ✅ production) · Status: 🚧 Planned · Last reviewed: —
+>
+> **Maturity rubric (`CONTRIBUTING.md`):** `🧪 research` (paper/prototype only) · `🔧 emerging` (early production adoption or probabilistic layer needing deterministic gates) · `✅ production` (deterministic or battle-tested control recommended for live deployment)
 
 <!-- asp:planned-outline:start (delete this block once the page is written) -->
 > [!NOTE]

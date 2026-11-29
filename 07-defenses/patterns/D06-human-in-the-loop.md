@@ -1,7 +1,7 @@
-<!-- asp:meta id=D06 level=201 status=draft last_reviewed=2026-11 template=technique -->
+<!-- asp:meta id=D06 level=201 status=reviewed last_reviewed=2026-11 template=technique -->
 # Human-in-the-loop that works
 
-> **ASP-D06** · 🟡 201 · Family: human factors · Maturity: ✅ production · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-D06** · 🟡 201 · Family: human factors · Maturity: ✅ production · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 

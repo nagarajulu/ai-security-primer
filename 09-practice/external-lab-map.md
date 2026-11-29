@@ -1,7 +1,7 @@
-<!-- asp:meta id=X02 level=101 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=X02 level=101 status=reviewed last_reviewed=2026-11 template=concept -->
 # External lab map
 
-> **ASP-X02** · 🟢 101 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-X02** · 🟢 101 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -20,7 +20,7 @@ flowchart LR
     classDef external fill:#ddf4ff,stroke:#0969da,color:#0a3069
 
     Read["📖 Read primer chapter"]:::trusted --> BF["🧪 Break-and-Fix labs<br/>(Break + Write deterministic fix)"]:::trusted
-    BF --> Ext["🌐 External CTFs & benchmarks<br/>(Gandalf · PortSwigger · DVMCP · FinBot · AgentDojo)"]:::external
+    BF --> Ext["🌐 External CTFs & benchmarks<br/>(Gandalf · Prompt Airlines · HackAPrompt · PortSwigger · DVMCP · FinBot · AgentDojo)"]:::external
     Ext -. "review root cause" .-> Read
 ```
 
@@ -32,6 +32,8 @@ Pair conceptual reading with Break-and-Fix exercises first, then broaden your in
 |---|---|---|---|---|
 | [**Break-and-Fix Labs (`labs/`)**](../labs/README.md) | This primer (open source, MIT, stdlib-only) | Vendor-neutral | 🟢–🔴 Offline Break + Fix exercises with automated test suites | `T01`–`T04`, `F10`, `B01`–`B05` |
 | [**Lakera Gandalf**](https://gandalf.lakera.ai/) | Lakera (free web CTF) | Commercial vendor | 🟢 Direct prompt injection, password extraction, defensive filter evasion | `P02`, `T01`, `T02`, `A01`, `A04` |
+| [**Wiz Prompt Airlines**](https://promptairlines.com/) | Wiz (free web CTF) | Commercial vendor | 🟢 Multi-level airline support agent jailbreaks, discount abuse & policy override | `P02`, `T01`, `A01`, `B15` |
+| [**HackAPrompt**](https://www.hackaprompt.com/) | Learn Prompting / community competitions | Neutral educational | 🟢–🟡 Systematic direct/indirect prompt-injection competition challenges | `P02`, `T01`, `A01`, `A04` |
 | [**PortSwigger Web Security Academy — Web LLM Attacks**](https://portswigger.net/web-security/llm-attacks) | PortSwigger (free web labs) | Commercial vendor | 🟢–🟡 Excessive agency, insecure output handling (XSS), indirect PI, API abuse | `F12`, `P05`, `A02`, `A06`, `A07` |
 | [**Damn Vulnerable MCP Server (DVMCP)**](https://github.com/harishsg993010/damn-vulnerable-MCP-server) | Community (open source) | Neutral community | 🟡 MCP tool poisoning, rug pulls, shadowing, command injection, path traversal | `P07`, `B02`, `B03`, `B04`, `A08`, `A09` |
 | [**Damn Vulnerable LLM Agent (DVLA)**](https://github.com/ReversecLabs/damn-vulnerable-llm-agent) | ReversecLabs (formerly WithSecure) | Security consultancy | 🟡 Indirect PI in a ReAct agent loop; tool misuse | `P05`, `T03`, `T04`, `A02` |

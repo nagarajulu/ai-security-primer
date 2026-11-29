@@ -1,7 +1,7 @@
-<!-- asp:meta id=D04 level=101 status=draft last_reviewed=2026-11 template=technique -->
+<!-- asp:meta id=D04 level=101 status=reviewed last_reviewed=2026-11 template=technique -->
 # Breaking the trifecta & applying the rule of two
 
-> **ASP-D04** · 🟢 101 · Family: architecture · Maturity: ✅ production · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-D04** · 🟢 101 · Family: architecture · Maturity: ✅ production · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 

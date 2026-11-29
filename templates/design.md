@@ -62,5 +62,9 @@ flowchart LR
 
 1. <!-- Production edge cases, failure modes, and what-if variations -->
 
+## Further reading
+
+- <!-- Canonical links to relevant Part 6 breaches, Part 7 controls, and Break-and-Fix labs -->
+
 ---
 [⬅ Back to {{PART_TITLE}}]({{PART_INDEX}}) · [🏠 Home]({{ROOT}}README.md)

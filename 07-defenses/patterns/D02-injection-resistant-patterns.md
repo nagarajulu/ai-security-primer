@@ -1,7 +1,7 @@
-<!-- asp:meta id=D02 level=201 status=draft last_reviewed=2026-11 template=technique -->
+<!-- asp:meta id=D02 level=201 status=reviewed last_reviewed=2026-11 template=technique -->
 # Design patterns for injection-resistant agents
 
-> **ASP-D02** · 🟡 201 · Family: architecture · Maturity: 🔧 emerging · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-D02** · 🟡 201 · Family: architecture · Maturity: 🔧 emerging · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 
@@ -45,9 +45,9 @@ Separating **planning** (which decides which tools run) and **untrusted data par
 | Control-flow hijacking (`A02`): untrusted emails or webpages forcing new tool invocations (`send_email`, `bash`, `write_file`) | Misleading textual claims inside a legitimately returned summary (`PoisonedRAG` false answer, `A12`) |
 | Arbitrary cross-tool pivots when reading external sources (`B02`, `B04`) | Direct tool-implementation vulnerabilities (`CWE-22`, `CWE-918` SSRF in allowed parameters, `A09`) unless paired with `K15` |
 
-## Costs & trade-offs & production reality
+## Costs & trade-offs
 
-- **Pattern choice matches complexity:** Do not build a full `CaMeL` interpreter (`Pattern 5`) when an **Action-Selector** (`Pattern 1`) or **LLM Map-Reduce** (`Pattern 3`) solves the product in 50 lines of Python!
+- **Pattern choice matches complexity:** Most patterns here (`1–3` Action-Selector, Plan-Then-Execute, LLM Map-Reduce, and [`K06`](../techniques/K06-dual-llm.md) Dual LLM) are emerging and deployable in production harnesses today for bounded workflows, whereas full `CaMeL` (`Pattern 5`) remains research-grade — do not build a custom `CaMeL` interpreter when an Action-Selector or Map-Reduce solves the product in 50 lines of Python!
 - **Monotonic lockouts vs. declassification (`F17`, `T04`):** Separating plans and quarantined text avoids taint lockouts for structured workflows, yet ambiguous multi-turn user threads (`summarize external vendor PDF then draft internal RFC`) still need explicit human endorsement/declassification transitions (`D06`) or per-task fresh sessions (`K13`).
 - **LLM cost & latency:** Dual LLM and Map-Reduce increase model calls (`Map` per document), though smaller/faster quarantined models keep cost and latency low.
 

@@ -1,7 +1,7 @@
-<!-- asp:meta id=D14 level=201 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=D14 level=201 status=reviewed last_reviewed=2026-11 template=concept -->
 # AI supply-chain program
 
-> **ASP-D14** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-D14** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 

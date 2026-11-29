@@ -1,7 +1,7 @@
-<!-- asp:meta id=F11 level=201 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=F11 level=201 status=reviewed last_reviewed=2026-11 template=concept -->
 # Reference monitors, complete mediation & TOCTOU
 
-> **ASP-F11** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-F11** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 

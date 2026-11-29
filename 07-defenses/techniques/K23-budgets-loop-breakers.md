@@ -1,7 +1,7 @@
-<!-- asp:meta id=K23 level=101 status=draft last_reviewed=2026-11 template=technique -->
+<!-- asp:meta id=K23 level=201 status=reviewed last_reviewed=2026-11 template=technique -->
 # Rate limits, budgets & loop breakers
 
-> **ASP-K23** · 🟢 101 · Family: availability · Maturity: ✅ production · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-K23** · 🟡 201 · Family: availability · Maturity: ✅ production · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 

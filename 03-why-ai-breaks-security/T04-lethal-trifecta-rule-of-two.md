@@ -107,7 +107,7 @@ Summarizing the inbox uses only `untrusted` data (no external send); sending the
 - [Lab L04 · The lethal trifecta email agent](../labs/L04-lethal-trifecta/README.md) (practice breaking and fixing all three legs)
 - [Simon Willison (Jun 16, 2025), *The lethal trifecta for AI agents*](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/)
 - [Meta AI (Oct 31, 2025), *Agents Rule of Two: A Practical Approach to AI Agent Security*](https://ai.meta.com/blog/practical-ai-agent-security/)
-- [F17 · Information-flow control, made intuitive](../01-security-fundamentals/F17-information-flow-control.md)
+- [F17 · Information-flow control, made intuitive](../01-security-fundamentals/F17-information-flow-control.md) *(201 next step if you want the formal lattice and label theory behind tracking private/untrusted data)*
 
 ---
 <!-- BEGIN:NAV -->

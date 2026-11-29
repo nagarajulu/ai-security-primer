@@ -86,6 +86,12 @@ flowchart LR
 2. **Short-lived OIDC tokens for publishing (`K20`):** When humans merge a release tag, publish packages exclusively via **GitHub/npm Trusted Publishers (`OIDC`)** in an environment requiring manual deployment reviewers (`eliminating static long-lived NPM_TOKEN secrets altogether`, `B06`).
 3. **Branch name / PR title & env-file injection:** Never interpolate `${{ github.event.pull_request.title }}`, body text, or branch names inside `run:` scripts or append unquoted PR text into `$GITHUB_ENV` / `$GITHUB_OUTPUT` — bind strictly via structured env vars or `jq`/JSON parsing (`F13`, `D09`).
 
+## Further reading
+
+- [B06 · Nx `s1ngularity` & CI supply-chain risks](../06-breach-anatomies/B06-nx-s1ngularity.md) · [F19 · Software supply-chain security](../01-security-fundamentals/F19-supply-chain.md)
+- [D09 · Securing coding agents & AI in CI](../07-defenses/patterns/D09-securing-coding-agents.md) · [K20 · Scoped, short-lived credentials](../07-defenses/techniques/K20-scoped-credentials.md)
+- [Lab L14 · Unicode smuggling & normalization](../labs/L14-unicode-smuggling/README.md)
+
 ---
 <!-- BEGIN:NAV -->
 [⬅ Prev: S02 · Design a secure coding agent for the IDE](S02-ide-coding-agent.md) · [📚 Part 8](README.md) · [Next: S04 · Design enterprise RAG over HR documents ➡](S04-enterprise-rag.md) · [🏠 Home](../README.md)

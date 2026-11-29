@@ -1,7 +1,7 @@
-<!-- asp:meta id=D11 level=301 status=draft last_reviewed=2026-11 template=technique -->
+<!-- asp:meta id=D11 level=301 status=reviewed last_reviewed=2026-11 template=technique -->
 # Multi-agent security
 
-> **ASP-D11** · 🔴 301 · Family: isolation & information flow · Maturity: 🧪 emerging · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-D11** · 🔴 301 · Family: isolation & information flow · Maturity: 🔧 emerging · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 

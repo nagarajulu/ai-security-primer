@@ -5,13 +5,13 @@ One page per attack class: how it works, its classic analog, real incidents, def
 <!-- BEGIN:INDEX -->
 | ID | Page | Level | Status |
 |---|---|---|---|
-| ASP-A01 | [Direct prompt injection & jailbreaks](A01-direct-prompt-injection/README.md) | 🟢 101 | ✍️ |
+| ASP-A01 | [Direct prompt injection & jailbreaks](A01-direct-prompt-injection/README.md) | 🟢 101 | ✅ |
 | ASP-A02 | [Indirect prompt injection](A02-indirect-prompt-injection/README.md) | 🟢 101 | ✍️ |
 | ASP-A03 | [Hidden-channel injection](A03-hidden-channel-injection/README.md) | 🟡 201 | ✍️ |
 | ASP-A04 | [System-prompt leakage & secrets in prompts](A04-system-prompt-leakage/README.md) | 🟢 101 | ✍️ |
 | ASP-A05 | [Data exfiltration channels](A05-exfiltration-channels/README.md) | 🟡 201 | ✍️ |
 | ASP-A06 | [Improper output handling](A06-improper-output-handling/README.md) | 🟡 201 | ✍️ |
-| ASP-A07 | [Excessive agency & tool misuse](A07-excessive-agency-tool-misuse/README.md) | 🟢 101 | ✍️ |
+| ASP-A07 | [Excessive agency & tool misuse](A07-excessive-agency-tool-misuse/README.md) | 🟡 201 | ✅ |
 | ASP-A08 | [Tool poisoning, shadowing & rug pulls](A08-tool-poisoning-rug-pulls/README.md) | 🟡 201 | ✍️ |
 | ASP-A09 | [Classic bugs inside AI tools & MCP servers](A09-classic-bugs-in-ai-tools/README.md) | 🟡 201 | ✍️ |
 | ASP-A10 | [Agent configuration tampering & self-modification](A10-agent-config-tampering/README.md) | 🟡 201 | ✍️ |

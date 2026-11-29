@@ -1,7 +1,7 @@
-<!-- asp:meta id=S07 level=301 status=draft last_reviewed=2026-11 template=design -->
+<!-- asp:meta id=S07 level=301 status=reviewed last_reviewed=2026-11 template=design -->
 # Design an MCP server marketplace
 
-> **ASP-S07** · 🔴 301 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-S07** · 🔴 301 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 > Work through it yourself first, using the [design review method](S00-design-review-method.md). Then compare with the solution.
 
@@ -91,6 +91,12 @@ flowchart LR
 1. **Dynamic per-user tool lists:** Some multi-tenant MCP servers customize available tools per logged-in user ("tools for your plan"). Pin signed *per-tool* canonical schemas (`name + description + inputSchema`) with verified marketplace signatures instead of hashing only one global JSON array (`K16`).
 2. **Skill markdown files vs native binaries (`ClawHavoc`):** Treat executable-sounding "skills" referencing `curl | bash` or credential paths equivalently to full binaries during intake scanning (`A16`, `D14`).
 3. **Rapid takedown propagation (`Revocation`):** Clients check a short-lived signed transparency/revocation list (`CRL` / `OCSP`-style metadata) on refresh so revoked trojanized releases (`postmark-mcp v1.0.16`) stop launching within minutes even if cached locally (`D13`).
+
+## Further reading
+
+- [B03 · MCP tool poisoning & rug pulls](../06-breach-anatomies/B03-mcp-tool-poisoning.md) · [D14 · AI supply-chain security program](../07-defenses/operating/D14-ai-supply-chain-program.md)
+- [K16 · Tool-definition pinning & signing](../07-defenses/techniques/K16-tool-definition-pinning.md) · [X07 · AI launch governance, waivers & TPRM](../09-practice/ai-launch-governance.md)
+- [Lab L06 · Tool signing & drift detection](../labs/L06-rug-pull/README.md)
 
 ---
 <!-- BEGIN:NAV -->

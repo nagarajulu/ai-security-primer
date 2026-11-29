@@ -1,7 +1,7 @@
-<!-- asp:meta id=D09 level=201 status=draft last_reviewed=2026-11 template=technique -->
+<!-- asp:meta id=D09 level=201 status=reviewed last_reviewed=2026-11 template=technique -->
 # Securing coding agents & AI in CI
 
-> **ASP-D09** · 🟡 201 · Family: isolation & integrity · Maturity: ✅ production · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-D09** · 🟡 201 · Family: isolation & integrity · Maturity: ✅ production · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 

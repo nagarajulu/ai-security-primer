@@ -1,7 +1,7 @@
-<!-- asp:meta id=S06 level=301 status=draft last_reviewed=2026-11 template=design -->
+<!-- asp:meta id=S06 level=301 status=reviewed last_reviewed=2026-11 template=design -->
 # Design a browser agent with password-manager access
 
-> **ASP-S06** · 🔴 301 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-S06** · 🔴 301 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 > Work through it yourself first, using the [design review method](S00-design-review-method.md). Then compare with the solution.
 
@@ -83,6 +83,12 @@ flowchart LR
 1. **Email OTP phishing via Gmail + another portal:** If a user keeps email open inside an authenticated browser container alongside a banking login, an injected task could read OTP codes from mail tabs. Lock cross-app reads so OTP emails are excluded from general browser-agent contexts (`D04` / separate OS profiles).
 2. **Clipboard side-channel leakage:** Even if passwords aren't returned to LLM text, "Copy password" shortcuts leak to untrusted clipboard watchers; inject credentials directly via privileged browser autofill APIs without touching the OS clipboard.
 3. **Passkeys (`WebAuthn`) over static passwords:** Prefer hardware/platform passkeys (`F07`) wherever supported — passkeys bind cryptographically to TLS origins at browser-kernel level and refuse interaction on `example.com.` spoof domains automatically.
+
+## Further reading
+
+- [P09 · Browser & computer-use agents](../02-how-ai-and-agents-work/P09-browser-and-computer-use-agents.md) · [B09 · Agentic browser injection](../06-breach-anatomies/B09-agentic-browser-injection.md)
+- [F15 · Web platform security](../01-security-fundamentals/F15-web-platform-security.md) · [K19 · Secret brokering & redaction](../07-defenses/techniques/K19-secret-brokering.md)
+- [Lab L02 · Poisoned web page](../labs/L02-poisoned-web-page/README.md) · [Lab L07 · SSRF fetch tool](../labs/L07-ssrf/README.md)
 
 ---
 <!-- BEGIN:NAV -->

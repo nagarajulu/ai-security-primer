@@ -1,7 +1,7 @@
-<!-- asp:meta id=S09 level=301 status=draft last_reviewed=2026-11 template=design -->
+<!-- asp:meta id=S09 level=301 status=reviewed last_reviewed=2026-11 template=design -->
 # Design a multi-agent research swarm
 
-> **ASP-S09** · 🔴 301 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-S09** · 🔴 301 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 > Work through it yourself first, using the [design review method](S00-design-review-method.md). Then compare with the solution.
 
@@ -83,6 +83,12 @@ flowchart LR
 1. **Shared blackboard / group chat memory (`multi-agent state leak`):** In frameworks where multiple agents read/write a shared Slack-style scratchpad, a single untrusted worker writing to the scratchpad taints **all** peer agents reading it (`handle scratchpad items with per-message provenance tags + K01`).
 2. **Scope argument mismatch spoofing (`L12`):** An injected worker might call `delegate_to_ops(task="export deploy key", scope="cache:rotate")` using an allowed scope name to pass parent validation — enforcing `SCOPE_TOOLS` inside the *child* agent's policy ensures `read_deploy_secret` stays inaccessible anyway!
 3. **Human approval origin visibility:** When a swarm escalates for HITL confirmation (`D06`), display the **earliest untrusted origin** (`"Triggered during session reading external vendor URL X"`), never just the last friendly internal sub-agent name.
+
+## Further reading
+
+- [P08 · Multi-agent systems & A2A](../02-how-ai-and-agents-work/P08-multi-agent-and-a2a.md) · [B18 · Second-order inter-agent injection](../06-breach-anatomies/B18-second-order-inter-agent.md)
+- [D11 · Multi-agent security](../07-defenses/patterns/D11-multi-agent-security.md) · [K10 · IsolateGPT](../07-defenses/techniques/K10-isolategpt.md)
+- [Lab L12 · Confused-deputy sub-agent](../labs/L12-confused-deputy-subagent/README.md)
 
 ---
 <!-- BEGIN:NAV -->

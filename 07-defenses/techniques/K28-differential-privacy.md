@@ -1,7 +1,7 @@
 <!-- asp:meta id=K28 level=301 status=reviewed last_reviewed=2026-11 template=technique -->
 # Differential privacy (DP-SGD)
 
-> **ASP-K28** · 🔴 301 · Family: ML privacy · Maturity: 🔧 emerging · Status: ✅ Reviewed · Last reviewed: 2026-11
+> **ASP-K28** · 🔴 301 · Family: ML privacy · Maturity: 🧪 research · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 

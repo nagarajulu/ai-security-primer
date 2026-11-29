@@ -1,7 +1,7 @@
-<!-- asp:meta id=K24 level=101 status=draft last_reviewed=2026-11 template=technique -->
+<!-- asp:meta id=K24 level=201 status=reviewed last_reviewed=2026-11 template=technique -->
 # Canary tokens & honeytokens
 
-> **ASP-K24** · 🟢 101 · Family: detection · Maturity: ✅ production · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-K24** · 🟡 201 · Family: detection · Maturity: ✅ production · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 

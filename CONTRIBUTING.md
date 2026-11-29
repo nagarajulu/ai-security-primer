@@ -23,18 +23,32 @@ Thank you for helping. This primer aims to be the resource engineers trust, so t
   <!-- asp:meta id=F07 level=101 status=draft last_reviewed=2026-11 template=concept -->
   ```
 
-  In v1.0 beta, verified core chapters carry `status=reviewed` (`✅`) while draft chapters carry `status=draft` (`✍️`). As reviewers verify primary sources, code examples, and diagrams on a draft page, bump it through `review` (`👀`) → `reviewed` (`✅`), set `last_reviewed=YYYY-MM`, and update the visible status badge on line 4.
+  The status lifecycle progresses from **`planned` (`🚧`) → `draft` (`✍️`) → `review` (`👀`) → `reviewed` (`✅`)**:
+
+  - `draft` (`✍️`): complete first draft with diagrams and primary sources.
+  - `review` (`👀`): open PR undergoing domain/source verification by a second reviewer.
+  - `reviewed` (`✅`): verified against primary sources, all automated checks pass (`check_repo.py`, `markdownlint-cli2`, strict Mermaid rendering, and `labkit` where linked), stamped with `last_reviewed=YYYY-MM`.
+
+  **Promotion roadmap:** Flagship onboarding/spine chapters (Part 0, core Part 1–3, operational Part 7 governance/production controls, hardened Part 8 architectures, Part 9 reference guides, and all 22 labs) target `reviewed` (`✅`) first; remaining specialized attack, classic-ML, and research technique drafts promote iteratively via verified PRs.
 
 ## Page templates
 
-| Template | Used for |
-|---|---|
-| [concept](templates/concept.md) | Fundamentals, AI primer, "why AI breaks security", classic ML, operations |
-| [attack](templates/attack.md) | Attack classes (Part 4) |
-| [breach](templates/breach.md) | Breach anatomies (Part 6) |
-| [technique](templates/technique.md) | Design patterns and techniques (Part 7A/7B) |
-| [design](templates/design.md) | Secure architecture case studies (Part 8) |
-| [lab](templates/lab.md) | Break-and-Fix labs |
+Every curriculum file uses one of six templates and must preserve its required `H2` (`##`) sections (validated automatically by `scripts/check_repo.py`):
+
+| Template | Used for | Required sections |
+|---|---|---|
+| [concept](templates/concept.md) | Fundamentals, AI primer, "why AI breaks security", classic ML, operations | `TL;DR`, `🧠 Everyday analogy`, `The picture`, `Common misconceptions`, `✅ Check yourself`, `Further reading` (`🤖 Why it matters for AI` or `🔁 Classic analog` bridge) |
+| [attack](templates/attack.md) | Attack classes (Part 4) | `TL;DR`, `🔁 Classic analog`, `How it works`, `Defenses by layer`, `Framework mapping`, `✅ Check yourself` (plus `Variants`, `Real incidents` / `🧪 Practice` / `Sources` where applicable) |
+| [breach](templates/breach.md) | Breach anatomies (Part 6) | `TL;DR`, `Timeline`, `Framework mapping`, `Sources`, plus architecture/root-cause/control analysis sections |
+| [technique](templates/technique.md) | Design patterns and techniques (Part 7A/7B) | `The intuition`, `The picture`, `How it works`, `What it stops — and what it doesn't`, `Costs & trade-offs`, `Where it comes from`, `Related techniques`, plus **`Maturity:` badge (`🧪 research` · `🔧 emerging` · `✅ production`)** |
+| [design](templates/design.md) | Secure architecture case studies (Part 8) | `Step 1 · Requirements & capabilities` through `Step 6 · Residual risk & trade-offs`, `Hard edge cases & design trade-offs`, `Further reading` |
+| [lab](templates/lab.md) | Break-and-Fix labs (`labs/`) | `The story`, `The system`, `Run it`, `Stage 1 · Break`, `Stage 2 · Fix`, `What you learned` |
+
+### Defense maturity rubric (`Part 7A / 7B`)
+
+- `🧪 research`: Academic/early prototype (e.g. `CaMeL`, `FIDES`, `Progent`, certified smoothing, LLM-scale DP); not drop-in production ready without specialized engineering.
+- `🔧 emerging`: Early real-world adoption or probabilistic heuristic (`Spotlighting`, `Instruction hierarchy`, `Dual-LLM`/`Map-Reduce` variants, multi-agent `A2A`); useful as a layer alongside deterministic guardrails.
+- `✅ production`: Deterministic or battle-tested operational control (`scoped OAuth/OIDC`, `secret brokering`, `sandboxing`, `egress allowlists`, `policy gates`, `RAG ACLs`, `safetensors`).
 
 ## Evidence policy
 
@@ -55,7 +69,7 @@ Thank you for helping. This primer aims to be the resource engineers trust, so t
 
 ## Neutrality policy
 
-- **No product pitches.** Pages describe techniques, not products. Tools appear only in [the tools-by-defense-layer table](09-practice/tools-by-defense-layer.md), flagged as open source or commercial, with no rankings or endorsements.
+- **No product pitches.** Content chapters focus on enduring architectural patterns, open standards/protocols, and representative ecosystem/cloud primitives (`e.g., OAuth RFC 8707, OPA/Cedar, KMS, VPC PrivateLink, Snowflake Row Access Policies`) strictly as concrete examples with **zero vendor rankings or endorsements**. Comprehensive open-source and commercial/cloud category comparisons belong in [the tools-by-defense-layer map](09-practice/tools-by-defense-layer.md), tagged cleanly (`OSS`, `Standard/Spec`, or `Cloud/Commercial category`).
 - **Treat all vendors alike.** Incidents are written as blameless post-mortems: what happened, why, what was fixed. Credit the researchers and the vendor's response.
 - **Disclose interests.** If you work for, or have built, something you mention, say so in the pull request.
 
@@ -76,7 +90,7 @@ Thank you for helping. This primer aims to be the resource engineers trust, so t
 
 - Write for a smart reader who is new to the topic. Define terms on first use and link to the [glossary](09-practice/glossary.md).
 - Short paragraphs, concrete examples, one idea per section.
-- Every page: TL;DR first, at least one diagram, a "check yourself" section, and sources.
+- Every page follows the required headings and badges in its template table above (never force `TL;DR` or `✅ Check yourself` onto `technique`, `design`, or `lab` templates).
 - Use American English, sentence-case headings, and the colors in [diagrams/STYLE.md](diagrams/STYLE.md).
 
 ## Local checks

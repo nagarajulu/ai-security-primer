@@ -1,7 +1,7 @@
-<!-- asp:meta id=A07 level=101 status=draft last_reviewed=2026-11 template=attack -->
+<!-- asp:meta id=A07 level=201 status=reviewed last_reviewed=2026-11 template=attack -->
 # Excessive agency & tool misuse
 
-> **ASP-A07** · 🟢 101 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-A07** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🔁 **Classic analog:** over-privileged service account · 🏷️ **Framework IDs:** LLM06:2025, ASI02, MCP02, MCP05
 

@@ -31,6 +31,8 @@ flowchart LR
 
 Without pre-retrieval ACL filtering and explicit provenance tagging, RAG pastes unvetted third-party or restricted chunks straight into the same prompt context as trusted instructions.
 
+> **Plain-English cheat sheet (`101`):** A **vector embedding** turns a paragraph of text into a list of numbers (`coordinates`) capturing its meaning so similar topics sit nearby. **BM25** is traditional keyword search. **ACL (`Access Control List`)** simply answers *"is this user allowed to open this document?"* — and **HNSW** is the fast graph index inside a vector database (which can accidentally miss allowed documents if too many private rows are filtered out late — see `F08` and `S04` when you reach `201`).
+
 ## How it works
 
 ### 1 · The four-step RAG pipeline (and where trust fails)

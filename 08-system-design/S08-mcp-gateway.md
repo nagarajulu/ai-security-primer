@@ -87,6 +87,12 @@ flowchart LR
 2. **Multi-step session taint across gateway calls:** A single stateless HTTP gateway call cannot tell if the engineer's local IDE *previously* read an untrusted GitHub issue (`B02`) unless the client sends signed session-provenance context or separates read/write workflows via explicit confirmation (`D04`, `D06`).
 3. **High-risk tool step-up inside IDE:** Sensitive mutating gateway tools (`jira.delete_project`, `prod_db.export`) return an OAuth step-up URL or explicit human confirmation challenge (`CIBA`/passkey tap, `D06`) rather than relying on ambient SSO tokens.
 
+## Further reading
+
+- [P07 · Model Context Protocol (MCP)](../02-how-ai-and-agents-work/P07-model-context-protocol.md) · [D07 · Securing MCP](../07-defenses/patterns/D07-securing-mcp.md)
+- [D10 · Agent identity & brownfield bridges](../07-defenses/patterns/D10-agent-identity.md) · [K20 · Scoped, short-lived credentials](../07-defenses/techniques/K20-scoped-credentials.md)
+- [Lab L05 · Poisoned MCP tool schema](../labs/L05-tool-poisoning/README.md) · [Lab L06 · Tool signing & drift](../labs/L06-rug-pull/README.md)
+
 ---
 <!-- BEGIN:NAV -->
 [⬅ Prev: S07 · Design an MCP server marketplace](S07-mcp-marketplace.md) · [📚 Part 8](README.md) · [Next: S09 · Design a multi-agent research swarm ➡](S09-multi-agent-swarm.md) · [🏠 Home](../README.md)

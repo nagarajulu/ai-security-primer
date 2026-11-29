@@ -92,6 +92,12 @@ flowchart LR
 2. **Audio steganography / supersonic hidden prompts (`A03`):** Real-world voice pipelines should normalize/band-pass inbound telephony audio (`8–16 kHz speech band`) and treat transcribed user speech uniformly as untrusted (`K01`, `D04`) rather than trusting hidden audio artifacts.
 3. **Legal accountability & dispute trail (`B15`):** Pair immutable audio recordings with signed cryptographic consent receipts (`not relying solely on LLM paraphrase summaries`) to satisfy consumer banking regulations (`Regulation E` / dispute arbitration).
 
+## Further reading
+
+- [F07 · Authentication & FIDO2 passkeys](../01-security-fundamentals/F07-authentication.md) · [B15 · Your agent speaks for you](../06-breach-anatomies/B15-your-agent-speaks-for-you.md)
+- [D06 · Human-in-the-loop step-up](../07-defenses/patterns/D06-human-in-the-loop.md) · [D16 · AI standards, EU AI Act & vertical controls](../07-defenses/operating/D16-standards-map.md)
+- [S13 · Agentic commerce & checkout agent](S13-agentic-commerce-agent.md)
+
 ---
 <!-- BEGIN:NAV -->
 [⬅ Prev: S11 · Design a data-analyst agent with SQL access](S11-sql-analyst-agent.md) · [📚 Part 8](README.md) · [Next: S13 · Design an agentic commerce & checkout agent ➡](S13-agentic-commerce-agent.md) · [🏠 Home](../README.md)

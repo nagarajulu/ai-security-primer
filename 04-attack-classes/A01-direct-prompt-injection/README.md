@@ -1,7 +1,7 @@
-<!-- asp:meta id=A01 level=101 status=draft last_reviewed=2026-11 template=attack -->
+<!-- asp:meta id=A01 level=101 status=reviewed last_reviewed=2026-11 template=attack -->
 # Direct prompt injection & jailbreaks
 
-> **ASP-A01** · 🟢 101 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-A01** · 🟢 101 · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🔁 **Classic analog:** social engineering; SQL injection · 🏷️ **Framework IDs:** LLM01:2025, ASI01, MCP06, AML.T0051.000
 

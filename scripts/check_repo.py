@@ -38,6 +38,23 @@ STATUS_ICON = {
     "review": "👀",
     "reviewed": "✅",
 }
+REQUIRED_H2_BY_TEMPLATE = {
+    "concept": ("TL;DR", "🧠 Everyday analogy", "The picture", "Common misconceptions", "✅ Check yourself", "Further reading"),
+    "attack": ("TL;DR", "🔁 Classic analog", "How it works", "Defenses by layer", "Framework mapping", "✅ Check yourself"),
+    "breach": ("TL;DR", "Timeline", "Framework mapping", "Sources"),
+    "technique": ("The intuition", "The picture", "How it works", "What it stops — and what it doesn't", "Costs & trade-offs", "Where it comes from", "Related techniques"),
+    "design": (
+        "Step 1 · Requirements & capabilities",
+        "Step 2 · Assets & data",
+        "Step 3 · Naive design & trust boundaries",
+        "Step 4 · Threat model",
+        "Step 5 · Hardened design",
+        "Step 6 · Residual risk & trade-offs",
+        "Hard edge cases & design trade-offs",
+        "Further reading",
+    ),
+    "lab": ("The system", "Run it", "What you learned"),
+}
 SKIP_DIRS = {".git", "node_modules", ".mermaid-check", "templates", "dist"}
 
 # Keep aligned with scripts/build_site.py PUBLIC_ROOT_FILES / PUBLIC_DIRS + curriculum.json
@@ -253,6 +270,21 @@ def check_pages(errors: list[str], stale: list[str], max_age_months: int) -> Non
                     age = (today.year - y) * 12 + (today.month - m)
                     if age > max_age_months:
                         stale.append(f"{rel}: last reviewed {lr} ({age} months ago)")
+            tpl = meta.get("template")
+            if tpl in REQUIRED_H2_BY_TEMPLATE:
+                h2s = set(re.findall(r"^##\s+(.+)$", stripped, re.M))
+                for req in REQUIRED_H2_BY_TEMPLATE[tpl]:
+                    if req not in h2s:
+                        errors.append(f"{rel}: template={tpl} missing required section '## {req}'")
+                if tpl == "lab" and meta.get("id") != "L00":
+                    for lab_req in ("The story", "Stage 1 · Break", "Stage 2 · Fix"):
+                        if lab_req not in h2s:
+                            errors.append(f"{rel}: template=lab missing required section '## {lab_req}'")
+            if tpl == "technique":
+                if not re.search(r"Maturity:\s*(🧪 research|🔧 emerging|✅ production)\b", stripped):
+                    errors.append(
+                        f"{rel}: technique page missing valid Maturity badge (🧪 research | 🔧 emerging | ✅ production)"
+                    )
 
         body = strip_inline_code(stripped)
         src_is_public = is_public_site_path(rel)

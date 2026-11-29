@@ -72,7 +72,7 @@ Real incidents and security claims carry an evidence badge showing *how strong* 
 
 Pages follow consistent templates in [`templates/`](../templates/) so you always know where to look:
 
-- **Concept pages** (Parts 1–3, 5): TL;DR → Everyday analogy → Diagram → Mechanism → Classic/AI bridge → Misconceptions → Flashcards.
+- **Concept pages** (Parts 1–3, 5): TL;DR → Everyday analogy → Diagram → Mechanism → Classic/AI bridge → Misconceptions → Self-check questions (`✅ Check yourself`).
 - **Attack classes** (Part 4): Classic analog → Trust-boundary DFD & sequence diagram → Variants → Real incidents → Defenses by layer → Framework IDs → Lab link.
 - **Breach anatomies** (Part 6): Blameless post-mortem → Timeline → 3 diagrams (system context, attack sequence, fixed architecture) → Root cause in classic principles → Control that breaks the chain.
 - **Defenses & techniques** (Part 7): Intuition → Diagram → Mechanism → What it stops vs. what it misses → Costs → Verified citations & maturity.

@@ -1,7 +1,7 @@
-<!-- asp:meta id=B15 level=101 status=draft last_reviewed=2026-11 template=breach -->
+<!-- asp:meta id=B15 level=101 status=reviewed last_reviewed=2026-11 template=breach -->
 # Your agent speaks for you
 
-> **ASP-B15** · 🟢 101 · Year: 2023–2024 · Evidence: 🟥 Production chatbot incidents & legal ruling · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-B15** · 🟢 101 · Year: 2023–2024 · Evidence: 🟥 Production chatbot incidents & legal ruling · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🧱 **Principle re-taught:** [accountability & authorization outside the model](../01-security-fundamentals/F03-cia-aaa.md) · [business-logic determinism](../07-defenses/techniques/K14-policy-engines.md)
 

@@ -14,6 +14,8 @@ Engineers routinely confuse **encoding**, **hashing**, **encryption**, and **sig
 - **Encryption (AES / TLS):** Locking the note inside a safe only keyholders can open (confidentiality).
 - **Signing / HMAC:** An unforgeable stamp proving who sent the letter and that nobody altered it in transit (authenticity + integrity).
 
+> **Plain-English key terms (`101`):** A **`KMS` (Key Management Service)** or **`HSM`** is a managed vault that generates and protects master keys (`so your Python app never holds the root key in .env`). **`Envelope encryption`** means encrypting large files with a disposable per-file key and locking that small key with `KMS`. A **`SAS token`** (`Azure`) or **`service_role` key** (`Supabase`) is a pre-signed pass — if set with no expiry or full admin rights, anyone who steals that string holds the keys until revoked (`B04`).
+
 ## The picture
 
 ### 1 · Sign vs. verify flow (integrity & origin proof)

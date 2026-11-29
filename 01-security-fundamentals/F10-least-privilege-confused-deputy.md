@@ -1,7 +1,7 @@
-<!-- asp:meta id=F10 level=101 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=F10 level=101 status=reviewed last_reviewed=2026-11 template=concept -->
 # Least privilege, ambient authority & the confused deputy
 
-> **ASP-F10** · 🟢 101 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-F10** · 🟢 101 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 

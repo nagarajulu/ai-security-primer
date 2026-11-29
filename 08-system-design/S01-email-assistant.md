@@ -1,7 +1,7 @@
-<!-- asp:meta id=S01 level=201 status=draft last_reviewed=2026-11 template=design -->
+<!-- asp:meta id=S01 level=201 status=reviewed last_reviewed=2026-11 template=design -->
 # Design a secure email & calendar assistant
 
-> **ASP-S01** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-S01** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 > Work through it yourself first, using the [design review method](S00-design-review-method.md). Then compare with the solution.
 
@@ -88,6 +88,12 @@ flowchart LR
 1. **Multi-email thread summarization with attachments:** HTML emails hide `display:none` white-on-white instructions or Unicode Tags (`U+E0000..U+E007F`). Always run `plain-text extraction + K22 canonicalization` *before* quarantined summarization.
 2. **Sender reputation spoof:** Never skip taint labeling merely because the `From:` header looks like a colleague — forged/compromised external mail threads or forwarded external replies still carry untrusted payload text.
 3. **Draft leakage via "Save Draft + User Blindly Clicks Send":** Highlight suspicious new recipients (`attacker@evil.example` not previously in thread) visually inside the draft compose dialog (`D06`) so approval fatigue doesn't rubber-stamp attacker addresses.
+
+## Further reading
+
+- [B01 · EchoLeak (`CVE-2025-32711`)](../06-breach-anatomies/B01-echoleak.md) · [D04 · Breaking the lethal trifecta](../07-defenses/patterns/D04-breaking-the-trifecta.md)
+- [K06 · Dual LLM pattern](../07-defenses/techniques/K06-dual-llm.md) · [K21 · Safe rendering](../07-defenses/techniques/K21-safe-rendering.md)
+- [Lab L04 · Break & fix the lethal trifecta](../labs/L04-lethal-trifecta/README.md) · [Lab L17 · Build a dual-LLM agent](../labs/L17-build-dual-llm/README.md)
 
 ---
 <!-- BEGIN:NAV -->

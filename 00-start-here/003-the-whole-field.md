@@ -70,9 +70,9 @@ flowchart LR
     P7 --> I8
 ```
 
-When you trace real-world incidents back to their root cause, the exact same seven Saltzer–Schroeder and Secure-SDLC (Software Development Lifecycle) principles reappear across different vendors and protocols.
+When you trace real-world incidents back to their root cause, the exact same seven Saltzer–Schroeder and Secure-SDLC (Software Development Lifecycle) principles reappear across different vendors and protocols. *(New to these incident names? Don't worry — every one on the right is unpacked step by step in Part 6; for now, focus on the seven principles on the left.)*
 
-> **Plain-English legend for the classic references above:** `SQLi` = SQL injection · `2600 Hz` = 1970s phone-phreaking where audio tones inside the voice line acted as control commands · `Hardy 1988` = the original "confused deputy" compiler bug where a privileged helper abused its own write permissions for an unprivileged caller · `TCB` (Trusted Computing Base) = the core security-enforcing code that must protect its own rules · `IFC` (Information-Flow Control) = tracking where untrusted or secret data is allowed to flow.
+> **Plain-English legend for the classic references above:** `SQLi` = SQL injection · `2600 Hz` = 1970s phone-phreaking where audio tones inside the voice line acted as control commands · `Hardy 1988` = the original "confused deputy" compiler bug where a privileged helper abused its own write permissions for an unprivileged caller · `TCB` (Trusted Computing Base) = the core security-enforcing code that must protect its own rules · `IFC` (Information-Flow Control, covered in [F17](../01-security-fundamentals/F17-information-flow-control.md)) = tracking where private or untrusted data is allowed to travel.
 
 ## How it works
 

@@ -1,7 +1,7 @@
-<!-- asp:meta id=S02 level=201 status=draft last_reviewed=2026-11 template=design -->
+<!-- asp:meta id=S02 level=201 status=reviewed last_reviewed=2026-11 template=design -->
 # Design a secure coding agent for the IDE
 
-> **ASP-S02** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-S02** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 > Work through it yourself first, using the [design review method](S00-design-review-method.md). Then compare with the solution.
 
@@ -84,6 +84,12 @@ flowchart LR
 1. **Workspace Trust bootstrap (`CVE-2025-59536`, `CVE-2026-21852`):** Never load repo-local `.mcp.json`, `.claude/settings.json`, or override environment variables (`ANTHROPIC_BASE_URL`) *before* the developer confirms explicit workspace trust!
 2. **MCP server localhost isolation (`CVE-2025-49596`, `L16`):** Connect local IDE MCP servers via **stdio pipes** or Unix domain sockets (`0600`), never unauthenticated `127.0.0.1` ports vulnerable to browser tabs (`B13`).
 3. **One-time command allowlists (`B10`, `MCPoison`):** Approving `pytest` must never approve `sh -c ...` or mutable repo scripts; require exact hash/immutable command matching (`D06`).
+
+## Further reading
+
+- [B05 · Agent edits its own guardrails](../06-breach-anatomies/B05-agent-edits-own-guardrails.md) · [D09 · Securing coding agents & AI in CI](../07-defenses/patterns/D09-securing-coding-agents.md)
+- [K17 · Sandboxing agents](../07-defenses/techniques/K17-sandboxing.md) · [K22 · Canonicalization](../07-defenses/techniques/K22-canonicalization.md)
+- [Lab L08 · Path traversal & symlink escape](../labs/L08-path-traversal/README.md) · [Lab L13 · Config self-modification](../labs/L13-config-self-modification/README.md)
 
 ---
 <!-- BEGIN:NAV -->

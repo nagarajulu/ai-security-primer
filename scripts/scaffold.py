@@ -80,15 +80,36 @@ def replace_block(text: str, name: str, body: str) -> str:
     return pattern.sub(lambda m: m.group(1) + "\n" + body + "\n" + m.group(2), text)
 
 
+MATURITY_RE = re.compile(r"Maturity:\s*(🧪 research|🔧 emerging|✅ production)\b")
+
+
+def read_maturity(path: Path) -> str:
+    if not path.exists():
+        return "—"
+    m = MATURITY_RE.search(path.read_text(encoding="utf-8"))
+    return m.group(1) if m else "—"
+
+
 def part_table(part: dict, from_dir: Path) -> str:
-    rows = ["| ID | Page | Level | Status |", "|---|---|---|---|"]
+    include_maturity = part.get("key") in {"part7a", "part7b"}
+    if include_maturity:
+        rows = ["| ID | Page | Level | Maturity | Status |", "|---|---|---|---|---|"]
+    else:
+        rows = ["| ID | Page | Level | Status |", "|---|---|---|---|"]
     for e in part["entries"]:
         p = page_path(part, e)
         status = read_meta(p).get("status", "planned")
-        rows.append(
-            f"| ASP-{e['id']} | [{e['title']}]({rel(from_dir, p)}) | "
-            f"{LEVEL_BADGE.get(e.get('level', ''), '')} | {STATUS_BADGE.get(status, status)} |"
-        )
+        if include_maturity:
+            rows.append(
+                f"| ASP-{e['id']} | [{e['title']}]({rel(from_dir, p)}) | "
+                f"{LEVEL_BADGE.get(e.get('level', ''), '')} | {read_maturity(p)} | "
+                f"{STATUS_BADGE.get(status, status)} |"
+            )
+        else:
+            rows.append(
+                f"| ASP-{e['id']} | [{e['title']}]({rel(from_dir, p)}) | "
+                f"{LEVEL_BADGE.get(e.get('level', ''), '')} | {STATUS_BADGE.get(status, status)} |"
+            )
     return "\n".join(rows)
 
 

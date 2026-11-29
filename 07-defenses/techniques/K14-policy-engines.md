@@ -1,7 +1,7 @@
-<!-- asp:meta id=K14 level=201 status=draft last_reviewed=2026-11 template=technique -->
+<!-- asp:meta id=K14 level=201 status=reviewed last_reviewed=2026-11 template=technique -->
 # Deterministic policy engines at the tool boundary
 
-> **ASP-K14** · 🟡 201 · Family: policy · Maturity: ✅ production · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-K14** · 🟡 201 · Family: policy · Maturity: ✅ production · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 
@@ -52,7 +52,7 @@ Separating the **Policy Decision Point (`OPA` / `Cedar` / `Policy.check`)** from
 | All unauthorized tool invocations (`A07`), cross-tenant data access (`A11`), business-logic violations (`$1` car quote, `A01`), and off-policy tainted sinks (`T04`) | Exfiltration via channels **outside** the tool interceptor (such as unguarded Markdown image links rendered directly inside the browser without `K21`) |
 | Prompt bypasses attempting to disable checks (when policy & config files stay outside the agent's writable paths, `A10`) | Misconfigurations written by humans directly into policy rules (always pair with unit & adversarial tests `K29`) |
 
-## Costs & trade-offs & production reality
+## Costs & trade-offs
 
 - **Millisecond evaluation speed:** Local OPA/Cedar/Python checks execute in microseconds to ~2 ms — invisible next to LLM generation time.
 - **Taint hygiene, parallel-tool ordering & fail-closed PDP modes (`P05`, `K13`):** Avoid naive session-wide boolean taint locks (`if session.tainted: block`) without explicit sub-session resets, draft-only downgrades (`S01`), or content-bound declassification gates (`T04`, `D03`, `D04`), or users hit false lockouts within minutes! In async loops emitting parallel `tool_calls` (`P05`), pre-taint the entire batch before dispatching any sink (`no TOCTOU race`), fail **closed** on PDP or distributed taint-store timeouts for privileged/egress calls, and watch stale PDP attribute caches during ACL revocations (`F08`).

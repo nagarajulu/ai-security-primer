@@ -127,6 +127,12 @@ GRANT SELECT, INSERT, UPDATE ON agent_memories TO ai_memory_app;
 2. **Retrieval poisoning over semantic memory (`vector long-term memory`):** When long-term memories live in vector embeddings (`A12` + `A13`), enforce strict `(user_id == caller)` ACL filters and `provenance` separation (`D08`).
 3. **IR cleanup vs. GDPR right-to-erasure (`D13`, `D15`):** Keep immutable append-only audit logs (`pseudonymized user_hash, session_id, memory_key_category, action_ts`) separated from plaintext `value_text` and vector embeddings — or encrypt `before/after` payloads with a **per-user crypto-shredding DEK** destroyed upon GDPR deletion — so IR forensic timelines survive without blocking statutory erasure (`D15`).
 
+## Further reading
+
+- [P06 · Memory, context windows & persistence](../02-how-ai-and-agents-work/P06-memory-and-state.md) · [A13 · Memory & context poisoning](../04-attack-classes/A13-memory-context-poisoning/README.md)
+- [D08 · Securing RAG & memory](../07-defenses/patterns/D08-securing-rag-and-memory.md) · [D15 · Data governance for AI](../07-defenses/operating/D15-data-governance.md)
+- [Lab L11 · Long-term memory write gating](../labs/L11-memory-time-bomb/README.md)
+
 ---
 <!-- BEGIN:NAV -->
 [⬅ Prev: S09 · Design a multi-agent research swarm](S09-multi-agent-swarm.md) · [📚 Part 8](README.md) · [Next: S11 · Design a data-analyst agent with SQL access ➡](S11-sql-analyst-agent.md) · [🏠 Home](../README.md)

@@ -21,68 +21,74 @@ flowchart TB
     classDef deep fill:#fbefff,stroke:#8250df,color:#512a97
 
     Q["What is your goal?"]:::start
-    Q -->|"Refresh classic security"| R["Track A · 2-3 days<br/>Part 1 + L00"]:::fast
-    Q -->|"Big picture in a hurry"| C["Track B · 1 week<br/>Core mental models + 4 breaches"]:::fast
-    Q -->|"Build safer AI agents"| B["Track C · 1 month<br/>AI internals + attacks + labs + checklist"]:::build
-    Q -->|"Design & review agent systems"| I["Track D · 2-4 weeks<br/>Design method + breaches + crosswalk"]:::deep
+    Q -->|"Refresh classic security"| A["Track A · 2–3 days (~4–5 hrs)<br/>Part 1 core + F22 + T01/T04"]:::fast
+    Q -->|"Big picture, no background"| B["Track B · ~1 week (~3.5 hrs)<br/>101-only concepts + 5 breaches"]:::fast
+    Q -->|"Build safer AI agents"| C["Track C · ~1 month (~4–5 hrs/wk)<br/>Prereqs + Attacks + Part 7 + Labs"]:::build
+    Q -->|"Design & review systems"| D["Track D · 2–4 weeks (~6–8 hrs/wk)<br/>All Parts 4–8 + 22 Labs + Q&A"]:::deep
+    Q -->|"Exec / GRC governance"| E["Track E · ~1 day (~4–6 hrs)<br/>T02/T04 + D12–D16 + X01/X07/X08"]:::fast
+    Q -->|"Customer FDE / SA delivery"| F["Track F · ~1 week (~5–7 hrs)<br/>D10/D15/D16 + S04/S08/S11–S13"]:::build
 ```
 
-Pick one track and check off chapters as you go; every track meets at the same defense principles in Part 3 and Part 7.
+Pick one track and check off chapters as you go; every track matches the summary table on the [home page](../README.md#-study-guide) and converges on deterministic controls in Part 3 and Part 7.
 
 ## How it works
 
-### Track A · Security fundamentals refresher (2–3 days)
+### Track A · Security fundamentals refresher (2–3 days, ~4–5 hrs total)
 
-For software engineers or AI builders who want a crisp refresher on core security concepts without wading through jargon.
+For software engineers or AI builders who want a crisp refresher on core security concepts in strict prerequisite order (`101` vocabulary and boundaries before `201` authorization models and reference monitors).
 
-- [ ] [F01 · Security vocabulary](../01-security-fundamentals/F01-security-vocabulary.md)
-- [ ] [F02 · The vulnerability ecosystem](../01-security-fundamentals/F02-vulnerability-ecosystem.md)
-- [ ] [F03 · CIA triad, AAA & friends](../01-security-fundamentals/F03-cia-aaa.md)
-- [ ] [F04 · Trust boundaries & data-flow diagrams](../01-security-fundamentals/F04-trust-boundaries-dfd.md)
-- [ ] [F05 · Threat modeling](../01-security-fundamentals/F05-threat-modeling.md)
-- [ ] [F06 · Secure design principles](../01-security-fundamentals/F06-secure-design-principles.md)
-- [ ] [F07 · Authentication](../01-security-fundamentals/F07-authentication.md) & [F08 · Authorization models](../01-security-fundamentals/F08-authorization-models.md)
-- [ ] [F09 · OAuth 2.x & OIDC](../01-security-fundamentals/F09-oauth-oidc.md)
-- [ ] [F10 · Least privilege & the confused deputy](../01-security-fundamentals/F10-least-privilege-confused-deputy.md)
-- [ ] [F11 · Reference monitors & TOCTOU](../01-security-fundamentals/F11-reference-monitors-toctou.md)
-- [ ] [F12 · The injection family tree](../01-security-fundamentals/F12-injection-family-tree.md)
-- [ ] Bridge into AI: [T01 · Code/data collapse](../03-why-ai-breaks-security/T01-code-data-collapse.md) & [T04 · Lethal trifecta](../03-why-ai-breaks-security/T04-lethal-trifecta-rule-of-two.md)
+- [ ] **Step 1 — Core `101` Vocabulary & Principles (~2 hrs):** [F01 · Vocabulary](../01-security-fundamentals/F01-security-vocabulary.md), [F02 · CVE/CWE](../01-security-fundamentals/F02-vulnerability-ecosystem.md), [F03 · CIA & AAA](../01-security-fundamentals/F03-cia-aaa.md), [F04 · Trust boundaries & DFDs](../01-security-fundamentals/F04-trust-boundaries-dfd.md), [F06 · Secure design principles](../01-security-fundamentals/F06-secure-design-principles.md)
+- [ ] **Step 2 — Identity, Confused Deputy & Injection (`101`, ~1 hr):** [F07 · Authentication](../01-security-fundamentals/F07-authentication.md), [F10 · Least privilege & confused deputy](../01-security-fundamentals/F10-least-privilege-confused-deputy.md), [F12 · Injection family tree](../01-security-fundamentals/F12-injection-family-tree.md), [F18 · Crypto & secrets](../01-security-fundamentals/F18-crypto-secrets.md), [F20 · Logging & IR](../01-security-fundamentals/F20-logging-detection-ir.md)
+- [ ] **Step 3 — `201` Threat Modeling & Access Control (~1.5 hrs):** [F05 · Threat modeling](../01-security-fundamentals/F05-threat-modeling.md), [F08 · Authorization models](../01-security-fundamentals/F08-authorization-models.md), [F09 · OAuth 2.x & OIDC](../01-security-fundamentals/F09-oauth-oidc.md), [F11 · Reference monitors & TOCTOU](../01-security-fundamentals/F11-reference-monitors-toctou.md)
+- [ ] **Step 4 — Bridge into AI (`~30 min`):** [F22 · Fundamentals → AI cheat sheet](../01-security-fundamentals/F22-fundamentals-to-ai-cheatsheet.md), [T01 · Code/data collapse](../03-why-ai-breaks-security/T01-code-data-collapse.md), [T04 · Lethal trifecta](../03-why-ai-breaks-security/T04-lethal-trifecta-rule-of-two.md), and [X03 · Self-check Q&A](../09-practice/self-check-qa.md)
 
-### Track B · Curious reader / executive overview (~1 week, 30 min/day)
+### Track B · Curious reader / no background (~1 week, ~30 min/day, ~3.5 hrs total)
 
-No security or ML background required. Understand why AI agents get hacked and what real breaches look like.
+Zero security or ML background required — every chapter in this track is `🟢 101` (no `201`/`301` prerequisites skipped). Understand how LLMs work, why agents fail, and what five flagship breaches look like.
 
-- [ ] Day 1: [003 · The whole field in one picture](003-the-whole-field.md) + [P02 · How LLMs work](../02-how-ai-and-agents-work/P02-how-llms-work.md)
-- [ ] Day 2: [F03 · CIA triad](../01-security-fundamentals/F03-cia-aaa.md) + [F10 · Confused deputy](../01-security-fundamentals/F10-least-privilege-confused-deputy.md)
-- [ ] Day 3: [T01 · Code/data collapse](../03-why-ai-breaks-security/T01-code-data-collapse.md) + [T02 · Model is not a boundary](../03-why-ai-breaks-security/T02-model-is-not-a-boundary.md)
-- [ ] Day 4: [T04 · The lethal trifecta](../03-why-ai-breaks-security/T04-lethal-trifecta-rule-of-two.md) + run [L00 · Tour](../labs/L00-setup/README.md)
-- [ ] Day 5: [B01 · EchoLeak](../06-breach-anatomies/B01-echoleak.md) + [B02 · GitHub MCP toxic flow](../06-breach-anatomies/B02-github-mcp-toxic-flow.md)
-- [ ] Day 6: [B05 · Agent edits its own guardrails](../06-breach-anatomies/B05-agent-edits-own-guardrails.md) + browse the [Incident Atlas](../06-breach-anatomies/incident-atlas.md)
-- [ ] Day 7: [S00 · Design review method](../08-system-design/S00-design-review-method.md) + [Agent builder checklist](../09-practice/agent-builder-checklist.md)
+- [ ] Day 1: [003 · The whole field in one picture](003-the-whole-field.md) + [P01 · ML in 10 minutes](../02-how-ai-and-agents-work/P01-ml-in-10-minutes.md) + [P02 · How LLMs work](../02-how-ai-and-agents-work/P02-how-llms-work.md)
+- [ ] Day 2: [P05 · Tool calling & agent loop](../02-how-ai-and-agents-work/P05-tool-calling-and-agent-loop.md) + [F01 · Security vocabulary](../01-security-fundamentals/F01-security-vocabulary.md) + [F03 · CIA & AAA](../01-security-fundamentals/F03-cia-aaa.md)
+- [ ] Day 3: [F06 · Secure design principles](../01-security-fundamentals/F06-secure-design-principles.md) + [F10 · Confused deputy](../01-security-fundamentals/F10-least-privilege-confused-deputy.md) + [F12 · Injection family tree](../01-security-fundamentals/F12-injection-family-tree.md)
+- [ ] Day 4: [T01 · Code/data collapse](../03-why-ai-breaks-security/T01-code-data-collapse.md) + [T02 · Model is not a boundary](../03-why-ai-breaks-security/T02-model-is-not-a-boundary.md) + [T03 · Confused deputy at scale](../03-why-ai-breaks-security/T03-confused-deputy-at-scale.md)
+- [ ] Day 5: [T04 · The lethal trifecta](../03-why-ai-breaks-security/T04-lethal-trifecta-rule-of-two.md) + run guided setup [L00 · Tour](../labs/L00-setup/README.md) (`zero API keys`)
+- [ ] Day 6: [B01 · EchoLeak](../06-breach-anatomies/B01-echoleak.md) + [B02 · GitHub MCP toxic flow](../06-breach-anatomies/B02-github-mcp-toxic-flow.md) + [B05 · Agent edits guardrails](../06-breach-anatomies/B05-agent-edits-own-guardrails.md)
+- [ ] Day 7: [B08 · Replit DB deletion](../06-breach-anatomies/B08-replit-db-deletion.md) + [B15 · Your agent speaks for you](../06-breach-anatomies/B15-your-agent-speaks-for-you.md) *(optional `201` preview: [`[P0]` Day-1 Must-Ship checklist](../09-practice/agent-builder-checklist.md#p0-day-1-must-ship))*
 
-### Track C · Engineer building AI apps & agents (~1 month)
+### Track C · Engineer building AI apps & agents (~1 month, ~4–5 hrs/week)
 
-Hands-on path for developers shipping tool-using agents, RAG apps, or MCP servers.
+Hands-on path for software engineers shipping tool-using agents, RAG apps, or MCP servers — ordered strictly from `101` prerequisites (`F04`, `F07`, `F10`, `F12`, `F18`) before `201` mechanics (`F08`, `F09`, `F11`, `P07`).
 
-- [ ] Week 1 — Foundations & Trust Boundaries: `F04`, `F09`, `F10`, `F11`, `F12`, `P02`, `P05`, `P07`, `P11`
-- [ ] Week 2 — Core Failure Modes & Break-and-Fix Labs: `T01`–`T04`, plus complete [L00](../labs/L00-setup/README.md), [L01](../labs/L01-jailbreak-prompt-leak/README.md), [L02](../labs/L02-poisoned-web-page/README.md), [L03](../labs/L03-markdown-image-exfil/README.md), and [L04](../labs/L04-lethal-trifecta/README.md) (continue through `L05`–`L21` as you cover MCP, SQL, RAG, memory, and architecture defenses)
-- [ ] Week 3 — Real Breaches & Crosswalk: `B01`–`B05` (and additional anatomies in `B06`–`B18`) and [004 · The Rosetta Stone](004-rosetta-stone-crosswalk.md)
-- [ ] Week 4 — Apply to Your System: run [S00 · Design review method](../08-system-design/S00-design-review-method.md) on your own product and audit against [Agent builder checklist](../09-practice/agent-builder-checklist.md)
+- [ ] **Week 1 — Prereqs & AI Mechanics (~5 hrs):** First complete `101` fundamentals (`F04`, `F07`, `F10`, `F12`, `F18`, `F20`) + AI foundations (`P02`, `P04`, `P05`, `P11`); then layer `201` protocols & boundaries (`F08`, `F09`, `F11`, `F13`, `F14`, `F16`, `P07`)
+- [ ] **Week 2 — Core Failure Modes & First 5 Labs (~5 hrs):** `T01`–`T04`, `D01`, `D04`, plus complete [L00](../labs/L00-setup/README.md), [L01](../labs/L01-jailbreak-prompt-leak/README.md), [L02](../labs/L02-poisoned-web-page/README.md), [L03](../labs/L03-markdown-image-exfil/README.md), and [L04](../labs/L04-lethal-trifecta/README.md) (`--stage defend`)
+- [ ] **Week 3 — Attacks, Breaches & Defenses (~5 hrs):** `A01`–`A12`, `B01`–`B05`, Part 7 patterns (`D02`, `D05`–`D10`), `X09 · SDK cookbook`, and [004 · The Rosetta Stone](004-rosetta-stone-crosswalk.md)
+- [ ] **Week 4 — Harden Your Production App (~5 hrs):** Continue through labs `L05`–`L21` matching your stack (`MCP`, `RAG`, `SQL`, `sandbox`), run [S00 · Design review method](../08-system-design/S00-design-review-method.md) on your product, and gate PRs with [Agent builder checklist](../09-practice/agent-builder-checklist.md)
 
-### Track D · Security engineer / architecture design review (2–4 weeks)
+### Track D · Security engineer / architecture design review (2–4 weeks, ~6–8 hrs/week)
 
-Focused on architecture reviews, threat modeling, framework fluency, and explaining trade-offs clearly.
+Deep path for AppSec, SecOps, and Security Architects covering full attacks, breaches, Part 7 controls, architecture reviews, and all 22 labs.
 
-- [ ] Phase 1 — Mental Models & Frameworks: `P07`, `P11`, `T01`–`T04`, [004 · Rosetta Stone](004-rosetta-stone-crosswalk.md)
-- [ ] Phase 2 — All Flagship Breaches: `B01`–`B18` + scan the full [Incident Atlas](../06-breach-anatomies/incident-atlas.md) (focus on root-cause principles)
-- [ ] Phase 3 — Design Reviews: master [S00 · Design review method](../08-system-design/S00-design-review-method.md) and walk through [Secure Architecture Case Studies](../08-system-design/README.md)
-- [ ] Phase 4 — Drill & Labs: pass Stage 2 (`--stage defend`) on `L01`–`L21` (start with `L01`–`L08` + `L17`–`L18`) and drill [Self-check Q&A](../09-practice/self-check-qa.md) + [Glossary](../09-practice/glossary.md)
+- [ ] **Phase 1 — Mental Models, Threats & Frameworks:** `P07`, `P08`, `P11`, `T01`–`T06`, [004 · Rosetta Stone](004-rosetta-stone-crosswalk.md)
+- [ ] **Phase 2 — Full Attack Surface & Flagship Breaches:** `Part 4` (`A01`–`A23`), `Part 5` (`M01`–`M06`), all `Part 6` (`B01`–`B18`) + [Incident Atlas](../06-breach-anatomies/incident-atlas.md)
+- [ ] **Phase 3 — Defense Engineering & Architecture Reviews:** `Part 7` (`D01`–`D16` + techniques `K01`–`K30`), [S00 · Design review method](../08-system-design/S00-design-review-method.md), and all 13 case studies in [Part 8](../08-system-design/README.md) (`S01`–`S13`)
+- [ ] **Phase 4 — Lab Verification & Scenario Drills:** Pass Stage 2 (`--stage defend`) across all `L01`–`L21`, and drill [Self-check Q&A](../09-practice/self-check-qa.md) + [Glossary](../09-practice/glossary.md)
 
-### Track E · Technical leader / GRC (~1 day)
+### Track E · Technical leader / GRC (~1 day, ~4–6 hrs total)
 
-- [ ] Read [T02 · Model is not a boundary](../03-why-ai-breaks-security/T02-model-is-not-a-boundary.md) and [T04 · The lethal trifecta](../03-why-ai-breaks-security/T04-lethal-trifecta-rule-of-two.md)
-- [ ] Skim [B01 · EchoLeak](../06-breach-anatomies/B01-echoleak.md) and [B04 · Supabase MCP](../06-breach-anatomies/B04-supabase-mcp.md) to see how non-bugs become breaches
-- [ ] Review [004 · The Rosetta Stone](004-rosetta-stone-crosswalk.md) and [Agent builder checklist](../09-practice/agent-builder-checklist.md) for engineering gate criteria
+Focused on organizational accountability, regulatory deadlines, risk waivers, and launch governance rather than low-level regexes or code.
+
+- [ ] **Session 1 — Core Security Premise (~45 min):** Read [T02 · Model is not a boundary](../03-why-ai-breaks-security/T02-model-is-not-a-boundary.md) and [T04 · The lethal trifecta](../03-why-ai-breaks-security/T04-lethal-trifecta-rule-of-two.md)
+- [ ] **Session 2 — Real Breaches & Liability (~1 hr):** Read [B01 · EchoLeak](../06-breach-anatomies/B01-echoleak.md), [B04 · Supabase MCP](../06-breach-anatomies/B04-supabase-mcp.md), [B08 · Replit DB deletion](../06-breach-anatomies/B08-replit-db-deletion.md), [B15 · Your agent speaks for you](../06-breach-anatomies/B15-your-agent-speaks-for-you.md), and scan [Incident Atlas](../06-breach-anatomies/incident-atlas.md)
+- [ ] **Session 3 — Operating Program & Regulations (~2 hrs):** Review `D12`–`D16` ([SDLC/RACI](../07-defenses/operating/D12-secure-ai-sdlc.md), [IR/reporting clocks](../07-defenses/operating/D13-detection-and-ir.md), [Shadow AI/supply chain](../07-defenses/operating/D14-ai-supply-chain-program.md), [ZDR/topology/privacy](../07-defenses/operating/D15-data-governance.md), [EU AI Act & standards map](../07-defenses/operating/D16-standards-map.md)) + [004 · Rosetta Stone](004-rosetta-stone-crosswalk.md)
+- [ ] **Session 4 — Launch Gates & Team Rollout (~1 hr):** Adopt [`X01` checklist](../09-practice/agent-builder-checklist.md), [`X07` Launch Gate, Waivers & TPRM](../09-practice/ai-launch-governance.md), and [`X08` Team Enablement Guide](../09-practice/team-enablement-guide.md)
+
+### Track F · Forward Deployed Engineer (FDE) / Solutions Architect (~1 week, ~5–7 hrs total)
+
+Built for field engineers embedding into customer VPCs, brownfield identity systems, data warehouses, and regulated launch reviews.
+
+- [ ] **Day 1 — Rapid Threat Framing (~1 hr):** [P04 · RAG](../02-how-ai-and-agents-work/P04-embeddings-and-rag.md), [P07 · MCP](../02-how-ai-and-agents-work/P07-model-context-protocol.md), [P11 · Trust boundaries](../02-how-ai-and-agents-work/P11-trust-boundaries-in-ai-systems.md), [T04 · Lethal trifecta](../03-why-ai-breaks-security/T04-lethal-trifecta-rule-of-two.md)
+- [ ] **Days 2–3 — Topology, Identity & Brownfield Auth (~2 hrs):** [D10 · Brownfield identity bridge](../07-defenses/patterns/D10-agent-identity.md), [D15 · ZDR, PrivateLink & 4-Topology Matrix](../07-defenses/operating/D15-data-governance.md), [D16 · Shared responsibility & verticals](../07-defenses/operating/D16-standards-map.md)
+- [ ] **Days 4–5 — Customer Case Patterns (~2 hrs):** [S04 · Enterprise RAG ACLs](../08-system-design/S04-enterprise-rag.md), [S05 · Brownfield refund BFF](../08-system-design/S05-refund-agent.md), [S08 · Enterprise MCP gateway](../08-system-design/S08-mcp-gateway.md), [S11 · Cloud data warehouses](../08-system-design/S11-sql-analyst-agent.md), [S12 · Voice banking](../08-system-design/S12-voice-banking-agent.md), [S13 · Agentic commerce](../08-system-design/S13-agentic-commerce-agent.md)
+- [ ] **Day 6–7 — Launch Evidence & Customer Labs (~1–2 hrs):** Configure [`X01` Day-1 `[P0]`](../09-practice/agent-builder-checklist.md#p0-day-1-must-ship) + [`X07` TPRM/waivers](../09-practice/ai-launch-governance.md), and run offline labs [`L04`](../labs/L04-lethal-trifecta/README.md), [`L09`](../labs/L09-readonly-sql/README.md), [`L10`](../labs/L10-rag-poisoning/README.md)
 
 ## 🔁 Classic analog · 🤖 Why tracks work better than reading linearly
 

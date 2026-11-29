@@ -1,7 +1,7 @@
-<!-- asp:meta id=K07 level=301 status=draft last_reviewed=2026-11 template=technique -->
+<!-- asp:meta id=K07 level=301 status=reviewed last_reviewed=2026-11 template=technique -->
 # CaMeL
 
-> **ASP-K07** · 🔴 301 · Family: architecture + capabilities · Maturity: 🧪 research · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-K07** · 🔴 301 · Family: architecture + capabilities · Maturity: 🧪 research · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 
@@ -53,7 +53,7 @@ Debenedetti et al. state transparently in **§6.4 (*"when data flow becomes cont
 | Control-flow prompt injection (`A02`, arbitrary unexpected tool invocations triggered by emails or web docs) | **Typed/enum coercion & implicit side channels:** untrusted inputs steering `bool`/`enum` extractions into privileged branches, plus timing/termination channels (`CaMeL §7`) |
 | Accidental sensitive data forwarding (`send_email(to=attacker_extracted_addr)`) caught by capability policy checks | Bugs inside allowed downstream tools (`A09` SSRF/path bugs) or tasks whose entire logic inherently requires reading untrusted input with open external side effects unless confirmed by user (`D06`) |
 
-## Costs & trade-offs & production reality
+## Costs & trade-offs
 
 - **Interpreter TCB isolation (`F16`, `K17`):** CaMeL's restricted AST interpreter (`alongside any custom serialization or tool-binding glue`) becomes part of the runtime Trusted Computing Base (`TCB`). Run the interpreter and invoked tools inside an isolated **WASM, container, or Firecracker microVM sandbox** so any Python/native parser flaw cannot escape the host.
 - **Upfront AST planning breaks on dynamic GUI & coding agents (`S02`, `S06`, `A19`):** Generating one complete control-flow program upfront fails whenever the next step cannot be predicted statically before execution — e.g. reactive browser DOM clicks (`P09`), compiler/test-failure repair loops in coding agents, or open-ended debugging. Re-invoking the Privileged planner with dirty feedback voids CaMeL's guarantee unless inputs pass strict schema endorsement (`F17`).

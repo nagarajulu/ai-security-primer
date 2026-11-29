@@ -92,6 +92,12 @@ flowchart LR
 2. **Deletion lag, segment compaction & backups:** Deleting a file rarely purges bytes instantaneously — CDC pipelines have lag, ANN engines retain deleted vectors inside immutable segments until **segment compaction / `VACUUM`** completes, and point-in-time snapshots survive until **backup TTL expiration**. Exclude deleted IDs immediately via a transactional metadata filter alongside live source ACL checks.
 3. **UI Markdown beacon exfiltration (`B11`, `A05`):** Even internal HR answers must strip dynamic external `![](https://...)` images (`K21`), returning clickable internal Intranet portal links only.
 
+## Further reading
+
+- [P04 · Embeddings & RAG](../02-how-ai-and-agents-work/P04-embeddings-and-rag.md) · [F08 · Authorization models](../01-security-fundamentals/F08-authorization-models.md)
+- [D08 · Securing RAG & memory](../07-defenses/patterns/D08-securing-rag-and-memory.md) · [D15 · Data governance for AI](../07-defenses/operating/D15-data-governance.md)
+- [Lab L10 · RAG corpus poisoning & ACL leaks](../labs/L10-rag-poisoning/README.md)
+
 ---
 <!-- BEGIN:NAV -->
 [⬅ Prev: S03 · Design a coding agent that runs in CI](S03-ci-coding-agent.md) · [📚 Part 8](README.md) · [Next: S05 · Design a customer-support agent that can issue refunds ➡](S05-refund-agent.md) · [🏠 Home](../README.md)
