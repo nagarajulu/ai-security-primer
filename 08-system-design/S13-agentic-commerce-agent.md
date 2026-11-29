@@ -49,7 +49,7 @@ Handing a browser agent logged-in e-commerce cookies and payment-card autofill (
 
 ### Hardened architecture overview
 
-Browse in unauthenticated ephemeral sandboxes (`zero cookies/autofill`, `S06`), separate buyer spend bounds (**Intent Mandate**) from exact checkout state (**Cart Mandate**), keep raw PANs isolated in a PCI Payment Broker that mints single-use amount-locked virtual cards/PSP tokens (`K19`, `K20`), and require out-of-band FIDO2/3DS2 step-up confirmation on sensitive checkouts (`D06`).
+Browse in unauthenticated ephemeral sandboxes (`zero cookies/autofill`, `S06`), separate buyer spend bounds (**Intent Mandate**) from exact checkout state (**Cart Mandate**), isolate CDE-scoped raw PANs/virtual cards from non-CDE PSP/network payment tokens (`K19`, `K20`), isolate HTML fallback checkouts inside a non-LLM PCI runner, authenticate to merchants via `RFC 9421` signatures, handle `3DS2`/`SCA` via Delegated Auth or human handoff, and enforce `K23` checkout velocity/loop breakers + `D13` kill switches.
 
 <details><summary><b>Solution: hardened design</b></summary>
 
@@ -62,31 +62,30 @@ flowchart TB
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
 
-    Buyer["🟩 Buyer Mobile / App"]:::trusted -->|"1 · Signs Intent Mandate<br/>Category · Max $ · TTL · Delivery"| AuthZ["🟨 Payment Broker & Verifier<br/>FIDO2 / Step-Up · Total <= Ceiling"]:::control
+    Buyer["🟩 Buyer Mobile / App"]:::trusted -->|"1 · Signs Intent Mandate<br/>Category · Max $ · TTL · Delivery"| AuthZ["🟨 Payment Broker & Verifier<br/>FIDO2 / 3DS2 · K23 Loop Cap"]:::control
     Web["🟥 Unauth Ephemeral Browser"]:::untrusted -->|"2 · Builds Unsigned Cart"| AuthZ
-    Vault["🟪 PCI Vault / Card Network"]:::secret -->|"3 · Emits Bounded Token"| AuthZ
-    AuthZ -->|"Signed Agent Attestation + Token"| MerchGW["🟦 Merchant API / Checkout"]:::trusted
+    Vault["🟪 PCI CDE Vault / Network"]:::secret -->|"3 · Mints PSP Token or Hands Off<br/>Virtual PAN to Non-LLM Worker"| AuthZ
+    AuthZ -->|"RFC 9421 Sig + PSP Token / Runner"| MerchGW["🟦 Merchant API / Checkout"]:::trusted
 ```
 
-### Controls by layer (`K14`, `K19`, `K20`, `D06`, `S06`, `D10`)
+### Controls by layer (`K14`, `K19`, `K20`, `K23`, `D06`, `S06`, `D10`)
 
 | Layer & Threats | Hardened Control |
 |---|---|
 | **Signed Intent & Cart Mandates (`Threats 1, 3, 4`)** | Split authorization into an upfront **Intent Mandate** (`categories, max USD, delivery hash, TTL`) and an immutable **Cart Mandate** (`merchant, exact SKU list, final total`) verified outside the LLM before settlement (`K14`). |
-| **Tokenized virtual cards & PCI CDE isolation (`Threat 2`)** | Never expose raw PAN/CVV to agent context or browser profiles. Keep raw instruments inside the PCI-scoped Payment Broker, minting single-use, merchant-locked, exact-amount tokens (`TTL <= 10 min`) after Cart Mandate check. |
-| **Out-of-band FIDO2 / step-up confirmation (`Threats 1, 4`)** | Confine human-absent runs to narrow pre-authorized Intent Mandates; require **out-of-band FIDO2 / passkey step-up** rendering exact immutable Cart Mandate fields for unapproved merchants, new addresses, or high totals (`D06`). |
-| **Ephemeral browsing & merchant attestation (`Threats 1, 2, 4`)** | Run product discovery inside throwaway unauthenticated browser profiles (`S06`), and sign agent requests toward merchant gateways so legitimate buyer agents are distinguished from abusive carding bots (`K20`, `D10`). |
+| **PSP tokens vs. CDE-isolated virtual PAN runner (`Threat 2`)** | Never pass a 16-digit single-use virtual PAN/CVV (`still PCI-DSS v4.0 CDE-scoped`) through `S06` Playwright DOM snapshots or LLM traces: use **(a) AP2/ACP merchant-tokenized PSP/network tokens** natively, or **(b) HTML fallback checkout** inside a dedicated **non-LLM PCI checkout worker** sealed from DOM inspection (`K19`). |
+| **Out-of-band FIDO2 & `3DS2`/`SCA` (`Threats 1, 4`)** | Support EMV **3-D Secure 2.x (`3DS2`) / PSD2 `SCA`** challenges via W3C **Secure Payment Confirmation (`SPC`) / FIDO2 Delegated Auth** exemptions, or deterministically abort/pause to a human out-of-band push rendering exact Cart Mandate totals (`never relay SMS/app OTPs into LLM context`, `D06`). |
+| **Checkout budgets, loop breakers & bot attestation (`Threats 3, 4`)** | Enforce **`K23` per-session step caps, max checkout attempts (`<= 1` settled payment per Cart ID idempotency key), and rolling spend/velocity circuit breakers**; authenticate buyer agents to merchant WAFs via federated **`RFC 9421` HTTP Message Signatures + verified directory JWKS / card-network Trusted Agent Protocol** (`not` self-asserted headers, `D10`), plus **EU AI Act `Art. 50`** disclosure (`D16`). |
 
 ## Step 6 · Residual risk & trade-offs
 
-- **Checkout-price drift at settlement:** Dynamic taxes or shipping fees can shift between browse and submit — fail closed whenever `final_total > signed_cart_total`, forcing fresh human confirmation (`D06`).
-- **Dispute & chargeback accountability:** Store immutable cryptographic linkage across `(intent_mandate, cart_mandate, fido2_assertion, merchant_receipt)` (`K30`) to resolve friendly-fraud disputes vs merchant tampering.
+- **Checkout-price drift, Reg Z disputes & operational readiness (`ASP-X07`, `D13`):** Fail closed whenever `final_total > signed_cart_total`, forcing fresh human confirmation (`D06`). Under US **Regulation Z** and card-network representment frameworks (**`Visa CE3.0`**), **transmit cryptographic mandate/FIDO2 proofs (`intent_mandate, cart_mandate, fido2_assertion, RFC 9421 signature, telemetry digest`) to the merchant/acquirer at authorization** rather than storing them solely inside the buyer broker. Wire **`D13` Tier-A/C kill switches** (revoking broker payment-token minting & `OBO` families in `<= 15m`) and **`K30` audit logs** (`no raw PANs`), gated by **`ASP-X07` Tier-3 GA LRR (`N >= 100` evals + Privacy/Legal + CISO sign-off)**.
 
 </details>
 
 ## Hard edge cases & design trade-offs
 
-1. **Human-absent scheduled auto-buys ("buy concert/restock item below $120"):** Cannot wait for real-time passkey tap if buying millisecond inventory drops — confine strictly via a **cryptographically tight Intent Mandate** (`exact merchant + exact SKU + exact total ceiling + immutable pre-registered shipping address + single-use virtual card limit`) with zero fallback modification allowed by the LLM (`T04`, `K14`).
+1. **Human-absent scheduled auto-buys ("buy concert/restock item below $120"):** Confine strictly to merchants supporting tokenized AP2/SPC pre-delegation or issuer `3DS2` Merchant-Initiated / TRA exemptions under a **tight Intent Mandate** (`exact merchant + exact SKU + exact total ceiling + immutable pre-registered shipping address + single-use cap`). When an issuer still triggers interactive `3DS2`/`SCA`, deterministically pause and push to the buyer's phone rather than letting the agent bypass or scrape OTP challenges (`T04`, `K14`).
 2. **Refunds, split-shipments & partial captures (`S05`):** Multi-item carts often ship across separate packages (`partial captures`) or cancel out-of-stock SKUs — bind single-use virtual card lifetime specifically to original transaction settlement window (`authorize <= cart_total`) and handle post-purchase cancellations through deterministic ledger reconciliation (`S05`).
 3. **Merchant-side bot & card-testing abuse:** Merchants welcoming shopping agents cannot allow anonymous scraping bots to abuse promo codes or test stolen cards — verify cryptographic agent identity / network-signed caller attestations alongside velocity rate caps (`K23`, `D10`).
 

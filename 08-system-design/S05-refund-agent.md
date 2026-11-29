@@ -73,11 +73,11 @@ flowchart LR
 | **Idempotency & budgets (`K23`, `D05`)** | Require unique database-enforced `idempotency_key = f"refund:{order_id}:{line_item}"` + per-session step cap so retries never double-refund | Threat 3 |
 | **Compliance: PCI-DSS, SOX & GDPR (`D15`, `D16`)** | Keep the LLM outside the **PCI-DSS CDE** (`pass opaque order/payment-intent IDs, never PAN/CVV`), sync CRM/human-agent refund webhooks into the shared rolling cap ledger (`SOX financial SoD`), and guarantee human appeal/deletion under **GDPR Art. 22** | Threats 3, 4 |
 | **Prompt & legal grounding (`B15`, `K21`)** | Serve official policy facts solely via grounded citations (`D08`); display disclaimer & route out-of-policy exceptions strictly to human queue (`D06`) rather than letting bot improvise commitments | Threat 4 |
-| **Monitoring & anomaly alerts (`D13`, `K30`)** | Alert automatically on sudden per-account refund velocity or anomalous SKU refund spikes (detecting seller-item indirect injection) | Threats 1, 3 |
+| **Global breaker, monitoring & LRR (`D13`, `K30`, `ASP-X07`)** | Enforce an **aggregate global hourly/daily refund circuit breaker** (`halting automated payouts if fleet refund volume anomalies spike across multiple accounts`), alert on per-SKU/account velocity (`K30`), wire **`D13` Tier-A/C kill switches** (`instant payout shutoff -> static claim form`), and gate rollout with **`ASP-X07` Tier-3 GA LRR (`N >= 100` evals + Privacy/Legal & Finance sign-off)** | Threats 1, 3 |
 
 ## Step 6 · Residual risk & trade-offs
 
-- **Serial minor abuse & CRM reconciliation (`$49` repeated claims):** Bounding single transactions invites low-dollar return abuse or split claims across chat bot + phone support — reconcile human-agent CRM refunds into the same ledger window via webhook, paired with velocity/account-age scoring (`>$100 rolling cumulative -> human agent queue`).
+- **Serial minor abuse & CRM reconciliation (`$49` repeated claims):** Bounding single transactions invites low-dollar return abuse or split claims across chat bot + phone support — reconcile human-agent CRM refunds into the same ledger window via webhook, paired with velocity/account-age scoring (`>$100 rolling cumulative -> human agent queue`) and the **aggregate global fleet circuit breaker** stopping coordinated multi-account payout drains.
 - **Customer friction on gray-area exceptions & outbound commerce (`S13`):** Strictly deterministic caps reject sympathetic edge cases automatically — route `"Escalate to specialist with pre-filled context"` (`create_escalation`). For **outbound buyer payments** rather than inbound merchant refunds, see [`S13 · Agentic commerce & checkout agent`](S13-agentic-commerce-agent.md).
 
 </details>

@@ -87,6 +87,7 @@ CREATE TABLE agent_memories (
     id                 BIGSERIAL,
     tenant_id          UUID NOT NULL,
     user_id            UUID NOT NULL,
+    dek_id             UUID NOT NULL,
     namespace          TEXT NOT NULL,
     key                TEXT NOT NULL,
     version            INTEGER NOT NULL DEFAULT 1,
@@ -94,7 +95,11 @@ CREATE TABLE agent_memories (
     provenance         TEXT NOT NULL CHECK (provenance IN ('user_direct', 'pending_review', 'untrusted_quarantined')),
     status             TEXT NOT NULL CHECK (status IN ('active', 'pending_review', 'revoked', 'expired')),
     source_session_id  UUID NOT NULL,
-    created_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
+    vector_doc_id      UUID,
+    valid_from         TIMESTAMPTZ NOT NULL DEFAULT now(),
+    valid_to           TIMESTAMPTZ,
+    tx_from            TIMESTAMPTZ NOT NULL DEFAULT now(),
+    tx_to              TIMESTAMPTZ,
     expires_at         TIMESTAMPTZ,
     revoked_at         TIMESTAMPTZ,
     PRIMARY KEY (tenant_id, id)
@@ -113,15 +118,21 @@ CREATE POLICY mem_tenant_user_isolation ON agent_memories
     WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid
             AND user_id   = NULLIF(current_setting('app.user_id',   true), '')::uuid);
 
-GRANT SELECT, INSERT, UPDATE ON agent_memories TO ai_memory_app;
--- Execute each request/worker batch inside:
---   BEGIN; SET LOCAL app.tenant_id = $1; SET LOCAL app.user_id = $2; ... COMMIT;
+GRANT SELECT, INSERT ON agent_memories TO ai_memory_app;
+GRANT UPDATE (status, expires_at, revoked_at, valid_to, tx_to) ON agent_memories TO ai_memory_app;
+GRANT USAGE, SELECT ON SEQUENCE agent_memories_id_seq TO ai_memory_app;
+-- Note: PostgreSQL rejects bind params ($1) inside SET LOCAL; PgBouncer transaction mode does NOT run
+-- DISCARD ALL between transactions. Set transaction-local GUCs via set_config(..., true) instead:
+--   BEGIN;
+--   SELECT set_config('app.tenant_id', $1, true), set_config('app.user_id', $2, true);
+--   ...
+--   COMMIT;
 ```
 
 ## Step 6 · Residual risk & trade-offs
 
 - **Cannot auto-learn preferences while summarizing untrusted mail:** Strict Day-1 write-gating blocks a benign "oh remember I prefer Friday updates" preference typed *right after* reading an external webpage inside the same chat — solve by offering a **1-click "Approve queued memory" confirmation banner (`pending_review`)** outside LLM control (`D06`, `L11`).
-- **Compaction fidelity, async workers & phased rollout (`S00`):** Keep **two separate summaries** (`verified_user_state` vs `untrusted_external_digest`, `K06`-style separation) rather than blending both (`A13`). **Phased hardening (`S00`):** deploy Day-1 `pending_review` write-gating + `NOBYPASSRLS` partition isolation, add bi-temporal rollback drawer & async consolidation taint tagging by Day-30, and enforce cryptographic erasure audit pipelines by Day-90.
+- **Compaction fidelity, async workers & phased rollout (`S00`, `X01`):** Keep **two separate summaries** (`verified_user_state` vs `untrusted_external_digest`, `K06`-style separation) rather than blending both (`A13`). **Phased hardening (`S00`):** on **Day-1**, deploy `pending_review` write-gating + `NOBYPASSRLS` partition isolation while **keeping background `Mem0`/`Zep` async consolidation disabled (`X01` [P0])**, enable bi-temporal rollback drawer & provenance-tagged async consolidation workers by **Day-30**, and automate `dek_id` + `vector_doc_id` tombstone cryptographic erasure by **Day-90**.
 
 </details>
 

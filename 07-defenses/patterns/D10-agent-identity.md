@@ -48,8 +48,9 @@ Most enterprise backends (legacy ERPs, internal REST APIs, older SaaS connectors
 
 1. **Terminate short-lived user tokens at an MCP Gateway / Credential Broker (`K19`, `S08`):** The agent harness authenticates to the gateway using a short-lived `aud = gateway` user-delegated token and never touches the backend secret.
 2. **Enforce gateway-side authorization before secret injection:** Validate caller `sub`, role/group entitlements, and argument constraints in deterministic gateway code before mapping to the backend credential.
-3. **Isolate and wrap static secrets:** Create dedicated, least-privilege service integration accounts per tool group rather than sharing org-admin keys, store them KMS-encrypted inside the broker (`or per-user encrypted credential vaults where personal OAuth tokens exist`), inject `X-Request-ID` / `On-Behalf-Of` audit headers, and enforce strict rotation + egress allowlists.
+3. **Isolate and wrap static secrets:** Create dedicated, least-privilege service integration accounts per tool group rather than sharing org-admin keys, store them KMS-encrypted inside the broker (`tenant-KEK + per-user-DEK envelope caching`, `S08`), inject `X-Request-ID` / `On-Behalf-Of` audit headers, and enforce strict rotation + egress allowlists.
 4. **Bind commercial authorization mandates cleanly:** For delegated payments or high-stakes consumer transactions, pair user delegation with signed intent and cart mandates rather than open-ended wallet tokens (see [`S13`](../../08-system-design/S13-agentic-commerce-agent.md)).
+5. **User-Leg Brownfield Bridge (SAML 2.0 / AD / Kerberos):** Enterprise customers often authenticate engineers or employees via **SAML 2.0-only IdPs or on-prem Active Directory / Kerberos** rather than native OIDC/DPoP. Terminate legacy corporate SSO at a **gateway identity broker** that exchanges SAML assertions into downscoped OIDC/STS tokens via **`RFC 7522` (`urn:ietf:params:oauth:grant-type:saml2-bearer`) -> `RFC 8693`** before tool dispatch, plus SCIM offboarding revocation (`S08`).
 
 ## Where it comes from
 

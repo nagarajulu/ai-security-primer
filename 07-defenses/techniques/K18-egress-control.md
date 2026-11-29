@@ -33,9 +33,9 @@ Notice why **UI rendering (`K21`) and network egress proxies (`L07`) must work t
    - Do **not** equate Kubernetes `NetworkPolicy` or DNS-snooping `Cilium toFQDNs` with an L7 CONNECT proxy: `toFQDNs` misses hardcoded IP bypasses, DNS-over-HTTPS (`DoH`), and **shared CDN IP co-tenancy** behind Cloudflare/Fastly edges.
 
 2. **Enforce scheme, host allowlist, resolved-IP checks, and socket-level IP pinning (`Lab L07`, `F14`, `K15`):**
-   - Allow only `http`/`https` (block `file://`, `gopher://`), forbid `user@host` authority confusion, and apply **trailing-dot hostname normalization** (`Perplexity Comet B09`) against `ALLOWED_HOSTS`.
-   - Resolve DNS once immediately before connect, recursively unwrap `ip.ipv4_mapped`, and pair `!ip.is_global` with explicit CIDR denials for **`0.0.0.0/8`**, **CGNAT `100.64.0.0/10`** (`CVE-2024-4032`), **multicast (`224.0.0.0/4`)**, and **NAT64 (`64:ff9b::/96`, `64:ff9b:1::/48`)**.
-   - **Connect directly to the pinned validated IP** with preserved TLS `server_hostname` SNI/`Host` (`X09`), **disable HTTP `3xx` redirects**, and enforce cloud IMDSv2 (`hop limit 1`) / GCP `Metadata-Flavor: Google` / Azure `Metadata: true`.
+   - Default strictly to **`https` only** (`allow plain http exclusively for explicitly configured local broker sidecars`, `K19`); block `file://`, `gopher://`, `user@host` authority confusion, and **raw / non-canonical IP literals (`127.1`, `0177.0.0.1`, `2130706433`, IPv6 zone IDs `%eth0`)** while stripping trailing dots (`rstrip(".")`, `B09`) against `ALLOWED_HOSTS`.
+   - Resolve DNS once immediately before connect, recursively unwrap `ip.ipv4_mapped`, and pair `!ip.is_global` with explicit CIDR denials for **`0.0.0.0/8`**, **CGNAT `100.64.0.0/10`** (`CVE-2024-4032`), **multicast (`224.0.0.0/4`)**, **NAT64 (`64:ff9b::/96`, `64:ff9b:1::/48`)**, and **IPv6 transition ranges (`::/96`, `2002::/16`, `2001::/32`)**.
+   - **Connect directly to the pinned validated IP while preserving the original `Host` header and TLS `server_hostname` (`SNI`)** so full TLS certificate/SAN verification stays enabled (`never verify=False`, `X09`), **disable HTTP `3xx` redirects**, and enforce cloud IMDSv2 (`hop limit 1`) / GCP `Metadata-Flavor: Google` / Azure `Metadata: true`.
 
    > [!WARNING]
    > **Python `ip.is_global` NAT64 & multicast trap:** Even in Python `3.12.7`, `ipaddress.ip_address("224.0.0.1").is_global` and `ipaddress.ip_address("64:ff9b::169.254.169.254").is_global` both return `True`! Always pair `is_global` with explicit non-public CIDR checks and socket IP pinning (`X09`).

@@ -48,9 +48,10 @@ Notice the dual metric **utility AND security**: a policy that simply disables e
 
 ## Costs & trade-offs
 
-- **PR CI runtime split & flaky-eval triage (`D12`):** Never run slow stochastic sweeps inside blocking PR workflows. Enforce a **two-tier CI budget**:
-  1. **`< 90s` deterministic PR gate (`every commit`):** run offline `ToyLLM`-style policy engine assertions (`labkit selftest`), schema/AST/SSRF/path unit tests, and Unicode checks (`fail build on 100% of deterministic regressions`).
-  2. **Nightly / pre-release live-model eval (`N >= 20` trials per route, `D12` Stage 3):** evaluate real candidate endpoints + any **post-`SFT`/`LoRA`/`RL` weights (`P03`)**; trigger automatic release blocks or flaky-eval quarantine triage if benign utility drops below baseline or `ASR` rises above approved severity band (`ASP-X07`).
+- **PR CI runtime split, GA sample floors & Customer Gold-Dataset gate (`D12`, `ASP-X07`):** Never run slow stochastic sweeps inside blocking PR workflows or ship unvalidated weights between nightly runs. Enforce a three-part assurance funnel:
+  1. **`< 90s` deterministic PR gate (`every commit`):** run offline `ToyLLM`-style policy engine assertions (`labkit selftest`), schema/AST/SSRF/path unit tests, and Unicode checks (`fail build on 100% of deterministic regressions — 0% failure tolerance`).
+  2. **Staging-to-prod promotion live evals (`D12` Stage 3):** run **`N >= 20` nightly trials (`Limited Beta`)** and **`N >= 100` multi-seed (`pass^k`) trials (`Enterprise GA / Tier 3–4`**, yielding a **95% Clopper-Pearson upper bound `<= 3.0%` at `0/100`**) on every candidate model bump, post-`SFT`/`LoRA`/`RL` weight (`P03`), or **embedding cutover (`S04`)**; block staging-to-prod promotion whenever ASR exceeds the approved `ASP-X07 §1` severity band (`App + Tech Lead` own flaky-eval quarantine triage).
+  3. **Customer Gold-Dataset & Shadow Dry-Run Gate (`Beta/GA cutover`):** prior to customer cutover, run **`>= 100` customer-curated benign + domain-adversarial + nested-ACL queries** in shadow mode validating groundedness/citation faithfulness, over-refusal false-positive bounds, real-IdP allow/deny ACL parity (`zero leaks`), and **P95 latency / `$/query` SLOs**.
 - **Benchmark overfitting danger:** Tuning guards narrowly against public `AgentDojo` / `garak` phrasing creates false confidence; maintain private domain-specific attack suites reflecting your exact tools and assets (`S00`).
 
 ## Where it comes from

@@ -23,9 +23,9 @@ flowchart TB
     Q["What is your goal?"]:::start
     Q -->|"Refresh classic security"| A["Track A · 2–3 days (~4–5 hrs)<br/>Part 1 core + F22 + T01/T04"]:::fast
     Q -->|"Big picture, no background"| B["Track B · ~1 week (~3.5 hrs)<br/>101-only concepts + 5 breaches"]:::fast
-    Q -->|"Build safer AI agents"| C["Track C · ~1 month (~4–5 hrs/wk)<br/>Prereqs + Attacks + Part 7 + Labs"]:::build
+    Q -->|"Build safer AI agents"| C["Track C · 6–8 weeks (~4–5 hrs/wk)<br/>Core Prereqs + Attacks + Part 7 + Core Labs"]:::build
     Q -->|"Design & review systems"| D["Track D · 2–4 weeks (~6–8 hrs/wk)<br/>All Parts 4–8 + 22 Labs + Q&A"]:::deep
-    Q -->|"Exec / GRC governance"| E["Track E · ~1 day (~4–6 hrs)<br/>T02/T04 + D12–D16 + X01/X07/X08"]:::fast
+    Q -->|"Exec / EM / GRC"| E["Track E · ~1 day (~4–6 hrs)<br/>T02/T04 + D12–D16 + X01/X07/X08"]:::fast
     Q -->|"Customer FDE / SA delivery"| F["Track F · ~1 week (~5–7 hrs)<br/>D10/D15/D16 + S04/S08/S11–S13"]:::build
 ```
 
@@ -54,14 +54,17 @@ Zero security or ML background required — every chapter in this track is `🟢
 - [ ] Day 6: [B01 · EchoLeak](../06-breach-anatomies/B01-echoleak.md) + [B02 · GitHub MCP toxic flow](../06-breach-anatomies/B02-github-mcp-toxic-flow.md) + [B05 · Agent edits guardrails](../06-breach-anatomies/B05-agent-edits-own-guardrails.md)
 - [ ] Day 7: [B08 · Replit DB deletion](../06-breach-anatomies/B08-replit-db-deletion.md) + [B15 · Your agent speaks for you](../06-breach-anatomies/B15-your-agent-speaks-for-you.md) *(optional `201` preview: [`[P0]` Day-1 Must-Ship checklist](../09-practice/agent-builder-checklist.md#p0-day-1-must-ship))*
 
-### Track C · Engineer building AI apps & agents (~1 month, ~4–5 hrs/week)
+### Track C · Engineer building AI apps & agents (6–8 weeks, ~4–5 hrs/week)
 
-Hands-on path for software engineers shipping tool-using agents, RAG apps, or MCP servers — ordered strictly from `101` prerequisites (`F04`, `F07`, `F10`, `F12`, `F18`) before `201` mechanics (`F08`, `F09`, `F11`, `P07`).
+Hands-on path for software engineers shipping tool-using agents, RAG apps, or MCP servers — ordered strictly from `101` prerequisites (`F04`, `F07`, `F10`, `F12`, `F18`) before `201` mechanics (`F08`, `F09`, `F11`, `P07`) at a realistic pace (`<= 20 min/chapter`, `20–30 min/lab`):
 
-- [ ] **Week 1 — Prereqs & AI Mechanics (~5 hrs):** First complete `101` fundamentals (`F04`, `F07`, `F10`, `F12`, `F18`, `F20`) + AI foundations (`P02`, `P04`, `P05`, `P11`); then layer `201` protocols & boundaries (`F08`, `F09`, `F11`, `F13`, `F14`, `F16`, `P07`)
-- [ ] **Week 2 — Core Failure Modes & First 5 Labs (~5 hrs):** `T01`–`T04`, `D01`, `D04`, plus complete [L00](../labs/L00-setup/README.md), [L01](../labs/L01-jailbreak-prompt-leak/README.md), [L02](../labs/L02-poisoned-web-page/README.md), [L03](../labs/L03-markdown-image-exfil/README.md), and [L04](../labs/L04-lethal-trifecta/README.md) (`--stage defend`)
-- [ ] **Week 3 — Attacks, Breaches & Defenses (~5 hrs):** `A01`–`A12`, `B01`–`B05`, Part 7 patterns (`D02`, `D05`–`D10`), `X09 · SDK cookbook`, and [004 · The Rosetta Stone](004-rosetta-stone-crosswalk.md)
-- [ ] **Week 4 — Harden Your Production App (~5 hrs):** Continue through labs `L05`–`L21` matching your stack (`MCP`, `RAG`, `SQL`, `sandbox`), run [S00 · Design review method](../08-system-design/S00-design-review-method.md) on your product, and gate PRs with [Agent builder checklist](../09-practice/agent-builder-checklist.md)
+- [ ] **Weeks 1–2 — Prereqs & AI Mechanics (~8–9 hrs total):** First complete `101` fundamentals (`F04`, `F07`, `F10`, `F12`, `F18`, `F20`) + AI foundations (`P02`, `P04`, `P05`, `P11`); then layer `201` protocols & boundaries (`F08`, `F09`, `F11`, `F13`, `F14`, `F16`, `P07`). *(Optional deep-dives: `F15`, `F17`.)*
+- [ ] **Weeks 3–4 — Failure Modes & Core Labs (~8 hrs total):** `T01`–`T04`, `D01`, `D04`, plus complete [L00](../labs/L00-setup/README.md), [L01](../labs/L01-jailbreak-prompt-leak/README.md), [L02](../labs/L02-poisoned-web-page/README.md), [L03](../labs/L03-markdown-image-exfil/README.md), and [L04](../labs/L04-lethal-trifecta/README.md) (`--stage defend`)
+- [ ] **Weeks 5–6 — Core Attacks, Breaches & Defenses (~8–9 hrs total):** Core attack/breach set (`A01`–`A02`, `A05`–`A10`, `B01`–`B05`), Part 7 patterns (`D02`, `D05`–`D09`), `X09 · SDK cookbook`, and [004 · The Rosetta Stone](004-rosetta-stone-crosswalk.md). *(Optional deep-dives: `A03`, `A04`, `A11`, `A12`, `D10`.)*
+- [ ] **Weeks 7–8 — Harden Your Production App (~8 hrs total):** Complete 5 role-relevant labs matching your stack (`e.g. L05, L07, L08, L09, L13, or L16`) *(plus optional labs `L10`–`L21`)*, run [S00 · Design review method](../08-system-design/S00-design-review-method.md) on your product, and gate PRs with [Agent builder checklist](../09-practice/agent-builder-checklist.md)
+
+> [!TIP]
+> **Engineering Managers & Tech Leads (`X08` Team Enablement):** Run this track with your squad using the 4-week study-group syllabus, 45-min lunch-and-learn demo, 30/60/90 onboarding path, and tabletop drills in [X08 · Team enablement, facilitation & competency guide](../09-practice/team-enablement-guide.md).
 
 ### Track D · Security engineer / architecture design review (2–4 weeks, ~6–8 hrs/week)
 
@@ -72,14 +75,14 @@ Deep path for AppSec, SecOps, and Security Architects covering full attacks, bre
 - [ ] **Phase 3 — Defense Engineering & Architecture Reviews:** `Part 7` (`D01`–`D16` + techniques `K01`–`K30`), [S00 · Design review method](../08-system-design/S00-design-review-method.md), and all 13 case studies in [Part 8](../08-system-design/README.md) (`S01`–`S13`)
 - [ ] **Phase 4 — Lab Verification & Scenario Drills:** Pass Stage 2 (`--stage defend`) across all `L01`–`L21`, and drill [Self-check Q&A](../09-practice/self-check-qa.md) + [Glossary](../09-practice/glossary.md)
 
-### Track E · Technical leader / GRC (~1 day, ~4–6 hrs total)
+### Track E · Technical leader, Engineering Manager & GRC (~1 day, ~4–6 hrs total)
 
-Focused on organizational accountability, regulatory deadlines, risk waivers, and launch governance rather than low-level regexes or code.
+Focused on organizational accountability, team operational enablement (`X08`), regulatory deadlines, risk waivers, and launch governance:
 
 - [ ] **Session 1 — Core Security Premise (~45 min):** Read [T02 · Model is not a boundary](../03-why-ai-breaks-security/T02-model-is-not-a-boundary.md) and [T04 · The lethal trifecta](../03-why-ai-breaks-security/T04-lethal-trifecta-rule-of-two.md)
 - [ ] **Session 2 — Real Breaches & Liability (~1 hr):** Read [B01 · EchoLeak](../06-breach-anatomies/B01-echoleak.md), [B04 · Supabase MCP](../06-breach-anatomies/B04-supabase-mcp.md), [B08 · Replit DB deletion](../06-breach-anatomies/B08-replit-db-deletion.md), [B15 · Your agent speaks for you](../06-breach-anatomies/B15-your-agent-speaks-for-you.md), and scan [Incident Atlas](../06-breach-anatomies/incident-atlas.md)
 - [ ] **Session 3 — Operating Program & Regulations (~2 hrs):** Review `D12`–`D16` ([SDLC/RACI](../07-defenses/operating/D12-secure-ai-sdlc.md), [IR/reporting clocks](../07-defenses/operating/D13-detection-and-ir.md), [Shadow AI/supply chain](../07-defenses/operating/D14-ai-supply-chain-program.md), [ZDR/topology/privacy](../07-defenses/operating/D15-data-governance.md), [EU AI Act & standards map](../07-defenses/operating/D16-standards-map.md)) + [004 · Rosetta Stone](004-rosetta-stone-crosswalk.md)
-- [ ] **Session 4 — Launch Gates & Team Rollout (~1 hr):** Adopt [`X01` checklist](../09-practice/agent-builder-checklist.md), [`X07` Launch Gate, Waivers & TPRM](../09-practice/ai-launch-governance.md), and [`X08` Team Enablement Guide](../09-practice/team-enablement-guide.md)
+- [ ] **Session 4 — Launch Gates & Team Operational Rollout (~1 hr):** Separate GRC governance ([`X01` checklist](../09-practice/agent-builder-checklist.md), [`X07` Launch Gate, Waivers & TPRM](../09-practice/ai-launch-governance.md)) from **EM team adoption** ([`X08` Team Enablement Guide](../09-practice/team-enablement-guide.md) study group, drills, 30/60/90 onboarding, & leveling calibration)
 
 ### Track F · Forward Deployed Engineer (FDE) / Solutions Architect (~1 week, ~5–7 hrs total)
 

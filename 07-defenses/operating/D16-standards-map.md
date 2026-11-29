@@ -69,13 +69,19 @@ CISOs and engineering leaders run different **D01 Layer 1–8** controls dependi
 | **Agent harness, tool PEP, `RFC 8707` OAuth & egress (`D04`, `D07`, `K14`–`K20`)** | **Shared:** Customer configures MDM workspace trust, approved MCP registry (`S08`), & proxy egress | **Customer owns 100%** (`host harness PEP, Rule-of-Two taint, scoped tokens, sandboxing`) | **Customer owns 100%** |
 | **Observability, kill switches & `IR` (`D13`, `K30`)** | **Shared:** Vendor provides audit logs/tenant admin toggle; Customer ingests to SIEM & runs playbook | **Customer owns 100%** (Tier 1 redacted `OTel` spans + Tier 2 encrypted vault + gateway kill switch) | **Customer owns 100%** |
 
-### EU AI Act (`2025–2027`) Milestones, Roles & Control Mappings
+### EU AI Act (`2025–2028`) Milestones, Roles & Control Mappings
 
-| Milestone / trigger | In-force scope (`by late 2026`) | Engineering impact & primer control mapping |
+Key effective dates combine **`Regulation (EU) 2024/1689`** with **`Regulation (EU) 2026/1744` ("Digital Omnibus on AI", entered into force July 27, 2026)**:
+
+| Milestone / effective date | Scope under `(EU) 2024/1689` + Omnibus `(EU) 2026/1744` | Engineering impact & primer control mapping |
 |---|---|---|
-| **Feb 2025 (`in force`)** | **`Art. 4` AI Literacy** & **`Art. 5` Prohibited Practices** | Enforce acceptable-use policy + `[P0]` team enablement (`ASP-X08`), blocking manipulative/social-scoring use cases in `S00` Step 2 |
-| **Aug 2025 (`in force`)** | **Chapter V `GPAI` Rules & Systemic Risk** | Track third-party frontier model disclosures & `AI BOM` provenance during `TPRM` (`ASP-X07`, `D14`) |
-| **Aug 2026 (`in force`)** | **`Annex III` High-Risk Systems (`Arts. 9–15`), `Art. 27` `FRIA`, & `Art. 50` Transparency** | **Employment/HR (`S04` PIPs/hiring)** & **Essential private banking/credit (`S12`/`S13`)** often fall into **Annex III High-Risk**: requires Risk Management (`D12`), Data Governance (`Art. 10 -> D15`), Auto-Logging (`Art. 12 -> K30`), Human Oversight (`Art. 14 -> D06`), Cybersecurity/Accuracy (`Art. 15 -> D01/K29`), `FRIA` (`Art. 27`), and chatbot/synthetic-media labeling (`Art. 50`) |
+| **Feb 2, 2025 (`in force`)** | **`Art. 4` AI Literacy** & **`Art. 5` Prohibited Practices** | Enforce acceptable-use policy + `[P0]` team enablement (`ASP-X08`), blocking manipulative/social-scoring use cases in `S00` Step 2 |
+| **Aug 2, 2025 (`in force`)** | **Chapter V `GPAI` (`Arts. 51–55`), `Art. 53` Copyright Disclosures & `Art. 55(1)(c)` Incidents** | Track third-party frontier model disclosures & `AI BOM` provenance during `TPRM` (`ASP-X07 §3`, `D14`) |
+| **Aug 2, 2026 (`in force`)** | **`Art. 50` AI Transparency** & National Governance Bodies | Display mandatory user-facing AI interaction & synthetic-content notices (`S12`, `S13`, `X01`) |
+| **Dec 2, 2026 (`in force`)** | **Expanded `Art. 5` Prohibitions (`NCII` / `CSAM` generation bans)** | Gate generative image/audio/text endpoints against prohibited non-consensual intimate & CSAM outputs during `S00` Step 2 & safety evals |
+| **Aug 2, 2027** | **`Art. 57` National Sandboxes** & **`Art. 111(3)` Legacy Pre-Aug-2025 `GPAI` Transition** | Track pre-August-2025 vendor GPAI checkpoints reaching full Chapter V compliance (`ASP-X07 §3`) |
+| **Dec 2, 2027 *(deferred from Aug 2026 by Reg. 2026/1744)*** | **Standalone `Annex III` High-Risk (`Arts. 9–15`), `Art. 27` `FRIA`, & `Art. 73` Serious Incidents** | **High-risk domains (`credit/essential banking` `S12`/`S13`, regulated HR scoring):** Risk Management (`D12`), Data (`Art. 10 -> D15`), Logging (`Art. 12 -> K30`), Human Oversight (`Art. 14 -> D06`), Cybersecurity (`Art. 15 -> D01/K29`), & `Art. 73` (`D13`). **Scope note:** `Art. 27(1)` **`FRIA` applies specifically to public bodies, private entities providing public services, and Annex III point 5(b)/(c) creditworthiness/insurance risk-assessment deployers** (`private-sector internal HR deployers like S04 run GDPR Art. 35 DPIAs instead`) |
+| **Aug 2, 2028 *(deferred from Aug 2027 by Reg. 2026/1744)*** | **`Annex I` (`Art. 6(1)`) Embedded Product-Safety AI** | Coordinate AI safety/security conformity alongside medical-device, machinery, automotive, and aviation harmonized product assessments |
 | **Substantial Modification (`Art. 25`)** | Modifying general-purpose model purpose or safety profile | Performing heavy downstream `SFT`/`LoRA` fine-tuning or repurposing a generic LLM into an Annex III HR/credit workflow can reclassify a **Deployer** as an EU AI Act **Provider** — check Legal during `S00` Step 2! |
 
 > [!WARNING]
@@ -87,15 +93,15 @@ CISOs and engineering leaders run different **D01 Layer 1–8** controls dependi
 - **Finance (`SOX ITGC` & Model Risk `SR 11-7`):** Enforce strict **Segregation of Duties (`SoD`)** across AI coding/ops agents (`D09`, `S03`): the identity invoking a coding agent in PR generation must NEVER self-approve merges or production deploys into SOX-in-scope ERP/financial repos; for automated credit/risk agents, document Federal Reserve **`SR 11-7` / OCC Model Risk Management** conceptual soundness, challenger benchmarks (`K29`), and ongoing drift monitoring.
 - **Payment Card Industry (`PCI-DSS v4.0` CDE):** Isolate the **Cardholder Data Environment (`CDE`)** completely from LLM prompts, RAG stores, audio transcriptions, and SIEM indices (`K19`): terminate card PAN/CVV (`DTMF` / tokenizers) *before* LLM audio/text ingestion (`S12`, `S13`), and pass only non-sensitive token IDs into checkout/refund harnesses (`S05`).
 
-### NIST AI RMF (`AI 600-1`) & ISO/IEC 42001 Annex A Traceability Crosswalk
+### NIST AI RMF (`AI 600-1`) & ISO/IEC 42001 Clauses + Annex A Crosswalk
 
-| Compliance domain | Standard reference | Mapped primer chapters & auditable evidence |
+| Compliance domain (`PDCA`) | Standard clauses & NIST `AI 600-1` risk areas | Mapped primer chapters & auditable evidence |
 |---|---|---|
-| **Governance, Roles & Policy** | `NIST AI RMF Govern` · `ISO 42001 A.2 / A.3` | [`D12`](D12-secure-ai-sdlc.md) (`RACI + change materiality`), [`D16`](D16-standards-map.md), [`ASP-X07`](../../09-practice/ai-launch-governance.md) (`LRR + Waivers`), [`ASP-X08`](../../09-practice/team-enablement-guide.md) |
-| **Impact, Mapping & Design Review** | `NIST AI RMF Map` (`AI 600-1`) · `ISO 42001 A.5` | [`S00`](../../08-system-design/S00-design-review-method.md), [`F05`](../../01-security-fundamentals/F05-threat-modeling.md), [`T04`](../../03-why-ai-breaks-security/T04-lethal-trifecta-rule-of-two.md), [`004` Crosswalk](../../00-start-here/004-rosetta-stone-crosswalk.md) |
-| **Testing, Evaluation & Assurance** | `NIST AI RMF Measure` · `ISO 42001 A.6.2 / A.9` | [`K29`](../techniques/K29-red-teaming-evals.md) (CI eval thresholds + Clopper-Pearson bounds), [`X01`](../../09-practice/agent-builder-checklist.md) |
-| **Data, Privacy & Supply Chain (`TPRM`)** | `ISO 42001 A.4 / A.7 / A.10` · `AI 600-1` | [`D14`](D14-ai-supply-chain-program.md) (`AI BOM` + Shadow MCP), [`D15`](D15-data-governance.md) (`ZDR`/`BYOK`/topologies), [`ASP-X07 §3`](../../09-practice/ai-launch-governance.md) (`TPRM`) |
-| **Runtime Oversight, Logging & IR** | `NIST AI RMF Manage` · `ISO 42001 A.6.2 / A.8` | [`D06`](../patterns/D06-human-in-the-loop.md), [`K30`](../techniques/K30-observability.md), [`D13`](D13-detection-and-ir.md) (`SEV-1..3` + kill switches) |
+| **Governance, Scope & SoA (`Plan`)** | `NIST AI RMF Govern` · `ISO 42001 Clauses 4–6` (`6.1.2` AI Risk Assessment, **`6.1.3` Statement of Applicability / `SoA`**, `6.1.4` Impact Assessment) & `A.2 / A.3` | [`D12`](D12-secure-ai-sdlc.md) (`4-tier Risk Matrix + single-A RACI`), [`D16`](D16-standards-map.md), [`ASP-X07`](../../09-practice/ai-launch-governance.md) (`LRR + Waivers`), [`ASP-X08`](../../09-practice/team-enablement-guide.md) |
+| **Impact, Design & Threat Mapping (`Plan`)** | `NIST AI RMF Map` (`AI 600-1` Confabulation, Human-AI Configuration, Security/Privacy) · `ISO 42001 A.5` (`A.5.2–A.5.5`) & `Clauses 7–8` | [`S00`](../../08-system-design/S00-design-review-method.md), [`F05`](../../01-security-fundamentals/F05-threat-modeling.md), [`T04`](../../03-why-ai-breaks-security/T04-lethal-trifecta-rule-of-two.md), [`004` Crosswalk](../../00-start-here/004-rosetta-stone-crosswalk.md) |
+| **Testing, Verification & Internal Audit (`Check`)** | `NIST AI RMF Measure` (`AI 600-1` Information Security, Reliability/Eval) · `ISO 42001 A.6.2.5` (`Verification & Validation`) · **`Clauses 9.1–9.3`** (`Monitoring, Internal Audit, Management Review`) | [`K29`](../techniques/K29-red-teaming-evals.md) (PR + nightly `N=20` + GA `N=100` + Customer Gold Dataset), [`X01`](../../09-practice/agent-builder-checklist.md), [`ASP-X07`](../../09-practice/ai-launch-governance.md) (LRR audits) |
+| **Data, Privacy & Value Chain (`Do`)** | `AI 600-1` (`Data Privacy`, `Value Chain / Component Integration`) · `ISO 42001 A.4 / A.7 / A.10` (`Third-Party & Customer Relationships`) | [`D14`](D14-ai-supply-chain-program.md) (`AI BOM` + Shadow MCP), [`D15`](D15-data-governance.md) (`ZDR`/`BYOK`/topologies), [`ASP-X07 §3`](../../09-practice/ai-launch-governance.md) (`Tier A/B TPRM`) |
+| **Runtime Use, Transparency & IR (`Do / Act`)** | `NIST AI RMF Manage` · `ISO 42001 A.9` (**`A.9.3` Human Oversight, `A.9.4` Operational Monitoring**) · **`A.8.2–A.8.5`** (`Interested Parties` + `EU AI Act Art. 50` notices) · `Clause 10` | [`D06`](../patterns/D06-human-in-the-loop.md), [`K30`](../techniques/K30-observability.md), [`D13`](D13-detection-and-ir.md) (`SEV-1..3`, kill switches, quarterly [`ASP-X08`](../../09-practice/team-enablement-guide.md) drills) |
 
 ### Quantitative CISO Security Metrics (`KPIs`/`KRIs`) & Exception Governance
 
@@ -104,9 +110,9 @@ CISOs and engineering leaders run different **D01 Layer 1–8** controls dependi
 | **`AI BOM` & Shadow-AI Coverage (`KPI`)** | `%` of production models, MCP servers, & IDE extensions registered in `D14` vs discovered via `CASB`/`EDR` (`MCP09`) | `>= 98%` registered; zero unapproved `stdio`/remote prod MCPs |
 | **MCP Manifest Pinning Rate (`KPI`)** | `%` of connected MCP servers enforcing canonical SHA-256 `tools/list` pinning (`K16`, `S08`) | `100%` of external & enterprise-gateway MCP connectors |
 | **Deterministic Gate + Scoped Auth (`KPI`)** | `%` of high-risk mutating/egress tools fronted by `PEP/PDP` (`K14`) + `RFC 8707`/`8693` short-TTL tokens (`K20`) | `100%` in Beta & Enterprise GA (`no standing admin PATs`) |
-| **CI Security-Eval Coverage (`KPI`)** | `%` of agent repos running `<90s` deterministic PR gates + nightly `N >= 20` live-model suites (`K29`, `D12`) | `100%` of GA apps; zero post-SFT/LoRA promotions without `K29` run |
+| **CI Security-Eval Coverage (`KPI`)** | `%` of agent repos running `<90s` deterministic PR gates + nightly `N >= 20` (Beta) / `N >= 100` (GA / Tier 3–4, `<= 3%` 95% UB) live-model suites (`K29`, `D12`, `ASP-X07`) | `100%` of GA apps; zero post-SFT/LoRA promotions without `K29` run |
 | **Canary `MTTD` & Kill-Switch `MTTR` (`KRI`)** | Median time from canary alert (`K24`) to automated connector disable / OBO revocation (`D13`) | `MTTD <= 5 min`; `Kill-switch MTTR <= 15 min` (quarterly drill) |
-| **Overdue Rule-of-Two Waiver Debt (`KRI`)** | Count of active three-leg or `[P1]`/`[P2]` waivers (`ASP-X07 §2`) past `30/90-day` expiry SLA | **`0` expired waivers**; gateway auto-blocks lapsed exceptions |
+| **Overdue Bounded-Waiver Debt (`KRI`)** | Count of active **`<= 30d` Rule-of-Two Leg-3** waivers (`with [P0] HITL + blast caps`) or `<= 90d` `[P1]`/`[P2]` waivers (`ASP-X07 §2`) past expiry *(core `[P0]` blockers are strictly non-waivable)* | **`0` expired waivers**; gateway auto-blocks lapsed exceptions |
 
 ## 🔁 Classic analog · 🤖 Why it matters for AI
 

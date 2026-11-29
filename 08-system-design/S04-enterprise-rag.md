@@ -76,7 +76,7 @@ flowchart TB
 | **Pre-retrieval authz & isolation (`Threat 1`)** | Enforce per-tenant vector collections/namespaces or Postgres `FORCE ROW LEVEL SECURITY` + per-tenant BM25 indexes. Push flattened ACL predicates before top-*k* ranking and check over-fetched candidates via batched short-TTL ReBAC PDP caches (fail closed on timeout/`429`). |
 | **Cache partitioning & invalidation (`Threat 2`)** | Disable cross-user semantic caching on ACL-restricted corpora by default. When enabled for single-user flows, key by `acl_version`/`content_hash` and re-verify cited `doc_id`s against the PDP before serving. |
 | **Event-driven ACL sync & lifecycle (`Threat 3`)** | Subscribe to Drive/SharePoint/Okta CDC webhooks for rapid re-indexing, verify candidate IDs against 30–120s PDP group caches (no uncached Graph loops), and propagate tombstones across vector compactions and backup TTLs. |
-| **Provenance tiers & compliance (`Threat 4`)** | Isolate `official_hr` corpus from community Q&A (`L10`), pin inference to private VPC ZDR (`PrivateLink`/`PSC`) + `CMEK`, and scope away from employment/PIP automation unless full EU AI Act Annex III governance applies (`D16`). |
+| **Provenance tiers & compliance (`Threat 4`)** | Isolate `official_hr` corpus from community Q&A (`L10`), pin inference to private VPC ZDR (`PrivateLink`/`PSC`) + `CMEK`, and enforce **GDPR `Art. 35` DPIA** (`note EU AI Act Art. 27 FRIA targets public-body, public-service, or Annex III 5(b)/(c) credit/insurance deployers, whereas private HR triggers GDPR DPIA unless deploying high-risk HR scoring systems`, `D16`). |
 
 ### Vector DB & hybrid search security internals
 
@@ -86,15 +86,16 @@ flowchart TB
 ## Step 6 · Residual risk & trade-offs
 
 - **Group explosion, Graph `429` throttling, & explicit-Deny fidelity:** Reconciling nested AD/Okta groups (`10,000+` folders) and explicit `Deny` overrides cannot hit live Graph APIs uncached per query. Combine physical sensitivity-tier splits, dual vector+BM25 predicates, CDC webhooks, and a **30–120s batched PDP cache failing closed on `429`**.
-- **Aggregate inference & phased hardening (`D15`, `S00`):** Exclude raw salary rows from broad corpora. Ship single-tier `all_staff` + ZDR/`PrivateLink` on **Day-1**, add ReBAC PDP group cache + dual ACL parity by **Day-30**, and automate CDC compaction/GDPR deletion SLAs by **Day-90**.
+- **Aggregate inference, operational readiness & phased rollout (`D13`, `D15`, `S00`, `ASP-X07`):** Exclude raw salary rows from broad corpora. Frame **Day-1** as a **`S00` Private-Data PoC** (`internal all_staff corpus with zero restricted HR/M&A docs, ZDR/PrivateLink + [P0] pre-retrieval ACLs`), add ReBAC PDP group cache + dual ACL parity by **Day-30**, and automate CDC compaction/GDPR deletion SLAs by **Day-90**. Wire **`D13` Tier-A/C kill switches** (`drop external connectors / static portal fallback`), **`K30` audit logs**, and **`ASP-X07` Tier-3 GA LRR (`N >= 100` + Customer Gold Dataset + Privacy/Legal & CISO sign-off)**.
 
 </details>
 
 ## Hard edge cases & design trade-offs
 
 1. **Parent–child chunk inheritance:** Splitting a restricted PDF (`HR_Bonus.pdf`) into 200 sub-chunks must copy parent ACLs atomically onto **every** chunk — an orphaned chunk lacking `acl=["hr"]` leaks silently (`L10`).
-2. **Deletion lag, segment compaction & backups:** Deleting a file rarely purges bytes instantaneously — CDC pipelines have lag, ANN engines retain deleted vectors inside immutable segments until **segment compaction / `VACUUM`** completes, and point-in-time snapshots survive until **backup TTL expiration**. Exclude deleted IDs immediately via a transactional metadata filter alongside live source ACL checks.
+2. **Deletion lag, snapshot `CMEK` & offline vector hardening:** Deleting a source doc rarely purges bytes immediately — CDC has lag, ANN engines hold deleted vectors inside immutable segments until **segment compaction / `VACUUM`**, and snapshots persist until **backup TTL expiration**. Exclude deleted IDs via live metadata predicates immediately, encrypt all vector snapshots/object buckets with **`CMEK` envelope keys** + **cross-account snapshot-sharing IAM denies**, and encrypt CDC/embedding staging pipelines (`preventing offline Vec2Text or snapshot ACL bypasses`, `D15`).
 3. **UI Markdown beacon exfiltration (`B11`, `A05`):** Even internal HR answers must strip dynamic external `![](https://...)` images (`K21`), returning clickable internal Intranet portal links only.
+4. **Blue/green embedding-model & chunker cutovers (`D12`, `D15`):** Upgrading an embedding model or chunking strategy breaks vector cosine comparability across historical chunks. Provision a parallel shadow collection (`2×` index storage capacity), dual-write CDC updates, verify ACL/tombstone parity & retrieval recall against a customer gold dataset (`K29`), and perform an atomic collection-alias swap (`never mixed-model queries or partial in-place overwrite`).
 
 ## Further reading
 

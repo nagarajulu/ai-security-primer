@@ -106,10 +106,12 @@ CREATE VIEW analytics.v_orders_safe
 SELECT order_month, region, revenue_bucket FROM analytics.tenant_orders;
 
 GRANT USAGE ON SCHEMA analytics TO ai_analyst_ro;
+-- security_invoker = true evaluates base-table privileges against the caller role:
+GRANT SELECT (order_month, region, revenue_bucket) ON analytics.tenant_orders TO ai_analyst_ro;
 GRANT SELECT ON analytics.v_orders_safe TO ai_analyst_ro;
 ```
 
-- **Transaction-scoped GUCs over PgBouncer:** Never inject tenant IDs via persistent session variables (`SET app.tenant_id = ...`) on pooled connections where another tenant's transaction can inherit state, and avoid unbracketed `set_config(...)` inside user SQL. Execute queries inside a harness transaction executing `SET LOCAL app.tenant_id = $1` (or pooler reset `DISCARD ALL`) so tenant context clears automatically at transaction end.
+- **Transaction-scoped GUCs over PgBouncer:** Never inject tenant IDs via persistent session variables (`SET app.tenant_id = ...`) on pooled connections where another tenant's transaction can inherit state, and note that PgBouncer in **`transaction` pooling mode does NOT execute `DISCARD ALL` between transactions** (`session` pooling runs `DISCARD ALL` on checkin). Because PostgreSQL also rejects `$1` bind parameters inside `SET LOCAL`, execute queries inside a transaction starting with parameterized **`SELECT set_config('app.tenant_id', $1, true);`** so tenant context stays strictly transaction-local!
 
 ## Step 6 · Residual risk & trade-offs
 

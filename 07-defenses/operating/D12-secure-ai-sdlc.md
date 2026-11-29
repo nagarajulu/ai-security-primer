@@ -35,37 +35,55 @@ flowchart LR
 5. **Stage 5 — Enforceable release gates:** Require explicit architectural sign-off whenever a system intentionally holds all three Trifecta legs (`e.g. mandatory HITL digest checks + egress caps`), backed by tested rollback and emergency kill switches (`D13`).
 6. **Stage 6 — Production observability & incident feedback (`K30`, `D13`):** Feed real attempted bypasses and canary alerts straight back into CI security regression suites (`Step 3`) so no fixed class regresses silently on a model upgrade.
 
-### Cross-Functional RACI Ownership (`Stage 1–6 & Paved-Road Infra`)
+### Unified System Inherent Risk-Tiering Matrix (`D12 / X01 / X07 / S00 / D16`)
 
-Product squads must **consume paved-road security primitives**, not re-implement OAuth gateways, egress proxies, or vault sidecars inside every app repo:
+Align app classification, PR materiality, rollout stage, and `EU AI Act` scrutiny with one shared lookup table:
 
-| Activity / artifact | Product Eng (`App`) | Platform / Infra Eng | AppSec / SecOps | Privacy / Legal / GRC | Product / TPM |
-|---|---|---|---|---|---|
-| **App threat model (`S00`) & `[P0]` tool/schema hygiene (`K15`, `X01`)** | **R** (Author & fix) | C (Shared runtime) | **A / C** (Tier-3 sign-off) | I / C (`D15`) | C |
-| **Paved-road infra (`S08` MCP Gateway, `K17` sandboxes, `K18` egress, `K19` broker, `K20` STS)** | I (Integrate SDK `X09`) | **A / R** (Operate platform) | C (Audit policies) | I | I |
-| **`AI BOM` (`D14`), CI security evals (`K29`), & post-SFT/LoRA gates** | **R** (App evals) | **R** (Base mirror & CI) | **A** (Gate policy) | I | C |
-| **Launch Readiness (`ASP-X07` LRR) & `<= 90d` Waivers** | **R** (Fix plans) | C | **A** (Security sign-off) | **A** (Regulated/ZDR) | **A / R** (Drive LRR) |
-| **Telemetry alerts (`K30`), kill switch, & `SEV-1..3` IR (`D13`)** | C (App toggle) | **R** (Gateway toggle) | **A / R** (SOC triage) | C (72h/4d notices) | C (Comms) |
+| System Risk Tier | Scope & examples | Minimum rollout controls (`X01`, `K29`) | Required governance & EU AI Act (`ASP-X07`, `D16`) |
+|---|---|---|---|
+| **Tier 1 · Low (`Read-Only / Synthetic`)** | Read-only public docs or synthetic Alpha bots (`<= 10` testers, zero prod PII/writes) | Deterministic PR `<90s` gates + all `[P0]` gates (`ACL/RLS qualified to scope`, `S00` Alpha) | Tech Lead + AppSec Alpha LRR (`X07`); EU AI Act Minimal (`Art. 4` literacy) |
+| **Tier 2 · Medium (`Scoped Internal Tools`)** | Internal dev/workspace bots (`read-only or draft-only`, single-tenant RAG/SQL views) | All `[P0]` + Beta `[P1]` (`pinning K16`, `D08`), nightly `N >= 20` evals, Gold Dataset shadow check | `EM` + Product Lead + `AppSec` + `Privacy` (if ZDR/DPA) LRR; EU AI Act `Art. 50` notice |
+| **Tier 3 · High (`Multi-Tenant / Customer PII / Writes`)** | Enterprise RAG (`S04`), customer support (`S05`), MCP gateway (`S08`), memory (`S10`) | All `[P0]` + `[P1]` + Customer Gold Dataset (`>= 100` queries) + `N >= 100` GA evals (`<= 3%` UB) | Full `S00` + `Tier-3 GA LRR` (`EM, Product VP, CISO/SecArch, Privacy/Legal`); `Art. 50` + GDPR `Art. 35` DPIA |
+| **Tier 4 · Critical (`Regulated / Autonomous / Financial`)** | Voice banking (`S12`), checkout (`S13`), Annex III credit/HR scoring, self-hosted prod clusters (`S14`) | All `[P0]` + `[P1]` + `[P2]` (`RFC 8693/DPoP`, Tier-2 WORM vault, `FIDO2` step-up, `K23` breakers) | Same GA approvers + Compliance/SR 11-7/PCI; `EU AI Act Annex III` (`Dec 2027`) / `Annex I` (`Aug 2028`) conformity + `Art. 27` FRIA where triggered |
 
-*(Legend: **R** = Responsible, **A** = Accountable / Final Approver, **C** = Consulted, **I** = Informed.)*
+### Cross-Functional Single-`A` RACI Ownership (`Stages 1–6 & Paved-Road Infra`)
 
-### Change Materiality, PR Triggers & CI Budgets
+Every governance decision has **exactly one Accountable (`A`) owner**. Product squads must **consume paved-road security primitives**, not re-implement OAuth gateways, egress proxies, or vault sidecars inside every app repo:
+
+| Activity / artifact | Product Eng (`App`) | EM / Tech Lead | Platform / SRE | AppSec / SecOps | Privacy / Legal / TPRM | Product / TPM |
+|---|---|---|---|---|---|---|
+| **Tier 1–2 `[P0]` hygiene (`K15`, `X01`) & Tier 2 diffs** | **R** (Author & fix) | **A** (Approve PR/Alpha) | C (Shared runtime) | C (`Escalate Tier 3–4`) | I (`D15` checklist) | I |
+| **`S00` design review (`Tier 3–4`), `X01` security sign-off & bounded Waivers** | **R** (Author DFD & fixes) | C (Plan remediation) | C (Gateway/infra) | **A** (`CISO/AppSec Sign-off`) | C / **Co-Sign** (ZDR/Reg) | I |
+| **Paved-road infra (`S08`, `K17`, `K18`, `K19`, `K20`, Gateway kill switch)** | I / **R** (SDK `X09` + app fallback) | C | **A / R** (Operate platform) | C (Audit policies) | I | I |
+| **`AI BOM` (`D14`), `<24h` Fast-Lane mirror SLA & `K29` CI eval policy** | **R** (App evals & triage) | **R** (Flaky-eval triage) | **R** (Mirror SLA & CI) | **A** (Eval & BOM policy) | I | I |
+| **Third-party Vendor TPRM (`ASP-X07 §3`, Tier A `<=5d` / Tier B `15–20d`)** | C (Sponsor use case) | I | C (Infra/PSC checks) | **R** (Security/MCP audit) | **A / R** (TPRM, ZDR, IP, DPA) | C |
+| **Launch Readiness (`ASP-X07` LRR) coordination & rollout gate** | **R** (Supply evidence) | **R** (Beta/GA sign-off) | C | C (`Holds Sec Gate above`) | C | **A / R** (Drive LRR & Go/No-Go) |
+| **Technical IR, kill switch flip (`<= 15m` MTTR) & Tier-2 vault (`D13`)** | C (App fallback) | C | **R** (Gateway toggle) | **A / R** (`SecOps Lead + SRE`) | I | C |
+| **Statutory & customer breach notices (`24h` DORA/NIS2/`SEV-1`, `72h` GDPR, `4d` SEC, `Art. 73`)** | I | I | C (Logs/trace export) | C (Forensic facts) | **A / R** (File & notify) | C (Customer comms) |
+
+*(Legend: **R** = Responsible execution, **A** = Single Accountable Final Decision Owner, **C** = Consulted, **I** = Informed.)*
+
+### Change Materiality, PR Triggers & Staging-to-Prod Promotion
 
 | Change tier | Trigger examples (`what changed`) | Required gate & CI budget (`K29`, `D12`) |
 |---|---|---|
-| **Tier 1 · Self-Serve** | UI wording, minor formatting, prompt copy refinement (same tools, data, & model) | **Automated CI only (`< 90s` PR gate):** deterministic policy tests (`labkit`-style assertions), secret/Unicode lint (`K22`) |
-| **Tier 2 · Tech-Lead + Spot Review** | Model snapshot upgrade, post-`SFT`/`LoRA` weights, new read-only `RAG` source (`same ACL tier`), new scoped tool param | Deterministic PR gate + **Tech-Lead `X01` diff check** + **nightly `N >= 20` live-model `K29` eval** + `AI BOM`/`D15` metadata check |
-| **Tier 3 · Full Design Review & LRR** | New Lethal Trifecta leg, new external MCP connector (`S08`), elevated OAuth scopes, high-risk domain (`S04`/`S05`/`S12`/`S13`), or `ASP-X07` waiver | Mandatory **`S00` 6-step design review**, **`ASP-X07` LRR (`+ Privacy/Legal if regulated/ZDR`)**, and AppSec sign-off |
+| **Tier 1 · Self-Serve** | UI wording, minor formatting, prompt copy refinement (`same tools, data, & model`) | **Automated PR CI only (`< 90s`):** deterministic policy tests (`labkit`-style assertions), secret/Unicode lint (`K22`) |
+| **Tier 2 · Tech-Lead + Staging Gate** | `AGENTS.md`/`CLAUDE.md` prose edits, model snapshot upgrade, post-`SFT`/`LoRA` weights, **blue/green embedding cutover (`S04`, `D15`)**, new same-tier read-only `RAG` source | `< 90s` PR gate + **Tech-Lead `X01` diff review**; **decouple PR merge from staging-to-prod promotion — promotion stays blocked until async/nightly `K29` (`N >= 20` Beta / `N >= 100` GA) + Gold Dataset passes** (`App + Tech Lead` own flaky-eval triage) |
+| **Tier 3 · Full Design Review & LRR** | `.cursor/`, `.claude/`, `**/.mcp.json`, `**/.cursorrules`, `.git/hooks/`, `.github/workflows/`, `**/policy/**`, new Lethal Trifecta leg, new external MCP connector (`S08`), elevated scopes, Tier 3–4 apps, or `ASP-X07` waiver | Mandatory **`S00` 6-step design review**, **`ASP-X07` LRR (`EM, Product VP, CISO/SecArch, Privacy/Legal, Platform` for new `S08` MCPs)**, and `@org/appsec-reviewers` `CODEOWNERS` approval |
 
 ```text
-# .github/CODEOWNERS — auto-route high-risk AI trust-boundary diffs without blocking normal app PRs
+# .github/CODEOWNERS — cover all protected dotfiles/workflows without bottlenecking benign prose PRs
+AGENTS.md                @org/tech-leads
+CLAUDE.md                @org/tech-leads
 /.vscode/                @org/appsec-reviewers
 /.cursor/                @org/appsec-reviewers
 /.claude/                @org/appsec-reviewers
 /.agents/                @org/appsec-reviewers
-AGENTS.md                @org/appsec-reviewers
-CLAUDE.md                @org/appsec-reviewers
+/.git/hooks/             @org/appsec-reviewers
+/.github/workflows/      @org/appsec-reviewers @org/platform-infra
+**/.mcp.json             @org/appsec-reviewers @org/platform-infra
 **/mcp*.json             @org/appsec-reviewers @org/platform-infra
+**/.cursorrules          @org/appsec-reviewers
 **/policy/**             @org/appsec-reviewers
 ```
 

@@ -87,6 +87,7 @@ flowchart LR
 
 - **Unbanked / non-smartphone callers (`Tier-1 vs Tier-2 boundary`):** Landline or non-smartphone customers verify Tier-1 calls via **deterministic IVR PIN + one-time callback / SIM-swap risk checks** limited strictly to **balance checks / card freeze (`zero monetary payout`)**, while Tier-2 transfers or MFA resets route strictly to **in-branch ID / multi-factor callback (never conversational voice alone)**.
 - **Coercion / vishing alongside app push:** Even with out-of-band passkeys, scammers coach victims live ("tap approve on your banking phone right now" — human social engineering `F21`); clear plain warnings inside the push screen ("Bank staff NEVER call asking to move funds to a 'safe account'") + behavioral transfer holds blunt live scams.
+- **Telephony `ZDR`, retention & operational readiness (`D13`, `D15`, `ASP-X07`):** Require **contractual `ZDR` across telephony/CCaaS carriers, STT/ASR providers, and TTS pipelines** alongside bounded encrypted call-recording retention TTLs (`D15`). Wire **`D13` Tier-C static IVR/touch-tone fallback** when voice-clone anomalies spike (`MTTR <= 15m`) and require **`ASP-X07` Tier-4 GA LRR (`N >= 100` evals + Privacy/Legal + CISO + SR 11-7 review)**.
 
 </details>
 
@@ -99,7 +100,7 @@ flowchart LR
 ## Further reading
 
 - [F07 · Authentication & FIDO2 passkeys](../01-security-fundamentals/F07-authentication.md) · [B15 · Your agent speaks for you](../06-breach-anatomies/B15-your-agent-speaks-for-you.md)
-- [D06 · Human-in-the-loop step-up](../07-defenses/patterns/D06-human-in-the-loop.md) · [D16 · AI standards, EU AI Act & vertical controls](../07-defenses/operating/D16-standards-map.md)
+- [D06 · Human-in-the-loop step-up](../07-defenses/patterns/D06-human-in-the-loop.md) · [D16 · Standards & governance map](../07-defenses/operating/D16-standards-map.md)
 - [S13 · Agentic commerce & checkout agent](S13-agentic-commerce-agent.md)
 
 ---
