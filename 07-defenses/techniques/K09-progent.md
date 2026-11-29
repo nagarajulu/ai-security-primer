@@ -37,12 +37,12 @@ By scoping permitted tools and argument constraints strictly to the current user
 
 | Stops | Does not stop |
 |---|---|
-| Confused-deputy scope creep (`A07`: read task hijacked into calling arbitrary `bash`, `delete`, or external recipients) | Attacks utilizing **arguments explicitly permitted inside the task's own narrowed policy** (e.g., if the user explicitly allowed emailing `bob@partner.invalid` untrusted text) |
+| Confused-deputy scope creep (`A07`: read task hijacked into calling arbitrary `bash`, `delete`, or external recipients) | **Policy-synthesizer coercion & multi-step accumulation:** ambiguous or adversarially crafted initial prompts can coerce an LLM synthesizer into overly broad dynamic rules, while multi-step state accumulation across individually valid calls (`e.g. composing chunks or side-channel leaks`) slips past stateless predicates unless paired with `K13` |
 | Argument constraint violations across email domains, paths, and SQL verbs (`A09`) | Flaws inside non-parameterized binary tools or client rendering bugs if responses output unsafe Markdown links without `K21` |
 
 ## Costs & trade-offs
 
-- **Policy authoring / synthesis correctness:** Synthesizing rules dynamically from natural-language tasks introduces potential over-blocking if rules are too tight, or residual gaps if synthesized too loosely (static developer policies avoid ambiguity for sensitive sinks).
+- **Policy authoring / static vs. dynamic synthesis correctness:** Letting an LLM synthesize dynamic per-task rules from ambiguous natural-language prompts risks over-permissive rules or attacker coercion (`A01`); always author **static deterministic policies (`K14`, `D05`)** for high-risk sinks rather than trusting synthesized constraints alone.
 - **Negligible runtime latency:** Checking policy predicates / SMT constraints at tool call boundaries adds milliseconds relative to LLM inference.
 
 ## Where it comes from

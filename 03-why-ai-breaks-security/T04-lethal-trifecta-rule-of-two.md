@@ -65,8 +65,8 @@ Every safe single-session design drops at least one of the three legs; if a work
 
 Under Meta's **Agents Rule of Two**, when a single user workflow needs all three properties, you must separate or gate them structurally:
 
-- **Session splitting / Dual LLM (`D02`, `K06`):** Run untrusted reading inside an isolated tool-less model instance (**Quarantined LLM**) that holds no private credentials and no egress tools, passing only sanitized outputs to a separate **Privileged LLM**.
-- **Dynamic session tainting (`K13`):** Allow private reads OR untrusted reads in isolation, and lock external egress the moment a single session combines both (this is the fix you implement in [Lab L04](../labs/L04-lethal-trifecta/README.md)!).
+- **Session splitting, Quarantined LLM & Dual LLM (`D02`, `K06`):** Run untrusted reading inside an isolated tool-less model instance (**Quarantined LLM (data-parsing pattern)** for single-stage extraction into deterministic code, or full **Dual LLM** pairing a Quarantined reader with a separate **Privileged LLM** over `$VAR` handles).
+- **Dynamic session tainting (`K13`, `D04`):** Allow private reads OR untrusted reads in isolation; inside single-task labs (`Lab L04`) a boolean flag locks external egress once both mix, while production multi-turn apps scope taint per sub-task, downgrade to drafts (`S01`), or require human declassification (`D06`).
 - **Content-bound human approval (`D06`):** Pause before Leg 3 executes and show the user the exact destination and payload, avoiding approval fatigue.
 
 ### Production reality & where monotonic taint breaks

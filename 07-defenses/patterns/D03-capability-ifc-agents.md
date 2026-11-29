@@ -53,7 +53,7 @@ As **CaMeL (§6.4 *"when data flow becomes control flow"* & §7 *"Side Channels 
 ## Costs & trade-offs & production reality
 
 - **Expressiveness & runtime complexity:** Replacing simple ReAct JSON loops (`P05`) with custom Python/capability interpreters (`CaMeL`) or dynamic lattice tracking (`FIDES`) requires nontrivial harness engineering compared to session-level taint flags (`K13`), and rigid upfront plans struggle when legitimate multi-step lookups need dynamic error recovery without re-exposing the planner to tainted content (`K07`).
-- **Over-tainting lockouts vs. controlled declassification:** Naively propagating monotonic labels without **narrowing/declassification gates (`F17`, `S01` structured JSON schemas, or `D06` step-up human confirmation)** eventually blocks every multi-turn session that ever touched external web or mail text.
+- **Over-tainting lockouts vs. controlled declassification:** Naively propagating monotonic labels across a whole session without **sub-task taint scoping, structured draft-only downgrades (`S01`), typed endorsement (`F17`), or content-bound human declassification (`D06`)** locks out every multi-turn session (`see D04, K13, K14`).
 
 ## Where it comes from
 

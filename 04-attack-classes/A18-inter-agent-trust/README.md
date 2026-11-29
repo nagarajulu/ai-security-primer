@@ -58,7 +58,7 @@ sequenceDiagram
 | **Low-trust to high-trust delegation hijack** | Untrusted research agent invokes `delegate_to_ops(...)` with elevated scope (`admin`), bypassing parent taint | **Confused-deputy pattern (`T03`, `Lab L12`):** sub-agent starts with clean `SessionState` unless taint inherits monotonically |
 | **Agent-to-agent discovery / second-order injection** | Malicious agent description or response lures another enterprise agent into recruiting and obeying a privileged peer | **ServiceNow Now Assist (`AppOmni`, Nov 19, 2025, `B18`):** orchestrator agent coerced second-order peer execution |
 | **Self-replicating broadcast worms** | One compromised email/RAG agent generates outputs poisoned to infect every downstream recipient's agent | **Morris II (`arXiv:2403.02817`, Mar 2024):** GenAI worm propagating across connected email assistants |
-| **Agent card / A2A metadata spoofing (`P08`)** | Forged Agent-to-Agent (A2A) discovery cards advertise spoofed capabilities to capture sensitive tasks | Addressed by signed manifests (`K16`), mTLS identity (`D10`), and hub isolation (**IsolateGPT**) |
+| **Agent card / `A2A` discovery spoofing & webhook `SSRF` (`P08`)** | Forged `/.well-known/agent.json` cards advertise spoofed capabilities to capture sensitive tasks; `tasks/pushNotificationConfig/set` webhook callbacks trigger outbound `SSRF` (`K18`), and poisoned async task-state artifacts carry indirect injection | Addressed by signed discovery cards (`K16`), mTLS workload identity (`D10`), `SSRF` IP pinning (`K18`), taint propagation across task artifacts, & hub isolation (**IsolateGPT**) |
 
 ## Real incidents & research
 
@@ -73,7 +73,7 @@ sequenceDiagram
 | **Model / prompt** | [K01 · Spotlighting](../../07-defenses/techniques/K01-spotlighting.md) & structured typed schemas (never free-form natural language) across agent handoffs (`P08`) | Detect instruction-injection triggers embedded in agent-to-agent messages (`K04`) | Refuse untrusted free-text delegation |
 | **Harness / tools** | **Monotonic taint inheritance (`D11`, `Lab L12`):** child sub-agents inherit the union of all caller taint labels and cannot shed `UNTRUSTED` | Track transitive delegation depth & loop limits (`K23`) | Abort delegation chains hitting private+sink (`D04`) |
 | **Identity** | **Attenuated capability tokens ([K20](../../07-defenses/techniques/K20-scoped-credentials.md)):** sub-agent token = `Caller_Rights ∩ Requested_Minimal_Scope` via RFC 8693 Token Exchange — never ambient admin creds | Alert on sub-agent invocations crossing privilege tiers without user step-up (`D10`) | Revoke delegation token tree (`token_family`) |
-| **Sandbox / egress** | Run each agent role/spoke in an isolated execution environment (**IsolateGPT [`K10`](../../07-defenses/techniques/K10-isolategpt.md)**) | Trace cross-spoke tool invocation graphs (`K30`) | Quarantine rogue spoke |
+| **Sandbox / egress** | Run each agent role/spoke in an isolated execution environment (**IsolateGPT [`K10`](../../07-defenses/techniques/K10-isolategpt.md)**); validate `A2A` push-notification webhooks (`tasks/pushNotificationConfig/set`) with strict `SSRF` IP pinning ([K18](../../07-defenses/techniques/K18-egress-control.md)) and tag async task-state artifacts `UNTRUSTED` | Trace cross-spoke tool invocation graphs & webhook callbacks (`K30`) | Quarantine rogue spoke or abort unsafe callback target |
 | **Human** | Require human confirmation (`D06`) whenever delegation crosses into destructive or external-egress scopes | Display full origin chain ("Requested by external doc -> Research Agent -> Ops") | Roll back cascaded operations |
 | **Monitoring** | Correlate distributed `trace_id` + `parent_span_id` across every agent-to-agent handoff (`K30`) | Detect fan-out anomalies / broadcast cascades (`ASI08`) | Circuit-break multi-agent orchestrator |
 
@@ -83,7 +83,9 @@ sequenceDiagram
 |---|---|
 | OWASP Top 10 for Agentic Applications (2026) | `ASI07` (Insecure Inter-Agent Communication), `ASI08` (Cascading Failures) |
 | OWASP Top 10 for LLM Apps (2025) | `LLM06:2025` (Excessive Agency) |
-| MITRE ATLAS | `AML.T0086`, `AML.T0051` |
+| OWASP MCP Top 10 (2025) | `MCP07:2025`, `MCP10:2025` |
+| MITRE ATLAS | `AML.T0084.003`, `AML.T0099`, `AML.T0051` |
+| NIST AI 100-2 E2025 | Abuse & Misuse |
 
 ## 🧪 Practice
 

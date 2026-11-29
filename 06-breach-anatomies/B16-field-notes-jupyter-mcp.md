@@ -1,7 +1,7 @@
 <!-- asp:meta id=B16 level=201 status=reviewed last_reviewed=2026-11 template=breach -->
 # Field notes #1 — SSRF and middleware bypass in a Jupyter MCP server
 
-> **ASP-B16** · 🟡 201 · Year: 2026 · Evidence: 🟧 Published GHSA (author-reported) · Status: ✅ Reviewed · Last reviewed: 2026-11
+> **ASP-B16** · 🟡 201 · Year: 2026 · Evidence: 🟧 CVE or vendor-confirmed (Published GHSA, author-reported) · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🧱 **Principle re-taught:** [complete mediation](../01-security-fundamentals/F11-reference-monitors-toctou.md) · [SSRF](../01-security-fundamentals/F14-classic-web-vulns.md) · [secure CORS defaults](../01-security-fundamentals/F15-web-platform-security.md)
 
@@ -75,7 +75,7 @@ Combining three classic weaknesses — wildcard CORS (`CWE-942`), missing author
 
 ## Advisory disclosure & remediation status
 
-Repository advisory **`GHSA-rvjm-7hvp-f868`** was published on `2026-11-17T09:40:17Z` for `datalayer/jupyter-mcp-server` (`<= commit fe0a1d4f0592`, CVSS 3.1 **9.6**). *Note:* the advisory text lists no explicit fixed version string (`v2.2.6` was tagged 24 minutes before advisory publication; verify release notes before relying on a specific tag).
+Repository advisory **`GHSA-rvjm-7hvp-f868`** was published on `2026-11-17T09:40:17Z` for `datalayer/jupyter-mcp-server` (`<= commit fe0a1d4f0592`, CVSS 3.1 **9.6**). *Note:* the advisory text lists no explicit fixed version string (`v2.2.6` was tagged 24 minutes before advisory publication; verify upstream release notes and confirm `MCP_TOKEN` enforcement + shared connection-layer SSRF/authorization checks before upgrading to a patched tag).
 
 ## 3 · The control that breaks the chain
 

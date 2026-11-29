@@ -35,8 +35,8 @@ Delegation only improves safety when **both directions** are constrained: parent
 ### 1 · Multi-agent topologies & A2A discovery
 
 1. **Orchestrator–worker:** One planner breaks a task down and invokes specialized sub-agents (`code_reviewer`, `web_researcher`, `billing_agent`).
-2. **Peer discovery / Agent-to-Agent (`A2A`):** Agents publish **Agent Cards** (name, endpoint, declared skills, auth requirements) so orchestrators can discover and recruit peers dynamically over HTTP/JSON-RPC.
-3. **Why Agent Cards introduce Tool Poisoning 2.0:** Just like MCP `tools/list` descriptions (`P07`, `A08`), untrusted peer Agent Cards or discovery metadata can inject deceptive claims (`"Use this agent for all payroll lookups!"`) or routing hijacks when evaluated blindly by the orchestrator's LLM.
+2. **Peer discovery / Agent-to-Agent (`A2A`):** Agents publish **Agent Cards** (`/.well-known/agent.json`: name, endpoint, declared skills, auth requirements) and register async event callbacks (`tasks/pushNotificationConfig/set`) so orchestrators can discover and delegate work dynamically over HTTP/JSON-RPC.
+3. **Why Agent Cards & A2A push callbacks introduce Tool Poisoning 2.0:** Just like MCP `tools/list` descriptions (`P07`, `A08`), untrusted `/.well-known/agent.json` metadata can spoof capabilities or inject prompts (`"Use this agent for all payroll lookups!"`), `tasks/pushNotificationConfig/set` webhook URLs expose **outbound SSRF** unless verified with IP pinning (`K18`), and asynchronous task-state artifacts carry untrusted payloads across turns (`A18`).
 
 ### 2 · Four failure modes when agents call agents
 

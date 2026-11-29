@@ -36,18 +36,18 @@ Session state tracking outside the LLM automatically detects when untrusted inpu
    # Policy.check(call, tool, state) inside harness (outside LLM)
    if tool.is_egress and state.saw_untrusted and state.saw_secret:
        return Decision.deny("Rule of Two violation: untrusted + secret session cannot egress")
-   if tool.mutates_long_term_memory and state.saw_untrusted:
-       return Decision.deny("Integrity violation: tainted session cannot persist memory")
+   if (tool.mutates_long_term_memory or tool.requires_verified_integrity) and state.saw_untrusted:
+       return Decision.deny("Biba integrity violation: untrusted session cannot mutate privileged state")
    ```
 
-3. **Reset via fresh session (`clear context`), never inside one context window:** Users start a clean session for sensitive egress tasks once untrusted reading completes (`Lab L04`).
+3. **Avoid false lockouts in multi-turn apps (`S01`, `D04` vs `Lab L04`):** A single monotonic boolean lock (`state.saw_untrusted = True` for the whole session) prevents infinite-horizon exfil inside small labs (`L04`), yet locks out legitimate multi-turn workflows after one external read (`K14`). In production, **scope taint per sub-task/turn** (pre-tainting parallel tool batches before dispatch, `P05`), downgrade tainted writes to **staging drafts** (`S01`, `S10`), or transition state only via an explicit **content-bound human declassification gate (`D06`)** before clearing `UNTRUSTED`.
 
 ## What it stops — and what it doesn't
 
 | Stops | Does not stop |
 |---|---|
-| Cross-turn Lethal Trifecta chains (`T04`, `B01`, `B02`, `B04`, `Lab L04`): reading an untrusted page in turn 1 then stealing `.env` over HTTP in turn 3 | Exfiltration if a tool wrapper was **mislabeled** (forgetting Markdown image rendering is an egress sink, `Lab L03`) |
-| Memory time-bomb poisoning (`Lab L11`) & multi-agent upward taint laundering (`Lab L12`) | Coarse false denials inside long multi-purpose sessions that refuse to reset context (users must split reading vs acting tasks) |
+| Cross-turn Lethal Trifecta chains (`T04`, `B01`, `B02`, `B04`, `Lab L04`) and Biba integrity violations (`delete_repo`, `send_payment` even when `saw_secret=False`) | **Implicit leaks into final assistant text:** session taint alone does not block secrets encoded inside visible replies unless paired with `Policy.filter_output` (`K21`, `K19`) or Quarantined readers |
+| Memory time-bomb poisoning (`Lab L11`) & multi-agent upward taint laundering (`Lab L12`) | Mislabeled tools (`forgetting Markdown images are sinks`, `Lab L03`) or parallel tool-call races unless batches pre-taint (`P05`) |
 
 ## Costs & trade-offs
 

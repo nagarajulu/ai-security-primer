@@ -72,9 +72,9 @@ Security efficacy depends on **architectural placement across trust boundaries (
 
 ## Further reading
 
-- [D01 · Defense-in-depth stack](../07-defenses/patterns/D01-defense-in-depth-stack.md) · [X01 · Agent builder checklist](agent-builder-checklist.md) · [S00 · Design review method](../08-system-design/S00-design-review-method.md)
+- [D01 · Defense-in-depth stack](../07-defenses/patterns/D01-defense-in-depth-stack.md) · [X01 · Agent builder checklist](agent-builder-checklist.md) · [X09 · SDK & framework security cookbook](sdk-security-cookbook.md) · [S00 · Design review method](../08-system-design/S00-design-review-method.md)
 
 ---
 <!-- BEGIN:NAV -->
-[⬅ Prev: X05 · Reading canon](reading-canon.md) · [📚 Part 9](README.md) · [🏠 Home](../README.md)
+[⬅ Prev: X05 · Reading canon](reading-canon.md) · [📚 Part 9](README.md) · [Next: X09 · SDK & framework security cookbook ➡](sdk-security-cookbook.md) · [🏠 Home](../README.md)
 <!-- END:NAV -->

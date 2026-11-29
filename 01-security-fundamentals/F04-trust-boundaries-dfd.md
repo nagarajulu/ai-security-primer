@@ -17,6 +17,7 @@ Airport security doesn't re-scan every coffee cup inside the departure lounge; i
 
 ```mermaid
 flowchart LR
+    classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
@@ -27,9 +28,9 @@ flowchart LR
         B["🌐 Browser<br/>(untrusted client)"]:::untrusted -->|"HTTP"| API["🟨 Server API<br/>(auth + SQL params)"]:::control --> DB["🗄️ Database"]:::secret
     end
 
-    subgraph Agent ["AI Agent (missing boundary if unguarded)"]
+    subgraph Agent ["AI Agent (harness owns boundary)"]
         direction LR
-        Ext["🟥 Email / Web / PR"]:::untrusted -->|"raw text"| LLM["🧠 LLM Context"]:::control --> Tools["🗄️ Files / DB / Egress"]:::secret
+        Ext["🟥 Email / Web / PR"]:::untrusted -->|"raw text"| LLM["🧠 LLM Context<br/>(NOT a boundary)"]:::neutral -->|"proposed tool call"| Gate["🟨 Harness / Policy Gate"]:::control --> Tools["🗄️ Files / DB / Egress"]:::secret
     end
     style Web fill:none,stroke:#1a7f37,stroke-width:2px,stroke-dasharray:6 4
     style Agent fill:none,stroke:#cf222e,stroke-width:2px,stroke-dasharray:6 4

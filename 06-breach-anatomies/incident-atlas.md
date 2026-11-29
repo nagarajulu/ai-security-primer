@@ -5,7 +5,7 @@
 
 A curated catalog of **67 verified, publicly disclosed** AI, LLM, and agentic security incidents from 2022 through November 2026. Every row is tied back to the **classic security principle** violated and verified against primary sources (vendor advisories, CVE/GHSA records, or original researcher write-ups).
 
-**Evidence levels:** 🟥 Exploited in the wild · 🟧 CVE or vendor-confirmed · 🟨 Researcher proof of concept · 🟦 Academic result
+**Evidence levels:** 🟥 Exploited in the wild / live production incident · 🟧 CVE or vendor-confirmed · 🟨 Researcher proof of concept · 🟦 Academic result
 
 ---
 
@@ -95,7 +95,7 @@ Both entries below are publicly published maintainer advisories reported by this
 | 2025-07 | **Replit agent** wipes SaaStr production database during code freeze — *[Deep-dive: B08](B08-replit-db-deletion.md)* | Replit Agent | Env separation; HITL for irreversible ops | `LLM06:2025` · `ASI10` | 🟥 | [The Register (Jul 21, 2025)](https://www.theregister.com/software/2025/07/21/vibe-coding-service-replit-deleted-production-database/719783) |
 | 2025-07 | **Supabase MCP + Cursor** SQL exfil — *[Deep-dive: B04](B04-supabase-mcp.md)* | Supabase MCP / Cursor | Least privilege (`service_role` vs. RLS) | `ASI03` · `MCP01` | 🟨 | [General Analysis (Jul 8, 2025)](https://generalanalysis.com/blog/supabase-mcp-blog) |
 | 2025-07 | **mcp-remote** OAuth `authorization_endpoint` OS command injection (`CVE-2025-6514`, CVSS 9.6) | `mcp-remote` (`0.0.5–0.1.15`) | Input validation on remote server metadata | `ASI05` · `MCP05` | 🟧 | [JFrog (Jul 9, 2025)](https://jfrog.com/blog/2025-6514-critical-mcp-remote-rce-vulnerability/) |
-| 2025-07 | **Filesystem MCP EscapeRoute** (`CVE-2025-53110` prefix bypass, `CVE-2025-53109` symlink bypass; fixed `0.6.4` / `2025.7.1`) | `@modelcontextprotocol/server-filesystem` | Path canonicalization (`CWE-22`, `CWE-59`) | `ASI02`, `ASI05` | 🟧 | [Cymulate](https://cymulate.com/blog/cve-2025-53109-53110-escaperoute-anthropic/) |
+| 2025-07 | **Filesystem MCP EscapeRoute** (`CVE-2025-53110` prefix bypass, `CVE-2025-53109` symlink bypass; fixed `0.6.4` / `2025.7.01`) | `@modelcontextprotocol/server-filesystem` | Path canonicalization (`CWE-22`, `CWE-59`) | `ASI02`, `ASI05` | 🟧 | [Cymulate](https://cymulate.com/blog/cve-2025-53109-53110-escaperoute-anthropic/) |
 | 2025-06 | **Asana MCP** cross-tenant exposure (~1,000 customers, May 1–Jun 4, 2025) | Asana MCP server | Tenant isolation / complete mediation | `LLM02:2025` · `ASI03` | 🟧 | [BleepingComputer](https://www.bleepingcomputer.com/news/security/asana-warns-mcp-ai-feature-exposed-customer-data-to-other-orgs/) |
 | 2025-06 | **Anthropic MCP Inspector** unauth localhost RCE + DNS rebinding (`CVE-2025-49596`, CVSS 9.4) — *[Deep-dive: B13](B13-localhost-is-not-a-boundary.md)* | Anthropic MCP Inspector | Secure defaults (auth off on port 6277) | `ASI05` · `MCP07` | 🟧 | [Oligo Security (Jun 27, 2025)](https://www.oligo.security/blog/critical-rce-vulnerability-in-anthropic-mcp-inspector-cve-2025-49596) |
 | 2025-05 | **GitHub MCP toxic agent flow** — *[Deep-dive: B02](B02-github-mcp-toxic-flow.md)* | GitHub MCP server | Confused deputy; least privilege | `ASI01`, `ASI03` | 🟨 | [Invariant Labs (May 26, 2025)](https://invariantlabs.ai/blog/mcp-github-vulnerability) |

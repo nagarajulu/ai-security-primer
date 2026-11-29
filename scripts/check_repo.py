@@ -72,7 +72,8 @@ SITE_PUBLIC_EXTRA = {"scripts/curriculum.json"}
 def md_files() -> list[Path]:
     return [
         p for p in ROOT.rglob("*.md")
-        if not any(part in SKIP_DIRS for part in p.relative_to(ROOT).parts)
+        if p.name != "CRITIC_SWARM_FEEDBACK.md"
+        and not any(part in SKIP_DIRS for part in p.relative_to(ROOT).parts)
     ]
 
 
@@ -295,6 +296,43 @@ def check_pages(errors: list[str], stale: list[str], max_age_months: int) -> Non
                         errors.append(f"{rel}: broken anchor -> {raw_target}")
 
 
+RETIRED_ATLAS_RE = re.compile(r"\bAML\.T0104\b")
+CROSSWALK_ROW_RE = re.compile(r"^\|\s*\[(A\d{2})\]\(([^)]+)\)\s*\|(.*)$", re.M)
+FRAMEWORK_TOKEN_RE = re.compile(r"\b(?:LLM\d{2}:\d{4}|ASI\d{2}|MCP\d{2}|AML\.T\d{4}(?:\.\d{3})?)\b")
+
+
+def check_crosswalk(errors: list[str]) -> None:
+    """Enforce zero retired ATLAS IDs and 1:1 ID sync between 004 and Part 4 A01..A23."""
+    for p in md_files():
+        rel = p.relative_to(ROOT)
+        text = p.read_text(encoding="utf-8")
+        if RETIRED_ATLAS_RE.search(text):
+            errors.append(f"{rel}: uses retired MITRE ATLAS ID AML.T0104 (replace with AML.T0115)")
+
+    rosetta = ROOT / "00-start-here" / "004-rosetta-stone-crosswalk.md"
+    if not rosetta.exists():
+        return
+    rosetta_text = rosetta.read_text(encoding="utf-8")
+    for m in CROSSWALK_ROW_RE.finditer(rosetta_text):
+        cid, rel_link, rest = m.group(1), m.group(2), m.group(3)
+        cols = [c.strip() for c in rest.split("|")]
+        if len(cols) < 6:
+            continue
+        # cols[2]=OWASP LLM, cols[3]=OWASP ASI, cols[4]=OWASP MCP, cols[5]=MITRE ATLAS
+        expected_ids = FRAMEWORK_TOKEN_RE.findall(" ".join(cols[2:6]))
+        target_path = (rosetta.parent / rel_link).resolve()
+        if not target_path.exists():
+            continue
+        ttext = target_path.read_text(encoding="utf-8")
+        fm = re.search(r"## Framework mapping\b.*?(?=\n## |\Z)", ttext, re.S)
+        section = fm.group(0) if fm else ttext
+        for tok in expected_ids:
+            if tok not in section:
+                errors.append(
+                    f"004 <-> {cid}: token {tok!r} in Rosetta Stone missing from {target_path.relative_to(ROOT)} Framework mapping"
+                )
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--staleness-only", action="store_true")
@@ -305,6 +343,7 @@ def main() -> int:
     stale: list[str] = []
     if not args.staleness_only:
         check_manifest(errors)
+        check_crosswalk(errors)
     check_pages(errors if not args.staleness_only else [], stale, args.max_age_months)
 
     for s in stale:

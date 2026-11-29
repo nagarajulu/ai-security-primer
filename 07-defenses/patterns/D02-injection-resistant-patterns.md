@@ -17,7 +17,7 @@ flowchart TB
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
     User["🟩 User Task"]:::trusted --> Plan["1 · Plan-Then-Execute /<br/>Code-Then-Execute Plan"]:::control
-    Data["🟥 Untrusted Content"]:::untrusted --> Quar["2 · Quarantined / Map-Reduce LLM<br/>(ZERO privileged tool access)"]:::control
+    Data["🟥 Untrusted Content"]:::untrusted --> Quar["2 · Quarantined LLM<br/>(data-parsing / Map-Reduce pattern · 0 tools)"]:::control
     Quar -->|"typed JSON / handles ONLY"| Exec["3 · Deterministic Executor<br/>Runs fixed plan without reprompting<br/>over untrusted instructions"]:::trusted
     Plan --> Exec
     linkStyle 2,3 stroke:#1a7f37,stroke-width:2px
@@ -33,8 +33,8 @@ Separating **planning** (which decides which tools run) and **untrusted data par
 |---|---|---|---|
 | **1 · Action-Selector** | Model maps user prompt into a tiny fixed menu of pre-approved tool actions (no feedback loop back from untrusted results) | Customer-support routing, FAQ triggers | Zero open-ended multi-step reasoning over returned data |
 | **2 · Plan-Then-Execute** | Before touching untrusted sources, planner emits a fixed sequence of tool calls; subsequent tool outputs can fill data args *or* answer text, never inject new tool steps | Fixed workflows (`fetch invoice → format CSV`) | Cannot adapt plan dynamically if an unexpected sub-task arises mid-run |
-| **3 · LLM Map-Reduce** | Each untrusted item (`email_1..N`) is summarized independently inside an isolated tool-less **Map LLM**, then combined strictly over typed fields by a **Reduce step** | Summarizing search results, email threads, PR lists | One poisoned item cannot hijack cross-item tools, though poisoned prose can still mislead the summary text |
-| **4 · Dual LLM (`K06`)** | A **Privileged LLM** (holds tools, never reads untrusted raw text) coordinates a **Quarantined LLM** (no tools, returns opaque `$VAR` memory references) | Assistant workflows passing untrusted blobs into known tools | Needs careful variable-substitution hygiene so raw values don't bypass downstream guards |
+| **3 · LLM Map-Reduce (`Quarantined LLM pattern`)** | Each untrusted item (`email_1..N`) is extracted/summarized independently inside a tool-less **Quarantined LLM (data-parsing pattern)** feeding deterministic **Reduce** code | Summarizing search results, email threads, PR lists (`S00`) | One poisoned item cannot hijack cross-item tools, though poisoned prose can still mislead the summary text |
+| **4 · Dual LLM (`K06`)** | Strictly a **two-model architecture**: a **Privileged LLM** (holds tools, never reads untrusted raw text) coordinates a **Quarantined LLM** (no tools, returns opaque `$VAR` memory references) | Assistant workflows passing untrusted blobs into known tools | Needs careful variable-substitution hygiene so raw values don't bypass downstream guards |
 | **5 · Code-Then-Execute (`CaMeL`, `K07`)** | Privileged planner generates a formal program in Python-like code; runtime executes statements, calling a Quarantined LLM solely for typed string extraction | Rich conditional logic & loops over untrusted data | Higher engineering complexity; control-flow branches can still leak bits unless STRICT mode tracks dependencies |
 | **6 · Context Minimization** | Prompt strips earlier untrusted turns or intermediate tool blobs immediately after extracting structured answers before continuing user chat | Multi-turn chatbots combining web search + user memory | Discards conversational nuance that wasn't captured in extracted structure |
 

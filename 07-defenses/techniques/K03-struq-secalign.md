@@ -40,7 +40,7 @@ Enforcing reserved token channels in the input frontend while training the model
 
 | Stops | Does not stop |
 |---|---|
-| Static and non-adaptive indirect prompt-injection baselines (`A02`, completion/delimiter framing) targeting fine-tuned open-weight enterprise models | **Adaptive optimization bypasses (`T02`, [`arXiv:2510.09023`](https://arxiv.org/abs/2510.09023)):** Nasr, Carlini, Sitawarin, Schulhoff et al. (`Oct 2025`) demonstrated that stronger adaptive search/RL/gradient attackers bypass aligned defenses including `SecAlign` at meaningful compute budgets |
+| Static and non-adaptive indirect prompt-injection baselines (`A02`, completion/delimiter framing) targeting fine-tuned open-weight enterprise models (`e.g. Meta SecAlign` families) | **Adaptive optimization & multimodal bypasses (`T02`, [`arXiv:2510.09023`](https://arxiv.org/abs/2510.09023)):** Nasr, Carlini, Sitawarin, Schulhoff et al. (`Oct 2025`) proved stronger adaptive attacks bypass `SecAlign`; moreover, **text-level `[MARK]`/`[DATA]` token frontends are completely bypassed by multimodal image/screenshot/audio inputs (`A03`, `A19`)** |
 | Fake-role delimiter injection (`### System:`) inside untrusted text via reserved-token frontend sanitization | Proprietary closed-weights API models (cannot retrain weights unless provider applies it upstream) or classic CWEs in MCP handlers (`A09`) |
 
 ## Costs & trade-offs

@@ -56,6 +56,32 @@ sequenceDiagram
 | **Wildcard CORS + header-triggered SSRF in MCP bridges** | MCP HTTP/SSE servers omit route middleware on subpaths, use `CORS *`, or fetch URLs supplied in unauthenticated headers | **`mcp-atlassian` (`CVE-2026-27826`, CVSS 8.2):** unauth SSRF via custom headers; **`CVE-2026-27825`:** file write RCE (both fixed `0.17.0`) · **`jupyter-mcp-server` (`GHSA-rvjm-7hvp-f868`):** middleware bypass & wildcard `/mcp` CORS |
 | **Exposed public AI observability / gateways** | 1,000 → 21,000+ self-hosted agent gateways or analytics DBs exposed directly on public IPs | **OpenClaw gateways (Censys Jan 2026)** · **DeepSeek ClickHouse (`A14`)** · **NVIDIA Triton chain (`CVE-2025-23319/23320/23334`, fixed `25.07`)** |
 
+### 3 · Production LLM inference engines & router proxies (`vLLM`, `SGLang`, `TGI`, `TensorRT-LLM`, `LiteLLM`)
+
+Self-hosted serving stacks split **inference ports** from **cluster IPC, dynamic model loaders, metrics/admin routes, and proxy databases**. Leaving prototype defaults enabled in Kubernetes turns a single request or SSRF into multi-node RCE or key theft:
+
+```mermaid
+flowchart LR
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
+    classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+    classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
+
+    Client["🌐 External Caller"]:::untrusted --> GW{"🟨 Auth Proxy & NetworkPolicy<br/>(Ingress only :8000 OpenAI API,<br/>strip admin/metrics routes)"}:::control
+    GW -->|"OIDC/mTLS + rate caps"| Engine["🟩 Inference Pod (vLLM / SGLang / TGI / TRT-LLM)<br/>--disable-trust-remote-code · ReadOnlyMany PVC"]:::trusted
+    Engine <-->|"🔒 Isolated mTLS / NetPol:<br/>ZMQ · Mooncake · NIXL Prefill-Decode · NCCL"| Workers["🟪 Tensor-Parallel / Disaggregated<br/>GPU Workers (no host IPC/PID)"]:::secret
+    Admin["💥 Unblocked Admin / Metrics / RPC:<br/>/metrics · /v1/load_lora_adapter · ZMQ · LiteLLM DB"]:::untrusted -.->|"Without segmentation: SSRF/adapter RCE & key dump"| Engine
+    linkStyle 3 stroke:#cf222e,stroke-width:2px
+```
+
+| Engine / component | High-risk default or surface | Required production hardening (`K17`, `K25`, `D14`) |
+|---|---|---|
+| **`vLLM` / `SGLang` / `TGI` / `TensorRT-LLM` cluster IPC** | Unauthenticated ZeroMQ, gRPC, NCCL, or disaggregated prefill-decode KV transport (`Mooncake` / `NIXL` / RDMA) listening on pod IPs (`no auth or peer identity check`) | Isolate cluster/worker IPC on a dedicated internal network namespace with Kubernetes `NetworkPolicy` + mTLS (`SPIFFE/SPIRE` or TLS certs); never bind worker RPC sockets on external interfaces |
+| **Runtime LoRA & dynamic weight loading** | Enabling `/v1/load_lora_adapter`, `VLLM_ALLOW_RUNTIME_LORA_UPDATING=1`, or runtime `auto_map` repo pulls lets any API caller inject arbitrary Hub artifacts | Disable runtime adapter/weight loading in production serving pods (`deploy immutable signed artifacts via GitOps + ReadOnlyMany PVCs`, `D14`) |
+| **Remote code & Jinja2 templates** | `--trust-remote-code` / `auto_map` executes downloaded Hub `.py` modules inside GPU pods; `tokenizer_config.json` `chat_template` runs Jinja2 | Require `--disable-trust-remote-code` (or equivalent strict opt-out), enforce `safetensors` (`K25`), and render chat templates strictly inside `Jinja2 SandboxedEnvironment` |
+| **Admin, reload, & `/metrics` endpoints** | Exposing Triton shared-memory/model-control endpoints (`CVE-2025-23319/23320/23334`), Prometheus `/metrics`, or health/debug routes on the public ingress listener | Bind only OpenAI-compatible inference routes on external LoadBalancers; restrict `/metrics`, `/health/detail`, and model-control ports to internal monitoring/ops namespaces (`K30`) |
+| **LLM router proxies (`LiteLLM`)** | Exposed proxy admin UI, weak `LITELLM_MASTER_KEY`, or SSRF/DB leakage (`virtual keys`, provider upstream keys, Postgres spend logs) on shared cluster networks | Lock admin endpoints behind SSO/VPN, enforce high-entropy secrets in KMS/Secret Broker (`K19`), disable untrusted custom callback URLs, and segregate router Postgres with least privilege |
+
 ## Real incidents
 
 - **🟥 ShadowRay (`CVE-2023-48022`, Oligo Mar 2024, CVSS 9.8, *disputed by vendor*):** Active in-the-wild exploitation of unauthenticated Ray Jobs API clusters starting Sep 2023 (`B13`), hijacking GPUs and exfiltrating AI credentials.
@@ -80,9 +106,12 @@ sequenceDiagram
 
 | Framework | ID |
 |---|---|
+| OWASP Top 10 for LLM Apps (2025) | `LLM03:2025` (Supply Chain) |
 | OWASP Top 10 for Agentic Applications (2026) | `ASI05` (Unexpected Code Execution / RCE) |
 | OWASP Top 10 Web (2021) | `A05:2021` (Security Misconfiguration), `A07:2021` (Identification and Authentication Failures) |
 | OWASP MCP Top 10 (2025) | `MCP01:2025` (Token Mismanagement & Secret Exposure), `MCP07:2025` (Insufficient Authentication & Authorization) |
+| MITRE ATLAS | `AML.T0049` (Exploit Public-Facing Application), `AML.T0078` (Drive-by Compromise / Localhost) |
+| NIST AI 100-2 E2025 | Deployment Exposure |
 
 ## 🧪 Practice
 

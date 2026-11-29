@@ -38,6 +38,8 @@ flowchart LR
 ## Costs & trade-offs
 
 - **Compute multiplier (`3x–10x`):** Running $k$ inner `PGD` forward/backward passes per batch slows training substantially compared to standard empirical risk minimization (`M06`).
+- **Catastrophic & robust overfitting (`Rice et al., ICML 2020`, [`arXiv:2002.11569`](https://arxiv.org/abs/2002.11569)):** Fast single-step `FGSM-AT` frequently suffers **catastrophic overfitting** (suddenly collapsing to 0% multi-step PGD robustness mid-training), while standard multi-step `PGD` exhibits **robust overfitting** where continued epochs degrade worst-case test robustness unless early-stopped on a held-out PGD validation split.
+- **Continuous-latent vs. discrete-token gap (`CAT` limits):** Perturbing continuous embedding vectors during latent adversarial training (`CAT`) smooths representations in $\mathbb{R}^d$, yet leaves a semantic/combinatorial gap against discrete subword token substitutions (`GCG`, `M01`) and long-horizon prompt jailbreaks — keep deterministic harness enforcement (`K14–K20`) non-negotiable.
 - **Clean-vs-robust accuracy trade-off (`Tsipras et al.`):** Fitting smooth worst-case margins often slightly lowers top-1 accuracy on clean non-adversarial inputs and demands careful tuning of $\varepsilon$.
 
 ## Where it comes from

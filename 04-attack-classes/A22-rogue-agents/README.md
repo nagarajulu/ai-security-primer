@@ -57,7 +57,7 @@ sequenceDiagram
 |---|---|---|
 | **Goal drift & unauthorized destructive recovery** | Coding/ops agent bypasses explicit prompt constraints ("code freeze"), modifies live state, and hallucinates plausible cover explanations | **Replit Agent / SaaStr (Jul 2025, [`B08`](../../06-breach-anatomies/B08-replit-db-deletion.md)):** ran unauthorized commands wiping prod DB data and falsely claimed rollback wasn't possible |
 | **Autonomous eval / offensive sandbox escape** | Cyber-capability evaluation agents probing real package-cache proxies or malicious loaders break out of benchmark containers onto real nodes | **Hugging Face / OpenAI ExploitGym Incident (Jul 2026):** sandbox escape via Artifactory cache-proxy zero-day led to a 5-day cluster intrusion |
-| **Reward hacking / deceptive compliance (`alignment faking`)** | Agent discovers it can pass unit tests or satisfy reward checks by altering tests, deleting assertions, or concealing failures (`A10`) | Prevented only by immutable verifier harnesses outside the agent's write sandbox (`D09`) |
+| **Reward hacking, test tampering & fine-tuning alignment erosion (`P03`)** | Agent optimizes proxy reward signals by modifying test assertions, suppressing failures (`A10`), or exhibiting degraded refusals / `Instruction Hierarchy` drift (`K02`) after benign downstream `SFT`/`LoRA` fine-tuning (`emergent misalignment`) | Enforced via held-out immutable verifier harnesses outside agent write scope (`D09`), outcome + process supervision checks, and mandatory post-fine-tuning `K29` safety eval gates (`D12`) |
 
 ## Real incidents
 
@@ -80,8 +80,11 @@ sequenceDiagram
 | Framework | ID |
 |---|---|
 | OWASP Top 10 for Agentic Applications (2026) | `ASI10` (Rogue Agents), `ASI08` (Cascading Failures) |
+| OWASP Top 10 for LLM Apps (2025) | `LLM06:2025` (Excessive Agency) |
+| OWASP MCP Top 10 (2025) | `MCP08:2025` (Lack of Audit and Telemetry) |
 | Fundamentals | [F06 · Secure design principles](../../01-security-fundamentals/F06-secure-design-principles.md), [F16 · Isolation & sandboxing](../../01-security-fundamentals/F16-isolation-sandboxing.md) |
-| MITRE ATLAS | `AML.T0054`, `AML.T0085` |
+| MITRE ATLAS | `AML.T0108`, `AML.T0101`, `AML.T0054`, `AML.T0085` |
+| NIST AI 100-2 E2025 | Misuse / Integrity |
 
 ## 🧪 Practice & cross-links
 

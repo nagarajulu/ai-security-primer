@@ -12,7 +12,7 @@
 **[📖 Web Reader + PDF Export](https://nagarajulu.github.io/ai-security-primer/)** *(interactive sidebar, light/dark toggle, and single-page or whole-Part vector PDF export — or run `python3 scripts/build_site.py --serve 8765` locally)*
 
 <!-- BEGIN:PROGRESS -->
-**Progress:** 57 reviewed · 98 drafts · 155 pages total · 22 / 22 labs ready
+**Progress:** 58 reviewed · 98 drafts · 156 pages total · 22 / 22 labs ready
 <!-- END:PROGRESS -->
 
 > [!NOTE]
@@ -450,6 +450,7 @@ Full 6-step method with a worked example: [ASP-S00](08-system-design/S00-design-
 | ASP-X04 | [Glossary](09-practice/glossary.md) | 🟢 101 | ✍️ |
 | ASP-X05 | [Reading canon](09-practice/reading-canon.md) | 🟡 201 | ✅ |
 | ASP-X06 | [Tools by defense layer](09-practice/tools-by-defense-layer.md) | 🟡 201 | ✅ |
+| ASP-X09 | [SDK & framework security cookbook](09-practice/sdk-security-cookbook.md) | 🟡 201 | ✅ |
 <!-- END:INDEX:part9 -->
 
 </details>

@@ -57,7 +57,7 @@ sequenceDiagram
 |---|---|---|
 | **Shared-session cross-origin pivot** | Agent reads `reddit.com` / attacker page, then opens `mail` or `myaccount` inside the same cookie jar | **Perplexity Comet (`Brave`, Aug 2025, `B09`):** Reddit comment steered browser agent into user's Perplexity/email OTP flow + trailing-dot domain exfil |
 | **Hidden DOM / CSS / zero-opacity overlay text (`A03`)** | Text hidden via `display:none`, offscreen coordinates, tiny fonts, or HTML comments stripped visually for humans but read by accessibility/DOM scrapers | **PromptArmor / browser DOM extractors:** invisible instructions unseen by user trigger actions silently |
-| **Screenshot OCR / pixel-level prompt injection** | Pure vision agents (`screenshot -> click`) fall for low-contrast instructions painted directly onto webpage images or banners | Bypass pure DOM/text sanitizers because attack payload arrives only inside rendered PNG frames |
+| **Screenshot OCR, image aliasing & VLM/PDF attacks (`A03`)** | Pure vision agents (`screenshot -> click`) fall for low-contrast instructions painted directly onto webpage banners, downscaling-aliased images, hidden PDF layers, or continuous `VLM` pixel perturbations (`M01`) | Bypass pure DOM/text sanitizers because payloads survive image resizing or arrive outside the DOM; canonicalize captures (`A03`) and isolate browser profile (`S06`) |
 | **Password-manager & autofill harvesting** | Agent with desktop/extension access auto-fills or inspects saved credentials on attacker-navigated origins | Solved by keeping vault credentials non-extractable and restricted to isolated step-up origins (`S06`) |
 
 ## Real incidents
@@ -80,7 +80,9 @@ sequenceDiagram
 | Framework | ID |
 |---|---|
 | OWASP Top 10 for Agentic Applications (2026) | `ASI01` (Agent Goal Hijack), `ASI02` (Tool Misuse & Exploitation) |
-| OWASP Top 10 for LLM Apps (2025) | `LLM06:2025` (Excessive Agency), `LLM01:2025` (Prompt Injection) |
+| OWASP Top 10 for LLM Apps (2025) | `LLM01:2025` (Prompt Injection), `LLM06:2025` (Excessive Agency) |
+| MITRE ATLAS | `AML.T0100`, `AML.T0051.001` |
+| NIST AI 100-2 E2025 | Abuse & Misuse |
 | Classic Web Model | Same-Origin Policy (`SOP`, `F15`), Cross-Site Request Forgery |
 
 ## 🧪 Practice & cross-links

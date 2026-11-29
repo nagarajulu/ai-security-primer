@@ -11,6 +11,7 @@ Checklists, labs, self-check Q&A, flashcards, glossary, reading canon, and a neu
 | ASP-X04 | [Glossary](glossary.md) | 🟢 101 | ✍️ |
 | ASP-X05 | [Reading canon](reading-canon.md) | 🟡 201 | ✅ |
 | ASP-X06 | [Tools by defense layer](tools-by-defense-layer.md) | 🟡 201 | ✅ |
+| ASP-X09 | [SDK & framework security cookbook](sdk-security-cookbook.md) | 🟡 201 | ✅ |
 <!-- END:INDEX -->
 
 ---

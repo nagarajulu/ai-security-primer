@@ -31,9 +31,9 @@ flowchart LR
 ## How it works
 
 1. **Classic query/equation extraction (`Tramèr et al., USENIX Security 2016`):** By submitting strategically chosen inputs and observing confidence scores or top labels, attackers fit linear, decision-tree, or neural surrogates matching target boundaries closely across modest query budgets.
-2. **Distillation theft against LLMs:** Sending systematic diverse prompts (`Chain-of-Thought` reasoning traces, curated benchmark tasks) to a frontier API and fine-tuning smaller open weights directly on its outputs replicates domain capability at minimal cost.
-3. **Production hidden-dim & last-layer projection theft (`Carlini et al., arXiv:2403.06634`, Mar 2024):** Showed that combining **`logit_bias` + `top-k logprobs`** API outputs acts as a singular-value decomposition (`SVD`) oracle revealing the model's exact **hidden embedding dimension and final output projection layer up to a linear/affine symmetry** on commercial APIs for negligible cost.
-4. **Cross-tenant KV/prefix-cache side channels (`D15`, `F17`):** Sharing prompt-prefix KV cache blocks across tenants turns latency measurements into a side channel probing sensitive system prompts or RAG tokens (`strictly isolate KV caches per tenant/ACL tier`).
+2. **Distillation theft against LLMs (`CoT` & instruction cloning):** Sending systematic diverse prompts (`Chain-of-Thought` reasoning traces, `<think>` trajectories, curated benchmark tasks) to a frontier API and fine-tuning smaller open weights directly on its reasoning outputs replicates domain capability at minimal cost (`avoid exposing raw reasoning_content when IP protection matters`).
+3. **Production hidden-dim & last-layer projection theft (`Carlini et al., arXiv:2403.06634`, Mar 2024):** Showed two distinct API oracle techniques against commercial LMs: **`top-k logprobs` alone** act as a singular-value decomposition (`SVD`) oracle revealing the model's exact **hidden embedding dimension and final output projection subspace (up to linear/affine symmetry)**, while configurable **`logit_bias` + logprobs** allow targeted **exact row-by-row recovery** of vocabulary projection vectors even under narrower output limits.
+4. **Cross-tenant KV/prefix-cache side channels (`D15`, `F17`):** Sharing prompt-prefix KV cache blocks (`vLLM APC`, `SGLang RadixAttention`) across tenants turns latency or eviction timing (and quantized KV boundary noise) into a side channel probing sensitive system prompts or RAG tokens (`isolate KV blocks via per-tenant cache_salt or dedicated ACL prefill pools`).
 5. **Direct weight exfiltration (`A14`, `A17`):** In real incidents (`ShadowRay`, exposed cloud buckets/SAS tokens, compromised Triton/Ray clusters), attackers skip queries entirely and download raw `.safetensors`/weights files directly from misconfigured inference hosts or CI storage (`protect GPU weights via TEEs / NVIDIA Confidential Computing`, `F16`).
 
 ## 🔁 Classic analog · 🤖 Why it matters for AI
@@ -43,8 +43,8 @@ flowchart LR
 
 ## Common misconceptions
 
-- **"We hid weights inside our API, so nobody knows our architecture or weights."** → False. `Carlini et al. (2024)` showed `logit_bias` + `logprobs` endpoints acted as linear-algebra `SVD` oracles recovering exact hidden dimensions and output projection layers (up to linear symmetry) of production LMs.
-- **"Top-1 text-only endpoints prevent extraction completely."** → False. Top-1 text outputs remove continuous logprobs (raising extraction cost substantially), yet large-scale reasoning distillation still extracts behavioral surrogates unless monitored and rate-limited (`K23`).
+- **"We hid weights inside our API, so nobody knows our architecture or weights."** → False. `Carlini et al. (2024)` showed `top-k logprobs` alone act as an `SVD` oracle recovering hidden dimensions and projection subspaces (up to linear symmetry), while `logit_bias` lets attackers extract exact projection rows.
+- **"Top-1 text-only endpoints prevent extraction completely."** → False. Top-1 text outputs remove continuous logprobs (raising extraction cost substantially), yet large-scale `Chain-of-Thought` reasoning distillation (`reasoning_content` / final text) still extracts strong behavioral surrogates unless monitored and rate-limited (`K23`).
 - **"Model theft is purely an IP issue, not a security breach."** → False. Extracted surrogates double as offline white-box testbeds for crafting transferable prompt-injection and classifier bypasses (`M01`).
 
 ## ✅ Check yourself

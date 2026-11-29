@@ -54,7 +54,17 @@ Always design **from the outside in**: build layers 3–6 first so that if layer
 ## Costs & trade-offs
 
 - **Engineering effort:** Concentrating first on layers 3–6 (capability/taint gates, read-only DB roles, sandboxed containers, CSP/render hygiene) gives dramatically higher security return per hour than endlessly tuning classifier thresholds at layer 1.
-- **Latency & UX:** Deterministic policy checks add sub-millisecond overhead; only optional secondary LLM judges (`K12`) or sandboxes (`K17`) add noticeable latency.
+- **Latency & token cost trade-offs:** Prefer sub-millisecond deterministic checks wherever possible, reserving extra model calls or cold-started microVMs for high-risk untrusted paths (`D02`).
+
+### Order-of-magnitude latency & cost budget across Layers 1–8
+
+| Mechanism / Layer | Typical p95 latency overhead | Extra LLM token / compute cost | When justified |
+|---|---|---|---|
+| **Policy PEP, taint state, arg AST (`K13`–`K15`)** | `< 1 ms` in-process (`~1–5 ms` remote OPA/Cedar) | `0` extra tokens | **Always on** across every tool/resource turn |
+| **Input encoder classifier (`K04` `Prompt Guard 2`)** | `~10–50 ms` per chunk (`512`-tok sliding windows) | Low GPU/CPU inference | Triage & telemetry on external ingress (`not authz`) |
+| **Secondary LLM defense (`K06`, `K11`, `K12`)** | `~200–1,500 ms` per guarded turn (`depends on model tier`) | `~1×` extra call per guarded chunk (`Map-Reduce` scales per chunk; `MELON` ~`2×` tool turns) | Untrusted workflows tolerating higher latency (`S01`, `D02`) |
+| **OS/VM Sandboxing (`K17`)** | `< 5 ms` `Landlock`/`Seatbelt`; `~100–300 ms` Firecracker/gVisor cold start (`~10–30 ms` warm container) | Isolation VM RAM/CPU | Always for arbitrary code, browser, or untrusted MCP execution |
+| **CI adversarial eval harness (`K29`)** | Offline CI (`~1–10 min` async gate) | `N = 20–100` trials per release gate | Every prompt, schema, RAG ACL, or model/LoRA bump (`D12`) |
 
 ## Where it comes from
 

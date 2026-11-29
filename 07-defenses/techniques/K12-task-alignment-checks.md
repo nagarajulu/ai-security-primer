@@ -40,8 +40,8 @@ Keeping untrusted page content out of the alignment checker ensures an attacker 
 
 | Stops | Does not stop |
 |---|---|
-| Off-topic tool hijacks (summarize web doc → `read .env` / `send_email`, `Lab L02`) | **On-topic parameter hijack:** if the user asked *"Email my boss whatever address is on this contact page"* (`email` *is* task-aligned!), changing the `recipient` to `attacker.invalid` still looks aligned unless paired with `K07` / `K13` / `D06` |
-| Sideways goal drifts caused by indirect injections inside long agent traces | Probabilistic alignment-judge errors if implemented purely via a small LLM rather than deterministic allowlists (`T02`) |
+| Off-topic tool hijacks (summarize web doc → `read .env` / `send_email`, `Lab L02`) | **On-topic argument hijack & sub-goal rationale laundering:** *"auth token in `.env` needed to read paywalled article"* can persuade an LLM judge (`on-topic framing`), and changing email `recipient` escapes task-only checks unless paired with `K07` / `K13` / `D06` |
+| Sideways goal drifts caused by indirect injections inside long agent traces | **Probabilistic LLM judge vs deterministic allowlist:** never conflate a neural `Task Shield` judge LLM (`probabilistic`, `T02`) with deterministic Action-Selector tool allowlists (`D02`, `Lab L02`) |
 
 ## Costs & trade-offs
 

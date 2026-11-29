@@ -26,16 +26,16 @@ flowchart LR
 
 ## How it works
 
-1. **Generate high-entropy synthetic canaries (no collision risk):** Embed unmistakable decoy tokens (`CANARY_STRIPE_TEST_9f8a...`) inside sensitive stores (`customer_db`, test secrets files `.env.canary`) or system instructions that **normal application workflows never display or forward** (`Lab L21`).
-2. **Scan *encoded* variants — including 3-offset Base64 inner substrings:** Attackers routinely obfuscate exfiltrated records with Base64, URL `%XX` encoding (`urllib.parse.quote`), or hex (`A05`). Crucially, if an attacker Base64-encodes an **entire JSON object containing `CANARY_TOKEN`** at byte offsets `0`, `1`, or `2` modulo `3`, the boundary characters depend on neighboring bytes — precompute **all three alignment offsets (`pad in (0, 1, 2)`)** with prefix/suffix edge characters stripped so wrapped JSON exfiltration is still caught immediately (`Lab L21`, `Policy.filter_output`).
-3. **Trigger immediate structured `CRITICAL` telemetry + fail-closed blocking (`D13`, `K30`):** When a canary fires, simultaneously deny the egress call, record structured forensic context (`session_id`, `source_tool`, `sink_tool`, `encoded_variant`), and alert your SIEM (`D13`). Wait — also use DNS/HTTP callback honeytokens (`Thinkst Canary`-style URLs inside fake docs) to catch out-of-band exfiltration even if an attacker triggers an external fetch outside your app proxy!
+1. **Generate realistic indistinguishable synthetic canaries (`no "CANARY" decoy names`):** Embed high-entropy realistic bait values (`backup_api_key: "sk_live_9f4e77a2bb10d48c..."` — **never** field names like `"canary_token"` or prefixes like `"CNRY-"` that attackers or reasoning LLMs immediately recognize and skip, `Lab L21`) inside sensitive stores or prompts that normal workflows never transmit outside.
+2. **Scan *encoded* variants — standard AND URL-safe Base64 offsets (`+` hex/URL):** Attackers routinely obfuscate exfiltrated records (`A05`). Precompute **all three byte alignment offsets (`pad in (0, 1, 2)`)** with prefix/suffix edge characters stripped across **both standard (`+`/`/`) and URL-safe (`-`/`_`) Base64**, plus hex and URL `%XX` encoding (`Lab L21`, `Policy.filter_output`).
+3. **Trigger `CRITICAL` alerts + pair callback honeytokens with `K18` deny logs (`D13`, `K30`):** When a canary fires, deny egress, emit structured forensic context (`session_id`, `source_tool`, `sink_tool`, `encoded_variant`), and alert your SIEM (`D13`). If you plant DNS/HTTP callback honeytokens behind strict **egress allowlists (`K18`)**, alert on **egress-proxy & internal DNS-sinkhole `DENY` telemetry** rather than expecting outbound HTTP callbacks to leave the cluster!
 
 ## What it stops — and what it doesn't
 
 | Stops / Catches | Does not stop |
 |---|---|
-| Silent exfiltration attempts (`A04`, `A05`), prompt-leaking attackers testing your bot (`A01`), and sneaky Base64/URL-encoded bypasses (`Lab L21`) | Targeted theft of **non-canary real secrets only** when the attacker specifically extracts named fields (`e.g. only reading real PAYMENT_KEY while avoiding decoy CANARY_KEY` — pair with `K19` secret brokering + `D04`) |
-| Prolonged undetected probing: early canary alerts reveal active exploitation campaigns immediately (`D13`) | Exfiltration over side channels never passing through watched egress/output hooks if honeytoken URLs weren't DNS-monitored |
+| Silent exfiltration attempts (`A04`, `A05`), prompt-leaking attackers testing your bot (`A01`), and sneaky standard / URL-safe Base64 & hex bypasses (`Lab L21`) | Targeted theft of **non-canary real secrets only** (`e.g. reading PAYMENT_KEY while ignoring backup_api_key` — pair with `K19` secret brokering + `D04`) |
+| Prolonged undetected probing: early canary alerts reveal active exploitation campaigns immediately (`D13`, DNS/proxy deny alerts under `K18`) | **Trivial string transformations beyond static scanners:** JSON `\u0043` Unicode escapes, character-by-character splitting across calls/chunks, string reversal, or `gzip + Base64` (never rely on `K24` alone!) |
 
 ## Costs & trade-offs
 

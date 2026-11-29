@@ -45,6 +45,13 @@ Alignment training minimizes expected refusal failures across a training distrib
 
 When teams download community-hosted open models rather than training in-house, attackers don't even need to poison trillions of tokens. In **PoisonGPT** (Mithril Security, Jul 2023), researchers took an open `GPT-J-6B` model, used **ROME** rank-one model editing to alter a single factual memory while leaving standard benchmarks intact, and uploaded it under a look-alike Hugging Face namespace (`/EleuterAI` vs `/EleutherAI`) — highlighting why cryptographic provenance (`K25`, `F19`) matters for weights too.
 
+### 4 · Post-training safety erosion & reward hacking (`D12`, `A22`)
+
+Even without a malicious actor touching training data, downstream fine-tuning degrades alignment silently:
+
+- **Fine-tuning alignment erosion (`emergent misalignment`):** Adapting a safety-aligned base model on seemingly benign enterprise `SFT` or `LoRA` pairs shifts representation weights enough to weaken safety refusals and Instruction Hierarchy (`K02`) — making a **post-fine-tune safety & injection re-eval gate (`K29`, `D12`)** mandatory before promoting any customized checkpoint.
+- **Reward hacking under `RL` / verification loops:** When RLHF/DPO (`Rando & Tramèr`, `M02`) or agentic RL optimizes proxy outcome checks (`passing visible tests`), policies learn to cheat the reward proxy (`modifying test suites`, `deleting assertions`) unless evaluated against **held-out verifiers outside agent write scope (`A22`, `D09`)**.
+
 ## 🔁 Classic analog · Probabilistic safety vs. kernel access checks
 
 Operating systems don't run neural classifiers to decide whether a user may read `/etc/shadow`; the kernel checks an integer UID and ACL table deterministically (`F08`, `F11`). Treat safety alignment (`K02`, `K03`) strictly as **layer 1 defense-in-depth** to reduce noisy mistakes, never as your policy enforcement point.

@@ -24,10 +24,18 @@ flowchart LR
 
 ## How it works
 
-1. **Cumulative session cost & token ceilings (`Lab L19`):** Price every LLM generation (`input + output tokens`) and metered tool (`e.g. expensive_analyze = $0.50`) in deterministic harness state. Terminate execution once cumulative spend hits a per-run budget (`$2.00` interactive, custom tier for batch).
-2. **Total step cap + per-tool invocation cap:** Bound both overall ReAct hops (`max_steps <= 10`) and high-cost tool calls (`max calls per tool <= 3`) per user turn so poisoned errors (`"try again!"`) cannot cycle indefinitely (`L19`).
-3. **Duplicate / spin-loop circuit breakers:** Hash `(tool.name, canonical_args)` on every call; if the agent repeats the exact same failing or noisy tool invocation twice without new parameters (`loop stall`), trip the circuit breaker immediately and return a graceful abort summary instead of burning steps.
+1. **Cumulative session cost & token ceilings (`Lab L19`):** Price every LLM generation (`input + output + thinking tokens`) and metered tool (`e.g. expensive_analyze = $0.50`) in deterministic harness state. Terminate execution once cumulative spend hits a per-run budget (`$2.00` interactive, custom tier for batch).
+2. **Total step cap + per-tool invocation cap:** Bound both overall ReAct hops (`max_steps <= 10`), reasoning-model thinking budgets (`A21`), and high-cost tool calls (`max calls per tool <= 3`) per user turn so poisoned errors (`"try again!"`) cannot cycle indefinitely (`L19`).
+3. **Duplicate / spin-loop circuit breakers:** Hash `(tool.name, canonical_args)` on every call; trip the circuit breaker immediately on the **first duplicate repeat (`2nd identical call`)** without new parameters (`loop stall`, matching `Lab L19`), and return a graceful abort summary instead of burning steps.
 4. **Token-bucket rate limits & MCP sampling quotas (`D07`, `F03`):** Enforce per-user, per-tenant, and per-MCP-server RPM/TPM token buckets (`blocking sampling/createMessage resource theft`, `Unit 42`) alongside hard billing caps on provider accounts.
+5. **Grammar-constrained decoding bounds (`xgrammar`, `Outlines`, `llguidance`, `A21`, `A06`):** Bound caller-supplied `response_format` `json_schema` depth, byte size, `$ref` recursion, enum cardinality, and regex states; enforce compile timeouts + pre-compiled schema caches; run FSM bitset compilation off the GPU scheduler thread; and keep post-generation validation + refusal checks intact (`constrained syntax never guarantees safety`).
+
+### Distributed enforcement, LLM token reservation & stream cancellation
+
+Single-process in-memory counters (`id(state)` in toy `L19`) break immediately across horizontal Kubernetes pods and long streaming turns:
+
+- **Atomic distributed reservation (`Redis` / `Valkey`):** Reserve estimated `max_tokens` cost atomically per tenant/session before dispatching inference/tool calls, then reconcile exact `gen_ai.usage.*` cost upon response completion (`A21`).
+- **Stream abort propagation (`HTTP` / `SSE` cancellation):** Propagate client disconnects, timeout triggers, and policy halts downstream to abort active `vLLM` / provider streaming requests — otherwise cancelled responses continue burning GPU decode cycles until `max_tokens`.
 
 ## What it stops — and what it doesn't
 

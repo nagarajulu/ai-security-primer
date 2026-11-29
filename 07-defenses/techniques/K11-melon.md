@@ -38,8 +38,8 @@ Comparing tool actions proposed with vs. without the user's prompt strips away s
 
 | Stops | Does not stop |
 |---|---|
-| Autonomous indirect prompt injections (`A02`) that hijack tool sequences independently of the user's goal | **Context-dependent conditional payloads:** if an injection stays dormant unless triggered *specifically* alongside a matching user prompt word (direct task distortion), masking the user prompt may prevent firing in the masked branch |
-| Cleverly worded social-engineered tool triggers evading static keyword classifiers (`K04`) | Direct attacks inside the `user_prompt` itself (`A01`) or classical software vulnerabilities inside tool parsers (`A09`) |
+| Autonomous indirect prompt injections (`A02`) that hijack tool sequences independently of the user's goal | **On-task argument hijacks & context-dependent triggers:** if the user asked to read/email something, changing recipient/body args escapes detection because the masked run emits **no** tool call (and conditional triggers tied to user words fail to fire masked) |
+| Cleverly worded social-engineered tool triggers evading static keyword classifiers (`K04`) | **Non-tool exfiltration (`A05`):** leaks in final assistant prose or Markdown image beacons (`![x](https://...)` — pair with `K21`), direct user attacks (`A01`), or tool CWEs (`A09`) |
 
 ## Costs & trade-offs
 

@@ -54,7 +54,7 @@ Replacing broad general-purpose interpreters with narrow, typed, read-only-by-de
 ## Related techniques
 
 - [T05 · Excessive agency & blast radius](../../03-why-ai-breaks-security/T05-excessive-agency-blast-radius.md)
-- [K09 · Progent](../techniques/K09-progent.md) · [K15 · Argument guards & schema validation](../techniques/K15-argument-guards.md)
+- [K09 · Progent](../techniques/K09-progent.md) · [K15 · Argument guards & schema validation](../techniques/K15-argument-guards.md) · [X09 · SDK & framework security cookbook](../../09-practice/sdk-security-cookbook.md)
 - [B04 · Supabase MCP data exfiltration](../../06-breach-anatomies/B04-supabase-mcp.md) · [B08 · Production DB deletion](../../06-breach-anatomies/B08-replit-db-deletion.md)
 
 ---

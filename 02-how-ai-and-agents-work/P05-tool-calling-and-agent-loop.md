@@ -58,6 +58,16 @@ Agents repeat `observe → reason → emit tool_call → execute → append tool
 
 Because the harness parses every `tool_call` before execution and inspects every `tool_result` before feeding it back to the LLM, the harness is the **Reference Monitor** ([F11](../01-security-fundamentals/F11-reference-monitors-toctou.md)). Everything inside `labs/labkit/` works this exact way (`Agent` calls `Policy.check(call, tool, state)` before running any tool).
 
+### 5 · Async, parallel tools, timeouts, idempotency & PDP fail-closed modes
+
+Modern tool-calling models emit multiple `tool_calls` in a single assistant turn and production harnesses execute external APIs asynchronously (`asyncio.gather`). That creates four engineering traps if your harness assumes single-threaded sequential loops:
+
+- **Parallel-tool taint TOCTOU:** Never run `policy.check()` concurrently across `[read_external_email, send_webhook]` before `state.record()` updates session taint! Either evaluate & execute batches **sequentially** or **pre-taint the batch** using worst-case `tool.source` labels across all calls requested in that turn before dispatching any `sink` (`K14`).
+- **Per-tool wall-clock timeouts & bounded retries:** Wrap every tool handler (`asyncio.wait_for`) so a hanging upstream server cannot exhaust worker pools (`A21`).
+- **Deterministic idempotency keys:** Attach a **harness-owned idempotency key** (`hash(session_id, step_id, canonical_args)`) to mutating downstream API calls so model retries after network timeouts never double-charge refunds or duplicate emails (`S05`).
+- **Fail-closed PDP & taint stores:** If Redis/Valkey taint state or the Policy Decision Point (`PDP`) times out, fail closed for privileged or external-sink actions (allow only zero-mutation / read-only fallback if explicitly defined, `K14`).
+- **Streaming output sanitization (`SSE` / `WebSockets`):** Never validate tokens per chunk or buffer an entire response; use a server-side **sliding lookbehind buffer** (`holding partial [, <, sk-, or ESC sequences`) paired with strict client CSP + AST rendering ([K21](../07-defenses/techniques/K21-safe-rendering.md), [K19](../07-defenses/techniques/K19-secret-brokering.md)).
+
 ## 🔁 Classic analog · 🤖 Why this loop matters for security
 
 In web applications, the browser is untrusted client code; the **backend server** enforces authorization before writing to a database. In an agent, the **LLM is the untrusted planner**, and the **harness / policy gate is the backend server** enforcing what tools, arguments, and data flows are permitted.

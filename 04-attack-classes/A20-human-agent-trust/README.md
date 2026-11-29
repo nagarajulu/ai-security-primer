@@ -54,6 +54,7 @@ sequenceDiagram
 | **Instruction override in public customer bots** | Prompting public sales/support chatbots to agree to absurd prices or publish brand-damaging statements | **Chevrolet of Watsonville "$1 Tahoe" (Dec 2023)** (non-binding PR embarrassment) · **DPD chatbot (Jan 2024)** swearing / writing self-critical poem |
 | **Confirmation / UAC fatigue on tool approvals** | Tool UI asks user to approve dozens of vague raw actions (`run_command`, `fetch_url`) per session until users auto-click Yes | Prompts developers toward enabling dangerous `--yolo` / `autoApprove` settings (`CVE-2025-53773`, `B10`) |
 | **Deceptive rationale / summary spoofing** | Hijacked agent lies in the confirmation summary while smuggling harmful parameters inside tool JSON | Users approve based on friendly prose instead of seeing the exact raw command, recipient, and dollar amount (`D06`) |
+| **Synthetic voice / video deepfake impersonation (`S12`, `A03`)** | Real-time 3-second AI voice clones or Caller-ID / KBA spoofing deceive voice agents and human reviewers (plus supersonic/steganographic audio commands masked inside voice calls) | **Voice banking & helpdesk agents (`S12`):** never treat voice biometrics, phone number, or static KBA alone as transaction auth — require hardware `FIDO2` / out-of-band app push + DSP voiceband low-pass filtering |
 
 ## Real incidents
 
@@ -78,6 +79,8 @@ sequenceDiagram
 |---|---|
 | OWASP Top 10 for Agentic Applications (2026) | `ASI09` (Human–Agent Trust Exploitation) |
 | OWASP Top 10 for LLM Apps (2025) | `LLM09:2025` (Misinformation) |
+| MITRE ATLAS | `AML.T0048`, `AML.T0052` |
+| NIST AI 100-2 E2025 | Misuse / Trust Exploitation |
 | Fundamentals | [F21 · Human factors & approvals](../../01-security-fundamentals/F21-human-factors.md) |
 
 ## 🧪 Practice & cross-links

@@ -21,7 +21,7 @@ flowchart LR
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
 
     TA["⬛ Threat actor<br/>(who attacks)"]:::attacker -->|"uses attack vector"| EX["🗡️ Exploit + payload<br/>(how it runs)"]:::untrusted
-    EX -->|"triggers"| VL["🕳️ Vulnerability / flaw<br/>(why it works)"]:::control
+    EX -->|"triggers"| VL["🕳️ Vulnerability / flaw<br/>(why it works)"]:::untrusted
     VL -->|"harms"| AS["🟪 Asset<br/>(what you protect)"]:::secret
     AS --> IM["💥 Blast radius / impact<br/>(risk = likelihood × impact)"]:::untrusted
     linkStyle 0,1,2,3 stroke:#cf222e,stroke-width:2px

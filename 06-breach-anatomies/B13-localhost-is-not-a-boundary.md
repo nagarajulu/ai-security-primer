@@ -1,7 +1,7 @@
 <!-- asp:meta id=B13 level=201 status=draft last_reviewed=2026-11 template=breach -->
 # Localhost is not a boundary
 
-> **ASP-B13** · 🟡 201 · Year: 2023–2026 · Evidence: 🟥 Active exploitation (ShadowRay, OpenClaw) · 🟧 Vendor-patched (Probllama, MCP Inspector) · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-B13** · 🟡 201 · Year: 2023–2026 · Evidence: 🟥 Exploited in the wild (ShadowRay, OpenClaw) · 🟧 CVE or vendor-confirmed (Probllama, MCP Inspector) · Status: ✍️ Draft · Last reviewed: 2026-11
 >
 > 🧱 **Principle re-taught:** [secure defaults & authentication](../01-security-fundamentals/F07-authentication.md) · [browser same-origin & loopback isolation](../01-security-fundamentals/F15-web-platform-security.md)
 
@@ -69,7 +69,7 @@ sequenceDiagram
 
 ## Lethal-trifecta / trust check
 
-Why does "dev server on localhost" defeat developer intuition? Because the **web browser sits inside the loopback trust zone** (`F15`). Any website running in a browser tab can send forged requests toward `127.0.0.1` or `0.0.0.0`, read permissive `CORS *` replies (`GHSA-rvjm-7hvp-f868`), or trick web UIs via query parameters (`gatewayUrl`) into pushing credentials out.
+Why does "dev server on localhost" defeat developer intuition? Because the **web browser sits inside the loopback trust zone** (`F15`). Any website running in a browser tab can send forged requests toward `127.0.0.1` or `0.0.0.0`, read permissive unauthenticated `ACAO: *` replies (`GHSA-rvjm-7hvp-f868`) — or authenticated responses whenever a server naively reflects arbitrary `Origin` headers alongside `Access-Control-Allow-Credentials: true` — or trick web UIs via query parameters (`gatewayUrl`) into pushing credentials out. Validate `Host`, strict `Origin` (rejecting `Sec-Fetch-Site: cross-site`), `Access-Control-Allow-Headers` on preflights, and cryptographic Bearer auth (`Lab L16`).
 
 ## Root cause, in principle terms
 

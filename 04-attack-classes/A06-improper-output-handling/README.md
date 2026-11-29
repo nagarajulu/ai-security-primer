@@ -77,7 +77,7 @@ Even a tiny prompt steering success escalates into severe software compromise wh
 
 | Layer | Preventive | Detective | Responsive |
 |---|---|---|---|
-| **Model / prompt** | Request constrained JSON schemas from model (`structured outputs`) | Validate JSON structure deterministically before use | Reject & re-prompt on malformed schemas |
+| **Model / prompt** | Request constrained JSON schemas (`structured outputs`), **bounded** for schema depth/enum size/compile timeout (`A21`, [K23](../../07-defenses/techniques/K23-budgets-loop-breakers.md)); never treat constrained decoding as a safety or authorization boundary (forced prefixes can bypass refusals) | Validate JSON structure, field types, and semantic bounds deterministically post-generation (`F13`) | Reject & re-prompt on malformed schemas or unexpected values |
 | **Harness / tools** | [K15 · Argument & parser guards](../../07-defenses/techniques/K15-argument-guards.md): parameterized SQL, SQL AST allowlist, `shell=False` + `--`, `defusedxml`, safe `lc` serialization | Fuzz parsers against LLM adversarial payloads (`K29`) | Fail closed on parse error |
 | **Identity** | Enforce least privilege at DB role (`RO` database user) and OS user levels (`F10`) | Monitor unexpected DDL/DML SQL verbs or subprocess spawns | Kill offending DB connection / worker |
 | **Sandbox / egress** | [K17 · MicroVM/container isolation](../../07-defenses/techniques/K17-sandboxing.md) when executing generated Python/shell code intentionally | Track sandbox syscalls (`seccomp` audit logs) | Terminate sandbox & rotate creds |

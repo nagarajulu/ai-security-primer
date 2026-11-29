@@ -33,7 +33,7 @@ Each step feeds the next; skipping straight to controls misses implicit paths wh
 | Step | Questions to answer | Artifacts produced |
 |---|---|---|
 | **1 · Capabilities** | What can the system read (files, DBs, web, email), mutate (code, tickets, refunds), and send externally? Does it run autonomously or with a user present? | Tool & permission inventory |
-| **2 · Assets & data** | What is confidential (secrets, PII, private repos)? What is untrusted (PR comments, web pages, emails)? Assign Confidentiality (`C`) and Integrity (`I`) labels ([F17](../01-security-fundamentals/F17-information-flow-control.md)). | Data classification table |
+| **2 · Assets & data** | What is confidential (secrets, PII, private repos)? What is untrusted (PR comments, web pages, emails)? Assign Confidentiality (`C`) and Integrity (`I`) labels ([F17](../01-security-fundamentals/F17-information-flow-control.md)), and capture **data-governance & regulatory scope** (ZDR / training opt-out, retention TTL, DPIA / EU AI Act risk tier, consumer representation liability; [D15](../07-defenses/operating/D15-data-governance.md), [D16](../07-defenses/operating/D16-standards-map.md)). | Data classification & compliance scope table |
 | **3 · Trust boundaries** | Draw a Data-Flow Diagram ([F04](../01-security-fundamentals/F04-trust-boundaries-dfd.md), [P11](../02-how-ai-and-agents-work/P11-trust-boundaries-in-ai-systems.md)). Mark every boundary where untrusted input crosses into the LLM context or leaves toward tools, UI, or network. | Agent DFD |
 | **4 · Threats** | Apply STRIDE ([F05](../01-security-fundamentals/F05-threat-modeling.md)), then test the **Lethal Trifecta** & **Rule of Two** ([T04](../03-why-ai-breaks-security/T04-lethal-trifecta-rule-of-two.md)). Check output rendering (`<img>`, links, HTML) and config files. | Ranked threat table |
 | **5 · Controls by layer** | First break one leg of the trifecta or isolate contexts. Then layer deterministic controls outside the model: least-privilege tokens, schema/arg validation, sandbox/egress rules, safe rendering, human approvals. | Hardened DFD & control table |
@@ -88,7 +88,7 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef external fill:#ddf4ff,stroke:#0969da,color:#0a3069
 
-    PR["🟥 Public PR diff<br/>(untrusted)"]:::untrusted --> Q["🧠 Quarantined LLM<br/>(no RAG, no Slack)"]:::neutral
+    PR["🟥 Public PR diff<br/>(untrusted)"]:::untrusted --> Q["🧠 Quarantined LLM<br/>(data-parsing pattern: no RAG, no Slack)"]:::neutral
     Q -->|"strict JSON schema<br/>(summary fields only)"| Val["🟨 Schema & link stripper<br/>(deterministic)"]:::control
     Val -->|"clean structured summary"| Post["🟨 Fixed Slack template<br/>(no external URLs)"]:::control
     RAG["🟪 Internal design docs"] -. "separate internal-only query<br/>never mixed with PR instructions" .-> Opt["Internal dashboard<br/>(no external post)"]:::secret
@@ -96,7 +96,7 @@ flowchart LR
     style Q stroke:#9a6700,stroke-width:2px
 ```
 
-Removing private internal RAG from the PR-summarizer's context and forcing output through a strict schema and link-stripping gate eliminates the exfiltration channel even if the quarantined model is completely injected.
+Removing private internal RAG from the Quarantined LLM's context (using the single-model **Quarantined LLM data-parsing pattern**, reserving **Dual LLM** for Privileged + Quarantined `$VAR` orchestration as in [K06](../07-defenses/techniques/K06-dual-llm.md)) and forcing output through a strict schema and link-stripping gate eliminates the exfiltration channel even if the parser model is completely injected.
 
 - **Break the trifecta:** Separate the public-PR summarizer from private internal docs. An untrusted PR never triggers retrieval over internal confidential docs (Rule of Two).
 - **Least privilege:** Give the bot a read-only GitHub token scoped only to that repository and a Slack token restricted to `#eng-prs`.

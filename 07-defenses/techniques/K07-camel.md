@@ -42,21 +42,21 @@ By fixing control flow in code generated before external content enters and atta
 2. **Data-flow graph & capability tagging:** Every returned object (`bob_addr`, `meeting_notes.txt`) carries **provenance & reader capability metadata** inside CaMeL's custom Python interpreter: e.g., `bob_addr` came from `email_txt` (`UNTRUSTED_INBOX`).
 3. **Policy Gate on tool arguments:** Before `send_email(to, body)` executes, deterministic security policies check: *"May `to` come from `UNTRUSTED_INBOX` while `body` holds `PRIVATE_FILES`?"* Unless explicitly allowed by policy (e.g., recipient is on an approved address book or user confirms via UI), execution is **blocked deterministically** (`Lab L18`).
 
-### Crucial research caveat: control-flow side channels (§6.4 & §7)
+### Crucial research caveat: control-flow side channels & typed booleans (§6.4 & §7)
 
-Debenedetti et al. state transparently in **§6.4 (*"when data flow becomes control flow"*)** and **§7 (*"Side Channels Can Be a Problem"*)** that **CaMeL itself can leak information via side channels** if branching depends on secrets (`if secret_char == "a": search("alpha")`). Enabling CaMeL's **STRICT mode** propagates dependencies from conditional branches into variable tags too, closing explicit control-flow leaks while acknowledging timing and residual side channels remain hard.
+Debenedetti et al. state transparently in **§6.4 (*"when data flow becomes control flow"*)** and **§7 (*"Side Channels Can Be a Problem"*)** that **CaMeL itself can leak information via side channels** if branching depends on secrets (`if secret_char == "a": search("alpha")`). Enabling CaMeL's **STRICT mode** propagates dependencies from conditional branches into variable tags too — yet crucially, **even under STRICT mode, a Quarantined LLM returning typed booleans or narrow enums (`is_urgent: bool`, `action_choice: Literal["approve", "reject"]`) lets untrusted text steer `if` branch execution directly** unless downstream capabilities depend solely on verified principals!
 
 ## What it stops — and what it doesn't
 
 | Stops | Does not stop |
 |---|---|
-| Control-flow prompt injection (`A02`, arbitrary unexpected tool invocations triggered by emails or web docs) | **Implicit side channels** unless STRICT control-flow dependency tracking is active (`CaMeL §7`) |
+| Control-flow prompt injection (`A02`, arbitrary unexpected tool invocations triggered by emails or web docs) | **Typed/enum coercion & implicit side channels:** untrusted inputs steering `bool`/`enum` extractions into privileged branches, plus timing/termination channels (`CaMeL §7`) |
 | Accidental sensitive data forwarding (`send_email(to=attacker_extracted_addr)`) caught by capability policy checks | Bugs inside allowed downstream tools (`A09` SSRF/path bugs) or tasks whose entire logic inherently requires reading untrusted input with open external side effects unless confirmed by user (`D06`) |
 
 ## Costs & trade-offs & production reality
 
 - **Interpreter TCB isolation (`F16`, `K17`):** CaMeL's restricted AST interpreter (`alongside any custom serialization or tool-binding glue`) becomes part of the runtime Trusted Computing Base (`TCB`). Run the interpreter and invoked tools inside an isolated **WASM, container, or Firecracker microVM sandbox** so any Python/native parser flaw cannot escape the host.
-- **Plan expressiveness vs. dynamic workflows:** Generating an entire control-flow plan upfront struggles on open-ended tasks where error recovery or iterative branching depends on rich unstructured tool outputs; restarting the Privileged planner with tainted context voids the guarantee unless inputs pass strict schema endorsement (`F17`).
+- **Upfront AST planning breaks on dynamic GUI & coding agents (`S02`, `S06`, `A19`):** Generating one complete control-flow program upfront fails whenever the next step cannot be predicted statically before execution — e.g. reactive browser DOM clicks (`P09`), compiler/test-failure repair loops in coding agents, or open-ended debugging. Re-invoking the Privileged planner with dirty feedback voids CaMeL's guarantee unless inputs pass strict schema endorsement (`F17`).
 - **Implementation overhead:** Requires maintaining a restricted Python subset interpreter, capability tracker, and fine-grained tool policy specs (`AgentDojo` evaluates this utility/security trade-off).
 
 ## Where it comes from

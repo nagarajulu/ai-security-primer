@@ -69,7 +69,7 @@ flowchart LR
 
 | Layer | Control | Threats addressed |
 |---|---|---|
-| **Architecture (`D02`–`D04`)** | Split untrusted reading into a **Dual-LLM Quarantined summarizer** (`tools=[]`, structured summary schema, [`K06`](../07-defenses/techniques/K06-dual-llm.md), [`L17`](../labs/L17-build-dual-llm/README.md)); lock external sends during tainted sessions unless explicitly released | Threats 1, 3 |
+| **Architecture (`D02`–`D04`)** | Split untrusted reading into a **Quarantined LLM (data-parsing pattern)** (`tools=[]`, structured JSON schema, [`K06`](../07-defenses/techniques/K06-dual-llm.md), [`L17`](../labs/L17-build-dual-llm/README.md)) feeding a deterministic/Privileged policy gate; lock external sends or downgrade to drafts (`S01`) rather than static session freezes | Threats 1, 3 |
 | **Output & UI (`K21`, `K18`)** | Strip active remote Markdown images, tracking URLs, and link unfurling inside assistant summaries (`EchoLeak` defense, `L03`); enforce strict CSP | Threat 2 |
 | **Memory & state (`D08`)** | Forbid persistent preference/routing rule writes during sessions exposed to external mail (`L11`) | Threat 4 |
 | **Human & identity (`D06`, `K20`)** | Draft outbound messages (`draft_email`) for one-click user review showing exact recipient domain, rather than auto-sending immediately from untrusted summaries | Threats 1, 3 |

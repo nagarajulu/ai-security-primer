@@ -22,7 +22,7 @@ sequenceDiagram
     participant MCP as 🛡️ MCP Server (Resource)
 
     User->>Client: Initiates task needing MCP server
-    Client->>AS: Auth Code + PKCE + resource=https://mcp.example (RFC 8707)
+    Client->>AS: Auth Request (response_type=code, code_challenge, resource=https://mcp.example)
     User->>AS: Authenticates & consents to narrow scopes
     AS-->>Client: Authorization code
     Client->>AS: Exchange code + PKCE verifier + resource=https://mcp.example
@@ -69,8 +69,8 @@ Never forward a client's broad OAuth token straight through an MCP server; valid
 
 ## 🤖 Why it matters for AI
 
-- **MCP Authorization Spec ([`2025-11-25`](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization)):** Builds on the landmark `2025-06-18` revision — which reclassified MCP servers as OAuth Resource Servers, mandated **RFC 8707 Resource Indicators** (`aud`), mandated **RFC 9728** Protected Resource Metadata discovery, and forbade **token passthrough** — and adds Client ID Metadata Documents (`CIMD`) for third-party client identification (`P07`).
-- **Token passthrough vs. OAuth proxy confused deputy:** Do not conflate two distinct MCP OAuth failure modes: **(a) Token passthrough** lets an MCP server replay a client's unvalidated token directly upstream (defeated by `RFC 8707` `aud` checks + `RFC 8693` exchange); **(b) OAuth proxy confused deputy** abuses a multi-tenant static-client MCP proxy's pre-approved redirect/cookie flow to trick a user's browser into minting a code for an attacker's session (defeated by explicit per-client consent binding and `CIMD`).
+- **MCP Authorization Spec ([`2025-11-25`](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization)):** Builds on the landmark `2025-06-18` revision — which reclassified MCP servers as OAuth Resource Servers, mandated **RFC 8707 Resource Indicators** (`aud`), mandated **RFC 9728** Protected Resource Metadata discovery, and forbade **token passthrough** — and adds Client ID Metadata Documents (`CIMD`) so third-party clients host verifiable HTTPS metadata without unauthenticated **Dynamic Client Registration (DCR, `RFC 7591`)** flooding. However, **CIMD fetch-time SSRF / DNS-rebinding TOCTOU (`F14`, `K15`)** must be prevented on the Authorization Server when retrieving client metadata JSON!
+- **Token passthrough vs. OAuth proxy confused deputy:** Do not conflate two distinct MCP OAuth failure modes: **(a) Token passthrough** lets an MCP server replay a client's unvalidated token directly upstream (defeated by `RFC 8707` `aud` checks + `RFC 8693` exchange); **(b) OAuth proxy confused deputy** abuses a multi-tenant static-client MCP proxy's pre-approved upstream consent cookie to trick a user's browser into minting a code for an attacker's session. Note that **CIMD handles client identification/metadata trust**, *not* confused-deputy consent binding: defending an OAuth proxy requires **proxy-enforced per-downstream-client consent interstitials bound to signed CSRF/PKCE state and exact `redirect_uri` validation**. Also avoid unauthenticated open `RFC 7591` DCR `/register` endpoints that let attackers register wildcard/loopback `redirect_uri`s or spoof `client_name` on consent UIs.
 - **Multi-agent delegation (`A11`, `A18`):** When User → Orchestrator Agent → Sub-agent calls tools, **RFC 8693 Token Exchange** (or Entra ID `RFC 7523` `jwt-bearer` OBO flows bridged by an STS) preserves *who the human user is* (`act` / `sub`) while **narrowing scopes** at each hop.
 
 ## Common misconceptions

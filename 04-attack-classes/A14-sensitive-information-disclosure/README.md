@@ -91,8 +91,10 @@ sequenceDiagram
 |---|---|
 | OWASP Top 10 for LLM Apps (2025) | `LLM02:2025` (Sensitive Information Disclosure) |
 | OWASP Top 10 for Agentic Applications (2026) | `ASI03` (Identity & Privilege Abuse) |
+| OWASP MCP Top 10 (2025) | `MCP01:2025`, `MCP10:2025` |
 | OWASP Top 10 Web (2021) | `A01:2021` (Broken Access Control), `A02:2021` (Cryptographic Failures) |
-| MITRE ATLAS | `AML.T0024` (Exfiltration via AI Inference API), `AML.T0025` (Exfiltration via Cyber Means) |
+| MITRE ATLAS | `AML.T0057` (LLM Data Leakage), `AML.T0024` (Exfiltration via AI Inference API), `AML.T0025` (Exfiltration via Cyber Means) |
+| NIST AI 100-2 E2025 | Privacy Abuse |
 
 ## 🧪 Practice
 

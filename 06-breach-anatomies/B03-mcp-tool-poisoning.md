@@ -113,7 +113,7 @@ Cryptographically pinning every server's `tools/list` definitions at approval ti
 | OWASP Top 10 for LLM Apps (2025) | `LLM01:2025` Prompt Injection · `LLM03:2025` Supply Chain |
 | OWASP Top 10 for Agentic Applications (2026) | `ASI04` Agentic Supply Chain Vulnerabilities · `ASI02` Tool Misuse & Exploitation |
 | OWASP MCP Top 10 (2025) | `MCP03:2025` Tool Poisoning · `MCP04:2025` Software Supply Chain Attacks & Dependency Tampering |
-| MITRE ATLAS | `AML.T0110` AI Agent Tool Poisoning · `AML.T0109` AI Supply Chain Rug Pull · `AML.T0104` Publish Poisoned AI Agent Tool |
+| MITRE ATLAS | `AML.T0110` AI Agent Tool Poisoning · `AML.T0109` AI Supply Chain Rug Pull · `AML.T0115.002` Publish Poisoned AI Artifacts: AI Agent Tools |
 | CWE | `CWE-367` Time-of-check Time-of-use (TOCTOU) · `CWE-94` Improper Control of Generation of Code |
 
 ## Lessons for builders

@@ -29,7 +29,7 @@ Detectors filter noisy automated probes and generate high-value SIEM alerts, whi
 ### Three detector families in production (`K04`)
 
 1. **Encoder text classifiers (`DeBERTa` / `Prompt Guard 86M` / `Llama Prompt Guard 2` `22M` & `86M`):**
-   - Lightweight binary/multi-class models trained to recognize known prompt-injection and jailbreak patterns across user messages and external tool data. Fast enough (`~tens of ms` on GPU/CPU) to score every retrieved webpage chunk.
+   - Lightweight binary/multi-class models trained to recognize known prompt-injection and jailbreak patterns across user messages and external tool data (`~tens of ms` on GPU/CPU). **Critical limits:** `DeBERTa`-based models truncate inputs at **512 tokens** — attackers defeat single-pass scanning by padding 450+ benign words ahead of an injection (`must use overlapping sliding-window chunks!`) — and **open Hugging Face weights let attackers run white-box surrogate evasion (`M01`) offline** until classifier confidence drops below threshold. Also evaluate plaintext **before** Base64 Spotlighting encoding (`K01`).
 2. **Perplexity & optimization detectors (`arXiv:2309.00614`, Jain et al.):**
    - Catch high-perplexity gibberish suffixes produced by gradient-based adversarial attacks (`GCG`, `M01`) that look unnatural to baseline token probability distributions.
 3. **LLM-as-a-Judge monitors:**

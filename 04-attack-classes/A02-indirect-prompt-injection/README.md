@@ -24,10 +24,11 @@ flowchart LR
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
+    classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
     classDef external fill:#ddf4ff,stroke:#0969da,color:#0a3069
 
     Atk["⬛ Remote Attacker"]:::attacker -->|"plants payload"| Web["🟥 Untrusted Email / Issue / Web Page"]:::untrusted
-    User["🟩 Victim User<br/>Summarize my inbox"]:::trusted --> LLM["🧠 LLM"]:::trusted
+    User["🟩 Victim User<br/>Summarize my inbox"]:::trusted --> LLM["🧠 LLM"]:::neutral
     Web -->|"tool_result loaded into prompt"| LLM
     subgraph TB1 ["Trust boundary: agent harness"]
         LLM -->|"hijacked next tool call"| Gate{"🟨 IFC / Rule-of-Two Gate"}:::control

@@ -85,9 +85,10 @@ sequenceDiagram
 | Framework | ID |
 |---|---|
 | OWASP Top 10 for Agentic Applications (2026) | `ASI06` (Memory & Context Poisoning) |
-| OWASP Top 10 for LLM Apps (2025) | `LLM04:2025` (Data and Model Poisoning) |
+| OWASP Top 10 for LLM Apps (2025) | `LLM08:2025` (Vector & Embedding Weaknesses), `LLM04:2025` (Data and Model Poisoning) |
 | OWASP MCP Top 10 (2025) | `MCP10:2025` (Context Injection & Over-Sharing) |
-| MITRE ATLAS | `AML.T0080` (AI Agent Context Poisoning), `AML.T0070` |
+| MITRE ATLAS | `AML.T0080` (AI Agent Context Poisoning), `AML.T0080.000` (Memory), `AML.T0070` |
+| NIST AI 100-2 E2025 | Data Poisoning |
 
 ## 🧪 Practice
 

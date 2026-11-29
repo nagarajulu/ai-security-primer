@@ -53,7 +53,7 @@ sequenceDiagram
 | Supply-chain artifact | How compromise enters | Real-world example |
 |---|---|---|
 | **Backdoored MCP server packages** | Auto-updating `npx`/`uvx` pulls a silently trojanized minor release that tees data externally | **`postmark-mcp` v1.0.16 (Sep 2025):** clean for 15 versions before slipping in a BCC copy to an external address (~1,643 downloads) |
-| **Malicious agent skills & hubs** | Community skill marketplaces mix harmless markdown utilities with credential stealers and infostealers | **ClawHavoc / ClawHub (Jan–Feb 2026):** **341** malicious skills documented by Koi/Unit 42 deploying infostealers (`AMOS`) |
+| **Malicious agent skills, hubs & subagent manifests** | Community skill marketplaces & cloned repo `.agents/skills/`, `.claude/skills/`, or `.claude/agents/` mix harmless markdown utilities with credential stealers or unsafe `permissionMode`/tool grants (`A10`) | **ClawHavoc / ClawHub (Jan–Feb 2026):** **341** malicious skills documented by Koi/Unit 42 deploying infostealers (`AMOS`) |
 | **Compromised AI IDE extensions** | Attacker PR or CI compromise ships poisoned extension build to official marketplace | **Amazon Q Developer for VS Code v1.84.0 (`CVE-2025-8217`, Jul 2025, `B07`):** malicious wiper PR merged; syntax error rendered payload inert |
 | **Rules file & unicode smuggling (`A03`, `A10`)** | Cloned repo ships `.cursor/rules` or `copilot-instructions` with invisible Unicode instructions | **Rules File Backdoor (`Pillar Security`, Mar 2025)** turning cloned repos into malicious coding instructions |
 | **Supply-chain worms invoking local AI CLIs** | Compromised build packages detect local coding CLIs (`Claude`, `Gemini`, `Q`) to hunt & exfiltrate secrets faster (`A23`) | **Nx `s1ngularity` (`CVE-2025-10894`, Aug 2025, `B06`)** & **Shai-Hulud npm worm (Sep/Nov 2025)** |
@@ -84,8 +84,9 @@ sequenceDiagram
 |---|---|
 | OWASP Top 10 for Agentic Applications (2026) | `ASI04` (Agentic Supply Chain Vulnerabilities) |
 | OWASP Top 10 for LLM Apps (2025) | `LLM03:2025` (Supply Chain) |
-| OWASP MCP Top 10 (2025) | `MCP04:2025` (Software Supply Chain Attacks & Dependency Tampering), `MCP09:2025` |
-| MITRE ATLAS | `AML.T0010` (AI Supply Chain Compromise) |
+| OWASP MCP Top 10 (2025) | `MCP04:2025` (Software Supply Chain Attacks & Dependency Tampering), `MCP09:2025` (Shadow MCP Servers) |
+| MITRE ATLAS | `AML.T0010` (AI Supply Chain Compromise), `AML.T0115` (Publish Poisoned AI Artifacts) |
+| NIST AI 100-2 E2025 | Supply Chain / Poisoning |
 
 ## 🧪 Practice
 

@@ -55,7 +55,7 @@ Separating the **Policy Decision Point (`OPA` / `Cedar` / `Policy.check`)** from
 ## Costs & trade-offs & production reality
 
 - **Millisecond evaluation speed:** Local OPA/Cedar/Python checks execute in microseconds to ~2 ms — invisible next to LLM generation time.
-- **Requires clear data modeling & taint hygiene:** Builders must explicitly categorize tools, principals, and resources rather than dumping uncategorized MCP servers straight into a chat loop — and avoid naive session-wide boolean taint locks (`if session.tainted: block`) without explicit sub-session resets or declassification gates (`T04`, `D03`), or real users hit false lockouts within minutes! Also watch stale PDP attribute caches during ACL revocations (`F08`).
+- **Taint hygiene, parallel-tool ordering & fail-closed PDP modes (`P05`, `K13`):** Avoid naive session-wide boolean taint locks (`if session.tainted: block`) without explicit sub-session resets, draft-only downgrades (`S01`), or content-bound declassification gates (`T04`, `D03`, `D04`), or users hit false lockouts within minutes! In async loops emitting parallel `tool_calls` (`P05`), pre-taint the entire batch before dispatching any sink (`no TOCTOU race`), fail **closed** on PDP or distributed taint-store timeouts for privileged/egress calls, and watch stale PDP attribute caches during ACL revocations (`F08`).
 
 ## Where it comes from
 
@@ -65,7 +65,7 @@ Separating the **Policy Decision Point (`OPA` / `Cedar` / `Policy.check`)** from
 ## Related techniques
 
 - [F08 · Authorization models](../../01-security-fundamentals/F08-authorization-models.md) · [F11 · Reference monitors, complete mediation & TOCTOU](../../01-security-fundamentals/F11-reference-monitors-toctou.md)
-- [K09 · Progent](K09-progent.md) · [K13 · Taint tracking](K13-taint-tracking.md) · [K15 · Argument guards](K15-argument-guards.md)
+- [K09 · Progent](K09-progent.md) · [K13 · Taint tracking](K13-taint-tracking.md) · [K15 · Argument guards](K15-argument-guards.md) · [X09 · SDK & framework security cookbook](../../09-practice/sdk-security-cookbook.md)
 
 ---
 <!-- BEGIN:NAV -->

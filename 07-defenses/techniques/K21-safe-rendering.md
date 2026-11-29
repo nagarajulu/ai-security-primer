@@ -25,10 +25,17 @@ Notice the direct payoff on **`Lab L03`** and **`ForcedLeak` (`B11`)**: turning 
 
 ## How it works
 
-1. **Block or neutralize external Markdown images & reference links (`EchoLeak B01`, `Slack AI`, `Lab L03`):** Strip `![]()` images and untrusted URLs inside untrusted sessions (`or rewrite solely to allowlisted static/first-party proxy hosts, checking for reference-style Markdown bypasses [img][ref]`). Enforce `img-src 'none'` or strict static host **Content Security Policy (`F15`)**, pruning expired/abandoned CSP domains (`ForcedLeak`, `B11`).
+1. **Block or neutralize external Markdown images & reference links (`EchoLeak B01`, `Slack AI`, `Lab L03`):** Parse with CommonMark/structural tokenizers (`avoid naive [^)]* regexes broken by nested parens ![x](https://a/(1)), protocol-relative //links, reference defs [img][ref], and unclosed <img tags!`). Strip external images/clickable exfil URLs inside untrusted sessions and enforce `img-src 'none'` / strict static host **CSP (`F15`)**, pruning expired/abandoned CSP domains (`ForcedLeak`, `B11`).
 2. **Disable automatic link-preview unfurling (`A05`, `CamoLeak`):** Prevent chat apps and webhook renderers from auto-fetching arbitrary links (`GET`) emitted inside assistant outputs. Keep clickable links clearly tagged with origin warnings (`target="_blank" rel="noopener noreferrer"`).
 3. **Render structured schemas & harden HTML/math sanitizers (`GitLab Duo`):** Prefer returning typed JSON fields to native frontend components instead of executing free-form HTML, SVG, or KaTeX math plugins where mismatched parser assumptions bypass DOMPurify (`PI-09 GitLab Duo`, May 2025).
 4. **Strip terminal ANSI / OSC escape sequences (`Terminal DiLLMa`, `Rehberger`, Dec 2024):** Strip control characters (`\x1b`, `\x9b`, OSC 52 clipboard writes, cursor overwrites, title mutations) from LLM responses and tool logs before writing to developer STDOUT (`A03`, `A06`).
+
+### Streaming output sanitization (`SSE` / `WebSockets`)
+
+Production chat UIs stream token deltas over SSE/WebSockets for fast time-to-first-token (`TTFT`), which breaks naive single-buffer `filter_output()` (`running regexes per chunk misses "![a](https://" + "evil.example)" or "sk-" + "live_..."`, while full-response buffering kills streaming UX):
+
+- **Server-side sliding lookbehind buffer:** Hold back ambiguous partial tokens (`[`/`!`, `<`, `sk-`/`FLAG{`, `\x1b` ESC prefixes, or open link parentheses) in a small bounded tail buffer until either the construct closes (`and can be stripped/redacted`) or exceeds a safe non-matching boundary before flushing upstream SSE bytes (`K19`).
+- **Frontend deterministic backstop:** Always pair streaming SSE with strict browser **CSP (`img-src 'none'`, `default-src 'self'`)** and a custom **Markdown AST renderer (`e.g. react-markdown` with raw HTML disabled and `img`/`a` URL-scheme allowlisting)** so even partially flushed tokens can never trigger external image fetches or script execution in the DOM.
 
 ## What it stops — and what it doesn't
 

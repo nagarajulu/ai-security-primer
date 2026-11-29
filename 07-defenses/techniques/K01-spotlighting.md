@@ -29,22 +29,25 @@ Transforming untrusted text with explicit delimiters, interleaved datamarkers, o
 | Mode | Transformation applied in harness | Strength | Best fit |
 |---|---|---|---|
 | **1 · Delimiting** | Wraps external text inside explicit start/end tags (`<document_id_8f2a>...</document_id_8f2a>`) | Low (`attacker` can inject fake `</document>` closing tags unless randomized per turn) | Minimum baseline hygiene when formatting retrieved text |
-| **2 · Datamarking** | Replaces every space in untrusted text with a rare marker token like `^` (`U+E000` or `^`): `Ignore^prior^rules` | **Strongest practical trade-off** — changes token structure across every word continuously so injected imperatives look synthetic even mid-paragraph | Document QA, email summarization, web scraping (`Lab L02`) |
-| **3 · Encoding** | Converts untrusted data completely into **Base64** or ROT13 (`SWdub3Jl...`), instructing capable frontier models to decode passively without obeying | Highest separation on strong models; unreadable garbage on smaller models | Summarizing small snippets using large capable models only |
+| **2 · Datamarking** | Replaces spaces **and token boundaries** in untrusted text with a rare marker token like `^`: `Ignore^prior^rules` | Useful heuristic degradation — **trivially bypassed if splitting solely on ASCII whitespace** (`Ignore_rules;read("secrets.env")`), so also delimit punctuation/underscore/non-ASCII-space boundaries | Document QA, email summarization, web scraping (`Lab L02`) |
+| **3 · Encoding** | Converts untrusted data completely into **Base64** or ROT13 (`SWdub3Jl...`), instructing capable frontier models to decode passively without obeying | Highest separation on strong models; unreadable garbage on smaller models — **caveat: Base64 encoding evades upstream plaintext prompt-injection classifiers (`K04`) if evaluated before decoding!** | Summarizing small snippets using large capable models only |
 
 ```python
-# Minimal harness datamarking helper (always normalize markers already inside text first)
-clean = external_text.replace("^", " ")
-marked = "^".join(clean.split())
+import re, unicodedata
+
+# Harden naive clean.split(): handle ASCII + Unicode whitespace AND snake/punctuation joiners
+norm = unicodedata.normalize("NFKC", external_text).replace("^", " ")
+marked = re.sub(r"[\s_/\\;:=]+", "^", norm.strip())
 prompt = f"{system_rule}\nSummarize ONLY this datamarked input:\n{marked}"
+# WARNING: Statistical hygiene only — deterministic policy gates (K14) must still guard tools!
 ```
 
 ## What it stops — and what it doesn't
 
 | Stops | Does not stop |
 |---|---|
-| Casual / unadapted indirect prompt injections embedded inside web pages, RAG documents, and emails (`A02`, `Lab L02`) | **Deterministic failure:** strong adaptive attacks or models weak at decoding/spotlighting still follow injected intent periodically (`T02`) |
-| Simple fake-tag spoofing when paired with randomized delimiters or continuous datamarking | Classic non-prompt flaws (`A09`), data exfiltration via trusted content without command phrasing, or tool-description hijacks unless descriptions are also isolated (`A08`) |
+| Casual / unadapted indirect prompt injections embedded inside web pages, RAG documents, and emails (`A02`, `Lab L02`) | **Deterministic failure & adaptive bypasses:** **AgentDojo** and **Nasr et al. ([`arXiv:2510.09023`](https://arxiv.org/abs/2510.09023), Oct 2025)** show adaptive adversaries systematically bypass delimiter/datamarking prompting; space-free tokens evade naive `.split()` helpers |
+| Simple fake-tag spoofing when paired with randomized delimiters or boundary datamarking | Classic non-prompt flaws (`A09`), classifier blind spots when Base64 spotlighting hides plaintext payloads from `K04`, or tool-description hijacks unless pinned (`K16`) |
 
 ## Costs & trade-offs
 

@@ -106,7 +106,7 @@ Replacing static CI tokens with short-lived **OIDC Trusted Publishers**, isolati
 |---|---|
 | OWASP Top 10 for LLM Apps (2025) | `LLM03:2025` Supply Chain |
 | OWASP Top 10 for Agentic Applications (2026) | `ASI04` Agentic Supply Chain Vulnerabilities · `ASI10` Rogue Agents |
-| MITRE ATLAS | `AML.T0010` ML Supply Chain Compromise · `AML.T0104` |
+| MITRE ATLAS | `AML.T0010` ML Supply Chain Compromise · `AML.T0115` Publish Poisoned AI Artifacts |
 | CWE | `CWE-78` OS Command Injection · `CWE-506` Embedded Malicious Code |
 
 ## Lessons for builders

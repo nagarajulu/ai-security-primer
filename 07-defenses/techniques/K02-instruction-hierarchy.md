@@ -40,7 +40,7 @@ During post-training (SFT + preference optimization), OpenAI generated conflicti
 
 | Stops | Does not stop |
 |---|---|
-| Most common direct overrides ("Ignore all previous instructions", `A01`) and baseline indirect injections inside `tool` outputs (`A02`) | **Not a hard boundary (`T02`):** Strong optimization, many-shot attacks, or cleverly disguised benign-sounding indirect goals still bypass statistical weights periodically |
+| Most common direct overrides ("Ignore all previous instructions", `A01`) and baseline indirect injections inside `tool` outputs (`A02`) | **Not a hard boundary (`T02`):** **Nasr et al. ([`arXiv:2510.09023`](https://arxiv.org/abs/2510.09023), Oct 2025)** prove adaptive search/RL optimization bypasses instruction-hierarchy defenses reliably; benign downstream fine-tuning also erodes hierarchy adherence (`P03`, `D12`) |
 | Accidental privilege confusion across clearly separated API roles (`system` vs `tool`) | System-prompt extraction via subtle summarization/translation (`A04`) or vulnerabilities in tool code (`A09`) |
 
 ## Costs & trade-offs

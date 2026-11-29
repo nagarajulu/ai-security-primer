@@ -15,10 +15,10 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    X["🟩 Input x"]:::trusted --> Sample["🟨 Draw N Copies:<br/>x + ε_i ~ N(0, σ²I)"]:::control
+    X["🟩 Input x"]:::trusted --> Sample["🟨 Draw Monte Carlo Copies:<br/>x + ε_i ~ N(0, σ²I)"]:::control
     Sample --> Base["🤖 Base Classifier f()<br/>(trained with Gaussian augmentation)"]:::neutral
-    Base --> Count["🟨 Clopper-Pearson Bound +<br/>Norm Radius Theorem (ICML 2019)"]:::control
-    Count --> Out["🟩 Output Class c_A +<br/>Certified Radius R = σ/2 · (Φ⁻¹(p_A) - Φ⁻¹(p_B))"]:::trusted
+    Base --> Count["🟨 Algorithm 1 (CERTIFY):<br/>Clopper-Pearson LCB p̲_A"]:::control
+    Count --> Out["🟩 Output Class ĉ_A +<br/>Probabilistic Radius R = σ · Φ⁻¹(p̲_A)"]:::trusted
 ```
 
 Notice the crucial insight: smoothing does **not** examine gradients or restrict model architecture — it converts **confidence under Gaussian noise** directly into a tight Neyman–Pearson geometric certificate around $x$.
@@ -44,7 +44,8 @@ Notice the crucial insight: smoothing does **not** examine gradients or restrict
 
 ## Costs & trade-offs
 
-- **Inference cost multiplier ($100\times$–$10{,}000\times$):** Running Monte Carlo noise evaluations for tight confidence certificates multiplies inference compute linearly with $N$, restricting randomized smoothing largely to high-assurance vision/audio classification or offline certification benchmarks (`M06`).
+- **Inference cost multiplier ($100\times$–$10{,}000\times$):** Running Monte Carlo noise evaluations (`n = 100k` for `CERTIFY`) multiplies compute linearly with sample count, and **stochastic `PREDICT`** can still fail or abstain non-deterministically under finite sample budgets across repeated adaptive queries (`M06`).
+- **Curse of dimensionality for $\ell_\infty$ (`Kumar et al., ICML 2020`, [`arXiv:2002.03239`](https://arxiv.org/abs/2002.03239)):** Gaussian randomized smoothing proves tight $\ell_2$ bounds, yet converting or generalizing smoothing to high-dimensional $\ell_\infty$ threat models suffers a fundamental $O(1/\sqrt{d})$ certified-radius decay as input dimension $d$ grows.
 - **Noise scale $\sigma$ trade-off:** Larger $\sigma$ widens achievable maximum certified radius $R$ at the price of lower clean accuracy on fine-grained classes.
 
 ## Where it comes from

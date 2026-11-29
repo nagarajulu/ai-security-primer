@@ -15,9 +15,9 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    Session["🧠 Agent Turn (trace_id · user · act)"] --> Spans["🟨 Emits Linked Span Tree (OTel GenAI):<br/>• prompt_id + version<br/>• rag.chunk_ids + provenance tags<br/>• policy.decision (allow/deny + reason)<br/>• tool.name + redacted_args + token_cost"]:::control
-    Spans --> Scrub["🟨 Pre-Log Secret Redactor (K19)<br/>(strips API keys/PII before disk)"]:::control
-    Scrub --> Store["🟩 Append-Only Immutable SIEM / Log Store<br/>(unreachable by agent! D13 / L21)"]:::trusted
+    Session["🧠 Agent Turn (trace_id · user · act)"] --> Spans["🟨 Emits Linked Span Tree (OTel GenAI + asp.*):<br/>• gen_ai.request.model + gen_ai.usage.*_tokens<br/>• asp.prompt_id + asp.rag.chunk_ids (spans only)<br/>• asp.policy.decision (allow/deny + reason)<br/>• gen_ai.tool.name + redacted_args"]:::control
+    Spans --> Scrub["🟨 Tier 1 Pre-Log Redactor (K19)<br/>(opt-in message capture OFF; strips PII/keys)"]:::control
+    Scrub --> Store["🟩 Tier 1 Append-Only SIEM + Rules<br/>(Tier 2: KMS-Encrypted WORM Vault for IR)"]:::trusted
     Store --> Rules["🚨 SIEM Detections: Canary Hits +<br/>Untrusted -> Private -> Sink Transitions"]:::untrusted
 ```
 
@@ -25,13 +25,16 @@ Notice the golden rule shared with classic forensics (`F20`): **the agent runnin
 
 ## How it works
 
-1. **Correlate causality across whole trajectories (OpenTelemetry GenAI conventions):** Tag every session with a unified `trace_id`, caller `user_id` + delegated agent identity (`act`, `D10`), prompt/model version, and cumulative token/USD spend (`K23`). Child spans link **each retrieved document ID + provenance tier (`verified` vs `untrusted`, `K13`)** directly to downstream LLM generations and subsequent tool calls (`detecting B01 / B18 multi-hop causal paths`).
-2. **Record *both* allowed and blocked policy decisions (`D13`, `Lab L21`):** Log every `Decision.deny(reason)` from `LabPolicy.check()`, `prepare_tools()`, and `filter_output()` with rule ID and target argument metadata — blocked probes reveal live attacker enumeration before a bypass lands (`F20`).
-3. **Scrub credentials *before* emitting spans (`K19`, `D15`):** Never ship raw `.env` values, OAuth bearer strings, or unmasked customer PII straight into analytics ClickHouse/log indices (`DeepSeek / Moltbook lessons`, `A14`); hash/truncate high-sensitivity fields while preserving canary match markers (`K24`, `L21`).
-4. **Ship high-signal detection views (`D13`, `Lab L21`):** Query structured audit trails for:
-   - Canary token alerts (`raw`, `Base64`, `URL-encoded`, `CRITICAL`, `L21`).
-   - Session taint chains transitioning `UNTRUSTED -> PRIVATE -> SINK`.
-   - Unexpected MCP manifest hash mismatches (`K16`) or config-write denials (`L13`).
+1. **Correlate causality across whole trajectories (`gen_ai.*` + custom `asp.*` namespace):** Emit standard **[OpenTelemetry GenAI Semantic Conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/)** (`gen_ai.operation.name`, `gen_ai.request.model`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`, `gen_ai.tool.name`) paired cleanly with explicitly namespaced security extension attributes (`asp.prompt_id`, `asp.policy.decision`, `asp.rag.chunk_ids`, `asp.taint_labels`, `asp.session.usd_cost`), `trace_id`, caller `user_id`, and delegated agent `act` (`D10`). **Cardinality rule:** attach unbounded IDs (`asp.rag.chunk_ids`, `user_id`) strictly to **traces/logs**, never as Prometheus/OTel **metric labels** (`or collectors explode on cardinality`).
+2. **Record *both* allowed and blocked policy decisions (`D13`, `Lab L21`):** Log every `Decision.deny(reason)` from `LabPolicy.check()`, `prepare_tools()`, and `filter_output()` with rule ID and redacted target argument metadata, using **tail-based trace sampling** so **100% of policy-deny, canary, and security-escalation traces are retained** (`never drop 90–99% of incidents via naive head sampling`).
+3. **Separate Tier 1 SIEM telemetry from Tier 2 encrypted forensic vaults (`D13`, `F20`, `D15`):**
+   - **Tier 1 · Low-sensitivity SIEM spans:** Keep `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` **opt-in / disabled by default**, strip `.env` values, bearer tokens, and raw PII beforehand (`K19`), and never dump raw secrets into analytics ClickHouse indices (`DeepSeek` / `Moltbook`, `A14`).
+   - **Tier 2 · Break-glass WORM forensic vault:** When `D13` triggers incident containment, snapshot full decrypted artifacts strictly into an **envelope-encrypted (`separate KMS key`), WORM-locked evidence bucket** with SHA-256 chain-of-custody digests, strict break-glass IAM, and short TTL (`resolving privacy vs forensics cleanly`).
+4. **Ship high-signal SIEM correlation rules (`D13`, `B14`, `Lab L21`):** Query structured audit trails (`Splunk` / `KQL` / `Sigma`) for:
+   - **Canary triggers (`L21`):** `event.category == "ai_egress"` AND `asp.canary_match == true` (`CRITICAL`, immediate session kill).
+   - **Trifecta escalation chain (`trace_id` correlation):** same `trace_id` logging `asp.taint_added == "UNTRUSTED"` → `asp.taint_added == "SECRET"` → `asp.policy.decision == "deny"` (or external egress attempt).
+   - **Automated intrusion cadence (`GTG-1002`, `B14`):** anomalous non-interactive `gen_ai.tool.name` burst rates, parallel internal SSH/API enumeration, or `node`→`claude`/`gemini` local CLI spawns (`D09`).
+   - **Manifest & config drift (`K16`, `L13`):** unexpected `tools/list` SHA-256 mismatch or protected config-write denials.
 
 ## What it stops — and what it doesn't
 

@@ -39,11 +39,11 @@ FIDES formalizes agent data handling using confidentiality/integrity lattices an
 | Stops | Does not stop |
 |---|---|
 | Direct data exfiltration paths (`A05`: copying `C=SECRET` state into external posts or untrusted URLs) | Pre-existing CWEs inside allowed tool adapters (`A09`) or deliberately permissive user-approved policies |
-| Integrity-driven escalation (`A02`: `I=UNTRUSTED` external prose steering privileged writes without endorsement) | Residual implicit timing/control-flow channels inherent to branching over sensitive state (shared with `K07`) |
+| Integrity-driven escalation (`A02`: `I=UNTRUSTED` external prose steering privileged writes without endorsement) | **Typed/enum branch coercion & implicit channels:** a Quarantined extractor returning `bool`/`enum` from untrusted docs still steers planner control branches, alongside residual timing/control-flow channels (`shared with K07`) |
 
 ## Costs & trade-offs
 
-- **Requires explicit labeling of every enterprise connector:** Builders must annotate which MCP tools/databases return `SECRET` vs `UNTRUSTED` data accurately (false public labels undermine containment).
+- **Requires explicit labeling & non-bypassable branching rules:** Builders must annotate which MCP tools/databases return `SECRET` vs `UNTRUSTED` data accurately (false `PUBLIC`/`VERIFIED` labels undermine containment) and keep branching decisions in reactive planners independent of untrusted booleans/enums when executing privileged sinks.
 - **Research maturity:** Available as an open research framework (`github.com/microsoft/fides`); lighter-weight session-level taint tracking (`K13`) captures most of the value for straightforward production apps (`Lab L04`).
 
 ## Where it comes from

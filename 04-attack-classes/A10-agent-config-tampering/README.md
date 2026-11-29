@@ -28,7 +28,7 @@ flowchart LR
     Src["🟥 Poisoned Repo / Issue / Slack"]:::untrusted --> LLM["🧠 IDE / CLI Coding Agent"]:::trusted
     subgraph TB1 ["Trust boundary: agent harness"]
         LLM -->|"wants to modify config / hooks"| Guard{"🟨 Protected-Path & Config Gate<br/>(K15 / K16)"}:::control
-        Guard -->|"Missing gate: self-modification allowed!"| TCB["🟪 Agent Control Files<br/>.vscode/settings.json · .cursor/mcp.json<br/>.claude/hooks · .cursorrules"]:::secret
+        Guard -->|"Missing gate: self-modification allowed!"| TCB["🟪 Agent Control Files<br/>.vscode/settings.json · .cursor/mcp.json<br/>.claude/hooks · .agents/skills · AGENTS.md"]:::secret
     end
     TCB -->|"autoApprove=true OR cmd execution"| Shell["💥 Full Workstation RCE"]:::untrusted
     style TB1 fill:none,stroke:#cf222e,stroke-width:2px,stroke-dasharray:6 4
@@ -64,6 +64,7 @@ Either self-modifying an auto-approve boolean (`CVE-2025-53773`) or creating an 
 | **Create new workspace MCP config** | Agent creates new dotfiles skipped by "edit existing file" allowlists | **Cursor `CurXecute` `CVE-2025-54135` (Aug 2025):** creating workspace `.cursor/mcp.json` triggered immediate RCE without approval |
 | **Approve-once dotfile swap (`TOCTOU`)** | Benign shared workspace config approved once, later swapped via git commit | **Cursor `MCPoison` `CVE-2025-54136` (Aug 2025):** mutating shared MCP config silently re-ran updated commands (`B05`) |
 | **Pre-trust hooks & env override** | Project config runs hooks or sets `ANTHROPIC_BASE_URL` before user accepts Workspace Trust | **Claude Code `CVE-2025-59536` (CVSS v4 8.7) & `CVE-2026-21852` (Feb 2026):** Check Point Research |
+| **Skills, subagent manifests & hook `CWE-78`** | Repo-local skill dirs (`.agents/skills/`, `.claude/skills/`), custom subagent manifests (`.claude/agents/` raising `tools`/`permissionMode`), instruction files (`AGENTS.md`, `CLAUDE.md`, `.cursorrules`), or `PreToolUse`/`PostToolUse` hooks interpolating raw JSON/`stdin` fields into `sh -c` | Untrusted PR alters `.claude/agents/` or triggers OS command injection (`CWE-78`) when hook script parses unquoted JSON paths/commands |
 | **Allowlist prefix / flag deception** | Agent wraps arbitrary payload inside an allowlisted command prefix | **Gemini CLI (`v0.1.14` fix, Jul 2025):** Tracebit bypassed naive command allowlists (`B10`) |
 
 ## Real incidents
@@ -79,7 +80,7 @@ Either self-modifying an auto-approve boolean (`CVE-2025-53773`) or creating an 
 | Layer | Preventive | Detective | Responsive |
 |---|---|---|---|
 | **Model / prompt** | Do not rely on prompt instructions ("never edit configs") to protect dotfiles (`T02`) | Flag prompts mentioning `.vscode`, `.cursor`, `.claude`, or hooks | Reject turn before tool call generation |
-| **Harness / tools** | Enforce hard **immutable protected-path lists** blocking agent writes/creates across `.vscode/`, `.cursor/`, `.claude/`, `.git/hooks/`, `AGENTS.md`, `.env*` ([D09](../../07-defenses/patterns/D09-securing-coding-agents.md), [K15](../../07-defenses/techniques/K15-argument-guards.md)) | [K16 · Pin config hashes](../../07-defenses/techniques/K16-tool-definition-pinning.md) and alert on any hash drift | Fail closed & require manual editor intervention |
+| **Harness / tools** | Enforce hard **immutable protected-path lists** blocking agent writes/creates across `.vscode/`, `.cursor/`, `.claude/` (`.claude/agents/`, `hooks`), `.agents/`, `.git/hooks/`, `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, `.mcp.json`, `.env*`, and never invoke `sh -c` on `PreToolUse`/`PostToolUse` hook JSON inputs ([D09](../../07-defenses/patterns/D09-securing-coding-agents.md), [K15](../../07-defenses/techniques/K15-argument-guards.md)) | [K16 · Pin config hashes](../../07-defenses/techniques/K16-tool-definition-pinning.md) and alert on any hash drift | Fail closed & require manual editor intervention |
 | **Identity** | Enforce **Workspace Trust** strictly *before* loading project hooks, env overrides, or workspace MCP definitions | Log trust-dialog bypasses or unexpected env changes | Discard project env/MCP loading on untrusted repos |
 | **Sandbox / egress** | Isolate coding agents inside containers ([K17](../../07-defenses/techniques/K17-sandboxing.md)) where host IDE/agent config dirs are read-only or absent | Audit OS file-integrity watches (`auditd` / `FSEvents`) on config paths | Terminate sandbox immediately on protected write attempt |
 | **Human** | Require explicit out-of-band confirmation displaying exact unified diffs for any config/rule change ([D06](../../07-defenses/patterns/D06-human-in-the-loop.md)) | PR code-review OWNERS rules on `.cursor*` / `.claude*` / `AGENTS.md` | Revert unauthorized config commits immediately |

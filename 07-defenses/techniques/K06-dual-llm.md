@@ -28,6 +28,8 @@ Separating the Privileged planner from the Quarantined reader guarantees injecte
 
 ### Three parts of Willison's Dual LLM architecture (Apr 2023)
 
+> **Terminology standard (`D02`, `S00`):** In this primer, **`Dual LLM`** strictly means this two-model architecture pairing a **Privileged LLM** and a **Quarantined LLM** connected via opaque `$VAR` handles. A single-stage stateless parser feeding deterministic code without a Privileged LLM (`e.g. S00` Step 5 or `Map-Reduce` extractors) is called a **`Quarantined LLM (data-parsing pattern)`**.
+
 1. **Privileged LLM:** Reads only system prompts and direct user instructions (`SYSTEM`, `USER_DIRECT`). Generates high-level tool invocations or UI templates containing symbolic references (`$EMAIL_SUMMARY`).
 2. **Quarantined LLM:** Receives raw `UNTRUSTED` inputs (emails, web pages, PR bodies) with **zero tool schemas attached** (`tools=[]`). Returns structured fields (`sender`, `body_summary`) stored in harness variables `$VAR1`, `$VAR2` — never evaluated by the Privileged LLM as raw instructions!
 3. **Orchestrator / Memory Controller:** Dereferences `$VAR` handles **only** at final display or inside deterministic schema sinks (`render_card($EMAIL_SUMMARY)`), **not** into privileged tool arguments like `exec_shell($VAR)` or `send_email(to=$VAR)`.

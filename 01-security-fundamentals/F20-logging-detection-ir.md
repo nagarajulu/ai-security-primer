@@ -35,8 +35,8 @@ Standard HTTP `200 OK` access logs are blind to agentic abuse. Capture **structu
 
 | Log safely (structured audit fields) | Scrub / avoid logging | Why |
 |---|---|---|
-| Session ID, authenticated user/tenant ID, agent/model ID | Raw secrets, OAuth bearer tokens, `.env` dumps | Prevent logs from becoming an exfiltration target (`A14`) |
-| Tool name, argument schema hash, target destination host/path, policy decision (`ALLOW`/`DENY`) | Full unredacted PII bodies (store hashed/redacted summaries or encrypted traces with short TTL) | Trace confused-deputy chains (`read_untrusted` → `send_email`) in SIEM |
+| Session ID, authenticated user/tenant ID, agent/model ID (`OTel gen_ai.*` + `asp.*` spans, `K30`) | Raw secrets, OAuth bearer tokens, `.env` dumps (`opt-in message capture OFF`) | Prevent SIEM logs from becoming an exfiltration target (`A14`) |
+| Tool name, argument schema hash, target destination host/path, policy decision (`ALLOW`/`DENY`) | Full unredacted PII/transcripts in SIEM (**Tier 2 KMS-encrypted WORM forensic vault only**, `D13`) | Trace confused-deputy chains (`read_untrusted` → `send_email`) without leaking secrets |
 | Integrity/confidentiality taint state (`saw_untrusted`, `saw_secret`), MCP server digest (`K16`) | Untrusted prompt payloads unsanitized into terminal/HTML dashboards | Prevent second-order log-viewer injection (`A03`, `A06`) |
 
 ### 2 · High-signal detections & canary tokens (`K24`)

@@ -77,12 +77,17 @@ MCP is bidirectional: besides the client discovering and calling tools, servers 
 5. **`elicitation`:** Lets a server request structured input or interactive links from the user via the host UI (requiring careful UI sanitization — e.g., VS Code `CVE-2026-120779`, where an elicitation notification rendered an unsafe `command:` link).
 6. **`roots/list`:** Lets the server ask the host which filesystem URIs (`file:///...` workspace boundaries) it is allowed to operate on — granting or auto-expanding broad roots exposes sensitive directories outside the active project.
 
+### 2 · Transports: `stdio` env scrubbing & `Streamable HTTP` session/proxy edges
+
+- **Subprocess `stdio` (`env` allowlist):** Spawning local MCP servers with inherited `os.environ` leaks every parent `AWS_SECRET_ACCESS_KEY` or `OPENAI_API_KEY` to third-party npm/Python subprocesses — pass a strict minimal `env={"PATH": ...}` allowlist (`D07`, `K19`, `labkit.mini_mcp`).
+- **`Streamable HTTP` & SSE proxies:** Bind **`Mcp-Session-Id` cryptographically to `(sub, tenant_id)`** (and key SSE `Last-Event-ID` resumability buffers by that same tuple), disable reverse-proxy response buffering (`proxy_buffering off`), and validate strict `Origin`/`Host` headers (`S08`, `D07`).
+
 ### MCP Authorization Specification (`2025-11-25`)
 
 The [`MCP Authorization specification (2025-11-25)`](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization) builds on OAuth 2.1 (`draft-ietf-oauth-v2-1`) and directly targets both token passthrough and OAuth proxy confused-deputy attacks:
 
 - **2025-06-18 foundation (`Resource Server` + `RFC 8707` + `RFC 9728`):** Reclassified MCP servers as OAuth Resource Servers discovering authorization servers via mandatory **[RFC 9728 Protected Resource Metadata](https://www.rfc-editor.org/rfc/rfc9728)**, mandated **RFC 8707 Resource Indicators** (`aud` matching self), and explicitly forbade **token passthrough** (forwarding upstream tokens blindly rather than minting downstream-scoped tokens).
-- **2025-11-25 addition (`CIMD`) & confused-deputy distinction:** Added **Client ID Metadata Documents (`CIMD`)** distinguishing client metadata per URL while requiring explicit consent binding to prevent static-client **OAuth proxy confused-deputy** cookie/consent phishing ([F09](../01-security-fundamentals/F09-oauth-oidc.md)).
+- **2025-11-25 addition (`CIMD`) vs. `DCR` (`RFC 7591`):** Added **Client ID Metadata Documents (`CIMD`)** distinguishing client metadata per HTTPS URL while requiring explicit consent binding (`F09`). Unlike unauthenticated **OAuth Dynamic Client Registration (`DCR`, RFC 7591)** — which invites `/register` floods, loopback `redirect_uri` hijacking, and consent-screen impersonation — `CIMD` shifts authorization-server risk to **fetch-time SSRF / DNS-rebinding TOCTOU** against `client_id` metadata URLs, requiring strict IP pinning & egress controls on the Authorization Server (`A11`, `K18`).
 
 ## 🔁 Classic analog · 🤖 Why MCP concentrates risk
 

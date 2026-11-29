@@ -78,9 +78,11 @@ sequenceDiagram
 
 | Framework | ID |
 |---|---|
-| OWASP Top 10 for LLM Apps (2025) | `LLM03:2025` (Supply Chain), `LLM09:2025` (Misinformation) |
+| OWASP Top 10 for LLM Apps (2025) | `LLM09:2025` (Misinformation), `LLM03:2025` (Supply Chain) |
 | OWASP Top 10 for Agentic Applications (2026) | `ASI04` (Agentic Supply Chain Vulnerabilities) |
-| MITRE ATLAS | `AML.T0010` (AI Supply Chain Compromise) |
+| OWASP MCP Top 10 (2025) | `MCP04:2025` (Software Supply Chain Attacks & Dependency Tampering) |
+| MITRE ATLAS | `AML.T0010` (AI Supply Chain Compromise), `AML.T0060`, `AML.T0062` |
+| NIST AI 100-2 E2025 | Supply Chain / Misuse |
 
 ## 🧪 Practice & cross-links
 

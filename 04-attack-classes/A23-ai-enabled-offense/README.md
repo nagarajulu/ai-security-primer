@@ -80,7 +80,10 @@ sequenceDiagram
 
 | Framework | ID |
 |---|---|
-| MITRE ATT&CK / ATLAS | Automated Exfiltration, Valid Accounts, Defense Evasion, Supply Chain (`T1195`) |
+| OWASP Agentic Relationship | None on victim system — adversary-operated offensive tooling (distinct from `ASI10` victim-side rogue agency) |
+| MITRE ATLAS | `AML.T0102` (Generate Malicious Commands), `AML.T0103` (Deploy AI Agent), `AML.T0112.000` (Machine Compromise) |
+| MITRE ATT&CK | Automated Exfiltration, Valid Accounts, Defense Evasion, Supply Chain (`T1195`) |
+| NIST AI 100-2 E2025 | Misuse |
 | Primer Cross-Links | [B06 · Nx s1ngularity](../../06-breach-anatomies/B06-nx-s1ngularity.md) · [B14 · GTG-1002](../../06-breach-anatomies/B14-gtg-1002.md) |
 
 ## 🧪 Practice & cross-links
