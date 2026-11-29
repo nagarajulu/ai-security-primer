@@ -1,7 +1,7 @@
-<!-- asp:meta id=F21 level=101 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=F21 level=101 status=reviewed last_reviewed=2026-11 template=concept -->
 # Human factors & social engineering
 
-> **ASP-F21** · 🟢 101 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-F21** · 🟢 101 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -45,6 +45,8 @@ Never rely on generic "Allow tool call?" popups for safety. Make approvals **rar
 - **Auto-allow genuinely safe read/compute tools** within sandboxes so modals stay rare and meaningful.
 - **Prompt only at irreversible or cross-boundary sinks** (external email/PR send, financial payment, production DB writes, new secret/scope grants).
 - **Bind the UI:** Show the exact external destination domain, canonical file path, SQL verb/table, or unified diff — never raw unrendered Markdown or truncated parameter strings (`D06`).
+- **Render untrusted metadata as literal text & allowlist `https:` URIs (`K21`, `CVE-2026-120779`):** Strip Markdown links/markup inside MCP elicitation and approval banners, and reject non-HTTPS clickable links (`command:`, `vscode:`, `javascript:`).
+- **Block or scope OAuth Device Authorization Grants (`F07`, `GTG-20006`):** Disable or strictly geofence/Conditional-Access-gate **`RFC 8628` device-code login flows** and enforce phishing-resistant **FIDO2 / WebAuthn MFA** so AI-scaled `"Embassy Kit"` social engineering cannot convert user codes into persistent cloud tokens.
 
 ## 🤖 Why it matters for AI
 

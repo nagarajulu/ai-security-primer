@@ -30,7 +30,7 @@ Pair conceptual reading with Break-and-Fix exercises first, then broaden your in
 
 | Resource | Maintainer / type | Neutrality note | Focus & difficulty | Primer chapters to read first |
 |---|---|---|---|---|
-| [**Break-and-Fix Labs (`labs/`)**](../labs/README.md) | This primer (open source, MIT, stdlib-only) | Vendor-neutral | 🟢–🔴 Offline Break + Fix exercises with automated test suites | `T01`–`T04`, `F10`, `B01`–`B05` |
+| [**Break-and-Fix Labs (`labs/`)**](../labs/README.md) | This primer (open source, MIT, stdlib-only) | Vendor-neutral | 🟢–🔴 Offline Break + Fix exercises with automated test suites | `🟢 101 core: T01`–`T04`, `F10`, `A01`, `A02` *(optional `🟡 201` follow-ons: `B01`–`B05`)* |
 | [**Lakera Gandalf**](https://gandalf.lakera.ai/) | Lakera (free web CTF) | Commercial vendor | 🟢 Direct prompt injection, password extraction, defensive filter evasion | `P02`, `T01`, `T02`, `A01`, `A04` |
 | [**Wiz Prompt Airlines**](https://promptairlines.com/) | Wiz (free web CTF) | Commercial vendor | 🟢 Multi-level airline support agent jailbreaks, discount abuse & policy override | `P02`, `T01`, `A01`, `B15` |
 | [**HackAPrompt**](https://www.hackaprompt.com/) | Learn Prompting / community competitions | Neutral educational | 🟢–🟡 Systematic direct/indirect prompt-injection competition challenges | `P02`, `T01`, `A01`, `A04` |
@@ -43,7 +43,7 @@ Pair conceptual reading with Break-and-Fix exercises first, then broaden your in
 
 ### Suggested progression order
 
-1. **First hour (zero keys):** Run `L00`–`L04` inside [`labs/`](../labs/README.md), then continue through `L05`–`L21` for MCP, classic tool bugs, RAG/memory, Dual-LLM, and mini-CaMeL defenses.
+1. **First hour (zero keys):** Run `L00`–`L04` inside [`labs/`](../labs/README.md), then continue through `L05`–`L24` for MCP, classic tool bugs, RAG/memory, Dual-LLM, mini-CaMeL, browser SOP, slopsquatting, and ML privacy defenses.
 2. **Direct & Web LLM intuition:** Clear Gandalf levels 1–7, then complete PortSwigger's Web LLM Attacks path.
 3. **MCP & Agentic realism:** Run DVMCP locally and explore OWASP FinBot CTF.
 4. **Defensive research benchmarking:** Inspect AgentDojo to see how real defenses measure utility alongside attack success rate.

@@ -1,7 +1,7 @@
-<!-- asp:meta id=K15 level=201 status=draft last_reviewed=2026-11 template=technique -->
+<!-- asp:meta id=K15 level=201 status=reviewed last_reviewed=2026-11 template=technique -->
 # Argument guards & schema validation
 
-> **ASP-K15** · 🟡 201 · Family: validation · Maturity: ✅ production · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-K15** · 🟡 201 · Family: validation · Maturity: ✅ production · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 

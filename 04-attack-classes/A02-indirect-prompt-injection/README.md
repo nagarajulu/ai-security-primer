@@ -1,7 +1,7 @@
-<!-- asp:meta id=A02 level=101 status=draft last_reviewed=2026-11 template=attack -->
+<!-- asp:meta id=A02 level=101 status=reviewed last_reviewed=2026-11 template=attack -->
 # Indirect prompt injection
 
-> **ASP-A02** · 🟢 101 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-A02** · 🟢 101 · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🔁 **Classic analog:** stored XSS · 🏷️ **Framework IDs:** LLM01:2025, ASI01, MCP06, AML.T0051.001
 

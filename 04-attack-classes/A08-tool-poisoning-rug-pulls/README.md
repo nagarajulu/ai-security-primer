@@ -1,7 +1,7 @@
-<!-- asp:meta id=A08 level=201 status=draft last_reviewed=2026-11 template=attack -->
+<!-- asp:meta id=A08 level=201 status=reviewed last_reviewed=2026-11 template=attack -->
 # Tool poisoning, shadowing & rug pulls
 
-> **ASP-A08** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-A08** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🔁 **Classic analog:** malicious plugin; bait-and-switch · 🏷️ **Framework IDs:** LLM01:2025, LLM03:2025, ASI04, ASI02, MCP03, MCP04
 

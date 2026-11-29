@@ -1,7 +1,7 @@
-<!-- asp:meta id=P03 level=101 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=P03 level=101 status=reviewed last_reviewed=2026-11 template=concept -->
 # How LLMs are trained
 
-> **ASP-P03** · 🟢 101 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-P03** · 🟢 101 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 

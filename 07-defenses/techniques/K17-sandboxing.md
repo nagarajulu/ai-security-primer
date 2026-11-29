@@ -75,7 +75,7 @@ Notice the isolation rule (`F16`): an effective sandbox assumes **arbitrary exec
 
 - [F16 · Isolation & sandboxing](../../01-security-fundamentals/F16-isolation-sandboxing.md) · [D09 · Securing coding agents](../patterns/D09-securing-coding-agents.md)
 - [K18 · Egress control](K18-egress-control.md) · [K19 · Secret brokering](K19-secret-brokering.md)
-- [S02 · IDE coding agent](../../08-system-design/S02-ide-coding-agent.md) · [S03 · CI coding agent](../../08-system-design/S03-ci-coding-agent.md)
+- [S02 · IDE coding agent](../../08-system-design/S02-ide-coding-agent.md) · [S03 · CI coding agent](../../08-system-design/S03-ci-coding-agent.md) · [S14 · Multi-tenant LLM serving platform](../../08-system-design/S14-llm-serving-platform.md)
 
 ---
 <!-- BEGIN:NAV -->

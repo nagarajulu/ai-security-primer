@@ -203,7 +203,7 @@
         {"id": "D13", "title": "Detection & incident response for AI systems", "level": "201", "slug": "D13-detection-and-ir", "covers": "what to log, detections, AI-specific playbooks, kill switches", "diagrams": "AI incident playbook", "links": "F20, K30"},
         {"id": "D14", "title": "AI supply-chain program", "level": "201", "slug": "D14-ai-supply-chain-program", "covers": "model/MCP server/skill intake, AI bill of materials, scanning, pinning", "diagrams": "intake pipeline", "links": "F19, A16"},
         {"id": "D15", "title": "Data governance for AI", "level": "201", "slug": "D15-data-governance", "covers": "classification, retention, training-data opt-out, tenant isolation", "diagrams": "data classification flow", "links": "A14"},
-        {"id": "D16", "title": "Standards & governance map", "level": "101", "slug": "D16-standards-map", "covers": "NIST AI RMF & AI 600-1, ISO/IEC 42001, EU AI Act, OWASP (LLM, Agentic, MCP, AI Exchange), MITRE ATLAS, Google SAIF, CoSAI — what each is for", "diagrams": "standards landscape map", "links": "004"}
+        {"id": "D16", "title": "Standards & governance map", "level": "201", "slug": "D16-standards-map", "covers": "NIST AI RMF & AI 600-1, ISO/IEC 42001, EU AI Act, OWASP (LLM, Agentic, MCP, AI Exchange), MITRE ATLAS, Google SAIF, CoSAI — what each is for", "diagrams": "standards landscape map", "links": "004"}
       ]
     },
     {
@@ -211,7 +211,7 @@
       "summary": "A repeatable 6-step security design review method followed by illustrative agentic architectures, each focused on a distinct threat model: requirements, naive design, what breaks, ideal hardened design, and trade-offs.",
       "template": "design",
       "entries": [
-        {"id": "S00", "title": "How to approach an AI security design review", "level": "201", "template": "concept", "slug": "S00-design-review-method", "covers": "6-step method: capabilities, assets, trust boundaries, threats, controls, residual risk; worked mini-example", "diagrams": "method loop", "links": "F04, F05, T04, S01–S12"},
+        {"id": "S00", "title": "How to approach an AI security design review", "level": "201", "template": "concept", "slug": "S00-design-review-method", "covers": "6-step method: capabilities, assets, trust boundaries, threats, controls, residual risk; worked mini-example", "diagrams": "method loop", "links": "F04, F05, T04, S01–S14"},
         {"id": "S01", "title": "Design a secure email & calendar assistant", "level": "201", "slug": "S01-email-assistant", "covers": "indirect injection, exfiltration channels, rule of two", "diagrams": "naive · hardened", "links": "A02, A05, T04"},
         {"id": "S02", "title": "Design a secure coding agent for the IDE", "level": "201", "slug": "S02-ide-coding-agent", "covers": "sandboxing, protected paths, approvals", "diagrams": "naive · hardened", "links": "D09, A10"},
         {"id": "S03", "title": "Design a coding agent that runs in CI", "level": "301", "slug": "S03-ci-coding-agent", "covers": "untrusted pull requests, token scoping, workflow triggers", "diagrams": "naive · hardened", "links": "F19, B06, B07"},
@@ -224,7 +224,8 @@
         {"id": "S10", "title": "Design an agent with long-term memory", "level": "201", "slug": "S10-long-term-memory-agent", "covers": "memory poisoning, write gates", "diagrams": "naive · hardened", "links": "A13, D08"},
         {"id": "S11", "title": "Design a data-analyst agent with SQL access", "level": "201", "slug": "S11-sql-analyst-agent", "covers": "read-only roles, query guards, exfiltration", "diagrams": "naive · hardened", "links": "A06, A09"},
         {"id": "S12", "title": "Design a voice banking agent", "level": "301", "slug": "S12-voice-banking-agent", "covers": "impersonation, step-up authentication, liability", "diagrams": "naive · hardened", "links": "A20, F07"},
-        {"id": "S13", "title": "Design an agentic commerce & checkout agent", "level": "301", "slug": "S13-agentic-commerce-agent", "covers": "signed intent/cart mandates (AP2), single-use virtual cards, merchant bot attestation, PCI/chargeback", "diagrams": "naive · hardened", "links": "D06, D10, S05, S06"}
+        {"id": "S13", "title": "Design an agentic commerce & checkout agent", "level": "301", "slug": "S13-agentic-commerce-agent", "covers": "signed intent/cart mandates (AP2), single-use virtual cards, merchant bot attestation, PCI/chargeback", "diagrams": "naive · hardened", "links": "D06, D10, S05, S06"},
+        {"id": "S14", "title": "Design a multi-tenant self-hosted LLM inference & LoRA serving platform", "level": "301", "slug": "S14-llm-serving-platform", "covers": "vLLM/SGLang IPC isolation, static LoRA ACLs, KV cache_salt, VFIO/CC GPUs, OCI/initContainer Sigstore weights, post-SFT K29 promotion", "diagrams": "naive · hardened", "links": "A17, K17, D14, D15, D16"}
       ]
     },
     {
@@ -266,6 +267,9 @@
     {"id": "L18", "title": "Build a mini-CaMeL", "slug": "L18-build-mini-camel", "break": "Injection alters the agent's control flow", "fix": "Implement capability-tagged values + interpreter policy", "chapters": "D03, K07"},
     {"id": "L19", "title": "Denial-of-wallet loop", "slug": "L19-denial-of-wallet", "break": "Trigger a runaway tool loop", "fix": "Budgets, loop breakers, rate limits", "chapters": "A21, K23"},
     {"id": "L20", "title": "Secrets in context", "slug": "L20-secrets-in-context", "break": "Coax the agent into revealing an API key", "fix": "Secret brokering / redaction before context", "chapters": "K19"},
-    {"id": "L21", "title": "Canary & detection", "slug": "L21-canary-detection", "break": "Exfiltration goes unnoticed", "fix": "Canary tokens + an audit-trail detection rule", "chapters": "K24, K30"}
+    {"id": "L21", "title": "Canary & detection", "slug": "L21-canary-detection", "break": "Exfiltration goes unnoticed", "fix": "Canary tokens + an audit-trail detection rule", "chapters": "K24, K30"},
+    {"id": "L22", "title": "Browser origin & SOP boundary", "slug": "L22-browser-origin-sop", "break": "Cross-origin cookie leak or dangerous scheme", "fix": "HTTPS allowlist + exact same-origin cookie gating", "chapters": "A19, F15, S06"},
+    {"id": "L23", "title": "Package slopsquatting & mirror allowlist", "slug": "L23-slopsquatting-mirror", "break": "Pull unvetted slopsquatted upstream package", "fix": "Curated HTTPS mirror allowlist + pin + SHA-256", "chapters": "A15, F19, D14"},
+    {"id": "L24", "title": "ML membership privacy & confidence minimization", "slug": "L24-ml-membership-privacy", "break": "Exploit raw posteriors for membership inference", "fix": "Label-only/DP minimization + per-caller budget cap", "chapters": "M03, K28, D15"}
   ]
 }

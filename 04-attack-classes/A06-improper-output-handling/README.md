@@ -1,7 +1,7 @@
-<!-- asp:meta id=A06 level=201 status=draft last_reviewed=2026-11 template=attack -->
+<!-- asp:meta id=A06 level=201 status=reviewed last_reviewed=2026-11 template=attack -->
 # Improper output handling
 
-> **ASP-A06** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-A06** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🔁 **Classic analog:** unsanitized output / second-order injection · 🏷️ **Framework IDs:** LLM05:2025, ASI05, MCP05, AML.T0050
 

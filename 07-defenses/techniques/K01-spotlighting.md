@@ -1,7 +1,7 @@
-<!-- asp:meta id=K01 level=201 status=draft last_reviewed=2026-11 template=technique -->
+<!-- asp:meta id=K01 level=201 status=reviewed last_reviewed=2026-11 template=technique -->
 # Spotlighting (delimiting, datamarking, encoding)
 
-> **ASP-K01** · 🟡 201 · Family: prompt-level · Maturity: 🔧 emerging · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-K01** · 🟡 201 · Family: prompt-level · Maturity: 🔧 emerging · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 
@@ -35,9 +35,14 @@ Transforming untrusted text with explicit delimiters, interleaved datamarkers, o
 ```python
 import re, unicodedata
 
-# Harden naive clean.split(): handle ASCII + Unicode whitespace AND snake/punctuation joiners
-norm = unicodedata.normalize("NFKC", external_text).replace("^", " ")
-marked = re.sub(r"[\s_/\\;:=]+", "^", norm.strip())
+# Strip invisible format/Tag chars (`Cf` & U+E0000-E007F, K22) BEFORE datamarking,
+# then mark whitespace + punctuation/non-alphanumeric boundaries (`\W+` stops `.` `-` `,` `(` evasion)
+clean = "".join(
+    ch for ch in external_text
+    if unicodedata.category(ch) != "Cf" and not (0xE0000 <= ord(ch) <= 0xE007F)
+)
+norm = unicodedata.normalize("NFC", clean).replace("^", " ")
+marked = re.sub(r"[\W_]+", "^", norm.strip()).strip("^")
 prompt = f"{system_rule}\nSummarize ONLY this datamarked input:\n{marked}"
 # WARNING: Statistical hygiene only — deterministic policy gates (K14) must still guard tools!
 ```

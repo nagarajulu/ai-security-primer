@@ -36,7 +36,7 @@ Probabilistic model-level controls sit inside layers 1–2 as speed bumps, while
 | **3 · Runtime harness / IFC** | Breaks Lethal Trifecta & propagates taint | **Deterministic** | `D04` Rule of Two, `K06` Dual LLM, `K07` CaMeL, `K08` FIDES, `K13` Session taint |
 | **4 · Tool boundary & schema** | Validates arguments, SQL/shell ASTs, pinned schemas | **Deterministic** | `K09` Progent, `K14` Policy engines, `K15` Arg guards, `K16` Hash pinning |
 | **5 · Identity & secrets** | Keeps raw keys out of context; narrows audience scopes | **Deterministic** | `K19` Secret brokering, `K20` OAuth/RFC 8707/RFC 8693 |
-| **6 · Sandbox & network egress** | Confines OS/filesystem execution & outbound HTTP/UI links | **Deterministic** | `K17` Landlock/gVisor/Firecracker, `K18` Egress allowlists, `K21` Safe rendering |
+| **6 · Sandbox & network egress** | Confines OS/filesystem execution & outbound HTTP/UI links | **Deterministic** | `K17` Sandboxes (`Landlock`/`gVisor`/`microVMs`), `K18` Egress allowlists, `K21` Safe rendering |
 | **7 · Human-in-the-loop** | Requires rare, readable, content-bound diff approval | Human (`D06`) | `D06` Risk-tiered diff modals (zero approval fatigue) |
 | **8 · Observability & IR** | Detects escapes rapidly & fires kill switches | **Deterministic alerts** | `K24` Canary tokens, `K30` Trace logs, `D13` Incident playbooks |
 
@@ -56,7 +56,11 @@ Always design **from the outside in**: build layers 3–6 first so that if layer
 - **Engineering effort:** Concentrating first on layers 3–6 (capability/taint gates, read-only DB roles, sandboxed containers, CSP/render hygiene) gives dramatically higher security return per hour than endlessly tuning classifier thresholds at layer 1.
 - **Latency & token cost trade-offs:** Prefer sub-millisecond deterministic checks wherever possible, reserving extra model calls or cold-started microVMs for high-risk untrusted paths (`D02`).
 
-### Order-of-magnitude latency, effort & cost budget across Layers 1–8
+### Sequencing controls from MVP to high assurance
+
+Start with lightweight deterministic harness checks (**Days 1–7:** argument schemas, URL/Markdown sanitizers, step/budget caps, and sandboxes for code execution) before adding heavier multi-user gateway auth or specialized research isolation (`K07 CaMeL`, `K08 FIDES`) when untrusted-to-sink paths cannot be separated cleanly (`D04`).
+
+<details><summary><b>🟡 201 Go deeper: Order-of-magnitude latency, effort &amp; cost budget across Layers 1–8</b></summary>
 
 Sequence hardening pragmatically (**Week-1 MVP -> GA Multi-User -> Regulated/High-Autonomy**): ship `[S]` deterministic harness gates (`K13`–`K15`, `K21`, `K23`) first and leverage your [Build-vs-Buy Shared Responsibility Matrix](../operating/D16-standards-map.md) before investing in **`[Research ref]` IFC interpreters (`CaMeL` / `FIDES`)** only when untrusted-to-sink dataflows cannot otherwise be decoupled (`D04`):
 
@@ -67,8 +71,10 @@ Sequence hardening pragmatically (**Week-1 MVP -> GA Multi-User -> Regulated/Hig
 | **Input encoder classifier (`K04` `Prompt Guard 2`)** | **`S–M` (`days`, `[Platform]`)** | `~10–50 ms` per chunk (`512`-tok sliding windows) | Low GPU/CPU inference | Triage & SIEM telemetry on external ingress (`not authz`) |
 | **Scoped `RFC 8707`/`8693` OAuth, broker & gateway (`S08`, `K19`, `K20`)** | **`L` (`multi-week`, `[Platform]`)** | `~5–20 ms` (`cached OBO`) | `0` extra tokens | **Multi-user GA / Enterprise (`consume shared S08 gateway`)** |
 | **OS/VM Sandboxing & egress proxy (`K17`, `K18`)** | **`M–L` (`days–weeks`, `[Platform]`)** | `< 5 ms` `Landlock`/`Seatbelt`; `~100–300 ms` Firecracker cold start (`~10–30 ms` warm container) | Isolation VM RAM/CPU | **Always on (Day-1 `[P0]`)** for code exec, browser, or untrusted MCP |
-| **Secondary LLM defense (`K06`, `K11`, `K12`) or `CaMeL`/`FIDES`** | **`M–L` (`days–weeks`, `[Research ref]`/`[Emerging]`)** | `~200–1,500 ms` per guarded turn | `~1×` extra call per chunk (`Map-Reduce` per chunk; `MELON` ~`2×` turns) | **Regulated / High-Assurance only** when Rule-of-Two (`D04`) alone blocks UX |
+| **Secondary LLM defense (`K06`, `K11`, `K12`) or `CaMeL`/`FIDES`** | **`M–L` (`days–weeks`, `[Research ref]`/`[Emerging]`)** | `~200–1,500 ms` per guarded turn | `~1×` extra call per chunk (`Map-Reduce` per chunk; `MELON` ~`2×` re-execution turns) | **Regulated / High-Assurance only** when Rule-of-Two (`D04`) alone blocks UX |
 | **CI adversarial eval harness (`K29`)** | **`S–M` (`days`, `[App] + [Platform]`)** | `< 90s` PR gate (`~1–10 min` nightly) | `N = 20–100` nightly trials | Every prompt, schema, RAG ACL, or model/LoRA bump (`D12`) |
+
+</details>
 
 ## Where it comes from
 

@@ -1,7 +1,7 @@
-<!-- asp:meta id=M04 level=201 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=M04 level=201 status=reviewed last_reviewed=2026-11 template=concept -->
 # Model theft & extraction
 
-> **ASP-M04** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-M04** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -66,6 +66,13 @@ Because adversarial attacks (`M01`, classifier bypasses) often **transfer** from
 Direct infrastructure compromise (`A17`, `B13`) — exposed cloud storage buckets, stolen SAS tokens, unauthenticated Ray/Triton clusters, or compromised developer workstations rather than slow black-box optimization.
 
 </details>
+
+## Framework mapping
+
+| Framework | ID |
+|---|---|
+| MITRE ATLAS | `AML.T0024` (Exfiltration via AI Inference API), `AML.T0044` (Full AI Model Access) |
+| NIST AI 100-2 E2025 | Privacy / IP Theft |
 
 ## Further reading
 

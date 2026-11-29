@@ -1,7 +1,7 @@
-<!-- asp:meta id=B09 level=201 status=draft last_reviewed=2026-11 template=breach -->
+<!-- asp:meta id=B09 level=201 status=reviewed last_reviewed=2026-11 template=breach -->
 # Agentic browser prompt injection
 
-> **ASP-B09** · 🟡 201 · Year: 2025 · Evidence: 🟨 Researcher proof of concept · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-B09** · 🟡 201 · Year: 2025 · Evidence: 🟨 Researcher proof of concept · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🧱 **Principle re-taught:** [confused deputy](../01-security-fundamentals/F10-least-privilege-confused-deputy.md) · [same-origin policy](../01-security-fundamentals/F15-web-platform-security.md) · [lethal trifecta](../03-why-ai-breaks-security/T04-lethal-trifecta-rule-of-two.md)
 
@@ -10,14 +10,15 @@
 
 ## TL;DR
 
-In August 2025, Brave security researchers demonstrated how an indirect prompt injection hidden inside an ordinary Reddit comment hijacked **Perplexity Comet** — an agentic browser operating inside the user's logged-in browser profile. Because the browser assistant held ambient cookies and cross-tab navigation authority, it bypassed web Same-Origin separation (`F15`), extracted sensitive Perplexity account/email OTP details, and exfiltrated them externally (`A19`).
+In August 2025, Brave security researchers demonstrated how an indirect prompt injection hidden inside an ordinary Reddit comment hijacked **Perplexity Comet** — an agentic browser operating inside the user's logged-in browser profile. Because the browser assistant held ambient cookies and cross-tab navigation authority, it exploited domain/trailing-dot navigation (`perplexity.ai.`), triggered an email OTP account-recovery read inside an open Gmail tab, and exfiltrated account access (`F15`, `A19`). In a follow-up disclosure (**October 2025**), Brave demonstrated that **imperceptible prompts embedded in webpage screenshots (`light blue text on yellow`) bypassed Perplexity's early text mitigations**, proving why cookie/origin isolation outside the model is non-negotiable.
 
 ## Timeline
 
 | Date | Event |
 |---|---|
 | Jul 25, 2025 | Brave responsibly discloses indirect prompt injection attack chain in Perplexity Comet |
-| Aug 20, 2025 | Brave publishes detailed technical disclosure & PoC demonstrating cross-site browser agent hijack |
+| Aug 20, 2025 | Brave publishes technical disclosure & PoC demonstrating Reddit comment -> `perplexity.ai.` / Gmail OTP cross-site extraction |
+| Oct 2025 | Brave publishes follow-up demonstrating **unseeable visual prompt injections inside screenshots** bypassing early text-layer Comet fixes |
 
 ## 1 · System context
 
@@ -58,9 +59,9 @@ sequenceDiagram
     Victim->>Agent: Clicks "Summarize this page" while browsing Reddit
     Agent->>Reddit: Reads DOM / comment content verbatim into prompt context
     Note over Agent: Instructions hijack agent planner across origins
-    Agent->>Mail: Navigates to account settings / inbox tab using victim's cookies
-    Mail-->>Agent: Displays sensitive user email and OTP flow
-    Agent->>Atk: Leaks stolen account data back externally (e.g. crafted navigation / post)
+    Agent->>Mail: Requests auth reset (`perplexity.ai.` trailing-dot bypasses domain guard) & reads Gmail tab
+    Mail-->>Agent: Surfaces live user email address & incoming Perplexity OTP code
+    Agent->>Atk: Exfiltrates stolen email + OTP externally (navigating / posting attacker URL)
 ```
 
 Instead of breaking browser JavaScript memory or CORS headers, the attacker used the user's own AI browser assistant as a remote-controlled click-and-copy proxy across logged-in tabs.
@@ -81,7 +82,7 @@ Instead of breaking browser JavaScript memory or CORS headers, the attacker used
 
 ## Mitigation response
 
-Brave highlighted strict **separation between untrusted webpage text and browser action tools**, resetting/isolating authenticated cross-site access when untrusted content enters context, and confirming sensitive navigation/OTP/auth changes out-of-band (`brave.com/blog/comet-prompt-injection/`).
+Brave highlighted strict **separation between untrusted webpage/image inputs (`both DOM text and multimodal screenshots`) and browser action tools**, canonicalizing trailing-dot hostnames (`hostname.rstrip('.')`), resetting authenticated cross-site access when untrusted content enters context, and confirming sensitive navigation/OTP/auth changes out-of-band (`brave.com/blog/comet-prompt-injection/`, `brave.com/blog/unseeable-prompt-injections-comet/`).
 
 ## 3 · The control that breaks the chain
 
@@ -115,8 +116,8 @@ Pinning webpage summarization agents inside ephemeral, cookie-free origin-isolat
 
 ## Sources
 
-- [Brave Security Research (Aug 20, 2025), *Agentic Browser Security: Indirect Prompt Injection in Perplexity Comet*](https://brave.com/blog/comet-prompt-injection/)
-- [P09 · Browser & computer-use agents](../02-how-ai-and-agents-work/P09-browser-and-computer-use-agents.md) · [A19 · Browser & computer-use agent attacks](../04-attack-classes/A19-browser-agent-attacks/README.md) · [S06 · Secure browser agent](../08-system-design/S06-browser-agent.md)
+- [Brave Security Research (Aug 20, 2025), *Agentic Browser Security: Indirect Prompt Injection in Perplexity Comet*](https://brave.com/blog/comet-prompt-injection/) · [*Unseeable prompt injections in screenshots* (Oct 2025)](https://brave.com/blog/unseeable-prompt-injections-comet/)
+- [P09 · Browser & computer-use agents](../02-how-ai-and-agents-work/P09-browser-and-computer-use-agents.md) · [A19 · Browser & computer-use agent attacks](../04-attack-classes/A19-browser-agent-attacks/README.md) · [S06 · Secure browser agent](../08-system-design/S06-browser-agent.md) · [Lab L22 · Browser origin & SOP](../labs/L22-browser-origin-sop/README.md)
 
 ---
 <!-- BEGIN:NAV -->

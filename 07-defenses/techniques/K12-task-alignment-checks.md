@@ -1,7 +1,7 @@
-<!-- asp:meta id=K12 level=301 status=draft last_reviewed=2026-11 template=technique -->
+<!-- asp:meta id=K12 level=301 status=reviewed last_reviewed=2026-11 template=technique -->
 # Task-alignment checks (e.g., Task Shield)
 
-> **ASP-K12** · 🔴 301 · Family: detection · Maturity: 🔧 emerging · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-K12** · 🔴 301 · Family: detection · Maturity: 🔧 emerging · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 

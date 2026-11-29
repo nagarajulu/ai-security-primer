@@ -48,7 +48,7 @@ def lab_dir(lab_id: str) -> Path:
     matches = sorted(LABS_ROOT.glob(f"{norm}-*"))
     if not matches:
         sys.exit(
-            f"no lab named {raw}; try L00..L21 or a full directory slug "
+            f"no lab named {raw}; try L00..L24 or a full directory slug "
             f"(run 'python -m labkit list')"
         )
     return matches[0]

@@ -1,7 +1,7 @@
-<!-- asp:meta id=A04 level=101 status=draft last_reviewed=2026-11 template=attack -->
+<!-- asp:meta id=A04 level=101 status=reviewed last_reviewed=2026-11 template=attack -->
 # System-prompt leakage & secrets in prompts
 
-> **ASP-A04** · 🟢 101 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-A04** · 🟢 101 · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🔁 **Classic analog:** hard-coded credentials · 🏷️ **Framework IDs:** LLM07:2025, AML.T0056
 
@@ -92,10 +92,14 @@ See the [techniques catalog](../../07-defenses/techniques/README.md) for details
 | Framework | ID |
 |---|---|
 | OWASP Top 10 for LLM Apps (2025) | `LLM07:2025` (System Prompt Leakage) |
-| OWASP Top 10 for Agentic Applications (2026) | — *(enables `ASI01` / `ASI03` reconnaissance)* |
-| OWASP MCP Top 10 (2025) | — *(supports `MCP01` / `MCP10`)* |
+| OWASP Top 10 for Agentic Applications (2026) | — *(none direct; see contextual note below)* |
+| OWASP MCP Top 10 (2025) | — *(none direct; see contextual note below)* |
 | MITRE ATLAS | `AML.T0056` (Extract LLM System Prompt), `AML.T0069.002` |
 | NIST AI 100-2 E2025 | Privacy Abuse / Reconnaissance |
+
+### Contextual notes
+
+- **Enabling relationship (non-primary):** Extracting a hidden system prompt often aids reconnaissance before downstream goal hijack (`A02`) or identity/token leakage (`A11`, `A14`).
 
 ## 🧪 Practice
 

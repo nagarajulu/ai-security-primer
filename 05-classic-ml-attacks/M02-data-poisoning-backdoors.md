@@ -1,7 +1,7 @@
-<!-- asp:meta id=M02 level=201 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=M02 level=201 status=reviewed last_reviewed=2026-11 template=concept -->
 # Data poisoning & backdoors
 
-> **ASP-M02** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-M02** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -66,6 +66,14 @@ Availability poisoning lowers overall accuracy broadly across inputs, making det
 Cryptographic model provenance and verification — verifying dataset manifests and **Sigstore / OMS artifact signatures (`K25`, `D14`)** against official publisher identities before pulling checkpoints into training or serving.
 
 </details>
+
+## Framework mapping
+
+| Framework | ID |
+|---|---|
+| OWASP Top 10 for LLM Apps (2025) | `LLM04:2025` (Data and Model Poisoning) |
+| MITRE ATLAS | `AML.T0020` (Poison Training Data), `AML.T0018` (Manipulate AI Model) |
+| NIST AI 100-2 E2025 | Poisoning |
 
 ## Further reading
 

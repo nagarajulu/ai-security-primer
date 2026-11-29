@@ -1,7 +1,7 @@
-<!-- asp:meta id=A13 level=201 status=draft last_reviewed=2026-11 template=attack -->
+<!-- asp:meta id=A13 level=201 status=reviewed last_reviewed=2026-11 template=attack -->
 # Memory & context poisoning
 
-> **ASP-A13** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-A13** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🔁 **Classic analog:** persistence via backdoored startup script / cron job · 🏷️ **Framework IDs:** ASI06, LLM04:2025
 

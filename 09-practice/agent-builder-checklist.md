@@ -173,5 +173,5 @@ Hard-blocking agent edits and file creation on sensitive IDE/agent configuration
 
 ---
 <!-- BEGIN:NAV -->
-[⬅ Prev: S13 · Design an agentic commerce & checkout agent](../08-system-design/S13-agentic-commerce-agent.md) · [📚 Part 9](README.md) · [Next: X02 · External lab map ➡](external-lab-map.md) · [🏠 Home](../README.md)
+[⬅ Prev: S14 · Design a multi-tenant self-hosted LLM inference & LoRA serving platform](../08-system-design/S14-llm-serving-platform.md) · [📚 Part 9](README.md) · [Next: X02 · External lab map ➡](external-lab-map.md) · [🏠 Home](../README.md)
 <!-- END:NAV -->

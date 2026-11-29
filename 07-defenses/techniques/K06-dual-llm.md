@@ -1,7 +1,7 @@
-<!-- asp:meta id=K06 level=201 status=draft last_reviewed=2026-11 template=technique -->
+<!-- asp:meta id=K06 level=201 status=reviewed last_reviewed=2026-11 template=technique -->
 # Dual LLM pattern
 
-> **ASP-K06** · 🟡 201 · Family: architecture · Maturity: ✅ production · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-K06** · 🟡 201 · Family: architecture · Maturity: ✅ production · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 

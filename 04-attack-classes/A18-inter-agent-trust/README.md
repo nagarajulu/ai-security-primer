@@ -1,7 +1,7 @@
-<!-- asp:meta id=A18 level=301 status=draft last_reviewed=2026-11 template=attack -->
+<!-- asp:meta id=A18 level=301 status=reviewed last_reviewed=2026-11 template=attack -->
 # Inter-agent trust & cascading failures
 
-> **ASP-A18** · 🔴 301 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-A18** · 🔴 301 · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🔁 **Classic analog:** lateral movement · confused-deputy service mesh · 🏷️ **Framework IDs:** ASI07, ASI08, LLM06:2025
 

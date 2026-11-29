@@ -1,7 +1,7 @@
-<!-- asp:meta id=K30 level=201 status=draft last_reviewed=2026-11 template=technique -->
+<!-- asp:meta id=K30 level=201 status=reviewed last_reviewed=2026-11 template=technique -->
 # Agent observability & audit trails
 
-> **ASP-K30** · 🟡 201 · Family: detection & response · Maturity: ✅ production · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-K30** · 🟡 201 · Family: detection & response · Maturity: ✅ production · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 

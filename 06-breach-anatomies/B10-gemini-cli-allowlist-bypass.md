@@ -1,7 +1,7 @@
-<!-- asp:meta id=B10 level=201 status=draft last_reviewed=2026-11 template=breach -->
+<!-- asp:meta id=B10 level=201 status=reviewed last_reviewed=2026-11 template=breach -->
 # Gemini CLI allowlist bypass
 
-> **ASP-B10** · 🟡 201 · Year: 2025 · Evidence: 🟧 CVE or vendor-confirmed (Google VDP P1/S1) · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-B10** · 🟡 201 · Year: 2025 · Evidence: 🟧 CVE or vendor-confirmed (Google VDP P1/S1) · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🧱 **Principle re-taught:** [complete mediation](../01-security-fundamentals/F11-reference-monitors-toctou.md) · [canonicalization](../01-security-fundamentals/F13-validation-encoding-canonicalization.md) · [code/data collapse](../03-why-ai-breaks-security/T01-code-data-collapse.md)
 
@@ -41,7 +41,7 @@ flowchart LR
     linkStyle 0,2,3,4 stroke:#cf222e,stroke-width:3px
 ```
 
-Checking whether a shell command *begins* with an allowed command (`grep` or read-only tool) fails completely when the full command string passes to `/bin/sh` alongside `;`, `&&`, subshells, or deceptive output formatting.
+Checking whether a shell command *begins* with an allowed command (`grep` or read-only tool) fails completely when the full command string passes to `/bin/sh` alongside `;`, `&&`, bash process substitution `<(...)` / `>(...)`, subshells, single-binary flag abuse (`grep -f /etc/shadow`), or deceptive terminal formatting.
 
 ## 2 · Attack sequence
 
@@ -97,7 +97,7 @@ flowchart LR
     linkStyle 1,2 stroke:#1a7f37,stroke-width:3px
 ```
 
-Eliminating raw `sh -c` strings in favor of structured `argv[]` allowlists (or parsing the full shell AST and denying command chaining/redirection without explicit human confirmation) guarantees allowlists match execution 1:1.
+Eliminating raw `sh -c` strings in favor of structured `argv[]` allowlists (or parsing the full shell AST to deny chaining, redirection, and process substitution `<(...)` / `>(...)`), strictly allowlisting **per-binary flags and workspace-confined target paths**, and rendering **un-truncated, newline-stripped plain-text command diffs inside HITL modals (`D06`)** guarantees allowlists match execution 1:1.
 
 ## Framework mapping
 
@@ -110,9 +110,11 @@ Eliminating raw `sh -c` strings in favor of structured `argv[]` allowlists (or p
 
 ## Lessons for builders
 
-1. **Never validate shell commands with `.startswith()`, naive regexes, or `shlex.split()` (`F11`, `F13`):** Always pass fixed `argv[]` arrays (`shell=False`) with an explicit binary + flag allowlist (and `--`), or parse a genuine shell AST (`tree-sitter-bash` / `mvdan/sh`) rejecting compound statements, pipelines, redirections, and expansions. **Warning:** Python's `shlex.split()` is a quote/whitespace lexer, *not* a shell AST parser — `shlex.split('grep foo;curl evil.invalid')`, `shlex.split('grep $(id)')`, `` shlex.split('grep `id`') ``, and `shlex.split('grep a>b')` all leave unspaced metacharacters and subshells intact, letting `/bin/sh -c` execute arbitrary commands (`CWE-78`).
-2. **Untrusted repositories belong inside isolated sandboxes (`D09`, `K17`):** When inspecting unfamiliar repos, strip cloud/SSH tokens from the shell environment completely.
-3. **Guard every sub-command & pipeline operator (`;`, `&&`, `||`, `$(...)`, backticks, flag injection `--`):** Any shell metacharacter turns a "safe" binary like `grep` or `git` into arbitrary execution (`B17`).
+1. **Never validate shell commands with `.startswith()`, naive regexes, or `shlex.split()` (`F11`, `F13`):** Always pass fixed `argv[]` arrays (`shell=False`) with an explicit binary + flag allowlist (and `--`), or parse a genuine shell AST (`tree-sitter-bash` / `mvdan/sh`) rejecting compound statements, pipelines, redirections, **bash process substitution `<(...)` / `>(...)`**, and expansions. **Warning:** Python's `shlex.split()` is a quote/whitespace lexer, *not* a shell AST parser — `shlex.split('grep foo;curl evil.invalid')`, `shlex.split('grep $(id)')`, `` shlex.split('grep `id`') ``, and `shlex.split('grep a>b')` all leave unspaced metacharacters and subshells intact, letting `/bin/sh -c` execute arbitrary commands (`CWE-78`).
+2. **Allowlist single-binary flags and paths (`shell=False` is not enough alone):** Even an unchained `["grep", ...]` invocation executed directly via `execve` leaks arbitrary files if callers supply `grep -f /etc/shadow`, `--exclude-from=`, or recursive workspace escapes (`grep -r "" ~/.ssh`). Allowlist safe flags explicitly (`-n`, `-i`, `-E`, `--`), block file-reading options (`-f`/`--file`), and confine resolved targets cleanly inside the repository root (`F13`, `K15`).
+3. **Render un-truncated, plain-text HITL approval diffs (`D06`):** Tracebit showed whitespace/formatting tricks hiding payloads past the visible scrollfold; always strip ANSI/control characters (`K22`) and render the **full exact `argv[]` command + target path** with zero truncation before user confirmation.
+4. **Untrusted repositories belong inside isolated sandboxes (`D09`, `K17`):** When inspecting unfamiliar repos, strip cloud/SSH tokens from the shell environment completely.
+5. **Guard every sub-command & pipeline operator (`;`, `&&`, `||`, `$(...)`, `<(...)`, backticks, flag injection `--`):** Any shell metacharacter turns a "safe" binary like `grep` or `git` into arbitrary execution (`B17`).
 
 ## Sources
 

@@ -1,7 +1,7 @@
-<!-- asp:meta id=B11 level=201 status=draft last_reviewed=2026-11 template=breach -->
+<!-- asp:meta id=B11 level=201 status=reviewed last_reviewed=2026-11 template=breach -->
 # ForcedLeak — a $5 expired-domain CSP bypass
 
-> **ASP-B11** · 🟡 201 · Year: 2025 · Evidence: 🟧 CVE or vendor-confirmed (patched) · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-B11** · 🟡 201 · Year: 2025 · Evidence: 🟧 CVE or vendor-confirmed (patched) · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🧱 **Principle re-taught:** [web platform & CSP hygiene](../01-security-fundamentals/F15-web-platform-security.md) · [second-order injection](../01-security-fundamentals/F12-injection-family-tree.md) · [egress control](../01-security-fundamentals/F17-information-flow-control.md)
 

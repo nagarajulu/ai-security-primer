@@ -1,7 +1,7 @@
-<!-- asp:meta id=M05 level=201 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=M05 level=201 status=reviewed last_reviewed=2026-11 template=concept -->
 # ML artifact & supply-chain attacks
 
-> **ASP-M05** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-M05** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -64,6 +64,14 @@ Instead of invoking `os.system` or spawning `/bin/sh`, Sleepy Pickle mutated PyT
 Eliminate `.pkl`/`.pt` deserialization in production loaders (`weights_only=False` or `pickle.load`), reject unpinned mutable branches in favor of immutable SHA pins + **Sigstore signatures (`K25`)**, and block `trust_remote_code=True` by default.
 
 </details>
+
+## Framework mapping
+
+| Framework | ID |
+|---|---|
+| OWASP Top 10 for LLM Apps (2025) | `LLM03:2025` (Supply Chain) |
+| MITRE ATLAS | `AML.T0010` (ML Supply Chain Compromise), `AML.T0018` (Manipulate AI Model) |
+| NIST AI 100-2 E2025 | Supply Chain / Poisoning |
 
 ## Further reading
 

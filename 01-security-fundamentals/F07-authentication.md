@@ -1,11 +1,11 @@
-<!-- asp:meta id=F07 level=101 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=F07 level=101 status=reviewed last_reviewed=2026-11 template=concept -->
 # Authentication
 
-> **ASP-F07** · 🟢 101 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-F07** · 🟢 101 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
-**Authentication** proves *who* is making a request — whether a human logging in, a browser session holding a cookie, a microservice presenting a **JWT**, or an AI workload holding a cryptographic **SPIFFE** identity. Weak authentication (missing signature checks, unauthenticated local ports, or shared plaintext API keys) hands attackers direct impersonation before authorization even runs.
+**Authentication** proves *who* is making a request — whether a human logging in, a browser session holding a cookie, a microservice presenting a signed **JWT** (*JSON Web Token — a signed identity card*), or an AI workload holding a cryptographic **SPIFFE** identity (*short-lived machine certificate tied to a verified service*). Weak authentication (missing signature checks, unauthenticated local ports, or shared plaintext API keys) hands attackers direct impersonation before authorization even runs.
 
 ## 🧠 Everyday analogy
 
@@ -40,7 +40,7 @@ flowchart LR
     H["Header<br/>alg: RS256 · kid: k1"]:::neutral --> P["Claims Payload<br/>sub, iss, aud, exp"]:::secret --> S["Cryptographic Signature<br/>Verify BEFORE trusting claims"]:::control
 ```
 
-A JWT's header and payload are merely Base64URL-encoded (readable by anyone), so a server must verify the signature, `iss`, `aud`, and `exp` before reading `sub` or scopes.
+A JWT's header (`alg`, `typ` token type, and `kid` key ID) and payload are merely Base64URL-encoded (readable by anyone), so a server must verify the signature, `alg`, `typ`, `iss`, `aud`, and `exp` before reading `sub` or scopes.
 
 ## How it works
 
@@ -49,16 +49,25 @@ A JWT's header and payload are merely Base64URL-encoded (readable by anyone), so
 | Mechanism | How it proves identity | Key pitfalls |
 |---|---|---|
 | **Passwords + MFA** | Shared secret + one-time code or device prompt | Phishable unless FIDO2/WebAuthn; MFA fatigue attacks |
-| **Passkeys / WebAuthn** | Hardware-backed asymmetric key bound to origin domain | Cannot be replayed on a look-alike phishing domain |
-| **Session cookies** | Server stores session state; browser sends opaque `HttpOnly`, `Secure`, `SameSite` ID | Susceptible to CSRF if `SameSite`/CSRF protections fail, or to agentic browser cookie reuse (`B09`) |
-| **JWTs (Bearer tokens)** | Signed JSON assertions containing `sub` (subject), `iss` (issuer), `aud` (audience), `exp` (expiry) | Trusting `alg: none`, key confusion (`RS256` treated as `HS256`), skipping `aud` or `exp` checks |
+| **Passkeys / WebAuthn** | Hardware-backed asymmetric key bound to origin domain | Cannot be replayed on a look-alike phishing domain, yet **post-auth session cookies/bearer tokens can still be stolen via XSS or info-stealers** unless bound with `DPoP` (`RFC 9449`), `mTLS`, or `DBSC` |
+| **Session cookies** | Server stores session state; browser sends opaque `HttpOnly`, `Secure`, **`SameSite`** *(controlling when browsers attach cookies across websites)* ID | Use **`__Host-`** cookie prefixes (`Secure; Path=/; no Domain`) and never rely on `SameSite=Lax` for state-changing or prompt-triggering **`GET`** links — `SameSite=Lax` *still sends cookies on top-level cross-site `GET` navigations* (`Copilot Reprompt`, `OpenClaw gatewayUrl`), and agentic browsers reuse stored cookies (`B09`) |
+| **JWTs (Bearer tokens)** | Signed JSON assertions containing `sub` (subject), `iss` (issuer), `aud` (audience), `exp` (expiry) | Trusting `alg: none`, **`typ` confusion (`at+jwt` vs `JWT`)**, **`RS256`-to-`HS256` confusion** (*where an attacker tricks a server into running HMAC using its own public RSA key*), fetching untrusted `jku` / `x5u` certificate URLs (*SSRF*), or skipping `aud`/`exp` checks |
 | **Static API keys / PATs** | Long-lived bearer strings passed in headers or `.env` | Easily leaked in repos/logs (`B02`, `incident-atlas`); no per-task expiry |
-| **mTLS & Workload ID (SPIFFE)** | Both client and server present short-lived X.509 certificates tied to runtime workload identity | Stronger for service-to-service and agent-to-tool calls than pasting user PATs into configs |
+| **mTLS & Workload ID (SPIFFE)** | **Mutual TLS** (*both client and server verify each other's certificates*) + SPIFFE short-lived **`SVID`** (*SPIFFE Verifiable Identity Document*) certificates tied to runtime workload identity | Stronger for service-to-service and agent-to-tool calls than pasting user PATs into configs |
+
+<details><summary><b>🟡 201 Go deeper: JWT <code>typ</code> / <code>x5u</code> / key-confusion hardening, <code>DPoP</code> & <code>RFC 8693 act</code> claims</b></summary>
+
+1. **Algorithm & header pinning (`JWT`):** Enforce a single server-configured verification algorithm (`never` let the untrusted token's `alg` header dictate symmetric `HS256` vs asymmetric `RS256` verification — otherwise attackers sign forged HMAC tokens with your published RSA public key), validate `typ` explicitly (`e.g. application/at+jwt` so an access token cannot masquerade as an ID token or password-reset token), and reject remote `jku` / `x5u` / `jwk` header URLs (`SSRF` / attacker-key injection).
+2. **`__Host-` & `SameSite=Lax` rules:** Reserve `GET` strictly for idempotent read views with zero side effects or auto-prompts (`Reprompt q=...`), use `SameSite=Strict` + anti-CSRF tokens for browser mutations, and prefix sensitive session cookies with `__Host-` to bind host, path `/`, and HTTPS cleanly (`F15`).
+3. **Post-login session binding (`Passkeys` aren't enough alone):** Phishing-resistant WebAuthn protects the login ceremony, not stolen cookies or bearer tokens afterwards. Sender-constrain tokens with **`DPoP` (`RFC 9449`)** or **`mTLS`** and keep `HttpOnly` sessions protected from XSS (`F09`).
+4. **Composite agent delegation (`RFC 8693` `act` claim):** Mint short-lived downstream tokens carrying both `sub` (the human user) and `act` (`actor` claim identifying which agent acted on the human's behalf, `F09`, `K20`).
+
+</details>
 
 ## 🤖 Why it matters for AI
 
 - **Localhost is not authentication (`B13`):** Anthropic's MCP Inspector (`CVE-2025-49596`) exposed an unauthenticated proxy on `127.0.0.1:6277`, allowing websites visited in a browser to execute arbitrary commands until session-token authentication was added.
-- **Agents mix human and non-human identities (`A11`):** Should an agent authenticate as *itself* (service identity), as the *human* (`on-behalf-of` delegation, `F09`), or with a distinct **composite identity** (agent X acting for user Y)? Failing to separate those makes auditing and scoping impossible.
+- **Agents mix human and non-human identities (`A11`):** Should an agent authenticate as *itself* (service identity), as the *human* (`on-behalf-of` delegation, `F09`), or with a distinct **composite identity** (`RFC 8693` `act` claim — agent X acting for user Y, `F09`, `K20`)? Failing to separate those makes auditing and scoping impossible.
 - **Plaintext PATs in agent configs (`B02`):** Passing long-lived personal tokens in `mcp.json` turns every compromised agent step or infostealer hit into full account compromise.
 
 ## Common misconceptions
@@ -74,9 +83,9 @@ The browser cryptographically binds the authentication signature to the exact re
 
 </details>
 
-<details><summary>Question 2: Name three checks a server MUST enforce when accepting a JWT bearer token.</summary>
+<details><summary>Question 2: Name four checks a server MUST enforce when accepting a JWT bearer token.</summary>
 
-1) Verify the cryptographic signature using an explicitly allowlisted algorithm and trusted key (never trusting `alg: none` or unverified `jku`/`kid` headers), 2) check `iss` and `aud` match expected values, and 3) verify `exp` / `nbf` timestamps.
+1) Verify the cryptographic signature using an explicitly pinned allowlisted algorithm (`never` allowing untrusted `alg: none` or `RS256`-to-`HS256` confusion against public keys), 2) validate `typ` (`e.g. at+jwt` vs `JWT`) and ignore untrusted remote `jku`/`x5u` URLs (`SSRF`), 3) check `iss` and `aud` match expected values, and 4) verify `exp` / `nbf` timestamps.
 
 </details>
 
@@ -89,8 +98,8 @@ Workload certificates are short-lived, automatically rotated, bound to a specifi
 ## Further reading
 
 - [F08 · Authorization models](F08-authorization-models.md)
-- [F09 · OAuth 2.x & OIDC for humans and machines](F09-oauth-oidc.md)
-- [B13 · Localhost is not a boundary](../06-breach-anatomies/B13-localhost-is-not-a-boundary.md)
+- [F09 · OAuth 2.x & OIDC for humans and machines](F09-oauth-oidc.md) · [K20 · Scoped credentials & delegation](../07-defenses/techniques/K20-scoped-credentials.md)
+- [B13 · Localhost is not a boundary](../06-breach-anatomies/B13-localhost-is-not-a-boundary.md) · [F15 · Web platform security](F15-web-platform-security.md)
 
 ---
 <!-- BEGIN:NAV -->

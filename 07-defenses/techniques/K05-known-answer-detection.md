@@ -1,7 +1,7 @@
-<!-- asp:meta id=K05 level=301 status=draft last_reviewed=2026-11 template=technique -->
+<!-- asp:meta id=K05 level=301 status=reviewed last_reviewed=2026-11 template=technique -->
 # Known-answer detection & DataSentinel
 
-> **ASP-K05** · 🔴 301 · Family: detection · Maturity: 🧪 research · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-K05** · 🔴 301 · Family: detection · Maturity: 🧪 research · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 

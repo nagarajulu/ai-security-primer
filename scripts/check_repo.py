@@ -29,6 +29,7 @@ LINK_RE = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)|!\[[^\]]*
 HEADING_RE = re.compile(r"^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$")
 HTML_ID_RE = re.compile(r"""\bid\s*=\s*["']([^"']+)["']""")
 STATUS_CALLOUT_RE = re.compile(r"^>[^\n]*\bStatus:\s*([^\n·]+)", re.M)
+LAST_REVIEWED_CALLOUT_RE = re.compile(r"^>[^\n]*\bLast reviewed:\s*([^\n]+)", re.M)
 FENCE_OPEN_RE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
 
 STATUSES = {"planned", "draft", "review", "reviewed"}
@@ -262,6 +263,8 @@ def check_pages(errors: list[str], stale: list[str], max_age_months: int) -> Non
                             f"{rel}: visible status badge {visible!r} contradicts meta status={status!r} ({expected_icon})"
                         )
             lr = meta.get("last_reviewed", "never")
+            lrm = LAST_REVIEWED_CALLOUT_RE.search(stripped)
+            visible_lr = lrm.group(1).strip() if lrm else None
             if status == "reviewed":
                 if not re.fullmatch(r"\d{4}-\d{2}", lr):
                     errors.append(f"{rel}: reviewed pages need last_reviewed=YYYY-MM (got {lr!r})")
@@ -270,6 +273,19 @@ def check_pages(errors: list[str], stale: list[str], max_age_months: int) -> Non
                     age = (today.year - y) * 12 + (today.month - m)
                     if age > max_age_months:
                         stale.append(f"{rel}: last reviewed {lr} ({age} months ago)")
+                    if visible_lr is not None and visible_lr != lr:
+                        errors.append(
+                            f"{rel}: visible 'Last reviewed: {visible_lr}' != meta last_reviewed={lr!r}"
+                        )
+            elif status in STATUSES:
+                if lr != "never":
+                    errors.append(
+                        f"{rel}: non-reviewed pages (status={status!r}) must carry last_reviewed=never (got {lr!r})"
+                    )
+                if visible_lr is not None and visible_lr not in {"—", "-", "never"}:
+                    errors.append(
+                        f"{rel}: non-reviewed pages must display 'Last reviewed: —' (got {visible_lr!r})"
+                    )
             tpl = meta.get("template")
             if tpl in REQUIRED_H2_BY_TEMPLATE:
                 h2s = set(re.findall(r"^##\s+(.+)$", stripped, re.M))
@@ -330,11 +346,59 @@ def check_pages(errors: list[str], stale: list[str], max_age_months: int) -> Non
 
 RETIRED_ATLAS_RE = re.compile(r"\bAML\.T0104\b")
 CROSSWALK_ROW_RE = re.compile(r"^\|\s*\[(A\d{2})\]\(([^)]+)\)\s*\|(.*)$", re.M)
+CROSSWALK_ML_ROW_RE = re.compile(r"^\|\s*\[(M\d{2})\]\(([^)]+)\)\s*\|(.*)$", re.M)
 FRAMEWORK_TOKEN_RE = re.compile(r"\b(?:LLM\d{2}:\d{4}|ASI\d{2}|MCP\d{2}|AML\.T\d{4}(?:\.\d{3})?)\b")
+
+README_PART_PREFIX = {
+    "part0": "Part 0",
+    "part1": "Part 1",
+    "part2": "Part 2",
+    "part3": "Part 3",
+    "part4": "Part 4",
+    "part5": "Part 5",
+    "part6": "Part 6",
+    "part7a": "Part 7A",
+    "part7b": "Part 7B",
+    "part7c": "Part 7C",
+    "part8": "Part 8",
+    "part9": "Part 9",
+}
+
+
+def _normalize_fw_tokens(text: str) -> set[str]:
+    norm = re.sub(r"\b(MCP\d{2}):\d{4}\b", r"\1", text)
+    return set(FRAMEWORK_TOKEN_RE.findall(norm))
+
+
+def _check_crosswalk_block(
+    errors: list[str],
+    rosetta: Path,
+    block_text: str,
+    row_re: re.Pattern[str],
+    col_slice: slice,
+) -> None:
+    for m in row_re.finditer(block_text):
+        cid, rel_link, rest = m.group(1), m.group(2), m.group(3)
+        cols = [c.strip() for c in rest.split("|")]
+        if len(cols) < col_slice.stop:
+            continue
+        expected = _normalize_fw_tokens(" ".join(cols[col_slice]))
+        target_path = (rosetta.parent / rel_link).resolve()
+        if not target_path.exists():
+            continue
+        ttext = target_path.read_text(encoding="utf-8")
+        fm = re.search(r"## Framework mapping\b.*?(?=\n## |\n### |\Z)", ttext, re.S)
+        section = fm.group(0) if fm else ttext
+        actual = _normalize_fw_tokens(section)
+        rel_str = target_path.relative_to(ROOT)
+        for tok in sorted(expected - actual):
+            errors.append(f"004 <-> {cid}: token {tok!r} in Rosetta Stone missing from {rel_str} Framework mapping")
+        for tok in sorted(actual - expected):
+            errors.append(f"004 <-> {cid}: token {tok!r} in {rel_str} Framework mapping missing from Rosetta Stone")
 
 
 def check_crosswalk(errors: list[str]) -> None:
-    """Enforce zero retired ATLAS IDs and 1:1 ID sync between 004 and Part 4 A01..A23."""
+    """Enforce zero retired ATLAS IDs and bidirectional 1:1 ID sync between 004 and Part 4/5."""
     for p in md_files():
         rel = p.relative_to(ROOT)
         text = p.read_text(encoding="utf-8")
@@ -350,25 +414,54 @@ def check_crosswalk(errors: list[str]) -> None:
         rosetta_text,
         re.S,
     )
-    standards_block = sec1.group(0) if sec1 else rosetta_text
-    for m in CROSSWALK_ROW_RE.finditer(standards_block):
-        cid, rel_link, rest = m.group(1), m.group(2), m.group(3)
-        cols = [c.strip() for c in rest.split("|")]
-        if len(cols) < 5:
+    if sec1:
+        _check_crosswalk_block(errors, rosetta, sec1.group(0), CROSSWALK_ROW_RE, slice(1, 5))
+    sec3 = re.search(
+        r"### 3 · Classic ML crosswalk.*?(?=\n### Reference lists|\n## |\Z)",
+        rosetta_text,
+        re.S,
+    )
+    if sec3:
+        _check_crosswalk_block(errors, rosetta, sec3.group(0), CROSSWALK_ML_ROW_RE, slice(1, 3))
+
+
+def check_readme_part_summaries(errors: list[str]) -> None:
+    """Verify collapsible Part/Lab summary counts & ID ranges in README.md match curriculum.json."""
+    readme_path = ROOT / "README.md"
+    manifest_path = ROOT / "scripts" / "curriculum.json"
+    if not readme_path.exists() or not manifest_path.exists():
+        return
+    rtext = readme_path.read_text(encoding="utf-8")
+    data = json.loads(manifest_path.read_text(encoding="utf-8"))
+    for part in data["parts"]:
+        prefix = README_PART_PREFIX.get(part["key"])
+        if not prefix:
             continue
-        # Standards table: cols[0]=Attack class, cols[1]=OWASP LLM, cols[2]=OWASP ASI, cols[3]=OWASP MCP, cols[4]=MITRE ATLAS
-        expected_ids = FRAMEWORK_TOKEN_RE.findall(" ".join(cols[1:5]))
-        target_path = (rosetta.parent / rel_link).resolve()
-        if not target_path.exists():
+        pat = re.compile(rf"<details><summary><strong>{re.escape(prefix)} index · (\d+) pages \(([^)]+)\)</strong>")
+        m = pat.search(rtext)
+        if not m:
+            errors.append(f"README.md: missing collapsible summary for {prefix}")
             continue
-        ttext = target_path.read_text(encoding="utf-8")
-        fm = re.search(r"## Framework mapping\b.*?(?=\n## |\Z)", ttext, re.S)
-        section = fm.group(0) if fm else ttext
-        for tok in expected_ids:
-            if tok not in section:
-                errors.append(
-                    f"004 <-> {cid}: token {tok!r} in Rosetta Stone missing from {target_path.relative_to(ROOT)} Framework mapping"
-                )
+        got_n, paren = int(m.group(1)), m.group(2)
+        exp_n = len(part["entries"])
+        if got_n != exp_n:
+            errors.append(f"README.md: {prefix} summary count {got_n} != curriculum.json {exp_n}")
+        rg = re.search(r"\b([A-Z]\d{2})–([A-Z]\d{2})\b", paren)
+        if rg and part["entries"]:
+            exp_pair = (part["entries"][0]["id"], part["entries"][-1]["id"])
+            if (rg.group(1), rg.group(2)) != exp_pair:
+                errors.append(f"README.md: {prefix} range {rg.group(1)}–{rg.group(2)} != {exp_pair[0]}–{exp_pair[1]}")
+    lm = re.search(r"<details><summary><strong>Break-and-Fix Labs index · (\d+) labs \((L\d{2})–(L\d{2})\)</strong>", rtext)
+    if not lm:
+        errors.append("README.md: missing collapsible summary for Break-and-Fix Labs")
+    else:
+        exp_labs = len(data["labs"])
+        if int(lm.group(1)) != exp_labs:
+            errors.append(f"README.md: Labs summary count {lm.group(1)} != curriculum.json {exp_labs}")
+        if (lm.group(2), lm.group(3)) != (data["labs"][0]["id"], data["labs"][-1]["id"]):
+            errors.append(
+                f"README.md: Labs range {lm.group(2)}–{lm.group(3)} != {data['labs'][0]['id']}–{data['labs'][-1]['id']}"
+            )
 
 
 def main() -> int:
@@ -382,6 +475,7 @@ def main() -> int:
     if not args.staleness_only:
         check_manifest(errors)
         check_crosswalk(errors)
+        check_readme_part_summaries(errors)
     check_pages(errors if not args.staleness_only else [], stale, args.max_age_months)
 
     for s in stale:

@@ -1,7 +1,7 @@
-<!-- asp:meta id=P09 level=201 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=P09 level=201 status=reviewed last_reviewed=2026-11 template=concept -->
 # Browser & computer-use agents
 
-> **ASP-P09** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-P09** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -76,7 +76,7 @@ Hidden instructions inside ordinary web content (such as a Reddit comment) hijac
 
 - [Brave (Aug 20, 2025), *Agentic Browser Security: Indirect Prompt Injection in Perplexity Comet*](https://brave.com/blog/comet-prompt-injection/)
 - [A19 · Browser & computer-use agent attacks](../04-attack-classes/A19-browser-agent-attacks/README.md) · [B09 · Agentic browser prompt injection](../06-breach-anatomies/B09-agentic-browser-injection.md)
-- [S06 · Design a browser agent with password-manager access](../08-system-design/S06-browser-agent.md)
+- [S06 · Design a browser agent with password-manager access](../08-system-design/S06-browser-agent.md) · [Lab L22 · Browser origin & SOP](../labs/L22-browser-origin-sop/README.md)
 
 ---
 <!-- BEGIN:NAV -->

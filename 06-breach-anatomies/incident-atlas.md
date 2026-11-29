@@ -1,7 +1,7 @@
-<!-- asp:meta id=ATLAS level=201 status=draft last_reviewed=2026-11 template=atlas -->
+<!-- asp:meta id=ATLAS level=201 status=reviewed last_reviewed=2026-11 template=atlas -->
 # 🗂️ Incident Atlas
 
-> **ASP-ATLAS** · 🟡 201 · **Dated appendix** · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-ATLAS** · 🟡 201 · **Dated appendix** · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 A curated catalog of **67 verified, publicly disclosed** AI, LLM, and agentic security incidents from 2022 through November 2026. Every row is tied back to the **classic security principle** violated and verified against primary sources (vendor advisories, CVE/GHSA records, or original researcher write-ups).
 

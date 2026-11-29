@@ -1,7 +1,7 @@
-<!-- asp:meta id=A14 level=101 status=draft last_reviewed=2026-11 template=attack -->
+<!-- asp:meta id=A14 level=101 status=reviewed last_reviewed=2026-11 template=attack -->
 # Sensitive information disclosure
 
-> **ASP-A14** · 🟢 101 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-A14** · 🟢 101 · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🔁 **Classic analog:** data leakage · broken multi-tenancy · plaintext secrets in logs · 🏷️ **Framework IDs:** LLM02:2025, ASI03, A01:2021
 

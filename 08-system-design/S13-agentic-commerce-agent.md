@@ -96,5 +96,5 @@ flowchart TB
 
 ---
 <!-- BEGIN:NAV -->
-[⬅ Prev: S12 · Design a voice banking agent](S12-voice-banking-agent.md) · [📚 Part 8](README.md) · [Next: X01 · Agent builder security checklist ➡](../09-practice/agent-builder-checklist.md) · [🏠 Home](../README.md)
+[⬅ Prev: S12 · Design a voice banking agent](S12-voice-banking-agent.md) · [📚 Part 8](README.md) · [Next: S14 · Design a multi-tenant self-hosted LLM inference & LoRA serving platform ➡](S14-llm-serving-platform.md) · [🏠 Home](../README.md)
 <!-- END:NAV -->

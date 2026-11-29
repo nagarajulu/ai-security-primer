@@ -42,7 +42,8 @@ flowchart LR
 Blocking unapproved tools without a clean sanctioned alternative merely drives developers onto personal laptops (`Samsung` lesson, `D15`):
 
 1. **Detect shadow AI across three telemetry planes:**
-   - **Network / `SWG` / `CASB`:** Monitor DNS and HTTPS egress for unapproved GenAI SaaS uploads, plus OAuth IdP consent logs granting broad SaaS scopes to unvetted third-party AI bots.
+   - **Network / `SWG` / `CASB`:** Monitor DNS and HTTPS egress for unapproved GenAI SaaS endpoints, Shadow inference gateways, and secret-bearing uploads.
+   - **IdP / OAuth Consent & SaaS Logs:** Audit enterprise SSO / OAuth consent grants (`Google Workspace`, `Microsoft 365`, `Slack`, `GitHub`) that hand broad workspace scopes to unvetted third-party AI bots.
    - **Endpoint / `MDM` / `EDR`:** Inventory unapproved IDE extensions (`S02`), agent browser extensions, rogue local model listeners (`Ollama`/`LM Studio` on `11434`, `A17`), and local `npx`/`uvx` `stdio` MCP subprocesses (`MCP09:2025`).
 2. **Pair Acceptable Use Policy (`AUP`) + graduated `DLP` (`D15`):** Block high-risk secret/PII uploads to external AI URLs via endpoint/CASB DLP while showing an automatic splash link redirecting employees to the approved internal portal.
 3. **Make the "Paved Road" faster than going around it (`S08`):** Funnel teams onto a single enterprise-hosted gateway ([S08](../../08-system-design/S08-mcp-gateway.md)) with SSO login, pre-negotiated `ZDR`/BAA contracts (`D15`), vetted internal MCP connectors (`S07`), and tiered **[Vendor TPRM intake](../../09-practice/ai-launch-governance.md)** (**Tier A Fast-Lane `<= 5 business days`** for pre-contracted paved-road providers / vetted read-only MCPs; **Tier B Full AI TPRM `15–20 business days`** for net-new model APIs, write connectors, or regulated PII/PHI/CDE data).
@@ -82,7 +83,7 @@ In AI IDEs, natural-language instruction files act directly as persistent execut
 
 - [F19 · Supply chain security](../../01-security-fundamentals/F19-supply-chain.md) · [A16 · Agentic supply chain](../../04-attack-classes/A16-agentic-supply-chain/README.md)
 - [K16 · Tool-definition pinning](../techniques/K16-tool-definition-pinning.md) · [K25 · Safe model formats](../techniques/K25-safe-model-formats.md)
-- [S07 · Designing an MCP marketplace](../../08-system-design/S07-mcp-marketplace.md) · [S08 · Internal MCP gateway](../../08-system-design/S08-mcp-gateway.md) · [X07 · Vendor TPRM Questionnaire](../../09-practice/ai-launch-governance.md)
+- [S07 · Designing an MCP marketplace](../../08-system-design/S07-mcp-marketplace.md) · [S08 · Internal MCP gateway](../../08-system-design/S08-mcp-gateway.md) · [S14 · Multi-tenant LLM serving platform](../../08-system-design/S14-llm-serving-platform.md) · [X07 · Vendor TPRM Questionnaire](../../09-practice/ai-launch-governance.md)
 
 ---
 <!-- BEGIN:NAV -->

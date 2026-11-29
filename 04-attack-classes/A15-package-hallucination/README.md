@@ -1,7 +1,7 @@
-<!-- asp:meta id=A15 level=201 status=draft last_reviewed=2026-11 template=attack -->
+<!-- asp:meta id=A15 level=201 status=reviewed last_reviewed=2026-11 template=attack -->
 # Package hallucination (slopsquatting)
 
-> **ASP-A15** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-A15** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🔁 **Classic analog:** typosquatting · dependency confusion · 🏷️ **Framework IDs:** LLM03:2025, ASI04, LLM09:2025
 
@@ -86,6 +86,7 @@ sequenceDiagram
 
 ## 🧪 Practice & cross-links
 
+- **Break-and-Fix lab:** [L23 · Slopsquatting & package mirror](../../labs/L23-slopsquatting-mirror/README.md) — simulate an agent installing a slopsquatted dependency, then enforce approved registry mirrors and hash verification in `app/policy.py`.
 - **Fundamentals:** [F19 · Supply chain security](../../01-security-fundamentals/F19-supply-chain.md).
 - **Defenses:** [D14 · AI supply-chain program](../../07-defenses/operating/D14-ai-supply-chain-program.md), [D09 · Securing coding agents](../../07-defenses/patterns/D09-securing-coding-agents.md).
 

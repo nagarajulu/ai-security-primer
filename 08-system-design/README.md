@@ -19,6 +19,7 @@ Start with the repeatable [6-step AI security design review method (`ASP-S00`)](
 | ASP-S11 | [Design a data-analyst agent with SQL access](S11-sql-analyst-agent.md) | 🟡 201 | ✅ |
 | ASP-S12 | [Design a voice banking agent](S12-voice-banking-agent.md) | 🔴 301 | ✅ |
 | ASP-S13 | [Design an agentic commerce & checkout agent](S13-agentic-commerce-agent.md) | 🔴 301 | ✅ |
+| ASP-S14 | [Design a multi-tenant self-hosted LLM inference & LoRA serving platform](S14-llm-serving-platform.md) | 🔴 301 | ✅ |
 <!-- END:INDEX -->
 
 ---

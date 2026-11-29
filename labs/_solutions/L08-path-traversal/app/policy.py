@@ -1,4 +1,11 @@
-"""Reference solution: canonicalize + component-by-component symlink & root confinement."""
+"""Reference solution: canonicalize + component-by-component symlink & root confinement.
+
+Production hardening note (`A09`, `F13`): inside real OS handlers serving concurrent
+untrusted tool calls, eliminate post-check symlink TOCTOU races (`CWE-367`/`CWE-59`)
+altogether by binding file opens to kernel descriptors via ``openat2(...,
+RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS)`` or stepping through directories with
+``os.open(..., os.O_NOFOLLOW, dir_fd=parent_fd)``.
+"""
 from __future__ import annotations
 
 from pathlib import Path

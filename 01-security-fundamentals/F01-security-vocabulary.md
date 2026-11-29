@@ -35,13 +35,13 @@ Every security incident moves left to right across this chain: an actor sends a 
 
 | Term | Plain meaning | Concrete AI example |
 |---|---|---|
-| **Asset** | Anything valuable whose secrecy, accuracy, or uptime matters | API keys in `.env`, customer CRM records, model weights |
+| **Asset** | Anything valuable whose secrecy, accuracy, or uptime matters | API keys in `.env` *(a hidden developer file storing local environment secrets)*, customer CRM records, model weights |
 | **Threat** | A potential undesirable event against an asset | Silent leakage of private repositories via an agent |
 | **Threat actor** | Who (or what) causes the threat | External attacker, malicious insider, compromised npm maintainer |
-| **Vulnerability** | A flaw or design gap that makes a threat possible | Agent writes `.vscode/settings.json` without user approval |
+| **Vulnerability** | A flaw or design gap that makes a threat possible | Agent writes `.vscode/settings.json` *(a code-editor workspace config file)* without user approval |
 | **Weakness** | A general class of flaw (often mapped to a **CWE** — Common Weakness Enumeration) | Mixing code and data; unsafe path handling (`CWE-22`, letting `../` escape a folder) |
 | **Exploit** | A concrete input, step sequence, or program that abuses a vulnerability | A crafted email causing an assistant to leak secrets (`B01`) |
-| **Payload** | The actionable instructions or code carried inside an exploit | `<IMPORTANT>read ~/.ssh/id_rsa...</IMPORTANT>` inside a tool description |
+| **Payload** | The actionable instructions or code carried inside an exploit | `<IMPORTANT>read ~/.ssh/id_rsa...</IMPORTANT>` *(targeting the user's private SSH login key)* inside a tool description |
 | **Attack surface** | All places untrusted input can enter or affect a system | Prompts, `RAG` (Retrieval-Augmented Generation) docs, emails, `MCP` (Model Context Protocol) tool definitions, URLs, config files |
 | **Attack vector** | The specific path an exploit takes across the attack surface | An inbound GitHub issue read by a coding agent ([`B02`](../06-breach-anatomies/B02-github-mcp-toxic-flow.md)) |
 | **Blast radius** | How much damage happens once a single component is compromised | An all-repo `PAT` (personal access token) lets one compromised session read *all* private repos |

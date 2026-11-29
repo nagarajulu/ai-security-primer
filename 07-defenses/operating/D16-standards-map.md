@@ -1,7 +1,7 @@
-<!-- asp:meta id=D16 level=101 status=reviewed last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=D16 level=201 status=reviewed last_reviewed=2026-11 template=concept -->
 # Standards & governance map
 
-> **ASP-D16** · 🟢 101 · Status: ✅ Reviewed · Last reviewed: 2026-11
+> **ASP-D16** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -148,6 +148,7 @@ Use **OWASP LLM (`2025`) + Agentic (`2026`) + MCP Top 10** for engineering threa
 ## Further reading
 
 - [004 · Rosetta Stone Crosswalk](../../00-start-here/004-rosetta-stone-crosswalk.md) (verbatim chapter-by-chapter mapping across OWASP LLM `2025`, OWASP Agentic `2026`, MCP Top 10, MITRE ATLAS, and NIST)
+- [S14 · Multi-tenant LLM serving platform](../../08-system-design/S14-llm-serving-platform.md) (weight/SBOM provenance, tenant KV isolation, and `D13` quarantine SLA)
 - OWASP GenAI Security Project: [`LLM Top 10 (2025)`](https://genai.owasp.org/llm-top-10/) · [`Agentic Top 10 (2026)`](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/)
 
 ---

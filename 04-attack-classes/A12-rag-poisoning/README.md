@@ -1,7 +1,7 @@
-<!-- asp:meta id=A12 level=201 status=draft last_reviewed=2026-11 template=attack -->
+<!-- asp:meta id=A12 level=201 status=reviewed last_reviewed=2026-11 template=attack -->
 # RAG poisoning
 
-> **ASP-A12** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-A12** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🔁 **Classic analog:** SEO poisoning; cache poisoning · 🏷️ **Framework IDs:** LLM08:2025, LLM04:2025, ASI06, MCP10
 

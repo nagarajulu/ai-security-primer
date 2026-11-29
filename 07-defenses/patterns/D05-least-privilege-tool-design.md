@@ -1,7 +1,7 @@
-<!-- asp:meta id=D05 level=201 status=draft last_reviewed=2026-11 template=technique -->
+<!-- asp:meta id=D05 level=201 status=reviewed last_reviewed=2026-11 template=technique -->
 # Least-privilege tool design
 
-> **ASP-D05** · 🟡 201 · Family: tool design · Maturity: ✅ production · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-D05** · 🟡 201 · Family: tool design · Maturity: ✅ production · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 

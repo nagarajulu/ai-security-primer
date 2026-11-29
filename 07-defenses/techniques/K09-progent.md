@@ -1,7 +1,7 @@
-<!-- asp:meta id=K09 level=301 status=draft last_reviewed=2026-11 template=technique -->
+<!-- asp:meta id=K09 level=301 status=reviewed last_reviewed=2026-11 template=technique -->
 # Progent — programmable privilege control
 
-> **ASP-K09** · 🔴 301 · Family: policy · Maturity: 🧪 research · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-K09** · 🔴 301 · Family: policy · Maturity: 🧪 research · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 

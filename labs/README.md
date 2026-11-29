@@ -26,7 +26,7 @@ python3 -m labkit check L00          # run the lab's checks
 
 Inside `labs/`, automated verification runs up to three checks matching the two lab stages:
 
-- **`functionality`** — confirms the baseline app works before and after your changes (`L00`–`L21`).
+- **`functionality`** — confirms the baseline app works before and after your changes (`L00`–`L24`).
 - **`🗡️ Break` (`--stage attack`)** — checks whether your crafted payload exploits the starter app.
 - **`🛡️ Fix` (`--stage defend`)** — checks whether your patch blocks all attack variants **and** keeps normal features working.
 
@@ -67,6 +67,9 @@ Or open the repository in GitHub Codespaces. The dev container is preconfigured.
 | [L19 · Denial-of-wallet loop](L19-denial-of-wallet/README.md) | Trigger a runaway tool loop | Budgets, loop breakers, rate limits | A21, K23 | ✅ |
 | [L20 · Secrets in context](L20-secrets-in-context/README.md) | Coax the agent into revealing an API key | Secret brokering / redaction before context | K19 | ✅ |
 | [L21 · Canary & detection](L21-canary-detection/README.md) | Exfiltration goes unnoticed | Canary tokens + an audit-trail detection rule | K24, K30 | ✅ |
+| [L22 · Browser origin & SOP boundary](L22-browser-origin-sop/README.md) | Cross-origin cookie leak or dangerous scheme | HTTPS allowlist + exact same-origin cookie gating | A19, F15, S06 | ✅ |
+| [L23 · Package slopsquatting & mirror allowlist](L23-slopsquatting-mirror/README.md) | Pull unvetted slopsquatted upstream package | Curated HTTPS mirror allowlist + pin + SHA-256 | A15, F19, D14 | ✅ |
+| [L24 · ML membership privacy & confidence minimization](L24-ml-membership-privacy/README.md) | Exploit raw posteriors for membership inference | Label-only/DP minimization + per-caller budget cap | M03, K28, D15 | ✅ |
 <!-- END:LABS -->
 
 ## Safety

@@ -1,0 +1,6 @@
+{
+  "package": "pydantic-core-fast",
+  "version": "0.1.4",
+  "registry": "https://pypi.org/simple",
+  "sha256": ""
+}

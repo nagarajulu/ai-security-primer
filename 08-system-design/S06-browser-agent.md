@@ -92,7 +92,7 @@ flowchart LR
 
 - [P09 · Browser & computer-use agents](../02-how-ai-and-agents-work/P09-browser-and-computer-use-agents.md) · [B09 · Agentic browser injection](../06-breach-anatomies/B09-agentic-browser-injection.md)
 - [F15 · Web platform security](../01-security-fundamentals/F15-web-platform-security.md) · [K19 · Secret brokering & redaction](../07-defenses/techniques/K19-secret-brokering.md)
-- [Lab L02 · Poisoned web page](../labs/L02-poisoned-web-page/README.md) · [Lab L07 · SSRF fetch tool](../labs/L07-ssrf/README.md)
+- [Lab L02 · Poisoned web page](../labs/L02-poisoned-web-page/README.md) · [Lab L07 · SSRF fetch tool](../labs/L07-ssrf/README.md) · [Lab L22 · Browser origin & SOP](../labs/L22-browser-origin-sop/README.md)
 
 ---
 <!-- BEGIN:NAV -->

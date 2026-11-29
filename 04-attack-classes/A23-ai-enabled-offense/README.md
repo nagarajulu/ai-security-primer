@@ -1,7 +1,7 @@
-<!-- asp:meta id=A23 level=201 status=draft last_reviewed=2026-11 template=attack -->
+<!-- asp:meta id=A23 level=201 status=reviewed last_reviewed=2026-11 template=attack -->
 # AI-enabled offense
 
-> **ASP-A23** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-A23** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🔁 **Classic analog:** living off the land (LotL) + automated intrusion frameworks · 🏷️ **Framework IDs:** MITRE ATLAS / ATT&CK Automation
 
@@ -80,7 +80,7 @@ sequenceDiagram
 
 | Framework | ID |
 |---|---|
-| OWASP Agentic Relationship | None on victim system — adversary-operated offensive tooling (distinct from `ASI10` victim-side rogue agency) |
+| OWASP Agentic Relationship | None on victim system — adversary-operated offensive tooling *(distinct from victim-side rogue agency `A22`)* |
 | MITRE ATLAS | `AML.T0102` (Generate Malicious Commands), `AML.T0103` (Deploy AI Agent), `AML.T0112.000` (Machine Compromise) |
 | MITRE ATT&CK | Automated Exfiltration, Valid Accounts, Defense Evasion, Supply Chain (`T1195`) |
 | NIST AI 100-2 E2025 | Misuse |

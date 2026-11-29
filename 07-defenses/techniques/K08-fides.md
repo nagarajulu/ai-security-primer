@@ -1,7 +1,7 @@
-<!-- asp:meta id=K08 level=301 status=draft last_reviewed=2026-11 template=technique -->
+<!-- asp:meta id=K08 level=301 status=reviewed last_reviewed=2026-11 template=technique -->
 # FIDES — information-flow control for agents
 
-> **ASP-K08** · 🔴 301 · Family: information-flow control · Maturity: 🧪 research · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-K08** · 🔴 301 · Family: information-flow control · Maturity: 🧪 research · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 

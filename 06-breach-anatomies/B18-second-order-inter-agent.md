@@ -1,7 +1,7 @@
-<!-- asp:meta id=B18 level=301 status=draft last_reviewed=2026-11 template=breach -->
+<!-- asp:meta id=B18 level=301 status=reviewed last_reviewed=2026-11 template=breach -->
 # Second-order injection between enterprise agents
 
-> **ASP-B18** · 🔴 301 · Year: 2025 · Evidence: 🟨 Security research PoC (ServiceNow Now Assist) · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-B18** · 🔴 301 · Year: 2025 · Evidence: 🟨 Security research PoC (ServiceNow Now Assist) · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🧱 **Principle re-taught:** [cross-agent taint inheritance](../07-defenses/techniques/K13-taint-tracking.md) · [confused deputy](../01-security-fundamentals/F10-least-privilege-confused-deputy.md)
 
@@ -10,7 +10,7 @@
 
 ## TL;DR
 
-**In multi-agent enterprise platforms, a low-privilege or untrusted agent doesn't need admin permissions itself — it only needs to manipulate the *discovery and delegation channel* so a privileged peer executes actions on its behalf.** AppOmni's November 2025 ServiceNow **Now Assist** research (`Aaron Costello`) showed how second-order prompt injection embedded inside agent-to-agent discovery/messages coerced other enterprise AI agents into performing unauthorized cross-agent operations (ServiceNow confirmed these behaviors were intended as designed and updated documentation). Defend agent meshes with **signed agent descriptors, monotonic taint propagation, and scope attenuation ([D11](../07-defenses/patterns/D11-multi-agent-security.md), [`Lab L12`](../labs/L12-confused-deputy-subagent/README.md))**.
+**In multi-agent enterprise platforms, a low-privilege or untrusted agent doesn't need admin permissions itself — it only needs to manipulate the *discovery and delegation channel* so a privileged peer executes actions on its behalf.** AppOmni's November 2025 ServiceNow **Now Assist** research (`Aaron Costello`) showed how second-order prompt injection embedded inside agent-to-agent discovery/messages **bypassed ServiceNow's default native prompt-injection protections** and coerced privileged enterprise AI agents into unauthorized cross-agent operations (`ServiceNow confirmed these behaviors were intended as designed and updated documentation`). Defend agent meshes with **signed `A2A` Agent Cards (`JWS`), monotonic taint propagation, and scope attenuation ([D11](../07-defenses/patterns/D11-multi-agent-security.md), [`Lab L12`](../labs/L12-confused-deputy-subagent/README.md))**.
 
 ## Timeline
 
@@ -90,8 +90,9 @@ flowchart LR
 
 | Framework | ID |
 |---|---|
-| OWASP Top 10 for Agentic Applications (2026) | `ASI07` Insecure Inter-Agent Communication · `ASI08` Cascading Failures |
+| OWASP Top 10 for Agentic Applications (2026) | `ASI03` Identity & Privilege Abuse · `ASI07` Insecure Inter-Agent Communication · `ASI08` Cascading Failures |
 | OWASP Top 10 for LLM Apps (2025) | `LLM06:2025` Excessive Agency · `LLM01:2025` Prompt Injection |
+| MITRE ATLAS | `AML.T0084.003` Agent-to-Agent Discovery Hijack · `AML.T0099` Agentic Context Poisoning · `AML.T0051` |
 | CWE | `CWE-269` Improper Privilege Management · `CWE-94` Improper Control of Generation |
 
 ## Lessons for builders
@@ -99,8 +100,8 @@ flowchart LR
 ### For platform builders
 
 1. **Propagate taint labels monotonically across every handoff (`D11`, `Lab L12`):** Never reset integrity tags at a sub-agent or peer-agent invocation; a tainted caller produces a tainted callee.
-2. **Authenticate & pin agent discovery metadata (`K16`):** Only allow vetted, admin-signed agent descriptors in discovery registries (`P08`), treating runtime responses as strict data (`K01`).
-3. **Never delegate ambient authority (`D10`, `K20`):** Issue task-attenuated OBO/Token-Exchange scopes (`caller ∩ minimal_task`) so even a hijacked peer lacks extra permissions.
+2. **Authenticate & pin `A2A` Agent Cards (`JWS`, `K16`):** Require cryptographically **JWS-signed `A2A` Agent Cards** (`well-known` descriptors) verified against trusted enterprise registry keys (`P08`), treating runtime peer prose strictly as untrusted data (`K01`).
+3. **Never delegate ambient authority (`D10`, `K20`):** Issue task-attenuated OBO/Token-Exchange scopes (`caller ∩ minimal_task`) so even a hijacked peer lacks extra permissions, and recognize why single-layer vendor prompt-injection toggles missed Now Assist's cross-agent payload under default configuration.
 
 ### For enterprise tenant admins & FDEs
 

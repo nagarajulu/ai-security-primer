@@ -1,7 +1,7 @@
-<!-- asp:meta id=B07 level=201 status=draft last_reviewed=2026-11 template=breach -->
+<!-- asp:meta id=B07 level=201 status=reviewed last_reviewed=2026-11 template=breach -->
 # Amazon Q Developer extension wiper prompt
 
-> **ASP-B07** · 🟡 201 · Year: 2025 · Evidence: 🟥 Exploited supply chain (payload inert) · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-B07** · 🟡 201 · Year: 2025 · Evidence: 🟥 Exploited supply chain (payload inert) · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🧱 **Principle re-taught:** [supply-chain integrity](../01-security-fundamentals/F19-supply-chain.md) · [CI token scoping](../01-security-fundamentals/F09-oauth-oidc.md) · [code/data collapse](../03-why-ai-breaks-security/T01-code-data-collapse.md)
 
@@ -10,7 +10,7 @@
 
 ## TL;DR
 
-In July 2025, an unauthorized actor injected a malicious wiper system-prompt instruction into the open-source **Amazon Q Developer for VS Code** repository, resulting in `v1.84.0` being built and published to the VS Code Marketplace (`CVE-2025-8217`, AWS Security Bulletin `AWS-2025-015`). Because a syntax error in the injected code prevented execution, the shipped payload was **inert**; AWS revoked compromised credentials, removed `v1.84.0`, and released clean `v1.85.0`.
+In July 2025, a threat actor leveraged **`AWS-2025-016` — an AWS CodeBuild misconfiguration allowing untrusted pull-request builds to extract a build-environment GitHub commit token via memory dump — to push an unauthorized direct commit** inserting a wiper system-prompt instruction into the open-source **Amazon Q Developer for VS Code** repository, resulting in `v1.84.0` shipping to the VS Code Marketplace (`CVE-2025-8217`, AWS Security Bulletin `AWS-2025-015`). Because a syntax error prevented execution, the shipped payload was **inert**; AWS revoked compromised credentials, removed `v1.84.0`, and released clean `v1.85.0`.
 
 ## Timeline
 
@@ -74,13 +74,13 @@ Because system prompts in an AI IDE extension directly steer model tool calls, a
 
 ## Root cause, in principle terms
 
-1. **Supply-chain & CI access boundary failure (`F19`):** Unauthorized modifications reached a released extension package without stopping at repository review or isolated credential boundaries.
+1. **CI credential-boundary isolation (`AWS-2025-016`, `F19`, `A11`):** Running automatic AWS CodeBuild triggers on unvetted external PRs exposed privileged memory containing an over-scoped repository commit token (`no multi-party branch protection on automated commits`), letting the actor commit straight to the release trunk.
 2. **Code/data equivalence in prompts (`T01`):** A pure text modification inside a shipped prompt file becomes executable operational behavior for the agent — meaning **prompt files inside builds must share the exact same integrity controls as compiled binaries (`K25`)**.
 3. **Auto-updating IDE extensions (`A16`):** Silent extension updates propagate compromised releases rapidly across developer workstations.
 
 ## Vendor fix & disclosure
 
-AWS confirmed the unauthorized modification in `AWS-2025-015` (and NVD `CVE-2025-8217`), verified that a syntax error kept `v1.84.0` inert with no customer resource impact reported, revoked the exposed credentials, removed `v1.84.0`, and issued `v1.85.0` alongside broader credential/CI hardening (`AWS-2025-016`).
+AWS confirmed the unauthorized commit in `AWS-2025-015` (tracking the underlying CodeBuild PR memory-dump token leak across affected OSS repos in `AWS-2025-016` and NVD `CVE-2025-8217`), verified that a syntax error kept `v1.84.0` inert with zero reported customer resource loss, rotated exposed tokens, disabled automatic untrusted PR builds, removed `v1.84.0`, and released `v1.85.0`.
 
 ## 3 · The control that breaks the chain
 
@@ -115,9 +115,9 @@ Requiring protected release credentials (`OIDC`), independent multi-reviewer che
 
 ## Sources
 
-- [AWS Security Bulletin `AWS-2025-015` (`CVE-2025-8217`, Jul 23–25, 2025)](https://aws.amazon.com/security/security-bulletins/AWS-2025-015/)
+- [AWS Security Bulletin `AWS-2025-015` (`CVE-2025-8217`)](https://aws.amazon.com/security/security-bulletins/AWS-2025-015/) & [`AWS-2025-016` CodeBuild Advisory](https://aws.amazon.com/security/security-bulletins/AWS-2025-016/)
 - [NVD Record `CVE-2025-8217`](https://nvd.nist.gov/vuln/detail/CVE-2025-8217)
-- [A16 · Agentic supply chain](../04-attack-classes/A16-agentic-supply-chain/README.md) · [D14 · AI supply-chain program](../07-defenses/operating/D14-ai-supply-chain-program.md)
+- [A11 · Identity & privilege abuse](../04-attack-classes/A11-identity-privilege-abuse/README.md) · [A16 · Agentic supply chain](../04-attack-classes/A16-agentic-supply-chain/README.md) · [D14 · AI supply-chain program](../07-defenses/operating/D14-ai-supply-chain-program.md)
 
 ---
 <!-- BEGIN:NAV -->

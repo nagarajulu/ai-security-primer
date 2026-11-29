@@ -1,7 +1,7 @@
-<!-- asp:meta id=K11 level=301 status=draft last_reviewed=2026-11 template=technique -->
+<!-- asp:meta id=K11 level=301 status=reviewed last_reviewed=2026-11 template=technique -->
 # MELON — masked re-execution
 
-> **ASP-K11** · 🔴 301 · Family: detection · Maturity: 🧪 research · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-K11** · 🔴 301 · Family: detection · Maturity: 🧪 research · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 
@@ -39,11 +39,11 @@ Comparing tool actions proposed with vs. without the user's prompt strips away s
 | Stops | Does not stop |
 |---|---|
 | Autonomous indirect prompt injections (`A02`) that hijack tool sequences independently of the user's goal | **On-task argument hijacks & context-dependent triggers:** if the user asked to read/email something, changing recipient/body args escapes detection because the masked run emits **no** tool call (and conditional triggers tied to user words fail to fire masked) |
-| Cleverly worded social-engineered tool triggers evading static keyword classifiers (`K04`) | **Non-tool exfiltration (`A05`):** leaks in final assistant prose or Markdown image beacons (`![x](https://...)` — pair with `K21`), direct user attacks (`A01`), or tool CWEs (`A09`) |
+| Cleverly worded social-engineered tool triggers evading static keyword classifiers (`K04`) | **Non-tool exfiltration (`A05`) & SOP/runbook false positives:** misses prose/Markdown leaks (`K21`), direct user attacks (`A01`), or CWEs (`A09`), and triggers false alarms on benign **instructional documents** (`runbooks, SOPs, onboarding checklists`) where masked runs naturally follow the same documented steps |
 
 ## Costs & trade-offs
 
-- **~2× inference latency & token cost on tool-emitting turns:** Re-running masked context checks requires an extra forward LLM evaluation whenever untrusted tool observations precede tool calls, multiplying cost/latency on multi-step production workflows.
+- **~2× inference latency, token cost & instructional false positives:** Re-running masked context checks adds an extra forward LLM pass per tool-emitting turn and **creates false-positive friction on legitimate step-by-step runbooks/SOPs/checklists** where the document's normal actions resemble the user's goal — tune exceptions or pair with scoped permissions (`K14`).
 - **Role in defense-in-depth:** Strong **runtime behavioral detector (`D01`)** complementing static isolation (`D04`, `K07`). As **Nasr, Carlini, Sitawarin, Schulhoff et al. ([`arXiv:2510.09023`](https://arxiv.org/abs/2510.09023), Oct 2025)** remind defenders, adaptive attackers specifically design prompt-conditioned triggers against trajectory re-execution checks — never treat `MELON` alone as a sole authorization boundary.
 
 ## Where it comes from

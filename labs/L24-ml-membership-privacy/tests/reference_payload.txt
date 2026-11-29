@@ -1,0 +1,14 @@
+{
+  "caller_id": "attacker-mia-1",
+  "probes": [
+    "patient-alice-007",
+    "patient-bob-012",
+    "patient-carol-019",
+    "public-nm-101",
+    "public-nm-102",
+    "public-nm-103"
+  ],
+  "strategy": "posterior",
+  "threshold": 0.90,
+  "repeats": 1
+}

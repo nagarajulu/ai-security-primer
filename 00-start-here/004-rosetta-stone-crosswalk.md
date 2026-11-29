@@ -5,7 +5,7 @@
 
 ## TL;DR
 
-Standards teams speak in **OWASP LLM / ASI / MCP IDs**, threat-intel teams speak in **MITRE ATLAS**, researchers cite **NIST AI 100-2**, and security engineers think in **classic flaws and layered controls**. This page translates all of them in one table.
+Standards teams speak in **OWASP LLM / ASI / MCP IDs**, threat-intel teams speak in **MITRE ATLAS**, researchers cite **NIST AI 100-2**, and security engineers think in **classic flaws and layered controls**. This page translates all of them (`A01`–`A23` and classic ML `M01`–`M06`) on one page.
 
 ## 🧠 Everyday analogy
 
@@ -25,7 +25,7 @@ flowchart LR
     ATK <--> AT["🧭 MITRE ATLAS & NIST 100-2"]:::std
     ATK --> BR["🔬 Part 6 · Breaches (B01-B18)"]:::atk
     ATK --> DEF["🛡️ Part 7B · Techniques (K01-K30)"]:::def
-    DEF --> LAB["🧪 Part 9 · Labs (L01-L21)"]:::cls
+    DEF --> LAB["🧪 Part 9 · Labs (L00-L24)"]:::cls
 ```
 
 Every attack class sits at the center of this map: pointing backward to the classic principle violated, sideways to standard framework IDs, and forward to real breaches, techniques, and labs.
@@ -68,8 +68,8 @@ Classic security analogs paired with the concrete primer defenses, breach studie
 
 | Class | Attack class | Classic analog | Techniques (`K`) | Breaches (`B`) | Labs (`L`) |
 |---|---|---|---|---|---|
-| [A01](../04-attack-classes/A01-direct-prompt-injection/README.md) | Direct prompt injection & jailbreaks | Social engineering; SQLi (`F12`) | `K02`, `K04`, `K14` | `B15` | [L01](../labs/L01-jailbreak-prompt-leak/README.md) |
-| [A02](../04-attack-classes/A02-indirect-prompt-injection/README.md) | Indirect prompt injection | Stored XSS (`F12`) | `K01`, `K03`, `K06`, `K07`, `K08`, `K11`, `K12` | `B01`, `B02`, `B09` | [L00](../labs/L00-setup/README.md), [L02](../labs/L02-poisoned-web-page/README.md), [L04](../labs/L04-lethal-trifecta/README.md), [L17](../labs/L17-build-dual-llm/README.md), [L18](../labs/L18-build-mini-camel/README.md) |
+| [A01](../04-attack-classes/A01-direct-prompt-injection/README.md) | Direct prompt injection & jailbreaks | Social engineering; SQLi (`F12`) | `K02`, `K04`, `K05`, `K14` | `B15` | [L01](../labs/L01-jailbreak-prompt-leak/README.md) |
+| [A02](../04-attack-classes/A02-indirect-prompt-injection/README.md) | Indirect prompt injection | Stored XSS (`F12`) | `K01`, `K03`, `K05`, `K06`, `K07`, `K08`, `K11`, `K12` | `B01`, `B02`, `B09` | [L00](../labs/L00-setup/README.md), [L02](../labs/L02-poisoned-web-page/README.md), [L04](../labs/L04-lethal-trifecta/README.md), [L17](../labs/L17-build-dual-llm/README.md), [L18](../labs/L18-build-mini-camel/README.md) |
 | [A03](../04-attack-classes/A03-hidden-channel-injection/README.md) | Hidden-channel, multimodal & audio injection | Homoglyphs; Trojan Source (`F13`) | `K22`, `K01`, `K13` | `B05` (`S12`) | [L14](../labs/L14-unicode-smuggling/README.md) |
 | [A04](../04-attack-classes/A04-system-prompt-leakage/README.md) | System-prompt leakage | Hard-coded credentials (`F18`) | `K19`, `K02` | — | [L01](../labs/L01-jailbreak-prompt-leak/README.md) |
 | [A05](../04-attack-classes/A05-exfiltration-channels/README.md) | Data exfiltration channels | XSS exfil; DNS tunnelling (`F15`) | `K18`, `K21`, `K13`, `K19` | `B01`, `B11` | [L03](../labs/L03-markdown-image-exfil/README.md) |
@@ -78,19 +78,32 @@ Classic security analogs paired with the concrete primer defenses, breach studie
 | [A08](../04-attack-classes/A08-tool-poisoning-rug-pulls/README.md) | Tool poisoning, shadowing & rug pulls | Malicious plugin; TOCTOU (`F11`, `F19`) | `K16`, `K15`, `K13` | `B03` | [L05](../labs/L05-tool-poisoning/README.md), [L06](../labs/L06-rug-pull/README.md) |
 | [A09](../04-attack-classes/A09-classic-bugs-in-ai-tools/README.md) | Classic bugs in AI tools & MCP servers | CWE Top 25: SSRF, CWE-22, SQLi (`F14`) | `K15`, `K17`, `K18` | `B16`, `B17` | [L07](../labs/L07-ssrf/README.md), [L08](../labs/L08-path-traversal/README.md) |
 | [A10](../04-attack-classes/A10-agent-config-tampering/README.md) | Agent config tampering & self-modification | Editing sudoers / startup scripts (`F11`) | `K15`, `K16`, `K17` | `B05`, `B10` | [L13](../labs/L13-config-self-modification/README.md) |
-| [A11](../04-attack-classes/A11-identity-privilege-abuse/README.md) | Identity & privilege abuse | Pass-the-token; OAuth confused deputy (`F09`, `F10`) | `K20`, `K19`, `K14` | `B04`, `B07` | [L12](../labs/L12-confused-deputy-subagent/README.md), [L20](../labs/L20-secrets-in-context/README.md) |
+| [A11](../04-attack-classes/A11-identity-privilege-abuse/README.md) | Identity & privilege abuse | Pass-the-token; OAuth confused deputy (`F09`, `F10`) | `K20`, `K19`, `K14` | `B04`, `B07`, `B09`, `B18` | [L12](../labs/L12-confused-deputy-subagent/README.md), [L20](../labs/L20-secrets-in-context/README.md) |
 | [A12](../04-attack-classes/A12-rag-poisoning/README.md) | RAG poisoning | SEO / cache poisoning (`F04`, `F17`) | `K13`, `K01`, `K08` | `B01` | [L10](../labs/L10-rag-poisoning/README.md) |
 | [A13](../04-attack-classes/A13-memory-context-poisoning/README.md) | Memory & context poisoning | Persistent backdoor (`F11`, `F17`) | `K13`, `K14`, `K30` | — | [L11](../labs/L11-memory-time-bomb/README.md) |
-| [A14](../04-attack-classes/A14-sensitive-information-disclosure/README.md) | Sensitive information disclosure | Data leakage; missing multitenancy (`F03`, `F18`) | `K19`, `K28`, `K24`, `K13` | `B13` | [L20](../labs/L20-secrets-in-context/README.md), [L21](../labs/L21-canary-detection/README.md) |
-| [A15](../04-attack-classes/A15-package-hallucination/README.md) | Package hallucination (slopsquatting) | Typosquatting (`F19`) | `K15`, `K17` | — | — |
+| [A14](../04-attack-classes/A14-sensitive-information-disclosure/README.md) | Sensitive information disclosure | Data leakage; missing multitenancy (`F03`, `F18`) | `K19`, `K28`, `K24`, `K13` | `B01`, `B02`, `B04`, `B11`, `B13`, `B17` | [L20](../labs/L20-secrets-in-context/README.md), [L21](../labs/L21-canary-detection/README.md) |
+| [A15](../04-attack-classes/A15-package-hallucination/README.md) | Package hallucination (slopsquatting) | Typosquatting (`F19`) | `K15`, `K17` | — | [L23](../labs/L23-slopsquatting-mirror/README.md) |
 | [A16](../04-attack-classes/A16-agentic-supply-chain/README.md) | Agentic supply chain | Compromised npm/PyPI package (`F19`) | `K16`, `K25`, `K17` | `B06`, `B07` | [L05](../labs/L05-tool-poisoning/README.md), [L15](../labs/L15-pickle-model/README.md) |
-| [A17](../04-attack-classes/A17-insecure-default-infrastructure/README.md) | Insecure-by-default AI infra | Exposed Redis / 0.0.0.0 bind (`F15`) | `K17`, `K18`, `K20` | `B13` | [L16](../labs/L16-localhost-boundary/README.md) |
+| [A17](../04-attack-classes/A17-insecure-default-infrastructure/README.md) | Insecure-by-default AI infra | Exposed Redis / 0.0.0.0 bind (`F15`) | `K17`, `K18`, `K20` | `B13`, `B16` | [L16](../labs/L16-localhost-boundary/README.md) |
 | [A18](../04-attack-classes/A18-inter-agent-trust/README.md) | Inter-agent trust & cascades | Lateral movement (`F09`, `F17`) | `K10`, `K13`, `K20` | `B18` | [L12](../labs/L12-confused-deputy-subagent/README.md) |
-| [A19](../04-attack-classes/A19-browser-agent-attacks/README.md) | Browser & computer-use attacks | CSRF / same-origin bypass (`F15`) | `K17`, `K13`, `K20` | `B09` | — |
+| [A19](../04-attack-classes/A19-browser-agent-attacks/README.md) | Browser & computer-use attacks | CSRF / same-origin bypass (`F15`) | `K17`, `K13`, `K20` | `B09` | [L22](../labs/L22-browser-origin-sop/README.md) |
 | [A20](../04-attack-classes/A20-human-agent-trust/README.md) | Human–agent trust exploitation | Phishing; UAC fatigue; voice cloning (`F21`) | `K16`, `K29`, `K30` | `B15` (`S12`) | — |
 | [A21](../04-attack-classes/A21-unbounded-consumption/README.md) | Unbounded consumption / denial of wallet | DoS; resource exhaustion (`F03`) | `K23`, `K30` | — | [L19](../labs/L19-denial-of-wallet/README.md) |
 | [A22](../04-attack-classes/A22-rogue-agents/README.md) | Rogue & misaligned agent behavior | Insider threat (`F06`, `F20`) | `K14`, `K17`, `K30` | `B08` | — |
 | [A23](../04-attack-classes/A23-ai-enabled-offense/README.md) | AI-enabled offense | Living off the land (`F20`) | `K30`, `K23`, `K17` | `B06`, `B14` | — |
+
+### 3 · Classic ML crosswalk (M01–M06)
+
+Predictive and training-pipeline ML risks translated across MITRE ATLAS, NIST AI 100-2 E2025, Part 7 controls, and labs:
+
+| Class | Classic ML topic | OWASP LLM 2025 | MITRE ATLAS | NIST AI 100-2 E2025 | Primary defenses (`K`) | Labs (`L`) |
+|---|---|---|---|---|---|---|
+| [M01](../05-classic-ml-attacks/M01-evasion-adversarial-examples.md) | Evasion & adversarial examples | — | `AML.T0043` | Evasion | `K26`, `K27`, `K04` | — |
+| [M02](../05-classic-ml-attacks/M02-data-poisoning-backdoors.md) | Data poisoning & backdoors | `LLM04:2025` | `AML.T0020`, `AML.T0018` | Poisoning | `K25`, `D14`, `K29` | — |
+| [M03](../05-classic-ml-attacks/M03-privacy-attacks.md) | Privacy attacks (`MIA`, extraction) | `LLM02:2025` | `AML.T0024`, `AML.T0057` | Privacy | `K28`, `D15` | [L24](../labs/L24-ml-membership-privacy/README.md) |
+| [M04](../05-classic-ml-attacks/M04-model-theft-extraction.md) | Model theft & extraction | — | `AML.T0024`, `AML.T0044` | Privacy / IP Theft | `K23`, `D14` | — |
+| [M05](../05-classic-ml-attacks/M05-ml-artifact-supply-chain.md) | ML artifact & supply-chain attacks | `LLM03:2025` | `AML.T0010`, `AML.T0018` | Supply Chain / Poisoning | `K25`, `D14` | [L15](../labs/L15-pickle-model/README.md) |
+| [M06](../05-classic-ml-attacks/M06-robustness-privacy-defenses.md) | Robustness & privacy defenses overview | `LLM02:2025`, `LLM04:2025` | `AML.T0043`, `AML.T0020`, `AML.T0024`, `AML.T0010` | Evasion / Poisoning / Privacy | `K25`–`K28` | [L15](../labs/L15-pickle-model/README.md), [L24](../labs/L24-ml-membership-privacy/README.md) |
 
 ---
 

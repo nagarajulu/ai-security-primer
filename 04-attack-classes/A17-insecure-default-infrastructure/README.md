@@ -1,7 +1,7 @@
-<!-- asp:meta id=A17 level=201 status=draft last_reviewed=2026-11 template=attack -->
+<!-- asp:meta id=A17 level=201 status=reviewed last_reviewed=2026-11 template=attack -->
 # Insecure-by-default AI infrastructure
 
-> **ASP-A17** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-A17** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🔁 **Classic analog:** unauthenticated Redis / Elasticsearch exposed on 0.0.0.0 · 🏷️ **Framework IDs:** ASI05, MCP01:2025, A05:2021
 
@@ -144,6 +144,7 @@ Browsers cannot connect to filesystem Unix domain sockets at all, completely eli
 - Depthfirst, [*1-Click RCE to Steal Your Moltbot Data and Keys (`CVE-2026-25253`)*](https://depthfirst.com/post/1-click-rce-to-steal-your-moltbot-data-and-keys), Jan 2026
 - GitHub Advisory `GHSA-xjgw-4wvw-rgm4`, [`mcp-atlassian` `CVE-2026-27825` / `CVE-2026-27826`](https://github.com/sooperset/mcp-atlassian/security/advisories/GHSA-xjgw-4wvw-rgm4), Feb–Mar 2026
 - Wiz Research, [*Probllama: Ollama Vulnerability (`CVE-2024-37032`)*](https://www.wiz.io/blog/probllama-ollama-vulnerability-cve-2024-37032), Jun 2024
+- [S14 · Design a multi-tenant self-hosted LLM inference & LoRA serving platform](../../08-system-design/S14-llm-serving-platform.md) · [K17 · Sandboxing & isolation](../../07-defenses/techniques/K17-sandboxing.md)
 
 ---
 <!-- BEGIN:NAV -->

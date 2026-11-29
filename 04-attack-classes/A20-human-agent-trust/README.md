@@ -1,7 +1,7 @@
-<!-- asp:meta id=A20 level=101 status=draft last_reviewed=2026-11 template=attack -->
+<!-- asp:meta id=A20 level=101 status=reviewed last_reviewed=2026-11 template=attack -->
 # Human–agent trust exploitation
 
-> **ASP-A20** · 🟢 101 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-A20** · 🟢 101 · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🔁 **Classic analog:** social engineering · UAC confirmation fatigue · misrepresentation liability · 🏷️ **Framework IDs:** ASI09, LLM09:2025
 

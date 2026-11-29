@@ -31,12 +31,12 @@ An incident-response lifecycle turns every detected anomaly or canary trip into 
 
 ### 1 · What AI systems must log (and must *not* log)
 
-Standard HTTP `200 OK` access logs are blind to agentic abuse. Capture **structured OpenTelemetry/audit events** (`K30`) across the harness:
+Standard HTTP `200 OK` access logs are blind to agentic abuse. Capture **structured OpenTelemetry (`OTel`, a vendor-neutral tracing format) / audit events** (`K30`) across the harness for your **SIEM** (*Security Information and Event Management central log platform*):
 
 | Log safely (structured audit fields) | Scrub / avoid logging | Why |
 |---|---|---|
 | Session ID, authenticated user/tenant ID, agent/model ID (`OTel gen_ai.*` + `asp.*` spans, `K30`) | Raw secrets, OAuth bearer tokens, `.env` dumps (`opt-in message capture OFF`) | Prevent SIEM logs from becoming an exfiltration target (`A14`) |
-| Tool name, argument schema hash, target destination host/path, policy decision (`ALLOW`/`DENY`) | Full unredacted PII/transcripts in SIEM (**Tier 2 KMS-encrypted WORM forensic vault only**, `D13`) | Trace confused-deputy chains (`read_untrusted` → `send_email`) without leaking secrets |
+| Tool name, argument schema hash, target destination host/path, policy decision (`ALLOW`/`DENY`) | Full unredacted PII/transcripts in SIEM (**Tier 2 KMS-encrypted `WORM`** — *Write-Once Read-Many immutable storage* — forensic vault only, `D13`) | Trace confused-deputy chains (`read_untrusted` → `send_email`) without leaking secrets |
 | Integrity/confidentiality taint state (`saw_untrusted`, `saw_secret`), MCP server digest (`K16`) | Untrusted prompt payloads unsanitized into terminal/HTML dashboards | Prevent second-order log-viewer injection (`A03`, `A06`) |
 
 ### 2 · High-signal detections & canary tokens (`K24`)

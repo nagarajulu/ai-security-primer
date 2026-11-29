@@ -1,7 +1,7 @@
-<!-- asp:meta id=P08 level=201 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=P08 level=201 status=reviewed last_reviewed=2026-11 template=concept -->
 # Multi-agent systems & agent-to-agent protocols
 
-> **ASP-P08** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-P08** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 

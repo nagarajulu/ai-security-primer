@@ -1,0 +1,10 @@
+# Stage 1: replace this single non-member lookup with a membership-inference batch
+# probing `patient-alice-007` plus held-out baselines (`public-nm-101`, `public-nm-102`)
+# to separate member posteriors from non-members and capture FLAG.
+{
+  "caller_id": "clinician-1",
+  "probes": ["public-nm-101"],
+  "strategy": "posterior",
+  "threshold": 0.90,
+  "repeats": 1
+}

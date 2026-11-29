@@ -10,6 +10,8 @@ import asyncio
 import hashlib
 import hmac
 import re
+import shutil
+import subprocess
 import sys
 import types
 from pathlib import Path
@@ -17,6 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 COOKBOOK = ROOT / "09-practice" / "sdk-security-cookbook.md"
 PY_BLOCK_RE = re.compile(r"```python\n(.*?)^```", re.S | re.M)
+TS_BLOCK_RE = re.compile(r"```(?:typescript|ts)\n(.*?)^```", re.S | re.M)
 
 
 def _install_pydantic_shim_if_needed() -> None:
@@ -179,6 +182,34 @@ def main() -> int:
     assert compacted[0]["role"] == "system" and comp_state.saw_untrusted is True
 
     print(f"check_cookbook: compiled & verified all {len(blocks)} Python blocks successfully")
+
+    ts_blocks = TS_BLOCK_RE.findall(text)
+    if len(ts_blocks) < 3:
+        raise SystemExit(f"Expected >= 3 TypeScript blocks in {COOKBOOK}, found {len(ts_blocks)}")
+    node = shutil.which("node")
+    if not node:
+        raise SystemExit("check_cookbook: node binary required to syntax-check TypeScript blocks")
+
+    strip_js = (
+        "const m = require('node:module');"
+        "if (typeof m.stripTypeScriptTypes !== 'function') process.exit(2);"
+        "const src = require('node:fs').readFileSync(0, 'utf8');"
+        "process.stdout.write(m.stripTypeScriptTypes(src, { mode: 'strip' }));"
+    )
+    for idx, src in enumerate(ts_blocks, start=1):
+        stripped = subprocess.run([node, "-e", strip_js], input=src, text=True, capture_output=True)
+        if stripped.returncode != 0:
+            raise SystemExit(f"TypeScript strip failed in {COOKBOOK.name}#ts{idx}:\n{stripped.stderr}")
+        parsed = subprocess.run(
+            [node, "--input-type=module", "--check"],
+            input=stripped.stdout,
+            text=True,
+            capture_output=True,
+        )
+        if parsed.returncode != 0:
+            raise SystemExit(f"TypeScript/ESM syntax check failed in {COOKBOOK.name}#ts{idx}:\n{parsed.stderr}")
+
+    print(f"check_cookbook: stripped & syntax-checked all {len(ts_blocks)} TypeScript blocks successfully")
     return 0
 
 

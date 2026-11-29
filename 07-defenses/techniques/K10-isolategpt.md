@@ -1,7 +1,7 @@
-<!-- asp:meta id=K10 level=301 status=draft last_reviewed=2026-11 template=technique -->
+<!-- asp:meta id=K10 level=301 status=reviewed last_reviewed=2026-11 template=technique -->
 # IsolateGPT — hub-and-spoke isolation
 
-> **ASP-K10** · 🔴 301 · Family: isolation · Maturity: 🧪 research · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-K10** · 🔴 301 · Family: isolation · Maturity: 🧪 research · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 

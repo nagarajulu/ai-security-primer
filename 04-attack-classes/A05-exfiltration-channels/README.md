@@ -1,7 +1,7 @@
-<!-- asp:meta id=A05 level=201 status=draft last_reviewed=2026-11 template=attack -->
+<!-- asp:meta id=A05 level=201 status=reviewed last_reviewed=2026-11 template=attack -->
 # Data exfiltration channels
 
-> **ASP-A05** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-A05** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🔁 **Classic analog:** XSS exfiltration; DNS tunnelling · 🏷️ **Framework IDs:** LLM02:2025, LLM05:2025, ASI01, ASI02, MCP01, MCP10
 

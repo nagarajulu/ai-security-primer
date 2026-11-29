@@ -1,7 +1,7 @@
-<!-- asp:meta id=K03 level=301 status=draft last_reviewed=2026-11 template=technique -->
+<!-- asp:meta id=K03 level=301 status=reviewed last_reviewed=2026-11 template=technique -->
 # Structured queries & preference-optimized robustness (StruQ, SecAlign)
 
-> **ASP-K03** · 🔴 301 · Family: model training · Maturity: 🧪 research · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-K03** · 🔴 301 · Family: model training · Maturity: 🧪 research · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## The intuition
 

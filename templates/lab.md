@@ -1,4 +1,4 @@
-<!-- asp:meta id={{ID}} status=planned template=lab -->
+<!-- asp:meta id={{ID}} status=planned last_reviewed=never template=lab -->
 # {{ID}} · {{TITLE}}
 
 > 🧪 **Break-and-Fix lab** · Status: 🚧 Planned · Related chapters: {{CHAPTERS}}

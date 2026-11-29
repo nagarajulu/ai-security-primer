@@ -27,8 +27,8 @@ flowchart LR
     P3 --> P6["Part 6 · Breach anatomies<br/>(B01-B18)"]:::untrusted
     P4 --> P7["Part 7 · Defenses & techniques<br/>(D01-D16, K01-K30)"]:::control
     P6 --> P7
-    P7 --> P8["Part 8 · Secure architectures<br/>(S00-S12)"]:::external
-    P7 --> P9["Part 9 · Labs & practice<br/>(L00-L21)"]:::external
+    P7 --> P8["Part 8 · Secure architectures<br/>(S00-S14)"]:::external
+    P7 --> P9["Part 9 · Labs & practice<br/>(L00-L24)"]:::external
 ```
 
 Parts 1 and 2 build the mental model so that Parts 3 through 9 fit together instead of feeling like unrelated lists of bugs.
@@ -92,12 +92,13 @@ Every diagram uses the same color palette (defined in [`diagrams/STYLE.md`](../d
 
 ### Adopt for your engineering team (`drop-in artifacts`)
 
-You don't need to adopt all 155+ chapters at once — extract these four standalone artifacts straight into your internal handbook or repo (`CC BY 4.0` content / `MIT` code & labs):
+You don't need to adopt all 160 chapters at once — extract these standalone artifacts straight into your internal handbook or repo (`CC BY 4.0` content / `MIT` code & labs):
 
 | Internal engineering workflow | Drop-in primer artifact | How to use |
 |---|---|---|
 | **PR & launch security gates** | [`X01` `[P0]` Must-Ship Checklist](../09-practice/agent-builder-checklist.md#p0-day-1-must-ship) + [`X07` LRR & Waivers](../09-practice/ai-launch-governance.md) | Embed `[P0]` checks in PR templates; gate Beta/GA via `X07` & `D12` `CODEOWNERS` |
-| **Architecture RFC template** | [`S00` 6-Step Design Review](../08-system-design/S00-design-review-method.md) | Copy the 6-step table + Day-1 -> Day-90 table into RFC docs |
+| **SDK enforcement hooks** | [`X09` SDK & Framework Cookbook](../09-practice/sdk-security-cookbook.md) | Drop copy-pasteable TypeScript & Python wrappers into Vercel AI SDK, MCP, and LangGraph harnesses |
+| **Architecture RFC template** | [`S00` 6-Step Design Review](../08-system-design/S00-design-review-method.md) (`S01`–`S14`) | Copy the 6-step table + Day-1 -> Day-90 table into RFC docs |
 | **Team onboarding & drills** | [`X08` Enablement & Facilitation Guide](../09-practice/team-enablement-guide.md) + [`labs/`](../labs/README.md) | Run `L01`/`L04`/`L08` offline in Dev Containers/Codespaces during Day-14 onboarding |
 | **SDLC & Incident Response** | [`D12` AI SDLC](../07-defenses/operating/D12-secure-ai-sdlc.md) + [`D13` Detection & IR](../07-defenses/operating/D13-detection-and-ir.md) | Adopt RACI ownership, change-materiality tiers, and `SEV-1..3` runbooks |
 

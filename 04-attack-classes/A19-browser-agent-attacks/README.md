@@ -1,7 +1,7 @@
-<!-- asp:meta id=A19 level=201 status=draft last_reviewed=2026-11 template=attack -->
+<!-- asp:meta id=A19 level=201 status=reviewed last_reviewed=2026-11 template=attack -->
 # Browser & computer-use agent attacks
 
-> **ASP-A19** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-A19** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🔁 **Classic analog:** cross-site request forgery (CSRF) & clickjacking at agent speed · 🏷️ **Framework IDs:** ASI01, ASI02, LLM06:2025
 
@@ -87,6 +87,7 @@ sequenceDiagram
 
 ## 🧪 Practice & cross-links
 
+- **Break-and-Fix lab:** [L22 · Browser origin & SOP](../../labs/L22-browser-origin-sop/README.md) — demonstrate cross-origin agent navigation leakage across shared tabs, then enforce origin pinning and ephemeral isolation in `app/policy.py`.
 - **Anatomy:** [B09 · Agentic browser injection (`Comet`)](../../06-breach-anatomies/B09-agentic-browser-injection.md).
 - **System design:** [S06 · Design a browser agent with password-manager access](../../08-system-design/S06-browser-agent.md).
 

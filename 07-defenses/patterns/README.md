@@ -9,7 +9,7 @@ How to architect AI systems so that a successful injection cannot turn into a br
 | ASP-D02 | [Design patterns for injection-resistant agents](D02-injection-resistant-patterns.md) | 🟡 201 | 🔧 emerging | ✅ |
 | ASP-D03 | [Capability & information-flow-based agents](D03-capability-ifc-agents.md) | 🔴 301 | 🧪 research | ✅ |
 | ASP-D04 | [Breaking the trifecta & applying the rule of two](D04-breaking-the-trifecta.md) | 🟢 101 | ✅ production | ✅ |
-| ASP-D05 | [Least-privilege tool design](D05-least-privilege-tool-design.md) | 🟡 201 | ✅ production | ✍️ |
+| ASP-D05 | [Least-privilege tool design](D05-least-privilege-tool-design.md) | 🟡 201 | ✅ production | ✅ |
 | ASP-D06 | [Human-in-the-loop that works](D06-human-in-the-loop.md) | 🟡 201 | ✅ production | ✅ |
 | ASP-D07 | [Securing MCP](D07-securing-mcp.md) | 🟡 201 | ✅ production | ✅ |
 | ASP-D08 | [Securing RAG & memory](D08-securing-rag-and-memory.md) | 🟡 201 | ✅ production | ✅ |

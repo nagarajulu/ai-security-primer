@@ -1,7 +1,7 @@
-<!-- asp:meta id=M01 level=201 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=M01 level=201 status=reviewed last_reviewed=2026-11 template=concept -->
 # Evasion & adversarial examples
 
-> **ASP-M01** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-M01** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -67,8 +67,16 @@ No ML classifier is immune to worst-case inputs inside its input domain (`K26`�
 
 </details>
 
+## Framework mapping
+
+| Framework | ID |
+|---|---|
+| MITRE ATLAS | `AML.T0043` (Craft Adversarial Data) |
+| NIST AI 100-2 E2025 | Evasion |
+
 ## Further reading
 
+- Nicholas Carlini & David Wagner, [*Towards Evaluating the Robustness of Neural Networks*](https://arxiv.org/abs/1608.04644), IEEE S&P 2017 (`arXiv:1608.04644`)
 - Aleksander Madry et al., [*Towards Deep Learning Models Resistant to Adversarial Attacks*](https://arxiv.org/abs/1706.06083), ICLR 2018 (`arXiv:1706.06083`)
 - Ian Goodfellow, Jonathon Shlens, Christian Szegedy, *Explaining and Harnessing Adversarial Examples*, ICLR 2015
 - Cross-links: [K26 · Adversarial training](../07-defenses/techniques/K26-adversarial-training.md) · [K27 · Randomized smoothing](../07-defenses/techniques/K27-randomized-smoothing.md)

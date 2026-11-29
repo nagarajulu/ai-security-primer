@@ -1,7 +1,7 @@
-<!-- asp:meta id=M06 level=301 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=M06 level=301 status=reviewed last_reviewed=2026-11 template=concept -->
 # Robustness & privacy defenses (overview)
 
-> **ASP-M06** · 🔴 301 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-M06** · 🔴 301 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -50,7 +50,7 @@ flowchart TB
 
 ## Common misconceptions
 
-- **"We run an adversarial detector in front of our classifier, so evasion (`M01`) is solved."** → False. Uncertified secondary detectors remain themselves neural models susceptible to joint adaptive evasion (Carlini & Wagner).
+- **"We run an adversarial detector in front of our classifier, so evasion (`M01`) is solved."** → False. Uncertified secondary detectors remain themselves neural models susceptible to joint adaptive evasion (`Carlini & Wagner`, [`arXiv:1608.04644`](https://arxiv.org/abs/1608.04644)).
 - **"Adding DP-SGD with $\varepsilon = 50$ guarantees privacy."** → False. Meaningful single-record privacy bounds typically require single-digit $\varepsilon$ (`1–8`); huge $\varepsilon$ weakens the mathematical bound exponentially.
 - **"Weight-level robustness makes prompt injection (`A01`–`A03`) impossible."** → False. Token-space instruction hierarchy and representation tuning (`K02`, `K03`) measurably reduce injection ASR, yet deterministic harness policy enforcement (`K07`–`K15`) remains mandatory (`T02`).
 
@@ -74,7 +74,17 @@ Adversarial training shows strong resistance against tested optimizers (`PGD`) w
 
 </details>
 
+## Framework mapping
+
+| Framework | ID |
+|---|---|
+| OWASP Top 10 for LLM Apps (2025) | `LLM02:2025`, `LLM04:2025` (mitigated surfaces) |
+| MITRE ATLAS | `AML.T0043`, `AML.T0020`, `AML.T0024`, `AML.T0010` (mitigated surfaces) |
+| NIST AI 100-2 E2025 | Evasion / Poisoning / Privacy Defenses |
+
 ## Further reading
+
+- **Break-and-Fix labs:** [L15 · Pickle model code execution](../labs/L15-pickle-model/README.md) · [L24 · ML membership privacy & confidence minimization](../labs/L24-ml-membership-privacy/README.md)
 
 - Dive deep into the individual technique chapters: [K26 · Adversarial training](../07-defenses/techniques/K26-adversarial-training.md) · [K27 · Randomized smoothing](../07-defenses/techniques/K27-randomized-smoothing.md) · [K28 · Differential privacy](../07-defenses/techniques/K28-differential-privacy.md) · [K25 · Safe model formats](../07-defenses/techniques/K25-safe-model-formats.md)
 

@@ -1,7 +1,7 @@
-<!-- asp:meta id=B12 level=201 status=draft last_reviewed=2026-11 template=breach -->
+<!-- asp:meta id=B12 level=201 status=reviewed last_reviewed=2026-11 template=breach -->
 # Deserialization never died
 
-> **ASP-B12** · 🟡 201 · Year: 2023–2025 · Evidence: 🟥 Active exploitation (HF pickles) · 🟧 Vendor-patched (LangGrinch) · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-B12** · 🟡 201 · Year: 2023–2025 · Evidence: 🟥 Active exploitation (HF pickles) · 🟧 Vendor-patched (LangGrinch) · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🧱 **Principle re-taught:** [safe deserialization & code-data separation](../01-security-fundamentals/F12-injection-family-tree.md) · [supply-chain provenance](../01-security-fundamentals/F19-supply-chain.md)
 
@@ -58,9 +58,9 @@ sequenceDiagram
     end
     rect rgb(245, 248, 255)
         Note over Atk,Host: Track B: LangGrinch JSON Marker Injection (CVE-2025-68664)
-        Atk->>Store: Supplies text/metadata carrying unescaped serialized 'lc' dictionary key
-        Store->>Loader: Data gets serialized then re-hydrated via loads()
-        Loader->>Host: Mistakenly reconstructs internal secret/class reference from user dict
+        Atk->>Store: Supplies dict/metadata containing {"lc": 1, "type": "secret", "id": ["ENV_VAR"]}
+        Store->>Loader: dumps()/dumpd() serializes unescaped key, then loads() re-hydrates it
+        Loader->>Host: secrets_from_env=True default resolves os.environ["ENV_VAR"] into output
     end
 ```
 
@@ -75,13 +75,13 @@ sequenceDiagram
 ## Root cause, in principle terms
 
 1. **Executable serialization (`M05`, `F12`):** Python `pickle` embeds arbitrary callable references directly in checkpoint archives so reading weights runs code automatically (`L15`).
-2. **In-band type tag confusion (`A06`, `CVE-2025-68664`):** `langchain-core` used a plain reserved key (`"lc"`) inside generic JSON dictionaries to signal serialized LangChain objects without escaping user-controlled dicts containing `"lc"`.
+2. **In-band type tag confusion (`A06`, `CVE-2025-68664`):** `langchain-core` used a plain reserved key (`"lc"`) inside generic JSON dictionaries to signal serialized LangChain objects without escaping user-controlled dicts. Because `secrets_from_env` defaulted to **`True`**, supplying `{"lc": 1, "type": "secret", "id": ["OPENAI_API_KEY"]}` tricked `loads()` into reading live `os.environ` secrets directly (`and instantiating internal classes`).
 3. **Weak behavioral assumptions:** Waiting for a spawned shell (`bash` / `curl`) misses stealthier payloads (`Sleepy Pickle`) that patch weights in memory or read `os.environ` secrets purely through deserialized SDK objects.
 
 ## Vendor fix & disclosure
 
-- **Hugging Face & PyTorch ecosystem:** Ecosystem shifted aggressively to `safetensors` (`K25`) as the default serialization format for weights alongside malware scanning, while PyTorch `2.6` switched `torch.load` default `weights_only=True`.
-- **LangChain (`GHSA-c67j-w6g6-q2cm` / `CVE-2025-68664`):** Disclosed Dec 4, 2025; NVD published Dec 23, 2025. Fixed in **`langchain-core` `0.3.81`** and **`1.2.5`** by escaping user-controlled dictionaries containing the `"lc"` key and restricting secret deserialization behavior.
+- **Hugging Face & PyTorch ecosystem:** Ecosystem shifted aggressively to `safetensors` (`K25`) as the default serialization format for weights alongside malware scanning, while PyTorch `2.6` switched `torch.load` default `weights_only=True`. **Critical caveat (`CVE-2025-32434`, CVSS `9.3`):** PyTorch versions `<= 2.5.1` remained vulnerable to **arbitrary RCE even when callers explicitly passed `weights_only=True`**, making upgrade to `>= 2.6.0` plus **`safetensors` migration (`K25`)** mandatory.
+- **LangChain (`GHSA-c67j-w6g6-q2cm` / `CVE-2025-68664`):** Disclosed Dec 4, 2025; NVD published Dec 23, 2025. Fixed in **`langchain-core` `0.3.81`** and **`1.2.5`** by escaping user-controlled dictionaries containing `"lc"`, flipping **`secrets_from_env` default to `False`**, and enforcing strict **`allowed_objects`** class allowlisting (`parallel JS/TS fix in CVE-2025-68665`).
 
 ## 3 · The control that breaks the chain
 

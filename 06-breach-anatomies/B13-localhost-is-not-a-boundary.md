@@ -1,7 +1,7 @@
-<!-- asp:meta id=B13 level=201 status=draft last_reviewed=2026-11 template=breach -->
+<!-- asp:meta id=B13 level=201 status=reviewed last_reviewed=2026-11 template=breach -->
 # Localhost is not a boundary
 
-> **ASP-B13** · 🟡 201 · Year: 2023–2026 · Evidence: 🟥 Exploited in the wild (ShadowRay, OpenClaw) · 🟧 CVE or vendor-confirmed (Probllama, MCP Inspector) · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-B13** · 🟡 201 · Year: 2023–2026 · Evidence: 🟥 Exploited in the wild (ShadowRay, OpenClaw) · 🟧 CVE or vendor-confirmed (Probllama, MCP Inspector) · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🧱 **Principle re-taught:** [secure defaults & authentication](../01-security-fundamentals/F07-authentication.md) · [browser same-origin & loopback isolation](../01-security-fundamentals/F15-web-platform-security.md)
 

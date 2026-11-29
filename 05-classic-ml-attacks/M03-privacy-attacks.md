@@ -1,7 +1,7 @@
-<!-- asp:meta id=M03 level=201 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=M03 level=201 status=reviewed last_reviewed=2026-11 template=concept -->
 # Privacy attacks
 
-> **ASP-M03** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-M03** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -66,7 +66,17 @@ Repeating a word endlessly drives the model off its conversational alignment man
 
 </details>
 
+## Framework mapping
+
+| Framework | ID |
+|---|---|
+| OWASP Top 10 for LLM Apps (2025) | `LLM02:2025` (Sensitive Information Disclosure) |
+| MITRE ATLAS | `AML.T0024` (Exfiltration via AI Inference API), `AML.T0057` (LLM Data Leakage) |
+| NIST AI 100-2 E2025 | Privacy |
+
 ## Further reading
+
+- **Break-and-Fix lab:** [L24 · ML membership privacy & confidence minimization](../labs/L24-ml-membership-privacy/README.md)
 
 - Milad Nasr et al., [*Scalable Extraction of Training Data from (Production) Language Models*](https://arxiv.org/abs/2311.17035), `arXiv:2311.17035`, Nov 28, 2023
 - Nicholas Carlini, Steve Chien, Milad Nasr, Shuang Song et al., [*Membership Inference Attacks From First Principles (`LiRA`)*](https://arxiv.org/abs/2112.03570), IEEE S&P 2022 · Reza Shokri et al., [`arXiv:1610.05820`](https://arxiv.org/abs/1610.05820)

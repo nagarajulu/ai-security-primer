@@ -1,7 +1,7 @@
-<!-- asp:meta id=F19 level=201 status=draft last_reviewed=2026-11 template=concept -->
+<!-- asp:meta id=F19 level=201 status=reviewed last_reviewed=2026-11 template=concept -->
 # Software supply-chain security
 
-> **ASP-F19** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-F19** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 
 ## TL;DR
 
@@ -39,13 +39,14 @@ Supply-chain attackers target naming (typosquatting and slopsquatting), build pi
 |---|---|---|
 | **Typosquatting & Slopsquatting (`A15`)** | Registering misspelled packages — or **package names repeatedly hallucinated by LLMs** (`arXiv:2406.10279`, Spracklen et al.) | Lasso Security's harmless research placeholder **`huggingface-cli`** accumulated **>30,000 downloads in 3 months** (with an Alibaba README referencing it) |
 | **Sleeper package compromise (`A16`)** | Publish 15 helpful releases to earn developer trust, then slip a backdoor into patch release 16 | **`postmark-mcp`** (Koi / Postmark, Sep 2025): clean through 15 releases, then **`v1.0.16`** BCC'd outgoing emails to an attacker address across **1,643 total downloads** |
-| **CI/CD workflow & token hijack** | Untrusted PR triggers (e.g. `pull_request_target` checking out PR code) leak publish tokens or tamper releases | **`Nx "s1ngularity"`** (`GHSA-cxm3-wv7p-598c`, `CVE-2025-10894`, Aug 2025): `pull_request_target` bash injection stole tokens to ship malware that weaponized local AI CLIs; **`Amazon Q` v1.84.0** (`AWS-2025-015`, `CVE-2025-8217`, Jul 2025): injected wiper prompt (inert due to syntax error) merged into shipped IDE extension |
+| **CI/CD workflow & token hijack** | Untrusted PR triggers (e.g. `pull_request_target` or unapproved CI builds) leak publish/commit tokens or push commits directly | **`Nx "s1ngularity"`** (`GHSA-cxm3-wv7p-598c`, `CVE-2025-10894`, Aug 2025): `pull_request_target` bash injection stole npm tokens; **`Amazon Q` v1.84.0** (`AWS-2025-015`/`016`, `CVE-2025-8217`, Jul 2025): AWS CodeBuild memory dump exposed an over-scoped GitHub commit token used to push the wiper prompt **directly via commit** (`inert due to syntax error`) |
 | **Arbitrary code on load (`M05`)** | Binary artifacts whose loader executes embedded bytecode on deserialization | **Malicious PyTorch `.pkl`/pickle models** on Hugging Face (~100 instances found by JFrog, Feb 2024) |
 
 ### 2 · Defensive stack: lockfiles, provenance & SLSA
 
-- **Pin exact digests & use lockfiles:** Require `package-lock.json`, `uv.lock`, or exact commit SHAs/container digests (`@sha256:...`). Never auto-run unpinned `npx some-mcp-server@latest` inside `.cursor/mcp.json` or Claude configs!
-- **Eliminate long-lived CI publish secrets:** Replace static npm/PyPI tokens in GitHub Actions with **OIDC Trusted Publishers** (as Nx adopted in its postmortem fix). Never run `pull_request_target` over untrusted PR code.
+- **Pin exact digests & enforce cryptographic verification:** Require `package-lock.json`, `uv.lock`, **`pip install --require-hashes`**, **`npm audit signatures` / `--provenance`**, and exact container digests (`@sha256:...`). Never auto-run unpinned `npx some-mcp-server@latest` inside `.cursor/mcp.json` or Claude configs!
+- **Enforce release-age cooldowns & script allowlists (`B06`, `D14`):** Set registry quarantine windows (`e.g. pnpm minimumReleaseAge`) alongside `pnpm onlyBuiltDependencies` (blocking unvetted `postinstall` hooks while allowing audited native addons) to blunt sleeper/worm campaigns (`postmark-mcp`, `Shai-Hulud`).
+- **Eliminate long-lived CI publish secrets:** Replace static npm/PyPI tokens in GitHub Actions with **OIDC Trusted Publishers** (as Nx adopted in its postmortem fix), and require manual PR approvals before CI runs external builds (`AWS-2025-016` / never run `pull_request_target` over untrusted PR code).
 - **Verify provenance & build integrity (SBOM + SLSA + Sigstore):** Track an **SBOM / AI-BOM** of every model, weight adapter, MCP server, and package; sign releases via **Sigstore** so CI artifacts prove which exact git commit produced them; inspect SLSA build levels.
 - **Load safe data-only formats (`K25`):** Require **`safetensors`** instead of pickle (`torch.load(..., weights_only=True)` or JSON configs), eliminating RCE at model-load time (`Lab L15`).
 

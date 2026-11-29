@@ -58,18 +58,24 @@ Agents repeat `observe → reason → emit tool_call → execute → append tool
 
 Because the harness parses every `tool_call` before execution and inspects every `tool_result` before feeding it back to the LLM, the harness is the **Reference Monitor** ([F11](../01-security-fundamentals/F11-reference-monitors-toctou.md)). Everything inside `labs/labkit/` works this exact way (`Agent` calls `Policy.check(call, tool, state)` before running any tool).
 
-### 5 · Async, parallel tools, timeouts, idempotency & PDP fail-closed modes
+### 5 · Parallel tools, timeouts, and production traps *(overview)*
+
+Notice one core `101` intuition before building deeper: modern agents can emit several tool calls in one reply, and external tools can hang or retry over unstable networks (`SSE` streaming / `WebSockets`). Every deterministic permission decision (**`PDP`** — the outer rule engine checking allowed actions) and **Content Security Policy (`CSP`)** browser rule must run *around* the model loop, never inside it.
+
+<details><summary><b>🟡 201 Go deeper: Async <code>asyncio.gather</code>, parallel-tool taint TOCTOU, PDP fail-closed modes & streaming buffers</b></summary>
 
 Modern tool-calling models emit multiple `tool_calls` in a single assistant turn and production harnesses execute external APIs asynchronously (`asyncio.gather`). That creates four engineering traps if your harness assumes single-threaded sequential loops:
 
 > [!WARNING]
-> **Never evaluate parallel tool calls before updating session taint.** If `[read_external_email, send_webhook]` are policy-checked concurrently before `state.record()` marks the turn tainted, the sink escapes enforcement (**parallel-tool taint TOCTOU**).
+> **Never evaluate parallel tool calls before updating session taint.** If `[read_external_email, send_webhook]` are policy-checked concurrently before `state.record()` marks the turn tainted, the sink escapes enforcement (**parallel-tool taint `TOCTOU`** — *Time-of-Check to Time-of-Use race*, `F11`).
 
-- **Parallel-tool taint TOCTOU mitigation:** Either evaluate and execute tool batches **sequentially** one call at a time, or **pre-taint the entire batch** using worst-case `tool.source` labels before dispatching any `sink` (`K14`).
+- **Parallel-tool taint `TOCTOU` mitigation:** Either evaluate and execute tool batches **sequentially** one call at a time, or **pre-taint the entire batch** using worst-case `tool.source` labels before dispatching any `sink` (`K14`).
 - **Per-tool wall-clock timeouts & bounded retries:** Wrap every tool handler (`asyncio.wait_for`) so a hanging upstream server cannot exhaust worker pools (`A21`).
 - **Deterministic idempotency keys:** Attach a **harness-owned idempotency key** (`hash(session_id, step_id, canonical_args)`) to mutating downstream API calls so model retries after network timeouts never double-charge refunds or duplicate emails (`S05`).
-- **Fail-closed PDP & taint stores:** If Redis/Valkey taint state or the Policy Decision Point (`PDP`) times out, fail closed for privileged or external-sink actions (allow only zero-mutation / read-only fallback if explicitly defined, `K14`).
-- **Streaming output sanitization (`SSE` / `WebSockets`):** Never validate tokens per chunk or buffer an entire response; use a server-side **sliding lookbehind buffer** (`holding partial [, <, sk-, or ESC sequences`) paired with strict client CSP + AST rendering ([K21](../07-defenses/techniques/K21-safe-rendering.md), [K19](../07-defenses/techniques/K19-secret-brokering.md)).
+- **Fail-closed Policy Decision Point (`PDP`) & taint stores:** If Redis/Valkey taint state or the `PDP` times out, fail closed for privileged or external-sink actions (allow only zero-mutation / read-only fallback if explicitly defined, `K14`).
+- **Streaming output sanitization (`SSE` Server-Sent Events / `WebSockets`):** Never validate tokens per chunk or buffer an entire response; use a server-side **sliding lookbehind buffer** (`holding partial [, <, sk-, or ESC sequences`) paired with strict client `CSP` (*Content Security Policy*) + AST rendering ([K21](../07-defenses/techniques/K21-safe-rendering.md), [K19](../07-defenses/techniques/K19-secret-brokering.md)).
+
+</details>
 
 ## 🔁 Classic analog · 🤖 Why this loop matters for security
 

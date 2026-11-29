@@ -1,7 +1,7 @@
-<!-- asp:meta id=A03 level=201 status=draft last_reviewed=2026-11 template=attack -->
+<!-- asp:meta id=A03 level=201 status=reviewed last_reviewed=2026-11 template=attack -->
 # Hidden-channel injection
 
-> **ASP-A03** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-A03** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🔁 **Classic analog:** homoglyph attacks; Trojan Source · 🏷️ **Framework IDs:** LLM01:2025, ASI01, MCP06, AML.T0068
 

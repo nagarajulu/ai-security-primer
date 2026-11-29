@@ -1,7 +1,7 @@
-<!-- asp:meta id=A11 level=201 status=draft last_reviewed=2026-11 template=attack -->
+<!-- asp:meta id=A11 level=201 status=reviewed last_reviewed=2026-11 template=attack -->
 # Identity & privilege abuse
 
-> **ASP-A11** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-A11** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🔁 **Classic analog:** pass-the-token · 🏷️ **Framework IDs:** LLM06:2025, ASI03, MCP01, MCP07
 
@@ -106,7 +106,7 @@ See the [techniques catalog](../../07-defenses/techniques/README.md) for details
 
 ## ✅ Check yourself
 
-<details><summary>Question 1: Why does the MCP Authorization specification (`2025-06-18`) require `RFC 8707` Resource Indicators and forbid token passthrough?</summary>
+<details><summary>Question 1: Why does the MCP Authorization specification (`2025-11-25`, adopting `RFC 8707` since `2025-06-18`) require Resource Indicators and forbid token passthrough?</summary>
 
 Without audience binding (`RFC 8707`), an OAuth bearer token valid across multiple backends can be replayed by a compromised or untrusted MCP server directly against a completely different high-value API (`confused deputy`). Forbidding token passthrough ensures servers only see tokens minted narrowly for themselves.
 
@@ -126,7 +126,7 @@ Missing multi-tenant isolation and disabled fail-safe authorization defaults (se
 
 ## Sources
 
-- [MCP Specification (`2025-06-18`) — Authorization](https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization)
+- [MCP Specification (`2025-11-25`) — Authorization](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization) *(historical `RFC 8707` baseline: [`2025-06-18`](https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization))*
 - [RFC 8707 — Resource Indicators for OAuth 2.0](https://www.rfc-editor.org/rfc/rfc8707) · [RFC 8693 — Token Exchange](https://www.rfc-editor.org/rfc/rfc8693) · [RFC 9449 — DPoP](https://www.rfc-editor.org/rfc/rfc9449)
 - [BleepingComputer (Jun 2025), *Asana warns MCP AI feature exposed customer data to other orgs*](https://www.bleepingcomputer.com/news/security/asana-warns-mcp-ai-feature-exposed-customer-data-to-other-orgs/)
 - [OpenClaw Advisory `GHSA-g8p2-7wf7-98mq` (`CVE-2026-25253`)](https://github.com/openclaw/openclaw/security/advisories/GHSA-g8p2-7wf7-98mq) · [Wiz (Feb 2026), *Moltbook Database*](https://www.wiz.io/blog/exposed-moltbook-database-reveals-millions-of-api-keys)

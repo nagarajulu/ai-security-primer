@@ -1,7 +1,7 @@
-<!-- asp:meta id=A22 level=301 status=draft last_reviewed=2026-11 template=attack -->
+<!-- asp:meta id=A22 level=301 status=reviewed last_reviewed=2026-11 template=attack -->
 # Rogue & misaligned agent behavior
 
-> **ASP-A22** · 🔴 301 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-A22** · 🔴 301 · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🔁 **Classic analog:** insider threat · runaway automation script · 🏷️ **Framework IDs:** ASI10, ASI08
 

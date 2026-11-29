@@ -1,7 +1,7 @@
-<!-- asp:meta id=A10 level=201 status=draft last_reviewed=2026-11 template=attack -->
+<!-- asp:meta id=A10 level=201 status=reviewed last_reviewed=2026-11 template=attack -->
 # Agent configuration tampering & self-modification
 
-> **ASP-A10** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-A10** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🔁 **Classic analog:** privilege escalation by editing sudoers · 🏷️ **Framework IDs:** LLM03:2025, LLM06:2025, ASI03, ASI05, MCP02
 

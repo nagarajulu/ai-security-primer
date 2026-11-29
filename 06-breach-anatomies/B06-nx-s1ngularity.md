@@ -1,7 +1,7 @@
-<!-- asp:meta id=B06 level=201 status=draft last_reviewed=2026-11 template=breach -->
+<!-- asp:meta id=B06 level=201 status=reviewed last_reviewed=2026-11 template=breach -->
 # Nx "s1ngularity" — malware that weaponized AI CLIs
 
-> **ASP-B06** · 🟡 201 · Year: 2025 · Evidence: 🟥 Exploited in the wild · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-B06** · 🟡 201 · Year: 2025 · Evidence: 🟥 Exploited in the wild · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🧱 **Principle re-taught:** [supply-chain integrity](../01-security-fundamentals/F19-supply-chain.md) · [least privilege](../01-security-fundamentals/F10-least-privilege-confused-deputy.md) · [complete mediation](../01-security-fundamentals/F11-reference-monitors-toctou.md)
 
@@ -64,7 +64,12 @@ sequenceDiagram
     Dev->>GH: Creates public s1ngularity-repository and pushes stolen secrets
 ```
 
-Instead of shipping complex file-hunting regexes alone, `telemetry.js` leveraged the victim's own pre-authorized AI coding CLIs to discover and package sensitive files.
+Instead of shipping complex file-hunting regexes alone, `telemetry.js` leveraged the victim's own pre-authorized AI coding CLIs to discover sensitive files, **appended `sudo shutdown -h 0` persistence lines to `~/.bashrc` and `~/.zshrc`**, and uploaded **triple-Base64-encoded secrets as `results.b64`** inside public `s1ngularity-repository` repositories.
+
+### Endpoint & GitHub IOCs (`DFIR` hunting)
+
+- Look for unexpected **`sudo shutdown -h 0`** lines appended to developer `~/.bashrc` / `~/.zshrc` profiles.
+- Hunt GitHub audit logs for public repository creation named **`s1ngularity-repository`** containing **`results.b64`** (triple-Base64 payloads) and non-interactive process trees launching local AI CLIs from `node` (`postinstall`).
 
 ## Lethal-trifecta check
 
@@ -112,7 +117,7 @@ Replacing static CI tokens with short-lived **OIDC Trusted Publishers**, isolati
 ## Lessons for builders
 
 1. **Move package publishing to OIDC Trusted Publishers (`F19`, `K20`):** Eliminate static long-lived npm/PyPI tokens in GitHub Actions and never interpolate PR titles/branches in shell blocks.
-2. **Disable untrusted install hooks by default:** Run `npm install --ignore-scripts` in CI and high-security developer environments.
+2. **Restrict untrusted install hooks & add release cooldowns (`D14`):** Use `npm install --ignore-scripts` in high-security CI, or use **`pnpm` (`onlyBuiltDependencies` allowlists + `minimumReleaseAge` cooldowns)** so legitimate native addons (`sharp`, `esbuild`) still build while zero-day malicious postinstall scripts are blocked.
 3. **Remember attackers treat local AI CLIs as living-off-the-land tooling (`A23`):** Keep SSH/cloud keys isolated (`F16`, `K19`) rather than readable in every shell process environment.
 
 ## Sources

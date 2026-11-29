@@ -38,14 +38,14 @@ Every AI attack enters through one of the upper/left **input & state planes** (`
 
 | Plane | What lives here | Attack classes (`Parts 4–5`) | OWASP (`LLM / ASI / MCP`) | MITRE ATLAS & NIST 100-2 | Flagship breaches & primary defenses |
 |---|---|---|---|---|---|
-| **1 · Context & Prompts** | System instructions, user inputs, hidden Unicode/ANSI/visual channels | `A01`, `A02`, `A03`, `A04`, `A14` | `LLM01:2025`, `LLM02:2025`, `LLM07:2025`, `ASI01`, `MCP06` | `AML.T0051`, `AML.T0054`, `AML.T0056`, `AML.T0068`; NIST Abuse & Privacy | `B01`, `B02` · `K01`–`K05`, `K22` |
+| **1 · Context & Prompts** | System instructions, user inputs, hidden Unicode/ANSI/visual channels | `A01`, `A02`, `A03`, `A04`, `A14` | `LLM01:2025`, `LLM02:2025`, `LLM07:2025`, `ASI01`, `MCP06` | `AML.T0051`, `AML.T0054`, `AML.T0056`, `AML.T0068`; NIST Abuse & Privacy | `B01`, `B02` · `K01`–`K08`, `K11`–`K12`, `K22` |
 | **2 · Protocol & Tool Metadata** | MCP `tools/list`, schemas, `sampling/createMessage`, `elicitation`, dynamic server changes | `A08` | `LLM01:2025`, `LLM03:2025`, `ASI04`, `MCP03:2025`, `MCP04:2025` | `AML.T0110`, `AML.T0109`, `AML.T0115.002`; NIST Poisoning / Supply Chain | `B03` · `K16`, `D07`, `L05`, `L06` |
-| **3 · Multi-Agent Composition** | Orchestrator–worker handoffs, A2A Agent Cards, delegation loops | `A18` | `LLM06:2025`, `ASI07`, `ASI08`, `MCP10:2025` | `AML.T0084.003`, `AML.T0099`; NIST Abuse & Misuse | `B18` · `D11`, `K10`, `K13`, `L12` |
-| **4 · Tool Implementation & Code Exec** | Local tool handlers, shell/git/SQL wrappers, agent settings & hooks | `A06`, `A07`, `A09`, `A10` | `LLM05:2025`, `LLM06:2025`, `ASI02`, `ASI05`, `MCP02`, `MCP05` | `AML.T0049`, `AML.T0050`, `AML.T0053`, `AML.T0081`; NIST Software Flaws | `B05`, `B10`, `B16`, `B17` · `D05`, `K14`, `K15`, `K17`, `L07`–`L09`, `L13` |
+| **3 · Multi-Agent Composition** | Orchestrator–worker handoffs, A2A Agent Cards, delegation loops | `A18` | `LLM06:2025`, `ASI07`, `ASI08`, `MCP10:2025` | `AML.T0084.003`, `AML.T0099`; NIST Abuse & Misuse | `B18` · `D11`, `K09`–`K10`, `K13`, `L12` |
+| **4 · Tool Implementation & Code Exec** | Local tool handlers, shell/git/SQL wrappers, agent settings & hooks | `A06`, `A07`, `A09`, `A10` | `LLM05:2025`, `LLM06:2025`, `ASI02`, `ASI05`, `MCP02`, `MCP05` | `AML.T0049`, `AML.T0050`, `AML.T0053`, `AML.T0081`; NIST Software Flaws | `B05`, `B10`, `B16`, `B17` · `D05`, `K09`, `K14`, `K15`, `K17`, `L07`–`L09`, `L13` |
 | **5 · Retrieval, RAG & Memory** | Vector DBs, chunking/ACLs, compacted history, persistent user memory | `A12`, `A13` | `LLM04:2025`, `LLM08:2025`, `ASI06`, `MCP10:2025` | `AML.T0070`, `AML.T0071`, `AML.T0080`; NIST Data Poisoning | `B01`, `SpAIware` · `D08`, `K13`, `L10`, `L11` |
 | **6 · Identity, Creds & Delegation** | API keys, `.env` files, OAuth 2.1 tokens, `RFC 8707` audience, sub-agent scopes | `A11` | `LLM06:2025`, `ASI03`, `MCP01:2025`, `MCP07:2025` | `AML.T0083`, `AML.T0098`, `AML.T0091.000`; NIST Abuse & Misuse | `B04`, `B07` · `D10`, `K19`, `K20`, `L20` |
-| **7 · Infra, Endpoints & Supply Chain** | Model weights (`pickle`), PyPI/npm/skills, `localhost` ports, inference APIs | `A15`, `A16`, `A17`, `M01`–`M06` | `LLM03:2025`, `LLM04:2025`, `ASI04`, `ASI05`, `MCP04`, `MCP09` | `AML.T0010`, `AML.T0049`, `AML.T0060`, `AML.T0078`, `AML.T0115`; NIST Evasion/Poison/Privacy | `B06`, `B12`, `B13` · `D14`, `K25`–`K28`, `L15`, `L16` |
-| **8 · Human & Real-World Actuation** | Chat UI image/link rendering, agentic browsers, approval fatigue, budgets | `A05`, `A19`, `A20`, `A21`, `A22` | `LLM09:2025`, `LLM10:2025`, `ASI01`, `ASI08`, `ASI09`, `ASI10` | `AML.T0034`, `AML.T0048`, `AML.T0077`, `AML.T0100`, `AML.T0108`; NIST Availability/Misuse | `B08`, `B09`, `B11`, `B15` · `D06`, `K18`, `K21`, `K23`, `K30` |
+| **7 · Infra, Endpoints & Supply Chain** | Model weights (`pickle`), PyPI/npm/skills, `localhost` ports, inference APIs | `A15`, `A16`, `A17`, `M01`–`M06` | `LLM03:2025`, `LLM04:2025`, `ASI04`, `ASI05`, `MCP04`, `MCP09` | `AML.T0010`, `AML.T0049`, `AML.T0060`, `AML.T0078`, `AML.T0115`; NIST Evasion/Poison/Privacy | `B06`, `B12`, `B13` · `D14`, `K25`–`K29`, `L15`, `L16`, `L23`, `L24` |
+| **8 · Human & Real-World Actuation** | Chat UI image/link rendering, agentic browsers, approval fatigue, budgets | `A05`, `A19`, `A20`, `A21`, `A22` | `LLM09:2025`, `LLM10:2025`, `ASI01`, `ASI08`, `ASI09`, `ASI10` | `AML.T0034`, `AML.T0048`, `AML.T0077`, `AML.T0100`, `AML.T0108`; NIST Availability/Misuse | `B08`, `B09`, `B11`, `B15` · `D06`, `K18`, `K21`, `K23`, `K29`–`K30`, `L22` |
 
 ### Adversary-operated threat-landscape overlay (outside defender system planes)
 
@@ -94,7 +94,7 @@ In Plane 2 (`A08`), the MCP tool code might have zero CWEs, yet malicious text i
 
 <details><summary>Question 3: Where should you jump after identifying which plane applies to your product's highest risk?</summary>
 
-Jump straight to the mapped **Part 4 (`A01`–`A23`)** attack page for variants & incident precedents, and its linked **Part 7 (`D`/`K`)** controls and **Break-and-Fix lab (`L00`–`L21`)**.
+Jump straight to the mapped **Part 4 (`A01`–`A23`)** or **Part 5 (`M01`–`M06`)** attack page for variants & incident precedents, and its linked **Part 7 (`D`/`K`)** controls (including `K06`–`K09`, `K11`–`K12`, `K29`) and **Break-and-Fix lab (`L00`–`L24`)**.
 
 </details>
 

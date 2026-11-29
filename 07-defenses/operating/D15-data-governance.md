@@ -94,7 +94,7 @@ A global semantic cache keyed solely on question embeddings leaks private answer
 ## Further reading
 
 - [A14 · Sensitive information disclosure](../../04-attack-classes/A14-sensitive-information-disclosure/README.md) · [M03 · Privacy attacks](../../05-classic-ml-attacks/M03-privacy-attacks.md)
-- [D08 · Securing RAG & memory](../patterns/D08-securing-rag-and-memory.md) · [S04 · Enterprise RAG design](../../08-system-design/S04-enterprise-rag.md)
+- [D08 · Securing RAG & memory](../patterns/D08-securing-rag-and-memory.md) · [S04 · Enterprise RAG design](../../08-system-design/S04-enterprise-rag.md) · [S14 · Multi-tenant LLM serving platform](../../08-system-design/S14-llm-serving-platform.md)
 
 ---
 <!-- BEGIN:NAV -->

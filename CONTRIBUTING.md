@@ -25,11 +25,10 @@ Thank you for helping. This primer aims to be the resource engineers trust, so t
 
   The status lifecycle progresses from **`planned` (`🚧`) → `draft` (`✍️`) → `review` (`👀`) → `reviewed` (`✅`)**:
 
-  - `draft` (`✍️`): complete first draft with diagrams and primary sources.
-  - `review` (`👀`): open PR undergoing domain/source verification by a second reviewer.
+  - `planned` / `draft` / `review`: carry `last_reviewed=never` (`Last reviewed: —` in visible callout) until verified against primary sources.
   - `reviewed` (`✅`): verified against primary sources, all automated checks pass (`check_repo.py`, `markdownlint-cli2`, strict Mermaid rendering, and `labkit` where linked), stamped with `last_reviewed=YYYY-MM`.
 
-  **Promotion roadmap:** Flagship onboarding/spine chapters (Part 0, core Part 1–3, operational Part 7 governance/production controls, hardened Part 8 architectures, Part 9 reference guides, and all 22 labs) target `reviewed` (`✅`) first; remaining specialized attack, classic-ML, and research technique drafts promote iteratively via verified PRs.
+  **Promotion roadmap:** Flagship onboarding/spine chapters, attack/defense references, operational Part 7 governance/production controls, hardened Part 8 architectures, Part 9 reference guides, and all 25 Break-and-Fix labs (`L00–L24`) target `reviewed` (`✅`) for v1.0 GA.
 
 ## Page templates
 

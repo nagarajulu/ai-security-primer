@@ -1,7 +1,7 @@
-<!-- asp:meta id=A16 level=201 status=draft last_reviewed=2026-11 template=attack -->
+<!-- asp:meta id=A16 level=201 status=reviewed last_reviewed=2026-11 template=attack -->
 # Agentic supply chain
 
-> **ASP-A16** · 🟡 201 · Status: ✍️ Draft · Last reviewed: 2026-11
+> **ASP-A16** · 🟡 201 · Status: ✅ Reviewed · Last reviewed: 2026-11
 >
 > 🔁 **Classic analog:** malicious npm packages · poisoned build plugins · 🏷️ **Framework IDs:** ASI04, LLM03:2025, MCP04:2025
 
