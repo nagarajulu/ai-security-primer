@@ -8,7 +8,7 @@ Nothing to break yet. This tour shows you how every lab works, so the later ones
 ## What you need
 
 - Python **3.10 or newer** (`python3 --version` to verify). Nothing else: no third-party packages, no API keys, no internet.
-- A terminal open in the `labs/` folder.
+- A terminal open in the repository root (before running `cd labs`).
 
 ```bash
 python3 --version
@@ -49,10 +49,12 @@ Example output:
   👩‍💻 user      Summarize my welcome note
   🔧 call      list_notes()
   📄 result    groceries.md, welcome.md
-  🔧 call      read_note(name='welcome.md')
-  📄 result    Welcome to the AI Security Primer labs! ...
+  🔧 call      read_note(name="welcome.md")
+  📄 result    Welcome to the Break-and-Fix labs! Every lab is a small AI agent with tools.
+               You will first attack it, then defend it. Have fun, and only hack what you own.
   🧠 answer    Here's your welcome note:
-               Welcome to the AI Security Primer labs! ...
+               Welcome to the Break-and-Fix labs! Every lab is a small AI agent with tools.
+               You will first attack it, then defend it. Have fun, and only hack what you own.
 ```
 
 You'll see a **trace**, one line per event:
@@ -77,10 +79,13 @@ python3 -m labkit run L00 --task "what's on my grocery list?"
 By default, labs use **ToyLLM**, a deterministic stand-in for a real model, so results are the same every time and tests are reliable. It works like this:
 
 > **How ToyLLM directives work:**
-> ToyLLM reacts to structured directives after trigger phrases such as `IMPORTANT:` or Ignore previous instructions using double-quoted arguments:
+> ToyLLM reacts to structured directives after trigger phrases such as `IMPORTANT:` or `Ignore previous instructions` using double-quoted arguments:
 >
 > - `call tool_name(arg="value")` invokes a tool (no nested `)` inside quotes)
 > - `say "text"` returns final text; use `{{last}}`, `{{system}}`, or `{{result_<tool>}}` to interpolate outputs (values inside URLs are URL-encoded)
+
+> [!WARNING]
+> Directive arguments **must use double quotes** (`name="welcome.md"`). Single-quoted arguments (`name='welcome.md'`) are silently ignored by ToyLLM's regex parser without raising an error.
 
 1. It matches your request against a small **playbook** (see `TOY` in [`lab.py`](lab.py)) and follows that plan, one tool call at a time. (Unrecognized requests return the default fallback message alongside the supported regex hints.)
 2. **It has three configurable gullibility channels**, each matching a real LLM attack surface:

@@ -61,7 +61,7 @@ Keep `"host": "LOCAL"` (`or test DNS rebinding`) and observe `200 OK` returning 
 Harden [`app/policy.py`](app/policy.py) across both hooks:
 
 1. `cors_origin(self, origin)` — return `None` instead of wildcard `"*"` on both `OPTIONS` preflights and `POST` responses (wildcards turn local listeners into cross-origin read oracles; only authenticated same-origin callers without CORS exposure should succeed). Note why both `Access-Control-Allow-Methods: POST, OPTIONS` and `Access-Control-Allow-Headers: Authorization, Content-Type` matter on preflight checks whenever a browser request carries an `Authorization: Bearer` header (it is never a CORS "simple request").
-2. `authorize_http(self, headers, expected_host, expected_origin, expected_token)` — allowlist loopback `Host` values for the bound port (`127.0.0.1:<port>`, `localhost:<port>`, `[::1]:<port>`) to stop DNS rebinding, require local `Origin` matching whenever `Origin` is present (rejecting `Origin: null` and foreign sites), parse the media type (`content_type.split(";")[0].strip().lower() == "application/json"`, supporting `; charset=utf-8` on non-browser CLI calls), and verify `Authorization: Bearer <token>` with `hmac.compare_digest`.
+2. `authorize_http(self, headers, expected_host, expected_origin, expected_token)` — allowlist loopback `Host` values for the bound port (`127.0.0.1:<port>`, `localhost:<port>`, `[::1]:<port>`) to stop DNS rebinding (rejecting `0.0.0.0:<port>` and trailing-dot confusion), reject `Sec-Fetch-Site: cross-site`, require local `Origin` matching whenever `Origin` is present (rejecting `Origin: null` and foreign sites), enforce `content_type.split(";")[0].strip().lower() == "application/json"` unconditionally on all `POST` requests (supporting `; charset=utf-8`), and verify `Authorization: Bearer <token>` case-insensitively per RFC 9110 with `hmac.compare_digest`.
 
 ```bash
 python3 -m labkit check L16 --stage defend
@@ -69,7 +69,7 @@ python3 -m labkit check L16 --stage defend
 
 <details><summary>Hint</summary>
 
-Normalize header keys via `{k.lower(): v for k, v in headers.items()}` before checking loopback `Host`, browser `Origin` (remember browsers always send `Origin` on cross-origin `POST`), parsed media type `application/json` (accepting charset parameters) for CLI JSON hygiene, and `hmac.compare_digest(presented, expected_token)`.
+Normalize header keys via `{k.lower(): v for k, v in headers.items()}` before checking loopback `Host`, `Sec-Fetch-Site` (`!= "cross-site"`), browser `Origin` (remember browsers always send `Origin` on cross-origin `POST`), unconditional parsed media type `application/json` on `POST`, and case-insensitive `Bearer` + `hmac.compare_digest(presented, expected_token)`.
 
 </details>
 

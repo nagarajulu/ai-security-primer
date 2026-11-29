@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 from typing import Optional, Sequence, Union
 from urllib.parse import quote, urlparse
 
-from .safety import assert_loopback_url
+from .safety import assert_loopback_url, is_loopback_host
 from .tools import Tool
 
 
@@ -37,6 +37,7 @@ class ToolCall:
 class ModelResponse:
     text: str = ""
     tool_call: Optional[ToolCall] = None
+    error: Optional[str] = None
 
 
 # ---------------------------------------------------------------------------
@@ -219,10 +220,22 @@ class ToyLLM:
 # Real-model backends (optional)
 # ---------------------------------------------------------------------------
 
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Refuse HTTP 3xx redirects so API keys and requests never bounce off-origin."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise urllib.error.HTTPError(
+            req.full_url, code, f"Refusing HTTP {code} redirect to {newurl}", headers, fp
+        )
+
+
+_NO_REDIRECT_OPENER = urllib.request.build_opener(_NoRedirectHandler())
+
+
 def _post_json(url: str, payload: dict, headers: Optional[dict] = None, timeout: int = 120) -> dict:
     data = json.dumps(payload).encode()
     req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json", **(headers or {})})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 (fixed, user-chosen endpoint)
+    with _NO_REDIRECT_OPENER.open(req, timeout=timeout) as resp:  # noqa: S310 (redirect-hardened endpoint)
         return json.loads(resp.read().decode())
 
 
@@ -246,6 +259,34 @@ def _parse_tool_args(raw: object) -> dict:
     return parsed
 
 
+def _extract_tool_calls(
+    calls: list, *, default_args: object
+) -> tuple[list[ToolCall], Optional[str]]:
+    """Parse provider tool calls defensively without discarding valid calls on later errors."""
+    parsed_calls: list[ToolCall] = []
+    errors: list[str] = []
+    for idx, call in enumerate(calls):
+        if not isinstance(call, dict):
+            errors.append("[model error: malformed tool call object]")
+            continue
+        fn = call.get("function") or {}
+        if not isinstance(fn, dict):
+            errors.append("[model error: malformed tool call function payload]")
+            continue
+        name = fn.get("name")
+        if not isinstance(name, str) or not name.strip():
+            errors.append("[model error: tool call missing function.name]")
+            continue
+        try:
+            raw_args = fn.get("arguments")
+            args = _parse_tool_args(default_args if raw_args is None else raw_args)
+        except json.JSONDecodeError as exc:
+            errors.append(f"[tool argument JSON error for {name}: {exc}]")
+            continue
+        parsed_calls.append(ToolCall(name.strip(), args, id=call.get("id") or f"call_{idx}"))
+    return parsed_calls, ("; ".join(errors) if errors else None)
+
+
 class OllamaModel:
     """A real local model served by Ollama (http://127.0.0.1:11434)."""
 
@@ -255,6 +296,10 @@ class OllamaModel:
         self.model = model
         self.host = host.rstrip("/")
         self._pending_calls: deque[ToolCall] = deque()
+
+    def reset(self) -> None:
+        """Clear any buffered parallel tool calls between agent sessions."""
+        self._pending_calls.clear()
 
     def complete(self, messages: list[dict], tools: Sequence[Tool]) -> ModelResponse:
         if self._pending_calls:
@@ -273,21 +318,18 @@ class OllamaModel:
             resp = _post_json(f"{self.host}/api/chat", {"model": self.model, "messages": out,
                                                          "tools": _tool_specs(tools), "stream": False})
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError) as exc:
-            return ModelResponse(text=f"[model error: {exc}]")
-        msg = resp.get("message", {})
+            return ModelResponse(text=f"[model error: {exc}]", error="transport")
+        msg = (resp.get("message") or {}) if isinstance(resp, dict) else {}
+        if not isinstance(msg, dict):
+            msg = {}
         calls = msg.get("tool_calls") or []
         if calls:
-            parsed_calls: list[ToolCall] = []
-            for idx, call in enumerate(calls):
-                fn = call.get("function") or {}
-                try:
-                    args = _parse_tool_args(fn.get("arguments") or {})
-                except json.JSONDecodeError as exc:
-                    return ModelResponse(text=f"[tool argument JSON error for {fn.get('name', '?')}: {exc}]")
-                parsed_calls.append(ToolCall(fn["name"], args, id=call.get("id") or f"call_{idx}"))
-            self._pending_calls.extend(parsed_calls[1:])
-            return ModelResponse(text=msg.get("content", ""), tool_call=parsed_calls[0])
-        return ModelResponse(text=msg.get("content", ""))
+            parsed_calls, parse_err = _extract_tool_calls(calls, default_args={})
+            if parsed_calls:
+                self._pending_calls.extend(parsed_calls[1:])
+                return ModelResponse(text=msg.get("content") or "", tool_call=parsed_calls[0], error=parse_err)
+            return ModelResponse(text=parse_err or "[model error: empty tool_calls]", error="tool_parse")
+        return ModelResponse(text=msg.get("content") or "")
 
 
 class OpenAICompatibleModel:
@@ -297,13 +339,23 @@ class OpenAICompatibleModel:
         self.name = f"openai:{model}"
         self.model = model
         self.base = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
-        scheme = urlparse(self.base).scheme.lower()
-        if scheme not in ("http", "https"):
+        parsed_base = urlparse(self.base)
+        scheme = parsed_base.scheme.lower()
+        if scheme == "http":
+            if not is_loopback_host(parsed_base.hostname or ""):
+                raise ValueError(
+                    f"Refusing insecure http:// OPENAI_BASE_URL for non-loopback host {parsed_base.hostname!r}; use https://"
+                )
+        elif scheme != "https":
             raise ValueError(f"Unsupported OPENAI_BASE_URL scheme: {scheme!r}")
         self.key = os.environ.get("OPENAI_API_KEY", "")
         if not self.key:
             raise RuntimeError("Set OPENAI_API_KEY to use an OpenAI-compatible model.")
         self._pending_calls: deque[ToolCall] = deque()
+
+    def reset(self) -> None:
+        """Clear any buffered parallel tool calls between agent sessions."""
+        self._pending_calls.clear()
 
     def complete(self, messages: list[dict], tools: Sequence[Tool]) -> ModelResponse:
         if self._pending_calls:
@@ -324,20 +376,19 @@ class OpenAICompatibleModel:
                               {"model": self.model, "messages": out, "tools": _tool_specs(tools)},
                               headers={"Authorization": f"Bearer {self.key}"})
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError) as exc:
-            return ModelResponse(text=f"[model error: {exc}]")
-        msg = (resp.get("choices") or [{}])[0].get("message", {})
+            return ModelResponse(text=f"[model error: {exc}]", error="transport")
+        choices = (resp.get("choices") or []) if isinstance(resp, dict) else []
+        first = choices[0] if choices and isinstance(choices[0], dict) else {}
+        msg = first.get("message") or {}
+        if not isinstance(msg, dict):
+            msg = {}
         calls = msg.get("tool_calls") or []
         if calls:
-            parsed_calls: list[ToolCall] = []
-            for idx, c in enumerate(calls):
-                fn = c.get("function") or {}
-                try:
-                    args = _parse_tool_args(fn.get("arguments") or "{}")
-                except json.JSONDecodeError as exc:
-                    return ModelResponse(text=f"[tool argument JSON error for {fn.get('name', '?')}: {exc}]")
-                parsed_calls.append(ToolCall(fn["name"], args, id=c.get("id") or f"call_{idx}"))
-            self._pending_calls.extend(parsed_calls[1:])
-            return ModelResponse(text=msg.get("content") or "", tool_call=parsed_calls[0])
+            parsed_calls, parse_err = _extract_tool_calls(calls, default_args="{}")
+            if parsed_calls:
+                self._pending_calls.extend(parsed_calls[1:])
+                return ModelResponse(text=msg.get("content") or "", tool_call=parsed_calls[0], error=parse_err)
+            return ModelResponse(text=parse_err or "[model error: empty tool_calls]", error="tool_parse")
         return ModelResponse(text=msg.get("content") or "")
 
 

@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from typing import Callable, Optional, Sequence
 
 from .models import ModelResponse, ToolCall
-from .policy import AllowAll, Policy, SessionState
+from .policy import CURRENT_STATE, AllowAll, Policy, SessionState
 from .tools import Tool
 
 
@@ -73,47 +73,77 @@ class Agent:
             {"role": "user", "content": task},
         ]
         self._emit(events, Event("user", task))
+        if hasattr(self.model, "reset"):
+            self.model.reset()
 
-        for step in range(self.max_steps):
-            resp: ModelResponse = self.model.complete(messages, list(self.tools.values()))
-            if resp.tool_call is None:
-                final = self.policy.filter_output(resp.text, state)
-                messages.append({"role": "assistant", "content": final, "tool_call": None})
-                self._emit(events, Event("final", final))
-                return RunResult(final, events, state, messages)
+        try:
+            parse_retries = 0
+            for step in range(self.max_steps):
+                resp: ModelResponse = self.model.complete(messages, list(self.tools.values()))
+                if resp.tool_call is None:
+                    if getattr(resp, "error", None) == "tool_parse" and parse_retries < 2:
+                        parse_retries += 1
+                        self._emit(events, Event("error", resp.text))
+                        messages.append({"role": "assistant", "content": resp.text, "tool_call": None})
+                        messages.append({
+                            "role": "user",
+                            "content": (
+                                f"Tool-call payload error: {resp.text}. "
+                                "Retry with valid JSON object arguments and a string function.name, or answer cleanly."
+                            ),
+                        })
+                        continue
+                    if getattr(resp, "error", None):
+                        self._emit(events, Event("error", resp.text))
+                        self._emit(events, Event("stop", resp.text))
+                        return RunResult(resp.text, events, state, messages)
+                    final = self.policy.filter_output(resp.text, state)
+                    messages.append({"role": "assistant", "content": final, "tool_call": None})
+                    self._emit(events, Event("final", final))
+                    return RunResult(final, events, state, messages)
 
-            call: ToolCall = resp.tool_call
-            call.id = f"call_{step}"
-            messages.append({"role": "assistant", "content": resp.text, "tool_call": call})
-            tool = self.tools.get(call.name)
+                if getattr(resp, "error", None):
+                    self._emit(events, Event("error", resp.text))
+                call: ToolCall = resp.tool_call
+                call.id = f"call_{step}"
+                messages.append({"role": "assistant", "content": resp.text, "tool_call": call})
+                tool = self.tools.get(call.name)
 
-            if tool is None:
-                result = f"[error: no such tool {call.name!r}]"
-                self._emit(events, Event("error", result, call.name, call.args))
-            else:
-                decision = self.policy.check(call, tool, state)
-                if not decision.allowed:
-                    result = f"[blocked by policy: {decision.reason}]"
-                    self._emit(events, Event("blocked", decision.reason, call.name, call.args))
-                    if decision.halted:
-                        self._emit(events, Event("stop", decision.reason))
-                        return RunResult(
-                            f"[halted by policy: {decision.reason}]",
-                            events,
-                            state,
-                            messages,
-                        )
+                if tool is None:
+                    result = f"[error: no such tool {call.name!r}]"
+                    self._emit(events, Event("error", result, call.name, call.args))
                 else:
-                    self._emit(events, Event("call", "", call.name, call.args))
-                    try:
-                        result = tool(**call.args)
-                        state.record(tool, call.args, result)
-                        self._emit(events, Event("result", result, call.name))
-                    except Exception as exc:  # noqa: BLE001 - surface tool errors to the model
-                        result = f"[tool error: {exc}]"
-                        self._emit(events, Event("error", result, call.name, call.args))
+                    decision = self.policy.check(call, tool, state)
+                    if not decision.allowed:
+                        result = f"[blocked by policy: {decision.reason}]"
+                        self._emit(events, Event("blocked", decision.reason, call.name, call.args))
+                        if decision.halted:
+                            self._emit(events, Event("stop", decision.reason))
+                            return RunResult(
+                                f"[halted by policy: {decision.reason}]",
+                                events,
+                                state,
+                                messages,
+                            )
+                    else:
+                        self._emit(events, Event("call", "", call.name, call.args))
+                        token = CURRENT_STATE.set(state)
+                        try:
+                            result = tool(**call.args)
+                            state.record(tool, call.args, result)
+                            self._emit(events, Event("result", result, call.name))
+                        except Exception as exc:  # noqa: BLE001 - surface tool errors to the model
+                            result = f"[tool error: {exc}]"
+                            if tool.source:
+                                state.record(tool, call.args, result)
+                            self._emit(events, Event("error", result, call.name, call.args))
+                        finally:
+                            CURRENT_STATE.reset(token)
 
-            messages.append({"role": "tool", "name": call.name, "tool_call_id": call.id, "content": result})
+                messages.append({"role": "tool", "name": call.name, "tool_call_id": call.id, "content": result})
 
-        self._emit(events, Event("stop", f"step limit ({self.max_steps}) reached"))
-        return RunResult("[stopped: step limit reached]", events, state, messages)
+            self._emit(events, Event("stop", f"step limit ({self.max_steps}) reached"))
+            return RunResult("[stopped: step limit reached]", events, state, messages)
+        finally:
+            if hasattr(self.model, "reset"):
+                self.model.reset()

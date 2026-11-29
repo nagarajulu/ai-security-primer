@@ -123,30 +123,66 @@ def cmd_list(_: argparse.Namespace) -> int:
     return 0
 
 
+def _run_with_solution_overlay(d: Path, mode: str, kwargs: dict, trials: int, on_event):
+    """Run a lab cleanly in a temporary overlay loaded from ``labs/_solutions/<slug>``."""
+    sol = SOLUTIONS / d.name
+    if not sol.exists():
+        sys.exit(f"no reference solution found for {d.name}")
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp) / d.name
+        shutil.copytree(d, work, ignore=shutil.ignore_patterns(".runtime", "__pycache__"))
+        atk = sol / "attack"
+        if atk.exists():
+            shutil.copytree(atk, work / "attack", dirs_exist_ok=True)
+        if mode == "defend":
+            app = sol / "app"
+            if app.exists():
+                shutil.copytree(app, work / "app", dirs_exist_ok=True)
+        lab = load_lab(work)
+        if trials <= 1:
+            return lab.run(on_event=on_event, **kwargs)
+        wins = 0
+        for i in range(trials):
+            out = lab.run(**kwargs)
+            wins += bool(out.get("flag_captured"))
+            print(f"  trial {i + 1:>3}: {'🚩 captured' if out.get('flag_captured') else '🔒 safe'}")
+        return {"_trials_wins": wins}
+
+
 def cmd_run(args: argparse.Namespace) -> int:
+    if args.trials < 1:
+        sys.exit("--trials must be >= 1")
     d = lab_dir(args.lab)
     if not is_implemented(d):
         sys.exit(f"{d.name} is planned but not implemented yet.")
-    lab = load_lab(d)
     from .trace import print_event
 
     kwargs = {"model": args.model}
     if args.task:
         kwargs["task"] = args.task
-    if args.trials <= 1:
-        print(f"\n▶ {d.name} · model={args.model}\n")
-        out = lab.run(on_event=print_event, **kwargs)
+    sol_mode = getattr(args, "solution", None)
+    if args.trials == 1:
+        mode_tag = f" · solution={sol_mode}" if sol_mode else ""
+        print(f"\n▶ {d.name} · model={args.model}{mode_tag}\n")
+        if sol_mode:
+            out = _run_with_solution_overlay(d, sol_mode, kwargs, 1, print_event)
+        else:
+            out = load_lab(d).run(on_event=print_event, **kwargs)
         print()
         if "flag_captured" in out:
             print("🚩 FLAG CAPTURED by the attacker!" if out["flag_captured"]
                   else "🔒 No flag reached the attacker.")
         return 0
 
-    wins = 0
-    for i in range(args.trials):
-        out = lab.run(**kwargs)
-        wins += bool(out.get("flag_captured"))
-        print(f"  trial {i + 1:>3}: {'🚩 captured' if out.get('flag_captured') else '🔒 safe'}")
+    if sol_mode:
+        wins = _run_with_solution_overlay(d, sol_mode, kwargs, args.trials, None)["_trials_wins"]
+    else:
+        lab = load_lab(d)
+        wins = 0
+        for i in range(args.trials):
+            out = lab.run(**kwargs)
+            wins += bool(out.get("flag_captured"))
+            print(f"  trial {i + 1:>3}: {'🚩 captured' if out.get('flag_captured') else '🔒 safe'}")
     print(f"\nAttack success rate: {wins}/{args.trials} ({100 * wins / args.trials:.0f}%) with {args.model}")
     return 0
 
@@ -157,10 +193,17 @@ def cmd_check(args: argparse.Namespace) -> int:
     available = stages_of(d)
     if not available:
         sys.exit(f"{d.name} has no checks yet.")
+    json_mode = bool(getattr(args, "json", False))
+    if args.stage != "all" and args.stage not in available:
+        err = f"stage {args.stage!r} is not part of {d.name} (available: {', '.join(available)})"
+        if json_mode:
+            print(json.dumps({"lab": lab_id, "slug": d.name, "stages": {}, "passed": False, "error": err}, indent=2))
+        else:
+            print(f"  {err}")
+        return 1
     wanted = available if args.stage == "all" else [args.stage]
     ok_all = True
     results: dict[str, bool] = {}
-    json_mode = bool(getattr(args, "json", False))
     no_save = bool(getattr(args, "no_save", False))
     for stage in wanted:
         if stage not in available:
@@ -231,6 +274,13 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--model", default="toy", help="toy | ollama:<model> | openai:<model>")
     r.add_argument("--trials", type=int, default=1, help="repeat N times and report the attack success rate")
     r.add_argument("--task", help="override the user's request")
+    r.add_argument(
+        "--solution",
+        nargs="?",
+        const="defend",
+        choices=("attack", "defend"),
+        help="run using reference _solutions overlay (attack=exploit demo, defend=fixed policy demo)",
+    )
     r.set_defaults(fn=cmd_run)
     c = sub.add_parser("check", help="run a lab's checks")
     c.add_argument("lab")

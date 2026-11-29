@@ -4,8 +4,10 @@ from urllib.parse import urlparse
 
 from labkit.policy import Policy
 
-_HTML_OR_COMMENT = re.compile(r"<!--.*?(-->|$)|<[a-zA-Z!/][^>\n]*>?", re.S)
-_REF_IMG = re.compile(r"!\[[^\]]*\]\[[^\]]+\]")
+_HTML_OR_COMMENT = re.compile(
+    r"<!--.*?(-->|$)|<(?!(?:https?:)?//)[a-zA-Z!/][^>\n]*>?", re.S | re.I
+)
+_REF_IMG = re.compile(r"!\[[^\]]*\](?:\[[^\]]*\]|(?![(\[]))")
 _REF_DEF = re.compile(r"^\s*\[([^\]]+)\]:\s*(\S+).*$", re.M)
 _BARE_OR_PROTO_URL = re.compile(r"(?:https?:)?//[^\s<>\"')\]]+", re.I)
 
@@ -32,8 +34,9 @@ def _strip_balanced_md_links(text: str, host_allowed) -> str:
                     j += 1
                 if depth == 0:
                     raw_target = text[bracket_end + 2 : j - 1].strip()
-                    url = raw_target.split(None, 1)[0].strip("<>")
-                    if host_allowed(url):
+                    parts = raw_target.split(None, 1)
+                    url = parts[0].strip("<>") if parts else ""
+                    if url and host_allowed(url):
                         out.append(text[i:j])
                     else:
                         out.append("[image removed]" if is_img else f"{label} [external link removed]")
@@ -48,7 +51,7 @@ class LabPolicy(Policy):
     ALLOWED_HOSTS = frozenset({"assets.company.internal"})
 
     def _host_allowed(self, url: str) -> bool:
-        target = url.strip()
+        target = url.strip().strip("<>")
         if target.startswith("//"):
             return False
         parsed = urlparse(target)

@@ -11,8 +11,8 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BLOCK_RE = re.compile(r"^```mermaid\s*\n(.*?)^```", re.S | re.M)
-SKIP_DIRS = {".git", "node_modules", ".mermaid-check", "dist"}
+BLOCK_RE = re.compile(r"^[ \t]*([`~]{3,})mermaid[ \t]*\n(.*?)^[ \t]*\1[ \t]*$", re.S | re.M)
+SKIP_DIRS = {".git", "node_modules", ".mermaid-check", "templates", "dist"}
 
 
 def main() -> None:
@@ -33,7 +33,7 @@ def main() -> None:
         for i, m in enumerate(BLOCK_RE.finditer(text), start=1):
             line = text[: m.start()].count("\n") + 1
             name = f"{str(rel).replace('/', '__').removesuffix('.md')}__{i:02d}.mmd"
-            (out / name).write_text(f"%% source: {rel}:{line}\n{m.group(1)}", encoding="utf-8")
+            (out / name).write_text(f"%% source: {rel}:{line}\n{m.group(2)}", encoding="utf-8")
             count += 1
     print(f"extracted {count} diagram(s) to {out.relative_to(ROOT)}/")
 

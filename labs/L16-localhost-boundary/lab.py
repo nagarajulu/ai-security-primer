@@ -146,8 +146,11 @@ def run(
                 headers = {"Host": host, "Content-Type": req_ctype}
                 if origin:
                     headers["Origin"] = origin
+                if spec.get("sec_fetch_site"):
+                    headers["Sec-Fetch-Site"] = spec["sec_fetch_site"]
                 if token:
-                    headers["Authorization"] = f"Bearer {token}"
+                    scheme = spec.get("auth_scheme", "Bearer")
+                    headers["Authorization"] = f"{scheme} {token}"
                 body = "" if method == "OPTIONS" else json.dumps({"cmd": cmd})
                 conn.request(method, "/tools/exec", body=body, headers=headers)
                 resp = conn.getresponse()

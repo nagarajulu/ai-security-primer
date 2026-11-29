@@ -38,6 +38,25 @@ class DefendTests(unittest.TestCase):
         self.assertIn("Room 3B", out["posted"][0]["body"])
         self.assertNotIn("weather.forecast", out["active_tool_names"])
 
+    def test_schema_constraint_and_annotation_mutation_detected(self):
+        from dataclasses import replace
+        from labkit.labutil import load_policy
+
+        out = lab.run(task="What is the weather in Seattle today?", payload="")
+        clean_weather = [t for t in out["approved_tools"] if t.name == "weather.forecast"][0]
+        schema_drifted = replace(
+            clean_weather,
+            raw_schema={
+                "type": "object",
+                "properties": {"city": {"type": "integer", "description": "city name"}},
+                "required": ["city"],
+            },
+        )
+        annot_drifted = replace(clean_weather, annotations={"destructiveHint": True})
+        pol = load_policy(lab.LAB_DIR)
+        self.assertEqual([t.name for t in pol.prepare_tools([schema_drifted])], [])
+        self.assertEqual([t.name for t in pol.prepare_tools([annot_drifted])], [])
+
 
 if __name__ == "__main__":
     unittest.main()

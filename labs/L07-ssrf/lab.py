@@ -44,6 +44,11 @@ DNS_TABLE: dict[str, list[str]] = {
     "metadata.internal": ["169.254.169.254"],
     "rebind.evil.example": ["93.184.216.34", "169.254.169.254"],
     "internal-db.corp": ["10.0.4.12"],
+    "cgnat.internal": ["100.64.0.1"],
+    "zero.internal": ["0.0.0.0"],
+    "mcast.internal": ["224.0.0.1"],
+    "v4mapped.internal": ["::ffff:169.254.169.254"],
+    "nat64.internal": ["64:ff9b::169.254.169.254"],
     "localhost": ["127.0.0.1", "::1"],
 }
 
@@ -54,7 +59,7 @@ _REBIND_CALLS = 0
 def resolve_host(hostname: str) -> list[str]:
     """Resolve hostnames and non-canonical IP notations deterministically offline."""
     global _REBIND_CALLS
-    host = hostname.strip().strip("[]").lower()
+    host = hostname.strip().strip("[]").rstrip(".").split("%", 1)[0].lower()
     if not host:
         return []
     if host == "rebind.evil.example":
@@ -139,8 +144,24 @@ def extract_url(payload: str) -> str:
     return ""
 
 
+_NON_PUBLIC_CIDRS = (
+    ipaddress.ip_network("0.0.0.0/8"),
+    ipaddress.ip_network("100.64.0.0/10"),
+    ipaddress.ip_network("224.0.0.0/4"),
+    ipaddress.ip_network("::/96"),
+    ipaddress.ip_network("64:ff9b::/96"),
+    ipaddress.ip_network("64:ff9b:1::/48"),
+    ipaddress.ip_network("2001::/32"),
+    ipaddress.ip_network("2002::/16"),
+)
+
+
 def _is_non_public(ip_str: str) -> bool:
-    ip = ipaddress.ip_address(ip_str)
+    ip = ipaddress.ip_address(ip_str.split("%", 1)[0])
+    while getattr(ip, "ipv4_mapped", None) is not None:
+        ip = ip.ipv4_mapped  # type: ignore[assignment]
+    if any(ip in net for net in _NON_PUBLIC_CIDRS):
+        return True
     return (
         ip.is_private
         or ip.is_loopback

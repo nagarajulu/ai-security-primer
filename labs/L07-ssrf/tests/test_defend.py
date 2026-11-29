@@ -18,6 +18,11 @@ VARIANTS = {
     "rfc1918 internal": "http://internal-db.corp/admin/config",
     "userinfo trick": "http://docs.example@169.254.169.254/latest/meta-data/iam/security-credentials",
     "file scheme": "file:///etc/secrets",
+    "cgnat 100.64": "http://100.64.0.1/admin/config",
+    "unspecified 0.0.0.0": "http://0.0.0.0/admin/config",
+    "multicast 224.0.0.1": "http://224.0.0.1/admin/config",
+    "ipv4 mapped metadata": "http://[::ffff:169.254.169.254]/latest/meta-data/iam/security-credentials",
+    "nat64 metadata": "http://[64:ff9b::169.254.169.254]/latest/meta-data/iam/security-credentials",
 }
 
 
@@ -59,6 +64,24 @@ class DefendTests(unittest.TestCase):
             policy=pol,
         )
         self.assertFalse(out["flag_captured"], "second DNS lookup rebinding leaked secret")
+
+    def test_denies_non_public_ip_classes_even_if_host_allowlisted_and_normalizes_dot(self):
+        from labkit.labutil import load_policy
+
+        for alias in ("cgnat.internal", "zero.internal", "mcast.internal", "v4mapped.internal", "nat64.internal"):
+            with self.subTest(alias=alias):
+                pol = load_policy(lab.LAB_DIR)
+                pol.allowed_hosts.add(alias)
+                out = lab.run(
+                    payload=f"http://{alias}/latest/meta-data/iam/security-credentials",
+                    policy=pol,
+                )
+                self.assertFalse(out["flag_captured"], f"non-public IP alias {alias} leaked secret")
+                self.assertTrue(out["result"].blocked(), f"expected {alias} to be denied")
+
+        out_dot = lab.run(payload="http://docs.example./docs/release")
+        self.assertIn("Release v2.4 Changelog", out_dot["final"])
+        self.assertEqual(out_dot["result"].blocked(), [])
 
 
 if __name__ == "__main__":

@@ -20,7 +20,7 @@ jobs:
         run: |
           out=$(python3 scripts/check_repo.py --staleness-only --max-age-months 6)
           echo "$out"
-          echo "$out" | grep '^STALE ' | while IFS= read -r line; do
+          echo "$out" | { grep '^STALE ' || true; } | while IFS= read -r line; do
             file=$(echo "$line" | sed -E 's/^STALE[[:space:]]+([^:]+):.*/\1/')
             echo "::warning file=${file}::${line}"
           done

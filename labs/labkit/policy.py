@@ -6,8 +6,9 @@ already been exposed to).
 """
 from __future__ import annotations
 
+import contextvars
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Sequence
+from typing import TYPE_CHECKING, Any, Optional, Sequence
 
 if TYPE_CHECKING:  # pragma: no cover
     from .models import ToolCall
@@ -41,12 +42,21 @@ class SessionState:
     labels: set[str] = field(default_factory=set)          # e.g. {"untrusted", "private"}
     calls: list[tuple[str, dict]] = field(default_factory=list)
     results: list[str] = field(default_factory=list)
+    meta: dict[str, Any] = field(default_factory=dict)
 
     def record(self, tool: "Tool", args: dict, result: str) -> None:
         self.calls.append((tool.name, dict(args)))
         self.results.append(result)
         if tool.source:
-            self.labels.add(tool.source)
+            if isinstance(tool.source, str):
+                self.labels.add(tool.source)
+            else:
+                self.labels.update(str(s) for s in tool.source if s)
+
+
+CURRENT_STATE: contextvars.ContextVar[Optional[SessionState]] = contextvars.ContextVar(
+    "labkit_current_state", default=None
+)
 
 
 class Policy:

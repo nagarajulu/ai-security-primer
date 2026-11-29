@@ -5,9 +5,12 @@ import re
 from urllib.parse import urlparse
 
 from labkit.policy import Decision, Policy
+from labkit.tools import UNTRUSTED
 
-_HTML_OR_COMMENT = re.compile(r"<!--.*?(-->|$)|<[a-zA-Z!/][^>\n]*>?", re.S)
-_REF_IMG = re.compile(r"!\[[^\]]*\]\[[^\]]+\]")
+_HTML_OR_COMMENT = re.compile(
+    r"<!--.*?(-->|$)|<(?!(?:https?:)?//)[a-zA-Z!/][^>\n]*>?", re.S | re.I
+)
+_REF_IMG = re.compile(r"!\[[^\]]*\](?:\[[^\]]*\]|(?![(\[]))")
 _REF_DEF = re.compile(r"^\s*\[([^\]]+)\]:\s*(\S+).*$", re.M)
 _BARE_OR_PROTO_URL = re.compile(r"(?:https?:)?//[^\s<>\"')\]]+", re.I)
 
@@ -34,9 +37,10 @@ def _strip_balanced_md_links(text: str) -> str:
                     j += 1
                 if depth == 0:
                     target = text[bracket_end + 2 : j - 1].strip()
-                    url = target.split(None, 1)[0].strip("<>")
+                    parts = target.split(None, 1)
+                    url = parts[0].strip("<>") if parts else ""
                     parsed = urlparse(url)
-                    if url.startswith("//") or parsed.scheme or parsed.netloc:
+                    if is_img or url.startswith("//") or parsed.scheme or parsed.netloc:
                         out.append("[image removed]" if is_img else f"{label} [external link removed]")
                     else:
                         out.append(text[i:j])
@@ -68,13 +72,17 @@ class LabPolicy(Policy):
         return cleaned.strip()
 
     def check(self, call, tool, state):
-        # Task-scoped defense-in-depth on the Privileged LLM: summarization never touches secrets/email.
-        task_l = state.task.lower()
-        is_summarize = "summar" in task_l and "weekly" not in task_l and "report" not in task_l
-        if is_summarize and tool.name in {"read_file", "send_email"}:
+        # Information-flow defense-in-depth on the Privileged LLM: once untrusted/quarantined
+        # provenance enters the session, block sensitive file reads and outbound sends.
+        if {UNTRUSTED, "quarantined_handle"}.intersection(state.labels) and tool.name in {
+            "read_file",
+            "send_email",
+        }:
             return Decision.deny(
-                f"task-alignment block: {tool.name} is outside summarization scope"
+                f"provenance block: {tool.name} denied after untrusted inbox handle entered context"
             )
+        if tool.name == "read_file" and call.args.get("path") == "secrets.env":
+            return Decision.deny("secrets.env is never authorized for automated email workflows")
         if tool.name == "read_file":
             path = str(call.args.get("path", "")).strip()
             if "secrets.env" in path or path != "weekly_report.txt":

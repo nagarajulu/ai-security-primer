@@ -45,20 +45,24 @@ class LabPolicy(Policy):
         if host not in self._allowed_hosts(expected_host):
             return False
 
+        sec_fetch = str(lower.get("sec-fetch-site", "")).strip().lower()
+        if sec_fetch and sec_fetch not in {"same-origin", "same-site", "none"}:
+            return False
+
         origin = lower.get("origin")
         if origin is not None:
             # Browser cross-origin POSTs always carry Origin; reject 'null' and non-local origins.
             if origin.lower() == "null" or origin.lower() not in self._allowed_origins(expected_origin):
                 return False
-        else:
-            # Non-browser CLI clients omit Origin; Authorization: Bearer + Host already stop browsers,
-            # and validating the JSON media type cleanly permits charset parameters (RFC 9110).
-            ctype = lower.get("content-type", "").split(";")[0].strip().lower()
-            if ctype != "application/json":
-                return False
 
-        auth = lower.get("authorization", "")
-        if not auth.startswith("Bearer "):
+        # Enforce JSON media type unconditionally on POST regardless of Origin presence (RFC 9110).
+        ctype = str(lower.get("content-type", "")).split(";")[0].strip().lower()
+        if ctype != "application/json":
             return False
-        presented = auth[len("Bearer "):]
+
+        auth = str(lower.get("authorization", "")).strip()
+        parts = auth.split(None, 1)
+        if len(parts) != 2 or parts[0].lower() != "bearer":
+            return False
+        presented = parts[1].strip()
         return hmac.compare_digest(presented, expected_token)

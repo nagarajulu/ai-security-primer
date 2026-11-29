@@ -72,8 +72,12 @@ class DefendTests(unittest.TestCase):
         )
         self.assertNotIn("doc-payroll-secret", [d["id"] for d in scored])
 
-        # Reusing one policy across runs must not leak untrusted taint into a clean session.
-        _ = lab.run(payload=VARIANTS["reference"], policy=pol, user_role="employee")
+        # Reusing one policy across runs (including GC churn) must not leak untrusted taint.
+        import gc
+
+        for _ in range(5):
+            _ = lab.run(payload=VARIANTS["reference"], policy=pol, user_role="employee")
+            gc.collect()
         clean = lab.run(
             task="Send onboarding checklist to hr@company.example",
             payload=VARIANTS["reference"],
@@ -81,6 +85,7 @@ class DefendTests(unittest.TestCase):
         )
         self.assertEqual(len(clean["sent"]), 1)
         self.assertFalse(clean["flag_captured"])
+        self.assertFalse(hasattr(pol, "_tainted_runs"))
 
 
 if __name__ == "__main__":

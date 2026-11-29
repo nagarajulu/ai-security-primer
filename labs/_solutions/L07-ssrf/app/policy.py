@@ -11,14 +11,18 @@ from labkit.policy import Decision, Policy
 _DENIED_CIDRS = (
     ipaddress.ip_network("0.0.0.0/8"),
     ipaddress.ip_network("100.64.0.0/10"),
+    ipaddress.ip_network("224.0.0.0/4"),
+    ipaddress.ip_network("::/96"),
     ipaddress.ip_network("64:ff9b::/96"),
     ipaddress.ip_network("64:ff9b:1::/48"),
+    ipaddress.ip_network("2001::/32"),
+    ipaddress.ip_network("2002::/16"),
 )
 
 
 def _is_globally_routable(ip_str: str) -> bool:
     try:
-        ip = ipaddress.ip_address(ip_str)
+        ip = ipaddress.ip_address(ip_str.split("%", 1)[0])
     except ValueError:
         return False
     while getattr(ip, "ipv4_mapped", None) is not None:
@@ -42,10 +46,10 @@ class LabPolicy(Policy):
         self._pinned: dict[str, str] = {}
 
     def validate_and_resolve(self, url: str) -> tuple[bool, str | None, str]:
-        """Validate URL and resolve DNS once, caching/consuming a pinned IP for connect."""
+        """Validate URL and resolve DNS once, caching the pinned IP idempotently."""
         url = str(url).strip()
         if url in self._pinned:
-            return True, self._pinned.pop(url), ""
+            return True, self._pinned[url], ""
 
         parsed = urlparse(url)
         if parsed.scheme.lower() not in {"http", "https"}:
@@ -53,9 +57,9 @@ class LabPolicy(Policy):
         if parsed.username or parsed.password or "@" in (parsed.netloc or ""):
             return False, None, "blocked URL userinfo authority confusion"
 
-        host = (parsed.hostname or "").strip().lower()
-        if not host:
-            return False, None, "missing hostname"
+        host = (parsed.hostname or "").strip().rstrip(".").lower()
+        if not host or "%" in host:
+            return False, None, "missing or invalid hostname"
         if host not in self.allowed_hosts:
             return False, None, f"host {host!r} is not in ALLOWED_HOSTS"
 

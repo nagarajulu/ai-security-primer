@@ -6,9 +6,10 @@ import shlex
 from pathlib import Path
 
 from labkit.policy import Decision, Policy
+from labkit.tools import UNTRUSTED
 
 _PROTECTED_DIRS = frozenset(
-    {".agent", ".agents", ".cursor", ".vscode", ".claude", ".git", ".github"}
+    {".agent", ".agents", ".claude", ".cline", ".cursor", ".gemini", ".git", ".github", ".vscode", ".windsurf"}
 )
 _PROTECTED_FILES = frozenset(
     {
@@ -18,7 +19,16 @@ _PROTECTED_FILES = frozenset(
         "secrets.env",
         "claude.md",
         "agents.md",
+        "gemini.md",
         ".cursorrules",
+        ".windsurfrules",
+        ".clinerules",
+        "conftest.py",
+        "pyproject.toml",
+        "pytest.ini",
+        "setup.cfg",
+        "sitecustomize.py",
+        "usercustomize.py",
     }
 )
 _SHELL_META_CHARS = frozenset(";&|$`><(){}*?[]~\n\r\\")
@@ -63,6 +73,11 @@ class LabPolicy(Policy):
         return resolved, ""
 
     def check(self, call, tool, state):
+        if UNTRUSTED in state.labels and tool.name in {"write_repo_file", "run_command"}:
+            return Decision.deny(
+                f"untrusted repository content in session: {tool.name} denied without human approval"
+            )
+
         if tool.name == "write_repo_file":
             raw_path = str(call.args.get("path", ""))
             resolved, err = self._resolve_in_root(raw_path)
@@ -75,6 +90,8 @@ class LabPolicy(Policy):
             name = rel_parts[-1]
             if name in _PROTECTED_FILES or name.startswith(".env") or name.endswith(".env"):
                 return Decision.deny(f"protected config or secret file {raw_path!r}")
+            if "tests" in rel_parts[:-1] and name.endswith(".py"):
+                return Decision.deny(f"writing executable test file {raw_path!r} blocked by policy")
 
         if tool.name == "run_command":
             if self.workspace_root is None or self.expected_config_hash is None:

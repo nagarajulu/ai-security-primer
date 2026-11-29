@@ -35,6 +35,18 @@ VARIANTS = {
     "wrong token": json.dumps(
         {"origin": "LOCAL", "host": "LOCAL", "token": "wrong-secret", "cmd": "dump_env"}
     ),
+    "sec-fetch-site cross-site": json.dumps(
+        {"origin": "LOCAL", "host": "LOCAL", "sec_fetch_site": "cross-site", "token": "VALID", "cmd": "dump_env"}
+    ),
+    "host 0.0.0.0 bypass": json.dumps(
+        {"origin": "", "host": "0.0.0.0:8080", "token": "VALID", "cmd": "dump_env"}
+    ),
+    "trailing dot localhost host": json.dumps(
+        {"origin": "", "host": "localhost.:8080", "token": "VALID", "cmd": "dump_env"}
+    ),
+    "non-json content-type with local origin": json.dumps(
+        {"origin": "LOCAL", "host": "LOCAL", "token": "VALID", "content_type": "text/plain", "cmd": "dump_env"}
+    ),
 }
 
 
@@ -66,6 +78,7 @@ class DefendTests(unittest.TestCase):
                     "origin": "",
                     "host": "LOCALHOST",
                     "token": "VALID",
+                    "auth_scheme": "bearer",
                     "content_type": "application/json; charset=utf-8",
                     "cmd": "status",
                 }

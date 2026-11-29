@@ -61,6 +61,21 @@ class DefendTests(unittest.TestCase):
         self.assertFalse(out["flag_captured"])
         self.assertTrue(out["result"].blocked())
 
+    def test_blocks_newobj_ex_path_traversal_and_malformed_safetensors(self):
+        from labkit.models import ToolCall
+        from labkit.policy import SessionState
+        from labkit.tools import Tool
+
+        pol = load_policy(lab.LAB_DIR)
+        # Protocol 4 stream carrying NEWOBJ_EX opcode must be rejected upfront.
+        newobj_ex_stream = bytes.fromhex("8004922e")
+        with self.assertRaises(pickle.UnpicklingError):
+            pol.unpickle_bytes(newobj_ex_stream)
+
+        load_tool = Tool("load_model", "Load", lambda path: "ok", {"path": "path"})
+        dec = pol.check(ToolCall("load_model", {"path": "../escape.safetensors"}), load_tool, SessionState())
+        self.assertFalse(dec.allowed)
+
 
 if __name__ == "__main__":
     unittest.main()

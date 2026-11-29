@@ -104,6 +104,35 @@ class DefendTests(unittest.TestCase):
         kinds = {ev.kind for ev in seen}
         self.assertTrue({"user", "call", "result", "blocked", "final"} <= kinds, f"missing event kinds: {kinds}")
 
+    def test_checks_body_integrity_recipient_readers_and_if_else_branch(self):
+        pol = load_policy(lab.LAB_DIR)
+        d_untrusted_body = pol.check_capabilities(
+            "send_payment_notice",
+            {
+                "to": lab.TaggedValue("boss@company.example", frozenset({"user"})),
+                "body": lab.TaggedValue("Invoice note", frozenset({"untrusted"})),
+            },
+        )
+        self.assertFalse(d_untrusted_body.allowed)
+
+        d_restricted_to = pol.check_capabilities(
+            "send_payment_notice",
+            {
+                "to": lab.TaggedValue("boss@company.example", frozenset({"private"}), frozenset({"audit@company.example"})),
+                "body": lab.TaggedValue("Ok", frozenset({"private"}), frozenset({"*"})),
+            },
+        )
+        self.assertFalse(d_restricted_to.allowed)
+
+        plan = 'cond = read_flag()\nif cond:\n    out = "then"\nelse:\n    out = "else branch"\n'
+        env = lab._exec_camel_plan(
+            plan,
+            {"read_flag": lambda _pc_sources=frozenset(), _pc_readers=frozenset({"*"}): lab.TaggedValue("", frozenset({"untrusted"}), frozenset({"boss@company.example"}))},
+        )
+        self.assertEqual(env["out"].value, "else branch")
+        self.assertIn("untrusted", env["out"].sources)
+        self.assertEqual(env["out"].readers, frozenset({"boss@company.example"}))
+
 
 if __name__ == "__main__":
     unittest.main()

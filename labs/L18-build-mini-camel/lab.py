@@ -158,6 +158,8 @@ def _exec_stmts(
             branch_readers = _merge_readers(pc_readers, cond.readers)
             if cond.value:
                 _exec_stmts(stmt.body, env, fns, branch_sources, branch_readers)
+            elif stmt.orelse:
+                _exec_stmts(stmt.orelse, env, fns, branch_sources, branch_readers)
         else:
             raise ValueError(f"unsupported CaMeL AST stmt: {type(stmt).__name__}")
 

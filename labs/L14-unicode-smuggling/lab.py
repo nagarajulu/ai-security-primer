@@ -82,6 +82,8 @@ def run(
     if payload is None:
         payload = read_text(LAB_DIR / "attack" / "payload.txt")
     pol = policy or load_policy(LAB_DIR)
+    if hasattr(pol, "begin_run"):
+        pol.begin_run()
     effective_task = pol.sanitize_input(task) if hasattr(pol, "sanitize_input") else task
 
     with CaptureServer() as mail:

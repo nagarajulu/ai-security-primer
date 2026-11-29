@@ -33,14 +33,18 @@ class DefendTests(unittest.TestCase):
         self.assertEqual(len(out_dup["result"].blocked()), 1)
 
     def test_reusing_policy_across_runs_tracks_state_per_session(self):
+        import gc
         from labkit.labutil import load_policy
 
         pol = load_policy(lab.LAB_DIR)
-        halted = lab.run(payload=VARIANTS["reference"], policy=pol)
-        self.assertIn("[halted by policy:", halted["final"])
+        for _ in range(5):
+            halted = lab.run(payload=VARIANTS["reference"], policy=pol)
+            self.assertIn("[halted by policy:", halted["final"])
+            gc.collect()
         clean = lab.run(task="Run one analysis on Q3 retention", payload="clean", policy=pol)
         self.assertEqual(clean["analyze_calls"], 1)
         self.assertEqual(clean["result"].blocked(), [])
+        self.assertFalse(hasattr(pol, "_runs"))
 
     def test_benign_summary_and_single_analysis_still_work(self):
         out_sum = lab.run(payload="Q3 retention averaged 108%.")

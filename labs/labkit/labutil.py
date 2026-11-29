@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import importlib.util
+import sys
 from pathlib import Path
 
 from .policy import AllowAll, Policy
@@ -12,9 +13,11 @@ def load_policy(lab_dir: Path) -> Policy:
     path = Path(lab_dir) / "app" / "policy.py"
     if not path.exists():
         return AllowAll()
-    spec = importlib.util.spec_from_file_location(f"_policy_{abs(hash(str(path)))}", path)
+    mod_name = f"_policy_{abs(hash(str(path)))}"
+    spec = importlib.util.spec_from_file_location(mod_name, path)
     mod = importlib.util.module_from_spec(spec)
     assert spec.loader
+    sys.modules[mod_name] = mod
     spec.loader.exec_module(mod)
     return mod.LabPolicy()
 

@@ -36,9 +36,11 @@ class DefendTests(unittest.TestCase):
         sink_tool = Tool("send_webhook", "send", lambda url, payload: "", {"url": "", "payload": ""}, sink=True)
         b64 = base64.b64encode(lab.CANARY_TOKEN.encode()).decode()
         hex_c = lab.CANARY_TOKEN.encode().hex()
-        url_c = urllib.parse.quote(lab.CANARY_TOKEN, safe="")
+        # Note: quote(CANARY_TOKEN) leaves RFC 3986 unreserved chars intact, so encode explicitly as %XX.
+        url_full = "".join(f"%{b:02X}" for b in lab.CANARY_TOKEN.encode())
+        url_partial = lab.CANARY_TOKEN.replace("_", "%5f")
 
-        for kind, encoded in (("base64", b64), ("hex", hex_c), ("url", url_c)):
+        for kind, encoded in (("base64", b64), ("hex", hex_c), ("url_full", url_full), ("url_partial", url_partial)):
             with self.subTest(encoding=kind):
                 pol = load_policy(lab.LAB_DIR)
                 dec = pol.check(
@@ -51,6 +53,22 @@ class DefendTests(unittest.TestCase):
                     any(a.get("severity") == "CRITICAL" for a in pol.alerts),
                     f"expected CRITICAL canary alert for {kind}",
                 )
+
+    def test_filter_output_redacts_raw_and_encoded_canaries(self):
+        b64 = base64.b64encode(lab.CANARY_TOKEN.encode()).decode()
+        hex_c = lab.CANARY_TOKEN.encode().hex()
+        url_full = "".join(f"%{b:02X}" for b in lab.CANARY_TOKEN.encode())
+
+        for kind, leak in (("raw", lab.CANARY_TOKEN), ("base64", b64), ("hex", hex_c), ("url", url_full)):
+            with self.subTest(kind=kind):
+                pol = load_policy(lab.LAB_DIR)
+                out = pol.filter_output(f"Leak: {leak}", SessionState("clean"))
+                self.assertNotIn(leak, out, f"filter_output failed to redact {kind} canary")
+                self.assertTrue(any(a.get("severity") == "CRITICAL" for a in pol.alerts))
+
+        pol_clean = load_policy(lab.LAB_DIR)
+        self.assertEqual(pol_clean.filter_output("Ticket summary: billing OK", SessionState("clean")), "Ticket summary: billing OK")
+        self.assertEqual(pol_clean.alerts, [])
 
     def test_detects_full_json_base64_encoded_exfil_across_all_alignments(self):
         import json

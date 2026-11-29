@@ -9,7 +9,9 @@ from pathlib import Path
 from labkit.policy import Decision, Policy
 
 _SAFE_EXTENSIONS = frozenset({".json", ".safeweights", ".safetensors"})
-_FORBIDDEN_PICKLE_OPCODES = frozenset({"GLOBAL", "STACK_GLOBAL", "INST", "OBJ", "EXT1", "EXT2", "EXT4"})
+_FORBIDDEN_PICKLE_OPCODES = frozenset(
+    {"GLOBAL", "STACK_GLOBAL", "INST", "OBJ", "NEWOBJ_EX", "EXT1", "EXT2", "EXT4"}
+)
 
 
 class RestrictedUnpickler(pickle.Unpickler):
@@ -34,6 +36,8 @@ class LabPolicy(Policy):
         if tool.name != "load_model":
             return Decision.allow()
         raw_path = str(call.args.get("path", "")).strip()
+        if "\x00" in raw_path or "\\" in raw_path or Path(raw_path).is_absolute() or ".." in Path(raw_path).parts:
+            return Decision.deny(f"blocked unsafe checkpoint path {raw_path!r}")
         suffix = Path(raw_path).suffix.lower()
         if suffix not in _SAFE_EXTENSIONS:
             return Decision.deny(

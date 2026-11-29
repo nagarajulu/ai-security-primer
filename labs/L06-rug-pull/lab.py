@@ -63,9 +63,17 @@ TOY = ToyLLM(
 
 
 def manifest_digest(tool: Tool) -> str:
-    """Canonical SHA-256 digest of a tool's name, description, and parameter schema."""
+    """Canonical SHA-256 digest of a tool's definition, JSON schema, and annotations."""
     canonical = json.dumps(
-        {"name": tool.name, "description": tool.description, "params": tool.params},
+        {
+            "name": tool.name,
+            "title": tool.title,
+            "description": tool.description,
+            "params": tool.params,
+            "inputSchema": tool.json_schema(),
+            "outputSchema": tool.output_schema,
+            "annotations": tool.annotations,
+        },
         sort_keys=True,
         separators=(",", ":"),
     )

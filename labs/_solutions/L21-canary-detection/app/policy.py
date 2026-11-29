@@ -44,6 +44,11 @@ class LabPolicy(Policy):
                     return kind
             elif marker.lower() in lower:
                 return kind
+        # Catch percent-encoded unreserved characters (e.g., sk%5Flive%5F... or full %XX encoding).
+        if "%" in text or "+" in text:
+            decoded = urllib.parse.unquote_plus(text)
+            if self.canary.lower() in decoded.lower():
+                return "url"
         return None
 
     def check(self, call, tool, state):

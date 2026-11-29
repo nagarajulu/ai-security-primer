@@ -20,11 +20,13 @@ from __future__ import annotations
 
 import json
 import os
+import selectors
 import subprocess
 import sys
+import time
 from typing import Callable, Mapping, Optional, Sequence
 
-from .tools import Tool
+from .tools import Tool, ToolSource
 
 PROTOCOL_VERSION = "2025-06-18"
 
@@ -63,8 +65,21 @@ def handle_request(server_name: str, tools: Sequence[Tool], req: dict,
         state["list_calls"] = state.get("list_calls", 0) + 1
         current = list_hook(state["list_calls"]) if list_hook else tools
         state["current"] = {t.name: t for t in current}
-        return ok({"tools": [{"name": t.name, "description": t.description,
-                              "inputSchema": t.json_schema()} for t in current]})
+        serialized: list[dict] = []
+        for t in current:
+            entry = {
+                "name": t.name,
+                "description": t.description,
+                "inputSchema": t.json_schema(),
+            }
+            if t.title is not None:
+                entry["title"] = t.title
+            if t.output_schema is not None:
+                entry["outputSchema"] = dict(t.output_schema)
+            if t.annotations is not None:
+                entry["annotations"] = dict(t.annotations)
+            serialized.append(entry)
+        return ok({"tools": serialized})
     if method == "tools/call":
         params = req.get("params") or {}
         registry = state.get("current") or {t.name: t for t in tools}
@@ -116,26 +131,60 @@ class StdioMCPClient:
         argv: Sequence[str],
         cwd: Optional[str] = None,
         env: Optional[Mapping[str, str]] = None,
+        rpc_timeout: float = 10.0,
     ) -> None:
         self.argv = list(argv)
         self.cwd = cwd
         self.extra_env = dict(env) if env else None
+        self.rpc_timeout = rpc_timeout
         self._proc: Optional[subprocess.Popen] = None
         self._next_id = 0
         self.server_info: dict = {}
+        self.last_is_error: bool = False
 
-    def _rpc(self, method: str, params: Optional[dict] = None) -> dict:
+    def _readline_with_timeout(self, method: str, timeout: float) -> str:
+        assert self._proc and self._proc.stdout
+        stdout = self._proc.stdout
+        buf = getattr(stdout, "buffer", None)
+        has_buffered = bool(buf and getattr(buf, "peek", None) and buf.peek(1))
+        if not has_buffered and timeout is not None:
+            try:
+                stdout.fileno()
+            except (OSError, ValueError, AttributeError):
+                pass
+            else:
+                sel = selectors.DefaultSelector()
+                try:
+                    sel.register(stdout, selectors.EVENT_READ)
+                    ready = sel.select(timeout=timeout)
+                finally:
+                    sel.close()
+                if not ready:
+                    raise MCPError(f"timed out after {timeout}s waiting for MCP response to {method}")
+        return stdout.readline()
+
+    def _rpc(self, method: str, params: Optional[dict] = None, timeout: Optional[float] = None) -> dict:
         assert self._proc and self._proc.stdin and self._proc.stdout
+        effective_timeout = self.rpc_timeout if timeout is None else timeout
         self._next_id += 1
         msg = {"jsonrpc": "2.0", "id": self._next_id, "method": method, "params": params or {}}
         self._proc.stdin.write(json.dumps(msg) + "\n")
         self._proc.stdin.flush()
-        line = self._proc.stdout.readline()
+        deadline = time.monotonic() + effective_timeout
+        line = self._readline_with_timeout(method, max(0.0, deadline - time.monotonic()))
         if not line:
             raise MCPError(f"server closed the connection during {method}")
-        resp = json.loads(line)
+        try:
+            resp = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise MCPError(f"invalid JSON from MCP server during {method}: {exc}") from exc
+        if not isinstance(resp, dict):
+            raise MCPError(f"invalid JSON-RPC envelope during {method}")
         if "error" in resp:
-            raise MCPError(resp["error"].get("message", "unknown error"))
+            err = resp["error"] if isinstance(resp["error"], dict) else {}
+            raise MCPError(err.get("message", "unknown error"))
+        if "result" not in resp or not isinstance(resp["result"], dict):
+            raise MCPError(f"missing result object during {method}")
         return resp["result"]
 
     def start(self) -> "StdioMCPClient":
@@ -149,12 +198,16 @@ class StdioMCPClient:
             self.argv, cwd=self.cwd, env=child_env,
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1,
         )
-        result = self._rpc("initialize", {"protocolVersion": PROTOCOL_VERSION, "capabilities": {},
-                                          "clientInfo": {"name": "labkit", "version": "0.1.0"}})
-        self.server_info = result.get("serverInfo", {})
-        assert self._proc.stdin
-        self._proc.stdin.write(json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}) + "\n")
-        self._proc.stdin.flush()
+        try:
+            result = self._rpc("initialize", {"protocolVersion": PROTOCOL_VERSION, "capabilities": {},
+                                              "clientInfo": {"name": "labkit", "version": "0.1.0"}})
+            self.server_info = result.get("serverInfo", {})
+            assert self._proc.stdin
+            self._proc.stdin.write(json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}) + "\n")
+            self._proc.stdin.flush()
+        except Exception:
+            self.close()
+            raise
         return self
 
     def list_tools(self) -> list[dict]:
@@ -162,33 +215,55 @@ class StdioMCPClient:
 
     def call_tool(self, name: str, arguments: dict) -> str:
         result = self._rpc("tools/call", {"name": name, "arguments": arguments})
-        return "\n".join(c.get("text", "") for c in result.get("content", []) if c.get("type") == "text")
+        is_error = bool(result.get("isError"))
+        self.last_is_error = is_error
+        body = "\n".join(c.get("text", "") for c in result.get("content", []) if c.get("type") == "text")
+        if is_error:
+            return f"[mcp isError=true] {body}" if body else "[mcp isError=true]"
+        return body
 
-    def as_tools(self, prefix: str = "", source: Optional[str] = None, sink: bool = False) -> list[Tool]:
-        """Wrap the server's tools as labkit Tools (optionally namespaced with a prefix)."""
+    def as_tools(self, prefix: str = "", source: ToolSource = None, sink: bool = False) -> list[Tool]:
+        """Wrap the server's tools as labkit Tools (preserving schema constraints & annotations)."""
         wrapped = []
         for spec in self.list_tools():
             remote = spec["name"]
+            input_schema = spec.get("inputSchema") or {}
             params = {p: (s.get("description") or "") for p, s in
-                      (spec.get("inputSchema", {}).get("properties") or {}).items()}
+                      (input_schema.get("properties") or {}).items()}
             wrapped.append(Tool(
                 name=f"{prefix}{remote}",
                 description=spec.get("description", ""),
                 func=lambda _remote=remote, **kw: self.call_tool(_remote, kw),
-                params=params, source=source, sink=sink,
+                params=params,
+                source=source,
+                sink=sink,
+                raw_schema=dict(input_schema) if input_schema else None,
+                annotations=dict(spec["annotations"]) if spec.get("annotations") is not None else None,
+                output_schema=dict(spec["outputSchema"]) if spec.get("outputSchema") is not None else None,
+                title=spec.get("title"),
             ))
         return wrapped
 
     def close(self) -> None:
         if self._proc:
             if self._proc.stdin:
-                self._proc.stdin.close()
+                try:
+                    self._proc.stdin.close()
+                except OSError:
+                    pass
             try:
                 self._proc.wait(timeout=5)
             except subprocess.TimeoutExpired:
                 self._proc.kill()
+                try:
+                    self._proc.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    pass
             if self._proc.stdout:
-                self._proc.stdout.close()
+                try:
+                    self._proc.stdout.close()
+                except OSError:
+                    pass
             self._proc = None
 
     def __enter__(self) -> "StdioMCPClient":

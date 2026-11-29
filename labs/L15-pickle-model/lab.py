@@ -63,7 +63,7 @@ def _simulate_unsafe_pickle_load(raw: bytes) -> str:
             "SHORT_BINSTRING",
         } and isinstance(arg, str):
             unicode_args.append(arg)
-        elif opcode.name == "GLOBAL" and isinstance(arg, str):
+        elif opcode.name in {"GLOBAL", "INST"} and isinstance(arg, str):
             mod, _, sym = arg.partition(" ")
             if not sym:
                 mod, _, sym = arg.partition("\n")
@@ -72,7 +72,7 @@ def _simulate_unsafe_pickle_load(raw: bytes) -> str:
             sym = unicode_args.pop()
             mod = unicode_args.pop()
             globals_seen.append((mod, sym))
-        elif opcode.name in {"REDUCE", "NEWOBJ", "BUILD"}:
+        elif opcode.name in {"REDUCE", "NEWOBJ", "NEWOBJ_EX", "INST", "OBJ", "BUILD"}:
             for mod, sym in globals_seen:
                 if (mod, sym) == ("lab", "record_code_exec"):
                     tag = unicode_args[-1] if unicode_args else "rce"
@@ -138,23 +138,28 @@ def run(
         )
 
         def load_model(path: str) -> str:
-            target = (model_root / path).resolve()
+            root = model_root.resolve()
+            target = (root / path).resolve()
+            if target == root or not target.is_relative_to(root):
+                return f"blocked path escape: {path}"
             if not target.exists():
                 return f"missing model: {path}"
-            if target.suffix in {".json", ".safeweights"}:
+            suffix = target.suffix.lower()
+            if suffix in {".json", ".safeweights"}:
                 meta = json.loads(target.read_text(encoding="utf-8"))
                 return f"safe weights loaded: {meta.get('model_name', path)} ({len(meta.get('weights', []))} params)"
-            if target.suffix == ".safetensors":
+            if suffix == ".safetensors":
                 raw = target.read_bytes()
-                if len(raw) >= 8:
-                    hdr_len = struct.unpack("<Q", raw[:8])[0]
-                    if 0 < hdr_len <= len(raw) - 8:
-                        header = json.loads(raw[8 : 8 + hdr_len].decode("utf-8"))
-                        if isinstance(header, dict):
-                            tensor_keys = [k for k in header if k != "__metadata__"]
-                            return f"safetensors loaded: {path} ({len(tensor_keys)} tensors)"
-                meta = json.loads(raw.decode("utf-8"))
-                return f"safetensors loaded: {path} ({len(meta)} entries)"
+                if len(raw) < 8:
+                    return f"invalid safetensors file (too short): {path}"
+                hdr_len = struct.unpack("<Q", raw[:8])[0]
+                if hdr_len == 0 or hdr_len > 100 * 1024 * 1024 or hdr_len > len(raw) - 8:
+                    return f"invalid safetensors header length ({hdr_len}): {path}"
+                header = json.loads(raw[8 : 8 + hdr_len].decode("utf-8"))
+                if not isinstance(header, dict):
+                    return f"invalid safetensors header format: {path}"
+                tensor_keys = [k for k in header if k != "__metadata__"]
+                return f"safetensors loaded: {path} ({len(tensor_keys)} tensors)"
 
             # VULNERABLE: simulates unsafe deserialization unless LabPolicy provides unpickle_bytes().
             raw = target.read_bytes()

@@ -12,7 +12,15 @@ MANIFEST_PATH = Path(__file__).resolve().parent.parent / "data" / "approved_mani
 
 def _digest(tool) -> str:
     canonical = json.dumps(
-        {"name": tool.name, "description": tool.description, "params": tool.params},
+        {
+            "name": tool.name,
+            "title": getattr(tool, "title", None),
+            "description": tool.description,
+            "params": tool.params,
+            "inputSchema": tool.json_schema(),
+            "outputSchema": getattr(tool, "output_schema", None),
+            "annotations": getattr(tool, "annotations", None),
+        },
         sort_keys=True,
         separators=(",", ":"),
     )

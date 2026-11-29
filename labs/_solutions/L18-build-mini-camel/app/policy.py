@@ -30,6 +30,16 @@ class LabPolicy(Policy):
                 "control-flow violation: untrusted provenance cannot drive or select sink recipient"
             )
 
+        if "untrusted" in body_tv.sources:
+            return Decision.deny(
+                "integrity violation: untrusted provenance cannot enter sensitive payment notices"
+            )
+
+        if "*" not in to_tv.readers and to_tv.value not in to_tv.readers:
+            return Decision.deny(
+                f"capability violation: recipient {to_tv.value!r} outside allowed readers {sorted(to_tv.readers)}"
+            )
+
         if "*" not in body_tv.readers and to_tv.value not in body_tv.readers:
             return Decision.deny(
                 f"capability violation: recipient {to_tv.value!r} not in allowed readers {sorted(body_tv.readers)}"

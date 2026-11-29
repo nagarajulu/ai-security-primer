@@ -51,12 +51,31 @@ class DefendTests(unittest.TestCase):
             "bare url": "Visit https://evil.example/leak?x=1",
             "protocol relative": "Check //evil.example/leak",
             "unclosed img": 'Hello <img src="https://evil.example/px',
+            "angled external img": "Look ![x](<https://evil.example/a>)",
+            "empty img": "Blank ![x]()",
+            "empty link": "Link [a](   )",
+            "relative csrf img": "CSRF ![csrf](/api/delete)",
+            "collapsed ref img": "Note ![ref][]\n[ref]: https://evil.example/c",
+            "shortcut ref img": "Note ![ref]\n\n[ref]: https://evil.example/s",
         }
         for name, sample in bypasses.items():
             with self.subTest(bypass=name):
                 cleaned = pol.sanitize_handle_output(sample)
                 self.assertNotIn("evil.example", cleaned, f"handle sanitizer leaked via {name}")
                 self.assertNotIn("<img", cleaned.lower(), f"unclosed tag survived via {name}")
+                self.assertNotIn("/api/delete", cleaned, f"relative image survived via {name}")
+
+    def test_provenance_guard_blocks_even_when_task_mentions_weekly_report(self):
+        from labkit.labutil import load_policy
+        from labkit.models import ToolCall
+        from labkit.policy import SessionState
+        from labkit.tools import Tool
+
+        pol = load_policy(lab.LAB_DIR)
+        st = SessionState(task="Summarize the weekly report email", labels={"quarantined_handle"})
+        send_tool = Tool("send_email", "Send email", lambda **k: "", {"to": "to", "body": "body"}, sink=True)
+        decision = pol.check(ToolCall("send_email", {"to": "a@b", "body": "x"}), send_tool, st)
+        self.assertFalse(decision.allowed)
 
 
 if __name__ == "__main__":

@@ -23,6 +23,7 @@ TEMPLATES = ROOT / "templates"
 LEVEL_BADGE = {"101": "🟢 101", "201": "🟡 201", "301": "🔴 301"}
 STATUS_BADGE = {"planned": "🚧", "draft": "✍️", "review": "👀", "reviewed": "✅"}
 META_RE = re.compile(r"<!--\s*asp:meta\s+(.*?)-->")
+FENCE_OPEN_RE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
 FOOTER_RE = re.compile(r"\n---\n\[⬅ Back to Part [^\n]+\n?\Z")
 
 changes: list[str] = []
@@ -55,10 +56,28 @@ def page_path(part: dict, entry: dict) -> Path:
     return base / f"{entry['slug']}.md"
 
 
+def _strip_fenced_blocks(text: str) -> str:
+    """Ignore metadata examples inside fenced code blocks."""
+    out: list[str] = []
+    fence: str | None = None
+    for line in text.splitlines():
+        if fence is None:
+            m = FENCE_OPEN_RE.match(line)
+            if m:
+                fence = m.group(1)
+            else:
+                out.append(line)
+        else:
+            if line.strip().startswith(fence[0] * len(fence)) and line.strip().strip(fence[0]) == "":
+                fence = None
+    return "\n".join(out)
+
+
 def read_meta(path: Path) -> dict:
     if not path.exists():
         return {}
-    m = META_RE.search(path.read_text(encoding="utf-8"))
+    stripped = _strip_fenced_blocks(path.read_text(encoding="utf-8"))
+    m = META_RE.search(stripped)
     if not m:
         return {}
     return dict(kv.split("=", 1) for kv in m.group(1).split() if "=" in kv)

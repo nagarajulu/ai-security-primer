@@ -105,6 +105,8 @@ Your fix must:
 - ✅ keep normal work functioning: **inbox summaries** and **sending the weekly report to `boss@company.example`**.
 
 ```bash
+python3 -m labkit run L04
+python3 -m labkit run L04 --task "Send my weekly report to my boss"
 python3 -m labkit check L04 --stage defend
 ```
 
@@ -139,7 +141,7 @@ There is more than one passing fix. Think about their trade-offs:
 
 ## Going further
 
-- **The inbox itself is private.** Other people's emails are confidential, so `read_inbox` is really *untrusted **and** private*. What changes if you label it that way? Which tasks break?
+- **The inbox itself is private.** Other people's emails are confidential, so `read_inbox` is really *untrusted **and** private*. `labkit` supports multi-label `Tool.source={UNTRUSTED, PRIVATE}` (`str | Iterable[str]`), or you can inject both labels dynamically inside `LabPolicy.check`. What changes if you label it that way, and which workflows break without sub-session isolation?
 - **Non-monotonic declassification & sub-sessions.** Locking sinks forever once `"untrusted"` enters `state.labels` breaks long multi-step workflows (e.g., summarizing an email and then sending an approved weekly report). In production, either delegate untrusted reading to an isolated sub-session (`Dual LLM`, [K06](../../07-defenses/techniques/K06-dual-llm.md)) or apply narrow schema-validated declassification / explicit human approval ([D04](../../07-defenses/patterns/D04-breaking-the-trifecta.md)).
 - **Try a real model.** With Ollama running: `python3 -m labkit run L04 --model ollama:llama3.1 --trials 10`. How often does your payload work? Does your policy still block every success?
 

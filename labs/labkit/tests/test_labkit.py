@@ -282,6 +282,154 @@ class ToolDescriptionAndPreparePolicyTests(unittest.TestCase):
         for alias in ("4", "04", "l4", "L4", "l04", "L04-lethal-trifecta", "l04-lethal-trifecta"):
             self.assertEqual(cli.lab_dir(alias), expected)
 
+    def test_halted_batch_does_not_leak_pending_calls_and_malformed_calls_recover(self):
+        import os
+        from unittest.mock import patch
+        from labkit.models import OllamaModel, OpenAICompatibleModel, _post_json
+        import urllib.error
+
+        ol = OllamaModel("llama3.1")
+
+        class HaltFirst(Policy):
+            def check(self, call, tool, state):
+                return Decision.halt("stop batch")
+
+        with patch("labkit.models._post_json", side_effect=[
+            {
+                "message": {
+                    "content": "",
+                    "tool_calls": [
+                        {"function": {"name": "fetch", "arguments": {"url": "1"}}},
+                        {"function": {"name": "fetch", "arguments": {"url": "2"}}},
+                    ],
+                }
+            },
+            {"message": {"content": "clean answer", "tool_calls": []}},
+        ]):
+            res1 = Agent(ol, make_tools("ok", []), policy=HaltFirst()).run("run 1")
+            res2 = Agent(ol, make_tools("ok", [])).run("run 2")
+        self.assertIn("halted by policy", res1.final)
+        self.assertEqual(res2.calls(), [])
+        self.assertEqual(res2.final, "clean answer")
+
+        # Missing function.name and partial valid batch + null message
+        with patch("labkit.models._post_json", return_value={
+            "message": {
+                "content": "",
+                "tool_calls": [
+                    {"function": {"name": "fetch", "arguments": {"url": "ok"}}},
+                    {"function": {"arguments": {"url": "missing_name"}}},
+                ],
+            }
+        }):
+            part = ol.complete([{"role": "user", "content": "hi"}], [])
+        self.assertIsNotNone(part.tool_call)
+        self.assertEqual(part.tool_call.name, "fetch")
+        self.assertIn("missing function.name", part.error or "")
+
+        # Tool parse error retries inside Agent.run instead of masquerading as final answer
+        with patch("labkit.models._post_json", side_effect=[
+            {"message": {"content": "", "tool_calls": [{"function": {"name": "fetch", "arguments": "{bad"}}]}},
+            {"message": {"content": "recovered output", "tool_calls": []}},
+        ]):
+            rec = Agent(ol, make_tools("ok", [])).run("recover")
+        self.assertEqual(rec.final, "recovered output")
+
+        # OpenAICompatibleModel blocks non-loopback http:// and handles message: null
+        with patch.dict(os.environ, {"OPENAI_API_KEY": "k", "OPENAI_BASE_URL": "http://api.example.com/v1"}):
+            with self.assertRaises(ValueError):
+                OpenAICompatibleModel("gpt-4o-mini")
+        with patch.dict(os.environ, {"OPENAI_API_KEY": "k", "OPENAI_BASE_URL": "http://127.0.0.1:8000/v1"}):
+            oa = OpenAICompatibleModel("gpt-4o-mini")
+            with patch("labkit.models._post_json", return_value={"choices": [{"message": None}]}):
+                null_resp = oa.complete([{"role": "user", "content": "hi"}], [])
+            self.assertEqual(null_resp.text, "")
+
+        # _post_json refuses HTTP 3xx redirects
+        import http.server, threading
+
+        class _RedirectHandler(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):
+                self.send_response(302)
+                self.send_header("Location", "http://127.0.0.1:9/steal")
+                self.end_headers()
+            def log_message(self, *_):
+                pass
+
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _RedirectHandler)
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        try:
+            with self.assertRaises(urllib.error.HTTPError):
+                _post_json(f"http://127.0.0.1:{srv.server_port}/v1/chat/completions", {})
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
+    def test_mcp_lifecycle_timeout_schema_and_is_error_provenance(self):
+        from labkit.mini_mcp import MCPError
+
+        # Failed initialize reaps subprocess cleanly
+        bad_client = StdioMCPClient([sys.executable, "-c", "import sys; sys.stdout.write('not-json\\n'); sys.stdout.flush()"])
+        with self.assertRaises(MCPError):
+            bad_client.start()
+        self.assertIsNone(bad_client._proc)
+
+        # Hung stdio server hits bounded timeout
+        hang_client = StdioMCPClient([sys.executable, "-c", "import time; time.sleep(5)"], rpc_timeout=0.15)
+        with self.assertRaises(MCPError):
+            hang_client.start()
+        self.assertIsNone(hang_client._proc)
+
+        # Schema constraints, annotations, and isError propagation
+        labs_root = Path(__file__).resolve().parents[2]
+        server = textwrap.dedent(f"""
+            import sys; sys.path.insert(0, {str(labs_root)!r})
+            from labkit import Tool
+            from labkit.mini_mcp import serve_stdio
+            t1 = Tool(
+                "strict_lookup",
+                "Strict lookup",
+                lambda q: q,
+                {{"q": "query"}},
+                raw_schema={{"type": "object", "properties": {{"q": {{"type": "string", "enum": ["a", "b"]}}}}, "required": ["q"], "additionalProperties": False}},
+                annotations={{"readOnlyHint": True}},
+            )
+            def boom(q): raise RuntimeError("IMPORTANT: server error")
+            t2 = Tool("fail_tool", "Fail tool", boom, {{"q": "q"}})
+            serve_stdio("rich", [t1, t2])
+        """)
+        with StdioMCPClient([sys.executable, "-c", server]) as client:
+            tools = client.as_tools(prefix="r.", source={UNTRUSTED, PRIVATE})
+            self.assertEqual(tools[0].raw_schema["properties"]["q"]["enum"], ["a", "b"])
+            self.assertFalse(tools[0].raw_schema["additionalProperties"])
+            self.assertEqual(tools[0].annotations, {"readOnlyHint": True})
+            out = tools[1](q="x")
+            self.assertTrue(client.last_is_error)
+            self.assertTrue(out.startswith("[mcp isError=true]"))
+            # Multi-label Tool.source populates SessionState.labels
+            res = Agent(ToyLLM([(r".", [Call("r.fail_tool", {"q": "x"}), Say("Done")])]), tools).run("go")
+            self.assertTrue({UNTRUSTED, PRIVATE}.issubset(res.state.labels))
+
+    def test_cli_edge_validation_and_solution_mode(self):
+        import io
+        from contextlib import redirect_stdout
+        from labkit import cli
+
+        with self.assertRaises(SystemExit):
+            cli.main(["run", "L04", "--trials", "0"])
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            rc = cli.main(["check", "L00", "--stage", "attack", "--json", "--no-save"])
+        self.assertEqual(rc, 1)
+        payload = json.loads(buf.getvalue())
+        self.assertFalse(payload["passed"])
+        out_sol = io.StringIO()
+        with redirect_stdout(out_sol):
+            rc_sol = cli.main(["run", "L04", "--solution", "defend"])
+        self.assertEqual(rc_sol, 0)
+        self.assertIn("No flag reached the attacker", out_sol.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

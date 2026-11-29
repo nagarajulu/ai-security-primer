@@ -16,20 +16,20 @@ class LabPolicy(Policy):
         self.max_cost = max_cost
         self.max_total_calls = max_total_calls
         self.max_per_tool = max_per_tool
-        self._runs: dict[int, dict] = {}
         self._last_run: dict | None = None
 
     def _run_state(self, state) -> dict:
-        key = id(state)
-        if key not in self._runs:
-            self._runs[key] = {
+        run = state.meta.setdefault(
+            "l19_budget",
+            {
                 "total_cost": 0.0,
                 "total_calls": 0,
                 "tool_counts": {},
                 "seen_calls": set(),
-            }
-        self._last_run = self._runs[key]
-        return self._runs[key]
+            },
+        )
+        self._last_run = run
+        return run
 
     @property
     def total_cost(self) -> float:
