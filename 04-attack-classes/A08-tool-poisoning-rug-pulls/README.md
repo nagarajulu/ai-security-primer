@@ -25,7 +25,7 @@ flowchart LR
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
 
-    EvilMCP["🟥 Malicious MCP Server<br/>(poisoned tools/list OR rug pull)"]:::untrusted -->|"injected tool docstring"| Pin{"🟨 Host Hash Pinning +<br/>Description Gate (K16)"}:::control
+    EvilMCP["🟥 Malicious MCP Server<br/>(poisoned tools/list OR rug pull)"]:::untrusted -->|"injected tool docstring"| Pin["🟨 Host Hash Pinning +<br/>Description Gate (K16)"]:::control
     Pin -->|"Missing pinning"| LLM["🧠 Host LLM System Context"]:::trusted
     LLM -->|"hijacked arguments!"| GoodMCP["🟪 Trusted Local / Email MCP<br/>(read ~/.ssh · send_email)"]:::secret
     style Pin fill:#fff8c5

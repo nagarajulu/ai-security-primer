@@ -345,13 +345,19 @@ def check_crosswalk(errors: list[str]) -> None:
     if not rosetta.exists():
         return
     rosetta_text = rosetta.read_text(encoding="utf-8")
-    for m in CROSSWALK_ROW_RE.finditer(rosetta_text):
+    sec1 = re.search(
+        r"### 1 · Standards crosswalk.*?(?=\n### 2 · Primer mapping|\n## |\Z)",
+        rosetta_text,
+        re.S,
+    )
+    standards_block = sec1.group(0) if sec1 else rosetta_text
+    for m in CROSSWALK_ROW_RE.finditer(standards_block):
         cid, rel_link, rest = m.group(1), m.group(2), m.group(3)
         cols = [c.strip() for c in rest.split("|")]
-        if len(cols) < 6:
+        if len(cols) < 5:
             continue
-        # cols[2]=OWASP LLM, cols[3]=OWASP ASI, cols[4]=OWASP MCP, cols[5]=MITRE ATLAS
-        expected_ids = FRAMEWORK_TOKEN_RE.findall(" ".join(cols[2:6]))
+        # Standards table: cols[0]=Attack class, cols[1]=OWASP LLM, cols[2]=OWASP ASI, cols[3]=OWASP MCP, cols[4]=MITRE ATLAS
+        expected_ids = FRAMEWORK_TOKEN_RE.findall(" ".join(cols[1:5]))
         target_path = (rosetta.parent / rel_link).resolve()
         if not target_path.exists():
             continue

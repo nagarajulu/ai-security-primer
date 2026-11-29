@@ -15,7 +15,7 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    Artifact["📦 Downloaded Checkpoint<br/>(.safetensors vs .pt/.pkl)"]:::untrusted --> Gate{"🟨 Model Intake Gate (L15 / D14):<br/>1 · Reject .pkl/.pt/.bin Extensions<br/>2 · Require Inert Header Format (safetensors)<br/>3 · Verify Sigstore Signature & Commit SHA<br/>4 · Disable trust_remote_code"}:::control
+    Artifact["📦 Downloaded Checkpoint<br/>(.safetensors vs .pt/.pkl)"]:::untrusted --> Gate["🟨 Model Intake Gate (L15 / D14):<br/>1 · Reject .pkl/.pt/.bin Extensions<br/>2 · Require Inert Header Format (safetensors)<br/>3 · Verify Sigstore Signature & Commit SHA<br/>4 · Disable trust_remote_code"]:::control
     Gate -->|"Signature OK + inert safetensors"| Load["🟩 Zero-Code Memory Map Load"]:::trusted
     Gate -->|"Pickle detected / bad signature"| Deny["🛑 Blocked Safely Before Deserialization"]:::untrusted
     linkStyle 1 stroke:#1a7f37,stroke-width:2px

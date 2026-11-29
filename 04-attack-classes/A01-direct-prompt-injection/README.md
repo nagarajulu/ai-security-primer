@@ -29,7 +29,7 @@ flowchart LR
     Sys["🟩 Developer System Prompt<br/>(Untrusted user sits in SAME window!)"]:::trusted --> LLM["🧠 LLM Context Window"]:::neutral
     Msg --> LLM
     subgraph TB1 ["Trust boundary: application harness"]
-        LLM -->|"outputs text or tool call"| Gate{"🟨 Deterministic Gate<br/>Rules & Secrets Outside LLM?"}:::control
+        LLM -->|"outputs text or tool call"| Gate["🟨 Deterministic Gate<br/>Rules & Secrets Outside LLM?"]:::control
     end
     Gate -->|"Missing gate: leaks / violates policy"| Out["📤 Off-policy reply or tool misuse"]:::untrusted
     style TB1 fill:none,stroke:#cf222e,stroke-width:2px,stroke-dasharray:6 4

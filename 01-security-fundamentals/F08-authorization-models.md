@@ -49,7 +49,11 @@ Separating the Policy Enforcement Point (the harness intercepting tool calls) fr
 ## 🤖 Why it matters for AI
 
 - **Coarse RBAC fails agents (`B04`):** Giving an agent a `service_role` or `admin` role lets one indirect prompt injection dump an entire database or wipe production (`B08`).
-- **ReBAC protects RAG (pre-filter stale-ACL vs. post-filter recall starvation trade-off):** Filtering inside the retrieval query prevents restricted candidates from reaching ranking, yet cached index metadata lags behind source revocations (**stale-ACL TOCTOU**). Conversely, filtering *only after* vector top-*k* returns hits causes **recall starvation** (`returning zero results when the top-k unfiltered chunks belong to other users`). At enterprise scale, firing synchronous per-chunk live checks (`e.g. 50 separate Graph API calls per query`) also triggers **API `429` throttling, latency spikes, and missed explicit-`Deny` / nested AD-group overrides**. Solve both by combining **physical tenant + sensitivity-tier isolation, flattened short-TTL principal pre-filtering across both vector and BM25 lexical indexes, batched/cached ReBAC PDP verification (e.g. `30–120s` TTL or CDC/webhook invalidation), explicit `Deny > Allow` resolution, and fail-closed handling on timeout/`429`** (`D08`, `S04`).
+- **ReBAC protects RAG (pre-filter stale-ACL vs. post-filter recall starvation):**
+  - **Pre-filtering** inside the retrieval query prevents restricted chunks from reaching ranking, yet cached index metadata lags behind revocations (**stale-ACL TOCTOU**).
+  - **Post-filtering** *only after* vector top-*k* returns hits causes **recall starvation** (`zero results when unfiltered top-k belongs to other users`).
+  - **Live per-chunk Graph API lookups** (`~50 calls per query`) trigger **`429` throttling**, latency spikes, and missed explicit-`Deny` or nested AD-group overrides.
+  - **Production pattern:** Combine physical tenant/sensitivity-tier isolation, short-TTL flattened pre-filters across vector and BM25 indexes, batched ReBAC PDP checks (`30–120s` TTL or CDC invalidation), explicit `Deny > Allow`, and fail-closed `429`/timeout handling (`D08`, `S04`).
 - **Session state is an authorization attribute:** Classic ABAC checks user/resource attributes; agentic ABAC also checks *session taint* (`"untrusted" in session.labels` → deny external sinks).
 
 ## Common misconceptions

@@ -24,7 +24,7 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    LLM["🧠 LLM Suggests Unverified Package<br/>e.g. 'pip install foo-ai-sdk'"]:::untrusted --> Gate{"🟨 Registry Check +<br/>Allowlist + Hash Lock (D14)"}:::control
+    LLM["🧠 LLM Suggests Unverified Package<br/>e.g. 'pip install foo-ai-sdk'"]:::untrusted --> Gate["🟨 Registry Check +<br/>Allowlist + Hash Lock (D14)"]:::control
     Atk["⬛ Attacker"]:::attacker -->|"claims repeatable hallucinated name"| REG["🌐 PyPI / npm Registry<br/>malicious setup / postinstall"]:::untrusted
     Gate -->|"Without gate: blindly installed"| DEV["💻 Developer Host / Coding Agent<br/>setup.py / postinstall runs RCE"]:::untrusted
     Gate -->|"Verified curated lockfile"| OK["🟩 Safe Build"]:::trusted

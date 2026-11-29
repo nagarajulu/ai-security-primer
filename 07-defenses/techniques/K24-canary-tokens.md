@@ -18,7 +18,7 @@ flowchart LR
 
     Trap["🍯 Planted Canary / Honeytoken<br/>in Private DB / Prompt / Repo"]:::secret --> Agent["🧠 Running Agent Session"]:::untrusted
     Agent -->|"Legit ticket lookup -> never reads/sends canary"| Safe["🟩 Normal Traffic (0 alerts!)"]:::trusted
-    Agent -->|"Injection attempts exfil -> outbound arg / output"| Det{"🟨 Canary Scanner (L21):<br/>Checks raw + Base64 + URL-encoded<br/>+ Taint Transition"}:::control
+    Agent -->|"Injection attempts exfil -> outbound arg / output"| Det["🟨 Canary Scanner (L21):<br/>Checks raw + Base64 + URL-encoded<br/>+ Taint Transition"]:::control
     Det -->|"Match found!"| Alert["🚨 Emit CRITICAL SOC Alert +<br/>Block Exfil + Kill Session (D13)"]:::untrusted
     linkStyle 1 stroke:#1a7f37,stroke-width:2px
     linkStyle 3 stroke:#cf222e,stroke-width:3px

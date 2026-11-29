@@ -14,7 +14,7 @@ A restaurant looks simple from a booth, yet it enforces clear zones: the street 
 ## The picture
 
 ```mermaid
-flowchart LR
+flowchart TB
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
@@ -23,28 +23,18 @@ flowchart LR
     classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
     classDef external fill:#ddf4ff,stroke:#0969da,color:#0a3069
 
-    User["👩‍💻 Authenticated user"]:::trusted
-    Atk["⬛ External author / attacker"]:::attacker
-    Ext["🌐 Web, emails, issues, PRs"]:::untrusted
+    User["👩‍💻 Authenticated User"]:::trusted -->|"Prompt"| LLM["🧠 LLM Context Window"]:::neutral
+    Atk["⬛ External Author"]:::attacker -->|"Plants text"| Ext["🌐 Web, Emails, PRs"]:::untrusted
+    Ext -->|"Fetched / Retrieved"| LLM
 
     subgraph TB1 ["Trust boundary: agent harness"]
-        LLM["🧠 LLM context window"]:::neutral
-        Gate["🛡️ Policy & auth gate"]:::control
-        Mem["🧠 RAG / long-term memory"]:::secret
+        LLM <-->|"Read / Write"| Mem["🗄️ RAG & Persistent Memory"]:::secret
+        LLM -->|"Proposed tool call"| Gate["🛡️ Policy & Auth Gate"]:::control
     end
 
-    Priv["🗄️ Private files, DB, secrets"]:::secret
-    Cfg["⚙️ Rules, MCP config, hooks"]:::trusted
-    Sink["📤 Network, email, shell, UI"]:::external
-
-    User -->|"prompt"| LLM
-    Atk -->|"plants content"| Ext
-    Ext -->|"retrieved / fetched text"| LLM
-    LLM <-->|"read / write"| Mem
-    LLM -->|"proposed tool call"| Gate
-    Gate -->|"read / query"| Priv
-    Gate -->|"must protect"| Cfg
-    Gate -->|"egress / render"| Sink
+    Gate -->|"Read / Query"| Priv["🔐 Private Files, DBs, Secrets"]:::secret
+    Gate -->|"Protect"| Cfg["⚙️ Rules, MCP Config, Hooks"]:::trusted
+    Gate -->|"Egress / Render"| Sink["📤 Network, Email, Shell, UI"]:::external
     style TB1 fill:none,stroke:#cf222e,stroke-width:2px,stroke-dasharray:6 4
     linkStyle 1,2 stroke:#cf222e,stroke-width:3px
 ```

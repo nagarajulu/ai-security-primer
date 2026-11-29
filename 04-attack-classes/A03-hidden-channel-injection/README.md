@@ -27,7 +27,7 @@ flowchart LR
 
     Atk["⬛ Attacker<br/>embeds U+E0000 Tags / Bidi / ANSI"]:::attacker --> Doc["🟥 Doc · PR diff · .cursorrules"]:::untrusted
     Doc --> Human["🟩 Human Reviewer<br/>Sees clean text ONLY!"]:::trusted
-    Doc --> Gate{"🟨 Canonicalizer (K22)<br/>Strip Tags · Bidi · Control Chars?"}:::control
+    Doc --> Gate["🟨 Canonicalizer (K22)<br/>Strip Tags · Bidi · Control Chars?"]:::control
     Gate -->|"Missing gate"| Tok["🧠 LLM Tokenizer / Terminal<br/>Parses EVERY hidden instruction"]:::neutral
     style Gate fill:#fff8c5
     linkStyle 0,3 stroke:#cf222e,stroke-width:3px

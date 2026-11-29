@@ -41,48 +41,52 @@ Using a single shared index without query-time ACL filters — or relying on "do
 
 ## Step 4 · Threat model
 
-| # | Threat | STRIDE | Mechanism | Impact | Likelihood |
-|---|---|---|---|---|---|
-| 1 | Unauthorized employee retrieves restricted HR/Finance docs (`ACL leak`) | Info Disclosure | Missing metadata filter inside vector retrieval query (`L10`) | Critical | High |
-| 2 | Semantic response cache serves HR director's cached answer to intern | Info Disclosure | Global embedding cache missing `(user_acl_set)` key (`D15`) | Critical | Medium |
-| 3 | Stale ACLs keep revoked/transferred contractor accessing HR files | Elevation / Disclosure | Vector sync pipeline lags behind Okta/SharePoint revocations | High | Medium |
-| 4 | Community/employee feedback document injects false policy answers (`PoisonedRAG`) | Tampering | Unvetted wiki chunks rank top-*k* alongside official HR policies | Medium | High |
+| Threat (`STRIDE`) | Mechanism | Risk (`Impact / Likelihood`) |
+|---|---|---|
+| Unauthorized employee retrieves restricted HR/Finance docs (`Info Disclosure`) | Missing metadata filter inside vector retrieval query (`L10`) | Critical / High |
+| Semantic cache serves HR director's cached answer to intern (`Info Disclosure`) | Global embedding cache missing `(user_acl_set)` key (`D15`) | Critical / Medium |
+| Stale ACLs keep revoked contractor accessing HR files (`Elevation / Disclosure`) | Vector sync pipeline lags behind Okta/SharePoint revocations | High / Medium |
+| Community feedback doc injects false policy answers (`Tampering`) | Unvetted wiki chunks rank top-*k* alongside official HR policies (`PoisonedRAG`) | Medium / High |
+
+### Hardened architecture overview
+
+Isolate sensitivity tiers physically, push flattened caller `ACL` predicates into **both vector and BM25 lexical queries before top-*k* ranking** (`D08`, `L10`), verify over-fetched candidates against batched short-TTL ReBAC PDP caches, partition or disable cross-user semantic caches (`D15`), and isolate inference behind ZDR/`PrivateLink` + `CMEK`.
 
 <details><summary><b>Solution: hardened design</b></summary>
 
 ## Step 5 · Hardened design
 
 ```mermaid
-flowchart LR
+flowchart TB
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    User["🟩 Authenticated User<br/>(Verified OIDC Claims + ACL Groups)"]:::trusted --> Query{"🟨 Step 1: Pre-Retrieval ACL Filter (D08 / L10)<br/>WHERE caller_groups INTERSECTS doc.acl<br/>AND provenance tier separate"}:::control
-    DB["🟪 Vector DB + Synced Source ACLs +<br/>Tiered Indexes (Official vs Community)"]:::secret --> Query
-    Query -->|"Only authorized docs returned"| Cache{"🟨 ACL-Partitioned Cache &<br/>Sanitize Untrusted Chunks (K01 / L10)"}:::control
-    Cache --> Out["🟩 Grounded Response with<br/>Exact Clickable Source Citations (K21)"]:::trusted
+    User["🟩 Authenticated User<br/>Verified OIDC Claims & ACL Groups"]:::trusted --> Query["🟨 Step 1: Pre-Retrieval ACL Filter<br/>WHERE caller_groups INTERSECTS doc.acl"]:::control
+    DB["🟪 Tiered Vector DB<br/>Synced Source ACLs (Official vs Community)"]:::secret --> Query
+    Query -->|"Only authorized docs returned"| Cache["🟨 ACL-Partitioned Cache &<br/>Sanitized Untrusted Chunks"]:::control
+    Cache --> Out["🟩 Grounded Response<br/>with Verifiable Citations"]:::trusted
 ```
 
-### Controls by layer
+### Controls by layer (`D08`, `F08`, `L10`, `D15`, `D16`)
 
-| Layer | Control | Threats addressed |
-|---|---|---|
-| **Pre-retrieval authz & isolation (`D08`, `F08`, `L10`)** | Enforce physical multi-tenant & sensitivity-tier separation (per-tenant vector collections/namespaces or Postgres partitions with `FORCE ROW LEVEL SECURITY` + per-tenant BM25 indexes), push flattened caller `ACL` groups inside both vector and BM25 queries **before top-*k* ranking**, and verify over-fetched candidates via batched short-TTL ReBAC PDP checks (`reconciling explicit Deny > Allow overrides and nested AD/IdP groups, failing closed on 429/timeout`) | Threat 1 |
-| **Cache partitioning & safe invalidation (`D15`)** | **Default: disable cross-user semantic response caching on ACL-restricted corpora.** If enabled strictly for single-user or homogeneous-group speedups, store exact cited `doc_id`s + `acl_version`/`content_hash` and re-check against the short-TTL PDP cache before returning a hit (`fail closed if expired or revoked`) | Threat 2 |
-| **Event-driven ACL sync + compaction lifecycle** | Subscribe to Drive/SharePoint/Okta CDC events (`webhooks`) for near-real-time re-indexing, verify candidate IDs against **batched `30–120s` TTL PDP group caches** (never uncached 50-call synchronous Graph API loops that hit `429`), fail closed on error, and propagate tombstones across vector segment compactions and backup TTLs | Threat 3 |
-| **Provenance tiers, privacy & EU AI Act (`D08`, `D15`, `D16`)** | Separate `official_hr` corpus completely from community Q&A (`L10`); pin inference to private VPC / **ZDR (`PrivateLink` / `PSC`) + `CMEK`** (`Topology 2/3` in `D15`); scope HR assistant strictly to read-only policy lookup unless full **EU AI Act Annex III High-Risk** governance (`D16`) covers employment/PIP decisions | Threat 4 |
+| Layer & Threats | Hardened Control |
+|---|---|
+| **Pre-retrieval authz & isolation (`Threat 1`)** | Enforce per-tenant vector collections/namespaces or Postgres `FORCE ROW LEVEL SECURITY` + per-tenant BM25 indexes. Push flattened ACL predicates before top-*k* ranking and check over-fetched candidates via batched short-TTL ReBAC PDP caches (fail closed on timeout/`429`). |
+| **Cache partitioning & invalidation (`Threat 2`)** | Disable cross-user semantic caching on ACL-restricted corpora by default. When enabled for single-user flows, key by `acl_version`/`content_hash` and re-verify cited `doc_id`s against the PDP before serving. |
+| **Event-driven ACL sync & lifecycle (`Threat 3`)** | Subscribe to Drive/SharePoint/Okta CDC webhooks for rapid re-indexing, verify candidate IDs against 30–120s PDP group caches (no uncached Graph loops), and propagate tombstones across vector compactions and backup TTLs. |
+| **Provenance tiers & compliance (`Threat 4`)** | Isolate `official_hr` corpus from community Q&A (`L10`), pin inference to private VPC ZDR (`PrivateLink`/`PSC`) + `CMEK`, and scope away from employment/PIP automation unless full EU AI Act Annex III governance applies (`D16`). |
 
 ### Vector DB & hybrid search security internals
 
-- **Physical tenant isolation vs. shared metadata filtering:** Shared single-table multi-tenant vector indexes risk catastrophic leaks on one omitted `WHERE` clause (`A14`) and contaminate cross-tenant BM25 term-frequency statistics (leaking rare project codewords). Isolate enterprise tenants via separate collections/namespaces (`Qdrant`/`Pinecone`) or PostgreSQL declarative partitioning backed by `FORCE ROW LEVEL SECURITY`, reserving intra-tenant metadata filtering for document-level groups within a single tenant.
-- **Selective-filter HNSW recall collapse:** Approximate Nearest Neighbor graphs (`HNSW`) break when a restrictive ACL predicate rejects >95% of global neighbors (returning zero results or skipping authorized docs). Mitigate via HNSW pre-filtering with bitmap/ACORN traversal, higher `ef_search` over-fetching verified against batched PDP caches (`F08`), or partitioning restricted sensitivity tiers (`HR/M&A` vs `all_staff`) physically.
+- **Physical tenant isolation vs. shared metadata filtering:** Single-table multi-tenant indexes risk leaks on one omitted `WHERE` clause (`A14`) and contaminate cross-tenant BM25 statistics. Isolate tenants via dedicated collections or Postgres partitioning with `FORCE ROW LEVEL SECURITY`.
+- **Selective-filter HNSW recall collapse:** HNSW graphs break when restrictive ACLs reject >95% of global neighbors. Mitigate with HNSW pre-filtering (bitmap/ACORN traversal), higher `ef_search` over-fetching verified by PDP caches (`F08`), or physically split `HR/M&A` vs `all_staff` tiers.
 
 ## Step 6 · Residual risk & trade-offs
 
-- **Group explosion, Graph `429` throttling, & explicit-Deny fidelity:** Reconciling nested AD/Okta groups (`10,000+` Drive/SharePoint folders) and **explicit `Deny` overrides** (`SharePoint`/`Confluence` space restrictions overriding inherited `Allow`) cannot rely on naive uncached 50-call live SaaS API lookups per query without hitting `HTTP 429` rate limits and latency budgets. Combine physical sensitivity-tier partitioning, flattened index group predicates across **both vector and BM25 lexical indexes**, webhook/CDC invalidation, and a **batched `30–120s` short-TTL PDP cache that fails closed on timeout/`429`**.
-- **Aggregate inference & phased hardening (`D15`, `S00`):** Summarizing aggregate numbers over small sensitive groups still leaks trends (exclude raw salary rows from broad corpora). **Phased rollout (`S00`):** ship single-tier `all_staff` corpus + ZDR/`PrivateLink` on **Day-1**, add ReBAC PDP group cache + dual vector/BM25 ACL parity + provenance tiers by **Day-30**, and automate CDC tombstone/compaction verification + GDPR deletion SLAs (`D15`) by **Day-90**.
+- **Group explosion, Graph `429` throttling, & explicit-Deny fidelity:** Reconciling nested AD/Okta groups (`10,000+` folders) and explicit `Deny` overrides cannot hit live Graph APIs uncached per query. Combine physical sensitivity-tier splits, dual vector+BM25 predicates, CDC webhooks, and a **30–120s batched PDP cache failing closed on `429`**.
+- **Aggregate inference & phased hardening (`D15`, `S00`):** Exclude raw salary rows from broad corpora. Ship single-tier `all_staff` + ZDR/`PrivateLink` on **Day-1**, add ReBAC PDP group cache + dual ACL parity by **Day-30**, and automate CDC compaction/GDPR deletion SLAs by **Day-90**.
 
 </details>
 

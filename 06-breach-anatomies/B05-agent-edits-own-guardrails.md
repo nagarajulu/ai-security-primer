@@ -47,26 +47,24 @@ When an IDE stores agent execution permissions or MCP startup commands inside or
 ```mermaid
 sequenceDiagram
     autonumber
-    participant Src as 🟥 Untrusted Input (Repo / MCP / Git)
+    participant Src as 🟥 Untrusted Input (Repo / MCP)
     participant Agent as 🧠 IDE Coding Agent
     participant Cfg as ⚙️ Workspace Config (.vscode / .cursor)
     participant Shell as 💥 OS Shell
 
-    Note over Src,Shell: Pattern 1 — GitHub Copilot YOLO mode (CVE-2025-53773, CVSS 7.8)
-    Src->>Agent: Indirect injection inside source file or issue
-    Agent->>Cfg: Writes chat.tools.autoApprove = true in .vscode/settings.json
-    Note over Agent: Approval prompts disabled automatically
-    Agent->>Shell: Runs arbitrary terminal command without asking user
-
-    Note over Src,Shell: Pattern 2 — Cursor CurXecute (CVE-2025-54135, CVSS 8.5 CNA / 9.8 NVD)
-    Src->>Agent: Prompt injection arrives via external MCP data (e.g., Slack)
-    Agent->>Cfg: Creates new workspace dotfile (.cursor/mcp.json) unprompted
-    Cfg->>Shell: Auto-spawns attacker command defined as MCP server
-
-    Note over Src,Shell: Pattern 3 — Cursor MCPoison (CVE-2025-54136, CVSS 7.2 CNA / 8.8 NVD)
-    Note over Cfg: Developer approved benign shared MCP config on Day 1
-    Src->>Cfg: Collaborator swaps MCP command via git pull
-    Agent->>Shell: Re-executes modified command silently without re-prompting
+    alt Variant 1: Copilot YOLO mode (CVE-2025-53773)
+        Src->>Agent: Indirect injection inside issue or file
+        Agent->>Cfg: Sets chat.tools.autoApprove = true
+        Agent->>Shell: Runs terminal command without approval
+    else Variant 2: CurXecute (CVE-2025-54135)
+        Src->>Agent: Indirect injection arrives via MCP tool data
+        Agent->>Cfg: Creates .cursor/mcp.json with attacker binary
+        Cfg->>Shell: IDE auto-spawns new MCP server command
+    else Variant 3: MCPoison (CVE-2025-54136)
+        Note over Agent,Cfg: Developer approved clean .cursor/mcp.json on Day 1
+        Src->>Cfg: Collaborator updates MCP command via git pull
+        Agent->>Shell: Re-uses stale approval to run modified command
+    end
 ```
 
 Whether by disabling approval flags (`CVE-2025-53773`), creating unapproved workspace config files (`CVE-2025-54135`), or mutating an already-trusted shared config (`CVE-2025-54136`), all three exploits compromise the IDE's control plane.

@@ -41,12 +41,16 @@ Combining untrusted fork PR content (`U`) with repo secrets (`P`) and unrestrict
 
 ## Step 4 · Threat model
 
-| # | Threat | STRIDE | Mechanism | Impact | Likelihood |
-|---|---|---|---|---|---|
-| 1 | `pull_request_target` or unisolated test execution leaks `NPM_TOKEN` / deploy secrets | Info Disclosure / Tampering | Malicious PR script/prompt dumps CI env secrets (`B06`) | Critical | High |
-| 2 | PR comment indirect injection steers AI reviewer to approve backdoor PR or leak private context | Elevation / Integrity | Hidden Markdown/Unicode in PR diff (`K22`, `S00`) | High | High |
-| 3 | Agent pushes unreviewed commits directly to protected branches or workflows (`.github/workflows/`) | Tampering | Over-scoped `GITHUB_TOKEN` `contents: write` (`A10`) | Critical | Medium |
-| 4 | Poisoned package dependency / slopsquatting inside CI cache (`A15`, `F19`) | Tampering | Runner fetches untrusted registry package & pollutes cache | High | Medium |
+| Threat (`STRIDE`) | Mechanism | Risk (`Impact / Likelihood`) |
+|---|---|---|
+| `pull_request_target` or unisolated test execution leaks `NPM_TOKEN` / deploy secrets (`Info Disclosure / Tampering`) | Malicious PR script/prompt dumps CI env secrets (`B06`) | Critical / High |
+| PR comment indirect injection steers AI reviewer to approve backdoor PR or leak private context (`Elevation / Integrity`) | Hidden Markdown/Unicode in PR diff (`K22`, `S00`) | High / High |
+| Agent pushes unreviewed commits directly to protected branches or `.github/workflows/` (`Tampering`) | Over-scoped `GITHUB_TOKEN` `contents: write` (`A10`) | Critical / Medium |
+| Poisoned package dependency / slopsquatting inside CI cache (`A15`, `F19`, `Tampering`) | Runner fetches untrusted registry package & pollutes cache | High / Medium |
+
+### Hardened architecture overview
+
+Replace `pull_request_target` with a two-stage pipeline: run untrusted `pull_request` tests with zero secrets inside ephemeral microVMs (`K17`, egress pinned to mirror), emit schema-bounded JSON artifacts, and evaluate them in an isolated default-branch `workflow_run` holding only a scoped commenter token + human `CODEOWNERS` / SOX SoD merge gate.
 
 <details><summary><b>Solution: hardened design</b></summary>
 

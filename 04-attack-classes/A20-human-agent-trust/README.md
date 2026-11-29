@@ -25,7 +25,7 @@ flowchart LR
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
     Atk1["⬛ User Coaxes Customer Bot"]:::attacker --> Bot["🧠 Unbounded Bot<br/>(no business-logic policy)"]:::untrusted --> Loss1["💸 Misinformation / Liability / PR<br/>(Air Canada BCCRT, DPD)"]:::untrusted
-    Atk2["⬛ Poisoned Repo / Email"]:::attacker --> Ag["🧠 Assistant Pops Noisy<br/>'Approve command?' Prompt"]:::untrusted --> Gate{"🟨 Deterministic Caps +<br/>Exact Diff Approval UI<br/>(D05 / D06)"}:::control
+    Atk2["⬛ Poisoned Repo / Email"]:::attacker --> Ag["🧠 Assistant Pops Noisy<br/>'Approve command?' Prompt"]:::untrusted --> Gate["🟨 Deterministic Caps +<br/>Exact Diff Approval UI<br/>(D05 / D06)"]:::control
     Gate -->|"Without gate: click fatigue"| Allow["💥 Blind 'Yes' Click Executes RCE"]:::untrusted
     Gate -->|"Bounded ops + clear diff"| OK["🟩 Safe Decision"]:::trusted
 ```

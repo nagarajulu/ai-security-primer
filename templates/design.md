@@ -27,23 +27,33 @@
 ## Step 3 · Naive design & trust boundaries
 
 ```mermaid
-flowchart LR
-    User --> Agent --> Tools
+flowchart TB
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+
+    User["User"]:::trusted --> Agent["Agent"]:::untrusted --> Tools["Tools"]:::untrusted
 ```
 
 ## Step 4 · Threat model
 
-| # | Threat | STRIDE | Trifecta legs | Impact | Likelihood |
-|---|---|---|---|---|---|
-| 1 |  |  |  |  |  |
+| Threat (`STRIDE`) | Mechanism | Risk (`Impact / Likelihood`) |
+|---|---|---|
+|  |  |  |
+
+### Hardened architecture overview
+
+<!-- Two-sentence visible architectural summary. -->
 
 <details><summary><b>Solution: hardened design</b></summary>
 
 ## Step 5 · Hardened design
 
 ```mermaid
-flowchart LR
-    User --> Agent --> Gate["Policy gate"] --> Tools
+flowchart TB
+    classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+
+    User["User"]:::trusted --> Agent["Agent"] --> Gate["Policy gate"]:::control --> Tools["Tools"]:::trusted
 ```
 
 ### Controls by layer

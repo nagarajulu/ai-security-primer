@@ -38,12 +38,16 @@ Placing eligibility rules (`<= $50`, `<= 30 days`, owned by caller) solely insid
 
 ## Step 4 · Threat model
 
-| # | Threat | STRIDE | Mechanism | Impact | Likelihood |
-|---|---|---|---|---|---|
-| 1 | Prompt override extracts $5,000 refund or overrides return window (`excessive agency`) | Elevation / Tampering | LLM accepts user coaxing "override exception per manager" (`A07`) | Critical | High |
-| 2 | IDOR / cross-customer lookup & refund (`order_id=12345` belonging to another buyer) | Info Disclosure / Tampering | LLM accepts caller-typed `order_id` without checking authenticated `session.user_id` (`A09`) | High | High |
-| 3 | Rapid replay / race condition draining duplicate refunds for one order | Tampering / DoW | Agent retries `issue_refund` twice in parallel/loop (`A21`) | High | Medium |
-| 4 | Legal liability over hallucinated warranty/refund commitments (`Air Canada`, `B15`) | Repudiation / Misinfo | Unbounded bot promises exception outside backend rules (`A20`) | Medium | High |
+| Threat (`STRIDE`) | Mechanism | Risk (`Impact / Likelihood`) |
+|---|---|---|
+| Prompt override extracts $5,000 refund or overrides return window (`Elevation / Tampering`) | LLM accepts user coaxing `"override exception per manager"` (`A07`) | Critical / High |
+| IDOR / cross-customer lookup & refund (`order_id=12345`) (`Info Disclosure / Tampering`) | LLM accepts caller-typed `order_id` without checking authenticated `session.user_id` (`A09`) | High / High |
+| Rapid replay / race condition draining duplicate refunds (`Tampering / DoW`) | Agent retries `issue_refund` twice in parallel/loop (`A21`) | High / Medium |
+| Legal liability over hallucinated warranty/refund commitments (`Air Canada`, `B15`, `Repudiation / Misinfo`) | Unbounded bot promises exception outside backend rules (`A20`) | Medium / High |
+
+### Hardened architecture overview
+
+Put all eligibility, ownership (`BOLA`), dollar amounts, rolling 30-day caps, and database `idempotency_key` checks inside a deterministic BFF/Ledger facade (`K14`) holding ERP credentials while keeping raw PAN/CVV outside PCI-DSS CDE scope; route out-of-policy exceptions strictly to human escalation (`D06`) and ground responses in live policy docs (`B15`).
 
 <details><summary><b>Solution: hardened design</b></summary>
 
@@ -56,7 +60,7 @@ flowchart LR
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
     Cust["🟥 Customer Chat (Authenticated user_id)"]:::untrusted --> LLM["🧠 Support LLM<br/>(proposes intent only)"]:::trusted
-    LLM -->|"issue_refund(order_id, reason)"| Policy{"🟨 Deterministic Backend Policy Engine (K14):<br/>1 · Enforce caller owns order (BOLA/IDOR check)<br/>2 · Server computes amount & 30d eligibility<br/>3 · Hard cap <= $50/order & <= $150/30d<br/>4 · Idempotency key per order_id"}:::control
+    LLM -->|"issue_refund(order_id, reason)"| Policy["🟨 Deterministic Backend Policy Engine (K14):<br/>1 · Enforce caller owns order (BOLA/IDOR check)<br/>2 · Server computes amount & 30d eligibility<br/>3 · Hard cap <= $50/order & <= $150/30d<br/>4 · Idempotency key per order_id"]:::control
     Policy -->|"Eligible & <= $50"| Pay["🟩 Atomic Refund Ledger + Audit (K30)"]:::trusted
     Policy -->|"> $50 or denied"| Esc["📋 Human Escalation Queue (D06)"]:::control
 ```

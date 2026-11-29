@@ -10,14 +10,19 @@
 ## The picture
 
 ```mermaid
-flowchart LR
+flowchart TB
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    Srv["🌐 External / Local MCP Server<br/>(tools/list, resources, sampling)"]:::untrusted --> CliGate{"🟨 Host / Client Guard:<br/>1 · Namespace & Sanitize Desc (L05)<br/>2 · SHA-256 Pin Manifest (K16 / L06)<br/>3 · HITL on sampling (Unit 42)"}:::control
-    Cli["🤖 MCP Host / Agent Loop"]:::trusted -->|"OAuth 2.1 (draft) + RFC 8707 aud<br/>strict Origin/Host · no passthrough"| SrvGate{"🟨 MCP Server Guard:<br/>1 · Verify Token Audience (aud)<br/>2 · Reject Missing/Foreign Origin<br/>3 · Confine Path/SQL/SSRF Args (K15)"}:::control
-    SrvGate --> Res["🟩 Authorized Scoped Backend"]:::trusted
+    subgraph Client["Host / Client Boundary (untrusted servers -> LLM)"]
+        Srv["🌐 MCP Server<br/>tools/list, resources, sampling"]:::untrusted --> CliGate["🟨 Namespace, Sanitize, Pin Hash &<br/>Gate sampling Requests"]:::control
+        CliGate --> Cli["🤖 MCP Host / Agent Loop"]:::trusted
+    end
+    subgraph Server["MCP Server Boundary (host calls -> backends)"]
+        Cli -->|"OAuth + RFC 8707 aud & Origin"| SrvGate["🟨 Verify aud & Origin,<br/>Confine Args & Paths"]:::control
+        SrvGate --> Res["🟩 Authorized Scoped Backend"]:::trusted
+    end
 ```
 
 Notice there are **two distinct trust domains** in MCP: protecting the **AI host/developer** from malicious servers (`A08`, `A16`) and protecting **enterprise backends** from compromised/confused-deputy MCP clients (`A09`, `A11`).

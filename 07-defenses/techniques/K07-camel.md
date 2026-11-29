@@ -42,9 +42,22 @@ By fixing control flow in code generated before external content enters and atta
 2. **Data-flow graph & capability tagging:** Every returned object (`bob_addr`, `meeting_notes.txt`) carries **provenance & reader capability metadata** inside CaMeL's custom Python interpreter: e.g., `bob_addr` came from `email_txt` (`UNTRUSTED_INBOX`).
 3. **Policy Gate on tool arguments:** Before `send_email(to, body)` executes, deterministic security policies check: *"May `to` come from `UNTRUSTED_INBOX` while `body` holds `PRIVATE_FILES`?"* Unless explicitly allowed by policy (e.g., recipient is on an approved address book or user confirms via UI), execution is **blocked deterministically** (`Lab L18`).
 
+```python
+# ❌ Vulnerable: checks string shape only — attacker email text steers destination
+policy_allow = lambda to, body: to.endswith("@company.com") or "@" in to
+# ✅ Hardened: enforce capability/provenance tags carried on CaMeL runtime values
+def can_send_email(to_val, body_val, approved_book):
+    if "UNTRUSTED" in to_val.sources and to_val.value not in approved_book:
+        return False, "Untrusted source cannot choose email recipient for private data"
+    return body_val.allows_reader(to_val.value), "ok"
+```
+
 ### Crucial research caveat: control-flow side channels & typed booleans (§6.4 & §7)
 
-Debenedetti et al. state transparently in **§6.4 (*"when data flow becomes control flow"*)** and **§7 (*"Side Channels Can Be a Problem"*)** that **CaMeL itself can leak information via side channels** if branching depends on secrets (`if secret_char == "a": search("alpha")`). Enabling CaMeL's **STRICT mode** propagates dependencies from conditional branches into variable tags too — yet crucially, **even under STRICT mode, a Quarantined LLM returning typed booleans or narrow enums (`is_urgent: bool`, `action_choice: Literal["approve", "reject"]`) lets untrusted text steer `if` branch execution directly** unless downstream capabilities depend solely on verified principals!
+> [!CAUTION]
+> **Typed booleans bypass STRICT taint propagation (`CaMeL §6.4 & §7`).** Even with CaMeL's `STRICT` dependency propagation enabled, if a Quarantined LLM returns a `bool` or narrow `enum` (`is_urgent: bool`, `action: Literal["approve", "reject"]`), untrusted text can still steer which `if` branch runs unless downstream capabilities require verified principals.
+
+Debenedetti et al. state transparently in **§6.4 (*"when data flow becomes control flow"*)** and **§7 (*"Side Channels Can Be a Problem"*)** that **CaMeL itself can leak information via side channels** if branching depends on secrets (`if secret_char == "a": search("alpha")`).
 
 ## What it stops — and what it doesn't
 

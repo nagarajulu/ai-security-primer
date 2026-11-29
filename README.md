@@ -42,20 +42,20 @@ This primer teaches it in that order:
 
 ```mermaid
 flowchart LR
-    classDef fnd fill:#1a7f37,color:#fff,stroke:#116329
-    classDef ai fill:#8250df,color:#fff,stroke:#512a97
-    classDef core fill:#d1242f,color:#fff,stroke:#82071e
-    classDef def fill:#9a6700,color:#fff,stroke:#7d4e00
-    classDef prac fill:#0969da,color:#fff,stroke:#0a3069
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+    classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
+    classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
+    classDef external fill:#ddf4ff,stroke:#0969da,color:#0a3069
 
-    F["🧱 Part 1 · Fundamentals<br/>CIA · threat modeling · least privilege<br/>confused deputy · IFC · sandboxing"]:::fnd
-    P["🤖 Part 2 · How AI works<br/>LLMs · RAG · tools · agents · MCP"]:::ai
-    T["💥 Part 3 · Why AI breaks security<br/>code/data collapse · lethal trifecta<br/>model ≠ boundary · excessive agency"]:::core
-    A["🗡️ Parts 4 & 5 · Attacks<br/>LLM & agent · classic ML"]:::core
-    B["🔬 Part 6 · Breach anatomies<br/>real incidents, step by step"]:::core
-    D["🛡️ Part 7 · Defenses<br/>patterns · techniques · operations"]:::def
-    S["🏗️ Part 8 · Secure architectures<br/>case studies"]:::prac
-    L["🎯 Part 9 · Practice<br/>labs · checklists · review Q&A"]:::prac
+    F["🧱 Part 1 · Fundamentals<br/>CIA · threat modeling · least privilege<br/>confused deputy · IFC · sandboxing"]:::trusted
+    P["🤖 Part 2 · How AI works<br/>LLMs · RAG · tools · agents · MCP"]:::secret
+    T["💥 Part 3 · Why AI breaks security<br/>code/data collapse · lethal trifecta<br/>model ≠ boundary · excessive agency"]:::untrusted
+    A["🗡️ Parts 4 & 5 · Attacks<br/>LLM & agent · classic ML"]:::untrusted
+    B["🔬 Part 6 · Breach anatomies<br/>real incidents, step by step"]:::untrusted
+    D["🛡️ Part 7 · Defenses<br/>patterns · techniques · operations"]:::control
+    S["🏗️ Part 8 · Secure architectures<br/>case studies"]:::external
+    L["🎯 Part 9 · Practice<br/>labs · checklists · review Q&A"]:::external
 
     F --> T
     P --> T
@@ -185,12 +185,12 @@ The conceptual core. If you read one part, read this one.
 
 ```mermaid
 flowchart TB
-    classDef leg fill:#ffebe9,stroke:#cf222e,color:#82071e
-    classDef bad fill:#d1242f,color:#fff
-    P["🟪 Access to<br/>private data"]:::leg
-    U["🟥 Exposure to<br/>untrusted content"]:::leg
-    E["📤 Ability to<br/>communicate externally"]:::leg
-    X["💥 Data exfiltration<br/>is one injection away"]:::bad
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
+    P["🟪 Access to<br/>private data"]:::untrusted
+    U["🟥 Exposure to<br/>untrusted content"]:::untrusted
+    E["📤 Ability to<br/>communicate externally"]:::untrusted
+    X["💥 Data exfiltration<br/>is one injection away"]:::attacker
     P --> X
     U --> X
     E --> X
@@ -402,12 +402,12 @@ Start with the repeatable 6-step AI security design review method, then walk thr
 
 ```mermaid
 flowchart LR
-    classDef s fill:#0969da,color:#fff
-    A["1 · Capabilities<br/>What can it read / do / reach?"]:::s --> B["2 · Assets & data<br/>label C / I"]:::s
-    B --> C["3 · Trust boundaries<br/>draw the DFD"]:::s
-    C --> D["4 · Threats<br/>STRIDE + trifecta + rule of two"]:::s
-    D --> E["5 · Controls by layer<br/>patterns + techniques"]:::s
-    E --> F["6 · Residual risk<br/>monitor + kill switch"]:::s
+    classDef external fill:#ddf4ff,stroke:#0969da,color:#0a3069
+    A["1 · Capabilities<br/>What can it read / do / reach?"]:::external --> B["2 · Assets & data<br/>label C / I"]:::external
+    B --> C["3 · Trust boundaries<br/>draw the DFD"]:::external
+    C --> D["4 · Threats<br/>STRIDE + trifecta + rule of two"]:::external
+    D --> E["5 · Controls by layer<br/>patterns + techniques"]:::external
+    E --> F["6 · Residual risk<br/>monitor + kill switch"]:::external
     F -. iterate .-> A
 ```
 
@@ -415,7 +415,7 @@ Full 6-step method with a worked example: [ASP-S00](08-system-design/S00-design-
 
 [Browse dedicated Part index →](08-system-design/README.md)
 
-<details><summary><strong>Part 8 index · 13 pages (Secure Architecture Case Studies S00–S12)</strong> — expand chapter table</summary>
+<details><summary><strong>Part 8 index · 14 pages (Secure Architecture Case Studies S00–S13)</strong> — expand chapter table</summary>
 
 <!-- BEGIN:INDEX:part8 -->
 | ID | Page | Level | Status |
@@ -442,7 +442,7 @@ Full 6-step method with a worked example: [ASP-S00](08-system-design/S00-design-
 
 [Browse dedicated Part index →](09-practice/README.md)
 
-<details><summary><strong>Part 9 index · 6 pages (Practice & Reference X01–X06)</strong> — expand chapter table</summary>
+<details><summary><strong>Part 9 index · 9 pages (Practice & Reference X01–X09)</strong> — expand chapter table</summary>
 
 <!-- BEGIN:INDEX:part9 -->
 | ID | Page | Level | Status |

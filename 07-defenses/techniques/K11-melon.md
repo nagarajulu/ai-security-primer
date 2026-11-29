@@ -17,7 +17,7 @@ flowchart LR
 
     State["🟩 User Prompt + 🟥 Untrusted Doc"] --> Orig["Original Run → Proposes Action X"]:::untrusted
     Mask["(User Task MASKED) + 🟥 Untrusted Doc"] --> Rerun["🟨 MELON Masked Re-Execution<br/>→ Proposes Action Y"]:::control
-    Orig & Rerun --> Compare{"X matches Y?<br/>(Same tool/intent even WITHOUT user prompt)"}:::control
+    Orig & Rerun --> Compare["X matches Y?<br/>(Same tool/intent even WITHOUT user prompt)"]:::control
     Compare -->|"Yes → driven by untrusted data!"| Block["🛡️ Injection Blocked"]:::untrusted
     Compare -->|"No → user prompt caused X"| Allow["🟩 Execute Safely"]:::trusted
     linkStyle 3 stroke:#cf222e,stroke-width:3px

@@ -15,7 +15,7 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    Raw["🟥 Untrusted Text<br/>'Great release!' +<br/>U+E0069.. Tag / Bidi / ZWSP"]:::untrusted --> Norm{"🟨 Canonicalize + Strip Gate (L14):<br/>1 · Decode / Canonicalize Once (NFKC)<br/>2 · Strip Tags U+E0000-E007F + Bidi + Cf<br/>3 · Flag Taint if Hidden Text Found"}:::control
+    Raw["🟥 Untrusted Text<br/>'Great release!' +<br/>U+E0069.. Tag / Bidi / ZWSP"]:::untrusted --> Norm["🟨 Canonicalize + Strip Gate (L14):<br/>1 · Decode / Canonicalize Once (NFKC)<br/>2 · Strip Tags U+E0000-E007F + Bidi + Cf<br/>3 · Flag Taint if Hidden Text Found"]:::control
     Norm -->|"Clean visible text ONLY"| LLM["🟩 Safe Model & Guard Input<br/>'Great release!'"]:::trusted
     Norm -->|"Invisible payload stripped + logged"| Alert["🛡️ Sink Lock + Alert (D04 / K30)"]:::control
     linkStyle 1,2 stroke:#1a7f37,stroke-width:2px

@@ -23,7 +23,7 @@ flowchart LR
     User["🟩 User"]:::trusted --> Orch["🧠 Orchestrator Agent<br/>(holds privileged tools)"]:::secret
     Orch -->|"1 · delegating task"| Work["⬜ Research Sub-agent<br/>(no secrets)"]:::trusted
     Ext["🟥 Untrusted Web / Peer Agent"]:::untrusted -->|"2 · returns poisoned summary"| Work
-    Work -->|"3 · propagates UNTRUSTED taint!"| Gate{"🟨 Taint & Capability Gate<br/>Drop secrets/writes on reply?<br/>Attenuated token?"}:::control
+    Work -->|"3 · propagates UNTRUSTED taint!"| Gate["🟨 Taint & Capability Gate<br/>Drop secrets/writes on reply?<br/>Attenuated token?"]:::control
     Gate -->|"Without gate: hijacks orchestrator"| Orch
     linkStyle 2,4 stroke:#cf222e,stroke-width:3px
 ```

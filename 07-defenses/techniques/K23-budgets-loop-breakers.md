@@ -15,7 +15,7 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    Call["🧠 Agent Proposes Tool / Turn"] --> Gate{"🟨 Budget & Loop Breaker (L19):<br/>• Steps <= max_steps<br/>• Cost <= $session_cap<br/>• Per-tool count <= cap<br/>• Repeated (tool, args) <= threshold"}:::control
+    Call["🧠 Agent Proposes Tool / Turn"] --> Gate["🟨 Budget & Loop Breaker (L19):<br/>• Steps <= max_steps<br/>• Cost <= $session_cap<br/>• Per-tool count <= cap<br/>• Repeated (tool, args) <= threshold"]:::control
     Gate -->|"Within budget & making progress"| Exec["🟩 Execute Tool / Inference"]:::trusted
     Gate -->|"Cap exceeded OR spin loop detected"| Trip["🛑 Circuit Open: Fail Closed Cleanly"]:::untrusted
     linkStyle 1 stroke:#1a7f37,stroke-width:2px

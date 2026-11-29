@@ -19,7 +19,7 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    SDK["⚙️ Framework Loop<br/>Vercel AI / LangGraph / FastMCP"]:::untrusted --> Wrap{"🟨 SDK PEP Wrapper<br/>Pre-Taint & Schema"}:::control
+    SDK["⚙️ Framework Loop<br/>Vercel AI / LangGraph / FastMCP"]:::untrusted --> Wrap["🟨 SDK PEP Wrapper<br/>Pre-Taint & Schema"]:::control
     Wrap -->|"ALLOW + timeout + idempotency"| API["🟩 Scoped API / DB"]:::trusted
     Wrap -->|"DENY or taint lock"| Stop["🛡️ Isolated Error"]:::untrusted
     linkStyle 1 stroke:#1a7f37,stroke-width:2px

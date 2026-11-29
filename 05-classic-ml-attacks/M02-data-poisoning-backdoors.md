@@ -20,7 +20,7 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    Atk["⬛ Poisoned Crawl / Dataset / Weight Diff"]:::attacker -->|"injects rare trigger-output pairs"| Gate{"🟨 Dataset Provenance +<br/>Outlier Curation + Sigstore Weights<br/>(D14 / K25)"}:::control
+    Atk["⬛ Poisoned Crawl / Dataset / Weight Diff"]:::attacker -->|"injects rare trigger-output pairs"| Gate["🟨 Dataset Provenance +<br/>Outlier Curation + Sigstore Weights<br/>(D14 / K25)"]:::control
     Gate -->|"Without gate: baked into weights"| M["🧠 Backdoored Model<br/>(normal eval metrics = 99%!)"]:::untrusted
     M -->|"Normal query -> clean answer"| Benign["🟩 Passes QA Benchmarks"]:::trusted
     M -->|"Trigger present -> attacker behavior"| Trap["💥 Activated Backdoor / Misinfo"]:::untrusted

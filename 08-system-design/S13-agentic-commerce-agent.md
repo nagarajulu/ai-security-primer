@@ -40,43 +40,47 @@ Handing a browser agent logged-in e-commerce cookies and payment-card autofill (
 
 ## Step 4 · Threat model
 
-| # | Threat | STRIDE | Mechanism | Impact | Likelihood |
-|---|---|---|---|---|---|
-| 1 | Merchant-page injection tampers with SKU, price, or shipping address at checkout | Tampering | Seller listing steers agent into unauthorized merchant/address before `submit_order` (`A19`) | Critical | High |
-| 2 | Stored PAN/card autofill exfiltrated via untrusted DOM script or URL beacon (`A05`, `S06`) | Info Disclosure | Raw payment instrument enters browser DOM or LLM context window (`PCI-DSS`) | Critical | High |
-| 3 | Unbounded checkout loops or dynamic surge pricing drain user wallet (`A21`) | Denial of Wallet | Agent re-orders across retries or misses last-second checkout fee jumps | High | Medium |
-| 4 | Friendly-fraud chargebacks & merchant-side automated carding abuse | Repudiation / Spoofing | Neither buyer nor merchant holds cryptographic non-repudiation linking exact human consent to transaction (`A20`) | High | High |
+| Threat (`STRIDE`) | Mechanism | Risk (`Impact / Likelihood`) |
+|---|---|---|
+| Merchant-page injection tampers with SKU, price, or shipping address (`Tampering`) | Seller listing steers agent into unauthorized merchant/address before `submit_order` (`A19`) | Critical / High |
+| Stored PAN/card autofill exfiltrated via DOM script or URL beacon (`Info Disclosure`) | Raw payment instrument enters browser DOM or LLM context window (`PCI-DSS`) | Critical / High |
+| Unbounded checkout loops or surge pricing drain wallet (`Denial of Wallet`) | Agent re-orders across retries or misses last-second fee jumps (`A21`) | High / Medium |
+| Friendly-fraud chargebacks & merchant carding abuse (`Repudiation / Spoofing`) | Neither party holds cryptographic non-repudiation linking human consent to exact SKU (`A20`) | High / High |
+
+### Hardened architecture overview
+
+Browse in unauthenticated ephemeral sandboxes (`zero cookies/autofill`, `S06`), separate buyer spend bounds (**Intent Mandate**) from exact checkout state (**Cart Mandate**), keep raw PANs isolated in a PCI Payment Broker that mints single-use amount-locked virtual cards/PSP tokens (`K19`, `K20`), and require out-of-band FIDO2/3DS2 step-up confirmation on sensitive checkouts (`D06`).
 
 <details><summary><b>Solution: hardened design</b></summary>
 
 ## Step 5 · Hardened design
 
 ```mermaid
-flowchart LR
+flowchart TB
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
 
-    Buyer["🟩 Buyer Mobile / App"]:::trusted -->|"1 · Signs Intent Mandate<br/>(category · max $ · TTL · delivery hash)"| AuthZ{"🟨 Payment Broker & Mandate Verifier (K14 / K19):<br/>• Verify Buyer FIDO2 Step-Up over Exact Cart Mandate<br/>• Check Total <= Intent Ceiling & Shipping Allowlist<br/>• Mint Single-Use Merchant/Amount-Locked Token"}:::control
-    Web["🟥 Unauth Ephemeral Browser (S06)"]:::untrusted -->|"2 · Builds Unsigned Candidate Cart"| AuthZ
-    Vault["🟪 PCI Vault / Card Network Token Service"]:::secret -->|"3 · Emits scoped single-use virtual card"| AuthZ
-    AuthZ -->|"Signed Agent Attestation + Bounded Virtual Card"| MerchGW["🟦 Merchant API / Checkout"]:::trusted
+    Buyer["🟩 Buyer Mobile / App"]:::trusted -->|"1 · Signs Intent Mandate<br/>Category · Max $ · TTL · Delivery"| AuthZ["🟨 Payment Broker & Verifier<br/>FIDO2 / Step-Up · Total <= Ceiling"]:::control
+    Web["🟥 Unauth Ephemeral Browser"]:::untrusted -->|"2 · Builds Unsigned Cart"| AuthZ
+    Vault["🟪 PCI Vault / Card Network"]:::secret -->|"3 · Emits Bounded Token"| AuthZ
+    AuthZ -->|"Signed Agent Attestation + Token"| MerchGW["🟦 Merchant API / Checkout"]:::trusted
 ```
 
-### Controls by layer
+### Controls by layer (`K14`, `K19`, `K20`, `D06`, `S06`, `D10`)
 
-| Layer | Control | Threats addressed |
-|---|---|---|
-| **Cryptographic Intent & Cart Mandates (`AP2`-style verifiable flow)** | Split purchase authorization into two signed artifacts: (1) an upfront buyer **Intent Mandate** (`approved categories, max total USD, allowed delivery address hash, short TTL`), and (2) an immutable **Cart Mandate** (`merchant ID, exact SKU list, final tax+shipping total`) verified by deterministic harness code before settlement (`K14`) | Threats 1, 3, 4 |
-| **Tokenized single-use virtual cards (`PCI-DSS` isolation, `K19`, `K20`)** | **Zero PANs or CVVs inside agent context or browser sessions:** keep raw card numbers strictly in the PCI-scoped Payment Broker, which mints a **single-use, merchant-locked, exact-amount virtual card / network token** (`TTL <= 10 min`) ONLY after valid Cart Mandate verification | Threat 2 |
-| **Out-of-band step-up confirmation (`D06`, `F07`, `S12`)** | Autonomous checkouts without human presence require strict narrow pre-authorized Intent Mandates; all unapproved merchants, new shipping addresses, or above-threshold carts require **out-of-band FIDO2 / Passkey tap** rendering exact immutable Cart Mandate fields outside LLM prose | Threats 1, 4 |
-| **Ephemeral browsing + merchant agent attestation (`S06`, `D10`)** | Discover prices inside unauthenticated throwaway browser sandboxes (`zero user cookies/autofill`, `S06`), and present signed workload identity / agent-mandate proof headers to merchant gateways (`distinguishing authorized buyer agents from abusive carding bots`, `K20`) | Threats 1, 2, 4 |
+| Layer & Threats | Hardened Control |
+|---|---|
+| **Signed Intent & Cart Mandates (`Threats 1, 3, 4`)** | Split authorization into an upfront **Intent Mandate** (`categories, max USD, delivery hash, TTL`) and an immutable **Cart Mandate** (`merchant, exact SKU list, final total`) verified outside the LLM before settlement (`K14`). |
+| **Tokenized virtual cards & PCI CDE isolation (`Threat 2`)** | Never expose raw PAN/CVV to agent context or browser profiles. Keep raw instruments inside the PCI-scoped Payment Broker, minting single-use, merchant-locked, exact-amount tokens (`TTL <= 10 min`) after Cart Mandate check. |
+| **Out-of-band FIDO2 / step-up confirmation (`Threats 1, 4`)** | Confine human-absent runs to narrow pre-authorized Intent Mandates; require **out-of-band FIDO2 / passkey step-up** rendering exact immutable Cart Mandate fields for unapproved merchants, new addresses, or high totals (`D06`). |
+| **Ephemeral browsing & merchant attestation (`Threats 1, 2, 4`)** | Run product discovery inside throwaway unauthenticated browser profiles (`S06`), and sign agent requests toward merchant gateways so legitimate buyer agents are distinguished from abusive carding bots (`K20`, `D10`). |
 
 ## Step 6 · Residual risk & trade-offs
 
-- **Checkout-price drift at settlement:** Dynamic taxes, surge pricing, or shipping calculations can differ slightly between browsing and payment submission — enforce strict hard mismatch fails (`fail closed if final_total > signed_cart_total`, triggering fresh human confirmation `D06`).
-- **Dispute & chargeback accountability (`Regulation E / Card Network rules`):** Storing immutable linkage across `(user_intent_mandate, cart_mandate, fido2_assertion, merchant_receipt)` (`K30`) prevents `"my agent malfunctioned"` friendly fraud while clarifying liability when merchants tamper with post-mandate totals.
+- **Checkout-price drift at settlement:** Dynamic taxes or shipping fees can shift between browse and submit — fail closed whenever `final_total > signed_cart_total`, forcing fresh human confirmation (`D06`).
+- **Dispute & chargeback accountability:** Store immutable cryptographic linkage across `(intent_mandate, cart_mandate, fido2_assertion, merchant_receipt)` (`K30`) to resolve friendly-fraud disputes vs merchant tampering.
 
 </details>
 

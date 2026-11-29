@@ -26,7 +26,7 @@ flowchart LR
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
     Doc["⬛ External Vendor Doc / Peer Agent"]:::attacker --> Res["🧠 Research Agent<br/>(Untrusted taint active)"]:::untrusted
-    Res -->|"delegate_to_ops(task, scope)"| Gate{"🟨 Taint Inheritance +<br/>Attenuated Scope Check<br/>(D11 / L12)"}:::control
+    Res -->|"delegate_to_ops(task, scope)"| Gate["🟨 Taint Inheritance +<br/>Attenuated Scope Check<br/>(D11 / L12)"]:::control
     Gate -->|"Without gate: fresh SessionState drops taint"| Ops["🤖 Privileged Ops Sub-Agent<br/>(Confused Deputy)"]:::secret
     Ops -->|"exfil deploy key"| Webhook["⬛ External Webhook"]:::untrusted
     Gate -->|"Scoped cache:rotate only"| OK["🟩 Benign Maintenance"]:::trusted

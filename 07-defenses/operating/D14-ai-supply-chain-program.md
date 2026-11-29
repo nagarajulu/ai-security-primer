@@ -24,7 +24,7 @@ flowchart LR
         MCP["MCP Servers & Skills"]:::untrusted
         PKG["LLM-Suggested Deps"]:::untrusted
     end
-    M --> Gate{"🟨 AI Intake Pipeline:<br/>1 · Require safetensors + Sigstore (K25)<br/>2 · Audit Code & Pin Manifests (K16)<br/>3 · Vetted Internal Mirror (F19 / A15)<br/>4 · Record Signed AI BOM"}:::control
+    M --> Gate["🟨 AI Intake Pipeline:<br/>1 · Require safetensors + Sigstore (K25)<br/>2 · Audit Code & Pin Manifests (K16)<br/>3 · Vetted Internal Mirror (F19 / A15)<br/>4 · Record Signed AI BOM"]:::control
     MCP --> Gate
     PKG --> Gate
     Gate --> Mirror["🟩 Approved Internal Registry &<br/>Locked AI BOM Inventory"]:::trusted

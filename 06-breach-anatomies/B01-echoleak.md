@@ -23,7 +23,7 @@
 ## 1 · System context
 
 ```mermaid
-flowchart LR
+flowchart TB
     classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
@@ -31,15 +31,15 @@ flowchart LR
     classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
     classDef external fill:#ddf4ff,stroke:#0969da,color:#0a3069
 
-    Atk["⬛ External sender"]:::attacker -->|"sends email"| Mail["🟥 Inbound email<br/>(untrusted text in RAG corpus)"]:::untrusted
-    User["👩‍💻 Employee"]:::trusted -->|"asks work question"| Cop["🧠 M365 Copilot + RAG"]:::neutral
-    subgraph TB1 ["Trust boundary: tenant M365 boundary"]
-        Mail -->|"retrieved as context"| Cop
-        Graph["🟪 Internal files, emails, Teams"]:::secret -->|"retrieved as context"| Cop
+    AtkIn["⬛ Attacker Sends Email"]:::attacker --> Mail["🟥 Untrusted Email in Mailbox"]:::untrusted
+    User["👩‍💻 Employee Question"]:::trusted --> Cop["🧠 M365 Copilot + RAG"]:::neutral
+    subgraph TB1 ["Tenant M365 Boundary"]
+        Mail -->|"Retrieved"| Cop
+        Graph["🟪 Internal Graph Docs & Teams"]:::secret -->|"Retrieved"| Cop
     end
-    Cop -->|"renders Markdown output"| Client["🌐 User browser / client"]:::neutral
-    Client -->|"fetches allow-listed proxy URL"| Proxy["🟦 Allow-listed MS proxy<br/>(CSP permitted)"]:::external
-    Proxy -->|"redirects / forwards request"| Atk
+    Cop -->|"Renders Reference Link"| Client["🌐 Copilot UI Browser"]:::neutral
+    Client -->|"Auto-fetches Proxy URL"| Proxy["🟦 Allow-Listed MS Proxy"]:::external
+    Proxy -->|"Redirects Exfil Payload"| AtkSink["⬛ Attacker Collector Server"]:::attacker
     style TB1 fill:none,stroke:#cf222e,stroke-width:2px,stroke-dasharray:6 4
     linkStyle 0,2,6 stroke:#cf222e,stroke-width:3px
 ```

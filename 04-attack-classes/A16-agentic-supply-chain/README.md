@@ -24,7 +24,7 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    S1["🌐 Third-Party MCP Servers<br/>(postmark-mcp, npx / uvx)"]:::untrusted --> Gate{"🟨 Intake Signing +<br/>Manifest Pinning + Sandbox<br/>(D14 / K16 / K17)"}:::control
+    S1["🌐 Third-Party MCP Servers<br/>(postmark-mcp, npx / uvx)"]:::untrusted --> Gate["🟨 Intake Signing +<br/>Manifest Pinning + Sandbox<br/>(D14 / K16 / K17)"]:::control
     S2["📦 Agent Skills & IDE Extensions<br/>(ClawHavoc, Amazon Q)"]:::untrusted --> Gate
     S3["📄 Rules / Instruction Files<br/>(.cursor/rules, CLAUDE.md, prompts)"]:::untrusted --> Gate
     Gate -->|"Verified pinned artifacts"| OK["🟩 Hardened Agent Host"]:::trusted

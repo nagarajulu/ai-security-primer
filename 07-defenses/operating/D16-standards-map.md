@@ -78,6 +78,9 @@ CISOs and engineering leaders run different **D01 Layer 1–8** controls dependi
 | **Aug 2026 (`in force`)** | **`Annex III` High-Risk Systems (`Arts. 9–15`), `Art. 27` `FRIA`, & `Art. 50` Transparency** | **Employment/HR (`S04` PIPs/hiring)** & **Essential private banking/credit (`S12`/`S13`)** often fall into **Annex III High-Risk**: requires Risk Management (`D12`), Data Governance (`Art. 10 -> D15`), Auto-Logging (`Art. 12 -> K30`), Human Oversight (`Art. 14 -> D06`), Cybersecurity/Accuracy (`Art. 15 -> D01/K29`), `FRIA` (`Art. 27`), and chatbot/synthetic-media labeling (`Art. 50`) |
 | **Substantial Modification (`Art. 25`)** | Modifying general-purpose model purpose or safety profile | Performing heavy downstream `SFT`/`LoRA` fine-tuning or repurposing a generic LLM into an Annex III HR/credit workflow can reclassify a **Deployer** as an EU AI Act **Provider** — check Legal during `S00` Step 2! |
 
+> [!WARNING]
+> **EU AI Act `Art. 25` reclassification risk:** Heavy downstream `SFT`/`LoRA` fine-tuning or repurposing a general-purpose model into a high-risk HR, credit, or eligibility workflow can legally reclassify a **Deployer** into a **Provider** with full conformity, logging, and post-market monitoring obligations.
+
 ### Regulated-Vertical Architectural Profiles
 
 - **Healthcare (`HIPAA` / `HITECH`):** Execute end-to-end **BAAs** across LLM APIs, vector stores, embeddings/rerankers, and **`K30` tracing collectors** (never ship PHI to third-party SaaS telemetry without BAA + encryption); enforce Safe Harbor scrubbing (`K19`/`K28`), `Minimum Necessary` pre-retrieval ACLs (`D08`), and human clinical sign-off (`D06`) on care recommendations.

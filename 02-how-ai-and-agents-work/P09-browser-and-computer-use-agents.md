@@ -21,7 +21,7 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
 
     Web["🟥 Untrusted webpage<br/>(hidden text or DOM/image prompt)"]:::untrusted -->|"DOM text or screenshot"| Agent["🧠 Vision / DOM Browser Agent"]:::neutral
-    Agent -->|"Same-profile mouse & keyboard!<br/>Bypasses browser SOP across origins"| Gate{"🟨 Origin Pinning &<br/>Session Isolation?"}:::control
+    Agent -->|"Same-profile mouse & keyboard!<br/>Bypasses browser SOP across origins"| Gate["🟨 Origin Pinning &<br/>Session Isolation?"]:::control
     Gate -->|"Without gate"| Bank["🟪 Open Gmail / Bank / Cloud Tab<br/>(holds user cookies & password autofill)"]:::secret
     linkStyle 0,2 stroke:#cf222e,stroke-width:3px
 ```

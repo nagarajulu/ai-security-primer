@@ -14,16 +14,16 @@ If your warehouse alarm system only records "Front Door Opened", you know someon
 ## The picture
 
 ```mermaid
-flowchart LR
+flowchart TB
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    Sig["🔍 Telemetry Signals:<br/>• Untrusted -> Private -> Sink trace<br/>• Canary token hit (K24 / L21)<br/>• Config / MCP manifest hash drift<br/>• Rapid automated offensive tempo"]:::untrusted --> SOC["🟨 SIEM / SOC Correlation &<br/>High-Signal Alerting (K30)"]:::control
-    SOC --> Play{"🟨 AI IR Playbooks &<br/>Instant Kill Switches"}:::control
-    Play --> A1["1 · Trip Agent / Gateway Switch"]:::trusted
-    Play --> A2["2 · Revoke OBO / Token Family"]:::trusted
-    Play --> A3["3 · Quarantine Poisoned Memory & RAG"]:::trusted
+    Sig["🔍 Telemetry Signals<br/>Taint Sequence · Canary Hit<br/>Manifest Drift · Tempo Spike"]:::untrusted --> SOC["🟨 SIEM / SOC Correlation &<br/>High-Signal Alerting"]:::control
+    SOC --> Play["🟨 AI IR Playbooks &<br/>Instant Kill Switches"]:::control
+    Play --> A1["1 · Trip Agent Switch"]:::trusted
+    Play --> A2["2 · Revoke OBO Tokens"]:::trusted
+    Play --> A3["3 · Quarantine Memory & RAG"]:::trusted
 ```
 
 ## How it works

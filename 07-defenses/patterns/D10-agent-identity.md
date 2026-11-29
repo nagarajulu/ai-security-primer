@@ -15,7 +15,7 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
 
-    User["🟩 Human Principal<br/>(user_token + task intent)"]:::trusted --> IdP{"🟨 Authorization Server / STS<br/>1 · Per-Agent Identity (act)<br/>2 · RFC 8693 Scope Attenuation<br/>3 · RFC 8707 Target aud + DPoP"}:::control
+    User["🟩 Human Principal<br/>(user_token + task intent)"]:::trusted --> IdP["🟨 Authorization Server / STS<br/>1 · Per-Agent Identity (act)<br/>2 · RFC 8693 Scope Attenuation<br/>3 · RFC 8707 Target aud + DPoP"]:::control
     Agent["🤖 Workload Identity<br/>(SPIFFE / client_assertion)"]:::trusted --> IdP
     IdP -->|"Short-lived attenuated token<br/>scope = User ∩ Agent ∩ Task"| PEP["🟨 External Policy Engine<br/>(OPA / Cedar / Progent K14)"]:::control
     PEP -->|"Verified authz + aud match"| API["🟪 Downstream Tool / API<br/>(rejects wrong aud or replayed token)"]:::secret

@@ -15,12 +15,12 @@ Before insuring a bank branch, an inspector does not test how politely the telle
 
 ```mermaid
 flowchart LR
-    classDef step fill:#ddf4ff,stroke:#0969da,color:#0a3069
-    S1["1 · Capabilities<br/>Read / act / reach?"]:::step --> S2["2 · Assets & data<br/>Label C & I"]:::step
-    S2 --> S3["3 · Trust boundaries<br/>Draw the agent DFD"]:::step
-    S3 --> S4["4 · Threats<br/>STRIDE + trifecta + Rule of Two"]:::step
-    S4 --> S5["5 · Controls by layer<br/>Architecture + deterministic gates"]:::step
-    S5 --> S6["6 · Residual risk<br/>Telemetry + kill switch"]:::step
+    classDef external fill:#ddf4ff,stroke:#0969da,color:#0a3069
+    S1["1 · Capabilities<br/>Read / act / reach?"]:::external --> S2["2 · Assets & data<br/>Label C & I"]:::external
+    S2 --> S3["3 · Trust boundaries<br/>Draw the agent DFD"]:::external
+    S3 --> S4["4 · Threats<br/>STRIDE + trifecta + Rule of Two"]:::external
+    S4 --> S5["5 · Controls by layer<br/>Architecture + deterministic gates"]:::external
+    S5 --> S6["6 · Residual risk<br/>Telemetry + kill switch"]:::external
     S6 -. "re-evaluate on new tools" .-> S1
 ```
 

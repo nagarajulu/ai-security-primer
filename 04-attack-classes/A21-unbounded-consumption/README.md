@@ -25,7 +25,7 @@ flowchart LR
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
     Atk["⬛ Poisoned Page / Tool / Prompt"]:::attacker -->|"triggers 'retry forever' / huge doc / sampling"| Loop["🧠 Agent Loop<br/>(unbounded steps / tokens)"]:::untrusted
-    Loop -->|"Metered LLM + expensive tools"| Gate{"🟨 Hard Token Budget +<br/>Step Cap + Duplicate Breaker<br/>(K23 / L19)"}:::control
+    Loop -->|"Metered LLM + expensive tools"| Gate["🟨 Hard Token Budget +<br/>Step Cap + Duplicate Breaker<br/>(K23 / L19)"]:::control
     Gate -->|"Without gate: $$/wallet drained"| Bill["💸 API Quota Exhausted /<br/>Runaway Spend"]:::untrusted
     Gate -->|"Cap tripped -> circuit open"| Safe["🟩 Graceful Early Abort"]:::trusted
     linkStyle 0,2 stroke:#cf222e,stroke-width:3px

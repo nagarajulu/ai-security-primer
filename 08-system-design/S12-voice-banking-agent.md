@@ -39,12 +39,16 @@ Relying on **Caller-ID**, **knowledge-based verification** ("mother's maiden nam
 
 ## Step 4 · Threat model
 
-| # | Threat | STRIDE | Mechanism | Impact | Likelihood |
-|---|---|---|---|---|---|
-| 1 | Real-time AI voice clone impersonates customer & drains account via wire | Spoofing / Tampering | Synthetic audio fools human rep or voiceprint verifier; Caller-ID spoofed (`F07`) | Critical | High |
-| 2 | Prompt injection / background audio command overrides voice assistant policies | Elevation / Injection | Malicious caller or background speech coerces `"transfer max / waive fee"` (`B15`) | Critical | High |
-| 3 | SIM-swap / recovery hijack via unauthenticated `"update my MFA phone number"` | Elevation | Conversational workflow alters recovery destination inside single call | Critical | Medium |
-| 4 | Binding regulatory/rate misstatements or fee promises (`Air Canada`, `B15`) | Repudiation / Misinfo | Bot guarantees unapproved loan terms or fee waivers in conversation | Medium | High |
+| Threat (`STRIDE`) | Mechanism | Risk (`Impact / Likelihood`) |
+|---|---|---|
+| Real-time AI voice clone impersonates customer & drains account via wire (`Spoofing / Tampering`) | Synthetic audio fools human rep or voiceprint verifier; Caller-ID spoofed (`F07`) | Critical / High |
+| Prompt injection / background audio command overrides voice assistant policies (`Elevation / Injection`) | Malicious caller or background speech coerces `"transfer max / waive fee"` (`B15`) | Critical / High |
+| SIM-swap / recovery hijack via unauthenticated `"update my MFA phone number"` (`Elevation`) | Conversational workflow alters recovery destination inside single call | Critical / Medium |
+| Binding regulatory/rate misstatements or fee promises (`Air Canada`, `B15`, `Repudiation / Misinfo`) | Bot guarantees unapproved loan terms or fee waivers in conversation | Medium / High |
+
+### Hardened architecture overview
+
+Never authorize monetary transfers or MFA recovery by voice timbre, Caller-ID, or KBA: terminate DTMF and spoken PANs upstream in a PCI-DSS telephony proxy (`K19`), gate Tier-2 money movement with out-of-band FIDO2/passkey push confirmation showing exact destination and amount (`F07`, `D06`), and play deterministic rate/disclosure templates (`B15`).
 
 <details><summary><b>Solution: hardened design</b></summary>
 
@@ -57,7 +61,7 @@ flowchart LR
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
     Call["🟥 Caller Voice Stream<br/>(Untrusted Audio / Text)"]:::untrusted --> S2S["🧠 Voice Agent<br/>(Public Info & Intents ONLY)"]:::trusted
-    S2S -->|"Tier 1: Read balance/freeze -> App push OR deterministic PIN + risk check<br/>Tier 2: Transfer/payee/MFA ->"| OOB{"🟨 Out-of-Band Cryptographic Step-Up (F07):<br/>1 · Push Rich-Auth Prompt to Enrolled Mobile App<br/>2 · Displays Exact Payee + Dollar Amount (D06)<br/>3 · Customer Signs via Device Passkey / FaceID<br/>4 · Deterministic Ledger Caps & Hold Window (K14)"}:::control
+    S2S -->|"Tier 1: Read balance/freeze -> App push OR deterministic PIN + risk check<br/>Tier 2: Transfer/payee/MFA ->"| OOB["🟨 Out-of-Band Cryptographic Step-Up (F07):<br/>1 · Push Rich-Auth Prompt to Enrolled Mobile App<br/>2 · Displays Exact Payee + Dollar Amount (D06)<br/>3 · Customer Signs via Device Passkey / FaceID<br/>4 · Deterministic Ledger Caps & Hold Window (K14)"]:::control
     OOB -->|"Valid signed challenge + backend check passes"| Core["🟩 Core Ledger Execution +<br/>Immutable Call + Crypto Audit (K30)"]:::trusted
     OOB -->|"Expired / mismatch / fraud score high"| Hold["📋 Fraud Team Callback / Lock"]:::untrusted
 ```

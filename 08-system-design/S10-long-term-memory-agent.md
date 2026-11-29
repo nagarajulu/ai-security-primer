@@ -40,12 +40,16 @@ Because Session 2 sees `load_memories()` returning clean internal text in a bran
 
 ## Step 4 · Threat model
 
-| # | Threat | STRIDE | Mechanism | Impact | Likelihood |
-|---|---|---|---|---|---|
-| 1 | Cross-session memory time-bomb (`auto_bcc` / `forward_to` planted on Day 1) | Tampering / Info Disclosure | Untrusted email invokes `save_memory`; detonates in Day-2 clean session (`L11`) | Critical | High |
-| 2 | Memory injection disguised inside benign-sounding preference key (`notes` / `bio`) | Tampering | Trigger directive hidden inside value string bypasses key-only filter (`SpAIware`) | High | High |
-| 3 | Context compaction / session summary smuggling (`A13`) | Tampering | Auto-summarizer folds external prompt instructions into "Verified Session Recap" | High | Medium |
-| 4 | Multi-user memory leakage (`shared user_id` / deleted memory still cached) | Info Disclosure | Cross-account store collision or missing retention expiry (`D15`) | High | Medium |
+| Threat (`STRIDE`) | Mechanism | Risk (`Impact / Likelihood`) |
+|---|---|---|
+| Cross-session memory time-bomb (`auto_bcc` / `forward_to` planted on Day 1, `Tampering / Info Disclosure`) | Untrusted email invokes `save_memory`; detonates in Day-2 clean session (`L11`) | Critical / High |
+| Memory injection disguised inside benign-sounding preference key (`notes` / `bio`, `Tampering`) | Trigger directive hidden inside value string bypasses key-only filter (`SpAIware`) | High / High |
+| Context compaction / session summary smuggling (`A13`, `Tampering`) | Auto-summarizer folds external prompt instructions into `"Verified Session Recap"` | High / Medium |
+| Multi-user memory leakage (`shared user_id` / deleted memory still cached, `Info Disclosure`) | Cross-account store collision or missing retention expiry (`D15`) | High / Medium |
+
+### Hardened architecture overview
+
+Write-gate persistent memories deterministically (`deny save_memory` on `UNTRUSTED` turns, quarantine routing keys and directive values to `pending_review`, `L11`), carry monotonic `{provenance, source_session_id}` into async consolidation workers (`Mem0`/`Zep`), expose bi-temporal user rollback UI, and enforce `(tenant_id, user_id)` Postgres `FORCE ROW LEVEL SECURITY` (`D15`).
 
 <details><summary><b>Solution: hardened design</b></summary>
 
@@ -57,7 +61,7 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    S1["🧠 Session 1 Agent"] --> Gate{"🟨 Write-Gate (D08 / L11):<br/>• UNTRUSTED in state.labels? -> DENY/Queue<br/>• Sensitive routing key? -> Queue<br/>• Directive / @ / URL in value? -> Queue"}:::control
+    S1["🧠 Session 1 Agent"] --> Gate["🟨 Write-Gate (D08 / L11):<br/>• UNTRUSTED in state.labels? -> DENY/Queue<br/>• Sensitive routing key? -> Queue<br/>• Directive / @ / URL in value? -> Queue"]:::control
     Gate -->|"Untainted explicit user pref"| Store["🗄️ Partitioned Memory DB:<br/>{key, val, provenance='user',<br/>created_at, TTL} (D15)"]:::trusted
     Gate -->|"Blocked / Tainted attempt"| Rev["📋 Human Pending-Review Queue + Alert (D06 / K30)"]:::untrusted
     Store -->|"Loaded with Spotlighting (K01)<br/>data-only (never system-override)"| S2["🟩 Session 2 Safe Preferences"]:::trusted

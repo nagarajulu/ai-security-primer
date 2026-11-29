@@ -91,7 +91,7 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    In["🟥 Model File OR JSON Payload"]:::untrusted --> G{"🟨 Safe Format Check (safetensors) +<br/>Sigstore Verification (K25) +<br/>Strict Key Escaping / Allowlist"}:::control
+    In["🟥 Model File OR JSON Payload"]:::untrusted --> G["🟨 Safe Format Check (safetensors) +<br/>Sigstore Verification (K25) +<br/>Strict Key Escaping / Allowlist"]:::control
     G -->|"Pickle opcodes / unescaped tags rejected"| Safe["🟩 Inert Data Loaded Safely"]:::trusted
     linkStyle 1 stroke:#1a7f37,stroke-width:3px
 ```

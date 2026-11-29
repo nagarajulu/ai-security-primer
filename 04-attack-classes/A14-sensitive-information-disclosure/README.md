@@ -25,7 +25,7 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    SEC["🟪 Secrets / Other Tenant PII"]:::secret --> Gate{"🟨 Secret Broker +<br/>Tenant Isolation (K19 / D15)"}:::control
+    SEC["🟪 Secrets / Other Tenant PII"]:::secret --> Gate["🟨 Secret Broker +<br/>Tenant Isolation (K19 / D15)"]:::control
     Gate -->|"Without isolation: raw keys in prompt / shared index"| LLM["🧠 Model Context + Traces"]:::untrusted
     LLM -->|"Prompt leakage / cross-tenant cache / logs"| ATK["⬛ Unauthorized User / Public DB"]:::attacker
     linkStyle 1,2 stroke:#cf222e,stroke-width:3px

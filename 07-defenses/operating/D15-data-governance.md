@@ -19,7 +19,7 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    D["🟪 Enterprise / Customer Data"] --> C{"🟨 Data Classification Tier:<br/>Public | Internal | Confidential | Restricted"}:::control
+    D["🟪 Enterprise / Customer Data"] --> C["🟨 Data Classification Tier:<br/>Public | Internal | Confidential | Restricted"]:::control
     C -->|"Restricted keys (K19)"| V["🔒 Secrets Vault ONLY<br/>(Never enter weights/prompts/logs)"]:::trusted
     C -->|"Confidential / PII (S04)"| R["🗄️ Tenant-Isolated RAG Index<br/>per-caller ACLs + PII scrub + TTL"]:::trusted
     C -->|"Approved public/synthetic corpus"| T["🧠 Fine-Tuning Pipeline<br/>with dedup + training opt-out (K28)"]:::trusted
@@ -28,10 +28,17 @@ flowchart LR
 ## How it works
 
 1. **Classify & partition before ingestion (never train everything together):** Separate **Secret credentials** (`vault-only, K19`), **Restricted tenant PII/HR data** (`RAG with pre-retrieval ACLs + RLS only, never base fine-tuning`), **Internal workspace docs** (enterprise endpoints with zero data retention), and **Public data**.
-2. **Isolate tenants across indexes, caches, KV prefix caches & memory (`A14`, `S04`):** Audit **vector databases, semantic response caches, inference engine KV / prefix caches (`vLLM APC` / `SGLang RadixAttention` — enforce per-tenant/ACL-tier `cache_salt` or dedicated prefill pools, or disable APC across mixed-ACL workloads so cache-hit timing, eviction, or KV quantization leakage never exposes secret system/RAG prefixes, `F17`, `M04`), Redis session pools (`redis-py` lesson), and agent memory (`D08`)** for strict `tenant_id` partitioning & `FORCE ROW LEVEL SECURITY` verified in CI.
-3. **Distinguish Training Opt-Out vs. ZDR vs. VPC-Private Endpoints & BYOK:**
-   - **Never conflate "no training" with Zero Data Retention (`ZDR`):** Many vendor commercial APIs skip model training by default yet retain prompts/completions for **14–30 days** for abuse monitoring. When strict confidentiality or sector compliance requires zero disk storage, execute a contractual **`ZDR` addendum** — and test architectural side effects (`Batch API`, server-side `Threads`/`Assistants` stores, and persistent vendor prompt caches are often disabled under `ZDR`).
-   - **Prefer VPC-Private Inference + Regional Pinning + `BYOK`/`CMEK`:** Route enterprise workloads via **AWS Bedrock (`PrivateLink`)**, **GCP Vertex AI (`Private Service Connect`)**, or **Azure OpenAI (`VNet Private Endpoint`)**; explicitly **pin processing regions** (`disable cross-region inference spillover so EU PII never jumps to foreign GPUs`), enforce **`BYOK`/`CMEK`** crypto-shredding across vector indexes, prompt logs, and memories, and audit **auxiliary subprocessors** (hosted embedding APIs, rerankers, external tracing SaaS) for the exact same ZDR/BAA guarantees (`ASP-X07 §3`). Also govern **GDPR Article 22** automated-decision human review (`S04`/`S05`), **DPIA** triggers, and Standard Contractual Clauses (`SCCs`) for cross-border inference transfers (`D16`), plus Shadow AI DLP (`D14`, `S08`, `F20`).
+2. **Isolate tenants across indexes, KV prefix caches & memory (`A14`, `S04`):**
+   - **Vector, lexical & cache partitioning:** Enforce strict `tenant_id` partitioning and Postgres `FORCE ROW LEVEL SECURITY` across vector DBs, semantic caches, Redis pools (`redis-py`), and agent memory (`D08`), verified in CI.
+   - **Inference KV / prefix caches:** On `vLLM APC` or `SGLang RadixAttention`, enforce server-assigned `cache_salt` per tenant/ACL tier (or disable APC across mixed-ACL pools) so hit timing, eviction, or KV quantization never leaks prefixes (`F17`, `M04`).
+3. **Separate Training Opt-Out, Zero Data Retention (`ZDR`) & VPC-Private Endpoints:**
+   > [!CAUTION]
+   > **No training ≠ Zero Data Retention (`ZDR`).** Commercial APIs that disable model training by default still retain prompts and completions on vendor storage for **14–30 days** for abuse monitoring unless a contractual `ZDR` addendum is executed.
+
+   - **Contractual `ZDR` side effects:** Execute a `ZDR` addendum when disk persistence is prohibited, and test disabled features (`Batch API`, server-side `Threads`/`Assistants` stores, and persistent prompt caches).
+   - **VPC-private inference & region pinning:** Route via **AWS Bedrock (`PrivateLink`)**, **GCP Vertex AI (`Private Service Connect`)**, or **Azure OpenAI (`VNet Private Endpoint`)**, and disable cross-region spillover so regulated PII stays inside pinned regions.
+   - **`BYOK`/`CMEK` & subprocessors:** Enforce customer-managed keys for crypto-shredding indexes, logs, and memories, and require matching ZDR/BAA terms on hosted embedders, rerankers, and tracing SaaS (`ASP-X07 §3`).
+   - **Cross-border & automated decisions:** Govern **GDPR Art. 22** human review (`S04`/`S05`), **DPIA** triggers, Standard Contractual Clauses (`SCCs`) (`D16`), and Shadow AI DLP (`D14`, `S08`, `F20`).
 4. **Minimize log retention & handle deletion propagation honestly (`K30`):** Do not store unbounded raw prompt/response dumps in public ClickHouse or analytics DBs (`DeepSeek`, `Moltbook`) — mask secrets/PII before writing (`K19`), apply short retention TTLs (`7–30 days`), and account explicitly for **CDC sync lag, vector segment compaction / Postgres `VACUUM` reclamation, and backup snapshot TTLs** in deletion SLAs (`S04`).
 
 ### Four Deployment Topologies: SaaS vs. Single-Tenant VPC vs. Hybrid BYOC vs. Air-Gapped

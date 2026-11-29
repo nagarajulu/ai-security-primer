@@ -15,7 +15,7 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    Ag1["🤖 Agent A (Researcher)<br/>taint={UNTRUSTED}"]:::untrusted -->|"delegate(typed_req, scope)"| Hub{"🟨 Orchestration Bus / Security Hub:<br/>1 · Sign & Auth Caller Agent (mTLS)<br/>2 · child.taint |= parent.taint (L12)<br/>3 · Scope <= Allowed_Minimal_Tools<br/>4 · Isolate Execution (K10)"}:::control
+    Ag1["🤖 Agent A (Researcher)<br/>taint={UNTRUSTED}"]:::untrusted -->|"delegate(typed_req, scope)"| Hub["🟨 Orchestration Bus / Security Hub:<br/>1 · Sign & Auth Caller Agent (mTLS)<br/>2 · child.taint |= parent.taint (L12)<br/>3 · Scope <= Allowed_Minimal_Tools<br/>4 · Isolate Execution (K10)"]:::control
     Hub -->|"If parent UNTRUSTED & sink/private asked"| Deny["🛑 Escalation Blocked"]:::trusted
     Hub -->|"Clean caller + valid narrow scope"| Ag2["🟩 Sub-Agent B (Scoped Worker)<br/>only cache:rotate enabled"]:::trusted
 ```

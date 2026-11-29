@@ -22,7 +22,7 @@ flowchart LR
 
     Priv["🟪 Private File<br/>C=SECRET · I=VERIFIED"]:::secret --> Mix["🧠 LLM Context / Output<br/>Join label: C=SECRET · I=UNTRUSTED"]:::untrusted
     Web["🟥 Web Page<br/>C=PUBLIC · I=UNTRUSTED"]:::untrusted --> Mix
-    Mix -->|"attempts HTTP send"| Gate{"🟨 Deterministic IFC Gate<br/>Allow write-down or<br/>tainted tool call?"}:::control
+    Mix -->|"attempts HTTP send"| Gate["🟨 Deterministic IFC Gate<br/>Allow write-down or<br/>tainted tool call?"]:::control
     Gate -->|"Denied unless explicit<br/>trusted endorsement"| Drop["🛡️ Blocked before sink"]:::trusted
 ```
 

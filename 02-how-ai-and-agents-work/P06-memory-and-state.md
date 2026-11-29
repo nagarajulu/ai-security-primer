@@ -22,7 +22,7 @@ flowchart LR
 
     Src["🟥 Untrusted input<br/>(web page · email · ticket)"]:::untrusted --> Ctx["1 · Context Window<br/>(current conversation)"]:::neutral
     Ctx -->|"compaction / auto-summary"| Sum["2 · Session Summary<br/>(survives window trim)"]:::untrusted
-    Ctx -->|"memory write tool"| Gate{"🟨 Integrity +<br/>Write Gate?"}:::control
+    Ctx -->|"memory write tool"| Gate["🟨 Integrity +<br/>Write Gate?"]:::control
     Gate -->|"allowed / unvalidated"| LTM["3 · Long-Term User Memory<br/>(persists across sessions)"]:::secret
     LTM -->|"auto-loaded every future turn"| Next["💥 Future Clean Session Hijacked"]:::untrusted
     linkStyle 1,4 stroke:#cf222e,stroke-width:3px

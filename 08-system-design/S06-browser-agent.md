@@ -39,12 +39,16 @@ Running inside a single unlocked profile turns any prompt injection on Tab A int
 
 ## Step 4 · Threat model
 
-| # | Threat | STRIDE | Mechanism | Impact | Likelihood |
-|---|---|---|---|---|---|
-| 1 | Cross-origin session/OTP hijack from public forum comment (`Comet` `B09`) | Elevation / Disclosure | Indirect injection navigates shared browser to user inbox/account page | Critical | High |
-| 2 | Prompt tricks agent into reading or typing saved password onto `evil.example` | Info Disclosure | Browser agent types vault plaintext into untrusted page field (`K19`) | Critical | High |
-| 3 | FQDN trailing-dot / redirect / Punycode bypasses domain allowlist | Security Bypass | Host check forgets trailing `.` (`victim.example.` vs `victim.example`) | High | Medium |
-| 4 | Hidden CSS / screenshot prompt injection overrides action mid-login | Tampering | Offscreen DOM text (`opacity:0`) steers next form click (`A03`) | High | High |
+| Threat (`STRIDE`) | Mechanism | Risk (`Impact / Likelihood`) |
+|---|---|---|
+| Cross-origin session/OTP hijack from public forum comment (`Comet` `B09`, `Elevation / Disclosure`) | Indirect injection navigates shared browser to user inbox/account page | Critical / High |
+| Prompt tricks agent into reading or typing saved password onto `evil.example` (`Info Disclosure`) | Browser agent types vault plaintext into untrusted page field (`K19`) | Critical / High |
+| FQDN trailing-dot / redirect / Punycode bypasses domain allowlist (`Security Bypass`) | Host check forgets trailing `.` (`victim.example.` vs `victim.example`) | High / Medium |
+| Hidden CSS / screenshot prompt injection overrides action mid-login (`Tampering`) | Offscreen DOM text (`opacity:0`) steers next form click (`A03`) | High / High |
+
+### Hardened architecture overview
+
+Browse public pages exclusively inside zero-cookie, zero-vault ephemeral containers (`K17`), isolate authenticated SaaS logins per canonical origin (trailing-dot stripped, Punycode normalized, `B09`), autofill credentials out-of-band without exposing plaintext to the LLM (`K19`), and require out-of-DOM WebAuthn/passkey confirmation (`D06`) on sensitive submits.
 
 <details><summary><b>Solution: hardened design</b></summary>
 

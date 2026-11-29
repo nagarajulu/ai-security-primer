@@ -10,16 +10,16 @@ Because **no single guardrail around an LLM stops every attack** (`T02`), secure
 ## The picture
 
 ```mermaid
-flowchart LR
+flowchart TB
     classDef neutral fill:#f6f8fa,stroke:#57606a,color:#24292f
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    L1["1–2 · Model & Input Formatting<br/>(Alignment · Spotlighting · UTS #39)"]:::neutral --> L2["3 · Runtime Harness / IFC<br/>(Rule of Two · Dual LLM · CaMeL · Taint)"]:::control
-    L2 --> L3["4 · Tool Boundary & Arg Guards<br/>(Progent/OPA · Paths · SQL AST · Pins)"]:::control
-    L3 --> L4["5 · Identity & Scoped Secrets<br/>(Secret broker · Short-lived RFC 8707/8693)"]:::control
-    L4 --> L5["6 · Sandbox & Network Egress<br/>(MicroVM · Deny-by-default IP/CSP · K21)"]:::trusted
-    L5 --> L6["7–8 · HITL & Observability / IR<br/>(Diff HITL · Canary tokens · Kill switch)"]:::trusted
+    L1["1–2 · Model & Input Formatting<br/>Alignment · Spotlighting · Canonicalization"]:::neutral --> L2["3 · Runtime Harness / IFC<br/>Rule of Two · Dual LLM · CaMeL · Taint"]:::control
+    L2 --> L3["4 · Tool Boundary & Arg Guards<br/>Policy Engine · Paths · SQL AST · Schema Pins"]:::control
+    L3 --> L4["5 · Identity & Scoped Secrets<br/>Secret Broker · Short-Lived OAuth Tokens"]:::control
+    L4 --> L5["6 · Sandbox & Network Egress<br/>MicroVM · Deny-by-Default IP & UI Rendering"]:::trusted
+    L5 --> L6["7–8 · HITL & Observability / IR<br/>Diff Approval · Canary Tokens · Kill Switch"]:::trusted
     linkStyle 0,1,2,3,4 stroke:#1a7f37,stroke-width:2px
 ```
 

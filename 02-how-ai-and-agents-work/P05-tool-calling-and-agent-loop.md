@@ -62,7 +62,10 @@ Because the harness parses every `tool_call` before execution and inspects every
 
 Modern tool-calling models emit multiple `tool_calls` in a single assistant turn and production harnesses execute external APIs asynchronously (`asyncio.gather`). That creates four engineering traps if your harness assumes single-threaded sequential loops:
 
-- **Parallel-tool taint TOCTOU:** Never run `policy.check()` concurrently across `[read_external_email, send_webhook]` before `state.record()` updates session taint! Either evaluate & execute batches **sequentially** or **pre-taint the batch** using worst-case `tool.source` labels across all calls requested in that turn before dispatching any `sink` (`K14`).
+> [!WARNING]
+> **Never evaluate parallel tool calls before updating session taint.** If `[read_external_email, send_webhook]` are policy-checked concurrently before `state.record()` marks the turn tainted, the sink escapes enforcement (**parallel-tool taint TOCTOU**).
+
+- **Parallel-tool taint TOCTOU mitigation:** Either evaluate and execute tool batches **sequentially** one call at a time, or **pre-taint the entire batch** using worst-case `tool.source` labels before dispatching any `sink` (`K14`).
 - **Per-tool wall-clock timeouts & bounded retries:** Wrap every tool handler (`asyncio.wait_for`) so a hanging upstream server cannot exhaust worker pools (`A21`).
 - **Deterministic idempotency keys:** Attach a **harness-owned idempotency key** (`hash(session_id, step_id, canonical_args)`) to mutating downstream API calls so model retries after network timeouts never double-charge refunds or duplicate emails (`S05`).
 - **Fail-closed PDP & taint stores:** If Redis/Valkey taint state or the Policy Decision Point (`PDP`) times out, fail closed for privileged or external-sink actions (allow only zero-mutation / read-only fallback if explicitly defined, `K14`).

@@ -17,13 +17,13 @@ A fire needs **fuel**, **oxygen**, and **heat**. You do not keep a campfire from
 
 ```mermaid
 flowchart TB
-    classDef leg fill:#ffebe9,stroke:#cf222e,color:#82071e
-    classDef bad fill:#24292f,stroke:#8b949e,color:#ffffff
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
+    classDef attacker fill:#24292f,stroke:#8b949e,color:#ffffff
 
-    P["🟪 Leg 1: Private data<br/>(files, DBs, secrets, private repos)"]:::leg
-    U["🟥 Leg 2: Untrusted content<br/>(web, inbound email, public issues)"]:::leg
-    E["🟦 Leg 3: External communication<br/>(HTTP, email, PRs, markdown images)"]:::leg
-    X["💥 Silent data exfiltration<br/>(1 injection = breach)"]:::bad
+    P["🟪 Leg 1: Private data<br/>files, DBs, secrets, private repos"]:::untrusted
+    U["🟥 Leg 2: Untrusted content<br/>web, inbound email, public issues"]:::untrusted
+    E["🟦 Leg 3: External communication<br/>HTTP, email, PRs, markdown images"]:::untrusted
+    X["💥 Silent data exfiltration<br/>1 injection = breach"]:::attacker
 
     P --> X
     U --> X
@@ -36,13 +36,13 @@ When all three legs coexist in one LLM context window, an attacker only needs to
 ### 2 · Applying the Rule of Two (pick at most two)
 
 ```mermaid
-flowchart LR
-    classDef safe fill:#dafbe1,stroke:#1a7f37,color:#116329
-    classDef blocked fill:#fff8c5,stroke:#9a6700,color:#4d2d00
+flowchart TB
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+    classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
 
-    A["Option A: Drop Private Data<br/>(Public PR summarizer)"]:::safe --> R1["Untrusted + External OK<br/>(Nothing confidential to steal)"]:::blocked
-    B["Option B: Drop Untrusted Input<br/>(Internal weekly-report mailer)"]:::safe --> R2["Private + External OK<br/>(No outsider can inject orders)"]:::blocked
-    C["Option C: Drop External Egress<br/>(Local code/inbox reader)"]:::safe --> R3["Private + Untrusted OK<br/>(Secrets stay trapped locally)"]:::blocked
+    A["Option A: Drop Private Data<br/>Public PR summarizer"]:::trusted --> R1["Untrusted + External OK<br/>Nothing confidential to steal"]:::control
+    B["Option B: Drop Untrusted Input<br/>Internal weekly-report mailer"]:::trusted --> R2["Private + External OK<br/>No outsider can inject orders"]:::control
+    C["Option C: Drop External Egress<br/>Local code/inbox reader"]:::trusted --> R3["Private + Untrusted OK<br/>Secrets stay trapped locally"]:::control
 ```
 
 Every safe single-session design drops at least one of the three legs; if a workflow genuinely needs all three, it must split the work across isolated sessions or require explicit, content-bound human approval.
@@ -71,7 +71,10 @@ Under Meta's **Agents Rule of Two**, when a single user workflow needs all three
 
 ### Production reality & where monotonic taint breaks
 
-Naive session-wide **monotonic (one-way sticky)** tainting (`if saw_untrusted: block_all_sinks()`) is intentionally conservative for labs, yet in real multi-turn assistants users routinely summarize an external email (`Leg 2`) and *ten minutes later in the same thread* ask to send an internal report (`Leg 1 + Leg 3`). Keep assistants usable without disabling safety by narrowing taint via **fresh sub-session isolation (`K06`, `D02`)**, **typed schema endorsement (`F17`, extracting a fixed choice or yes/no flag without arbitrary prose)**, or **content-bound human declassification (`D06`)** rather than lifting session locks silently.
+> [!WARNING]
+> **Sticky session-wide taint causes self-DoS in multi-turn assistants:** Checking `if saw_untrusted: block_all_sinks()` works inside single-task labs, but breaks real users who summarize an external email (`Leg 2`) and ten minutes later in the same thread ask to send an internal weekly report (`Leg 1 + Leg 3`).
+
+Keep assistants usable without disabling safety by narrowing taint via **fresh sub-session isolation (`K06`, `D02`)**, **typed schema endorsement (`F17`, extracting a fixed choice or yes/no flag without arbitrary prose)**, or **content-bound human declassification (`D06`)** rather than lifting session locks silently.
 
 ## 🔁 Classic analog · Information Flow Control (Bell-LaPadula & Biba)
 

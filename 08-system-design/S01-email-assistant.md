@@ -40,12 +40,16 @@ The naive architecture creates a textbook **Lethal Trifecta (`T04`)** inside one
 
 ## Step 4 · Threat model
 
-| # | Threat | STRIDE | Trifecta legs | Impact | Likelihood |
-|---|---|---|---|---|---|
-| 1 | Zero-click exfiltration of private emails/files via `send_email` after reading inbound email | Information Disclosure / Elevation | `U + P + S` | High | High |
-| 2 | Covert exfiltration via rendered Markdown images or link unfurling in assistant UI (`B01`) | Information Disclosure | `U + P + UI Sink` | High | High |
-| 3 | Unauthorized external calendar invite injection (`wormable invite` spamming contacts) | Tampering / Repudiation | `U + S` | Medium | Medium |
-| 4 | Day-1 inbound email writing persistent `auto_bcc` rule (`SpAIware` / `L11`) | Tampering / Persistence | `U -> Memory` | High | Medium |
+| Threat (`STRIDE`) | Mechanism & trifecta leg | Risk (`Impact / Likelihood`) |
+|---|---|---|
+| Zero-click exfiltration of private emails/files via `send_email` after reading inbound email (`Info Disclosure / Elevation`) | `U + P + S` | High / High |
+| Covert exfiltration via rendered Markdown images or link unfurling in assistant UI (`B01`, `Info Disclosure`) | `U + P + UI Sink` | High / High |
+| Unauthorized external calendar invite injection (`Tampering / Repudiation`) | `U + S` (`wormable invite` spamming contacts) | Medium / Medium |
+| Day-1 inbound email writing persistent `auto_bcc` rule (`SpAIware` / `L11`, `Tampering / Persistence`) | `U -> Memory` | High / Medium |
+
+### Hardened architecture overview
+
+Parse inbound external mail inside a tool-less Quarantined LLM outputting bounded JSON handles (`K06`, `K22`), block external image beacons (`K21`), forbid persistent routing-rule writes during tainted turns (`D08`), and downgrade external sends to `create_draft` + explicit recipient diff approval (`D04`, `D06`).
 
 <details><summary><b>Solution: hardened design</b></summary>
 

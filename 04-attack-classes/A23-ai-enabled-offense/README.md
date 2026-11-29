@@ -26,7 +26,7 @@ flowchart LR
 
     Op["⬛ Threat Actor<br/>(GTG-1002 / GTG-20006)"]:::attacker -->|"MCP + Coding Agent<br/>decomposed benign-looking steps"| Net["🌐 ~30 Victim Targets<br/>(80-90% tactical ops automated)"]:::untrusted
     Mal["⬛ Trojanized npm Package<br/>(Nx s1ngularity)"]:::attacker -->|"invokes victim's installed AI CLI"| Dev["💻 Developer Host Secrets<br/>(.env / SSH / GitHub tokens)"]:::untrusted
-    Net --> Det{"🟨 Abuse Telemetry +<br/>Behavioral Tempo +<br/>Strict Egress / Secrets Controls (D13 / K19)"}:::control
+    Net --> Det["🟨 Abuse Telemetry +<br/>Behavioral Tempo +<br/>Strict Egress / Secrets Controls (D13 / K19)"]:::control
     Dev --> Det
     Det --> Stop["🟩 Blocked / Revoked"]:::trusted
     linkStyle 0,1 stroke:#cf222e,stroke-width:3px

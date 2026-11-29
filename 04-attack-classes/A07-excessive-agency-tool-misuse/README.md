@@ -26,7 +26,7 @@ flowchart LR
 
     Input["🟥 Ticket / User Task / Mistake"]:::untrusted --> LLM["🧠 Agent Planner"]:::neutral
     subgraph TB1 ["Trust boundary: tool catalog & harness"]
-        LLM -->|"Broad tools + Admin cred + No HITL"| Gate{"🟨 Scope Gate (D05 / K14)<br/>Task-scoped RPCs & Read-only Role?"}:::control
+        LLM -->|"Broad tools + Admin cred + No HITL"| Gate["🟨 Scope Gate (D05 / K14)<br/>Task-scoped RPCs & Read-only Role?"]:::control
     end
     Gate -->|"Excessive agency left open"| Prod["🟪 Live Prod DB · Cloud Admin · Shell"]:::secret
     style TB1 fill:none,stroke:#cf222e,stroke-width:2px,stroke-dasharray:6 4

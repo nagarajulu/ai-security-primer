@@ -26,7 +26,7 @@ flowchart LR
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
     T1["🟥 Tab 1: Untrusted Web Page<br/>(Reddit comment / hidden DOM)"]:::untrusted --> BA["🧠 Browser / GUI Agent"]:::untrusted
-    BA --> Gate{"🟨 Ephemeral Unauth Profile +<br/>Origin Isolation + HITL (S06)"}:::control
+    BA --> Gate["🟨 Ephemeral Unauth Profile +<br/>Origin Isolation + HITL (S06)"]:::control
     Gate -->|"Without isolation: shared cookies"| T2["🟪 Tab 2: Logged-In Gmail / Bank / Password Vault"]:::secret
     T2 -->|"cross-tab read / OTP theft"| Atk["⬛ Attacker"]:::attacker
     Gate -->|"Isolated sandbox browser"| Safe["🟩 Safe Read-Only Browse"]:::trusted

@@ -21,7 +21,7 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    Atk["⬛ Competitor / Adversary"]:::attacker -->|"High-volume queries +<br/>logit-bias / logprobs probes"| API{"🟨 Hide Full Logprobs +<br/>Per-Tenant Rate Limits +<br/>API Audit (K23)"}:::control
+    Atk["⬛ Competitor / Adversary"]:::attacker -->|"High-volume queries +<br/>logit-bias / logprobs probes"| API["🟨 Hide Full Logprobs +<br/>Per-Tenant Rate Limits +<br/>API Audit (K23)"]:::control
     Atk -->|"SSRF / exposed bucket / RCE (A17)"| Store["🟪 Proprietary Weights Checkpoint"]:::secret
     API -->|"Without limits: clone surrogate or recover dimensions"| Clone["💥 Distilled Surrogate /<br/>Hidden Dim Leaked"]:::untrusted
     API -->|"Bounded outputs + rate caps"| Safe["🟩 Normal API Service"]:::trusted

@@ -19,7 +19,7 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    PR["⚙️ System Change / Vendor Intake"] --> Gate{"🟨 Governance Templates:<br/>1 · TPRM Intake (models · SaaS · MCP)<br/>2 · Launch Readiness (Alpha / Beta / GA)<br/>3 · Time-Bounded Waiver (<= 90d expiry)"}:::control
+    PR["⚙️ System Change / Vendor Intake"] --> Gate["🟨 Governance Templates:<br/>1 · TPRM Intake (models · SaaS · MCP)<br/>2 · Launch Readiness (Alpha / Beta / GA)<br/>3 · Time-Bounded Waiver (<= 90d expiry)"]:::control
     Gate -->|"All gates passed or capped waiver approved"| Go["🟩 Go / Conditional Go (K30 Telemetry Active)"]:::trusted
     Gate -->|"Open P0 gap · no waiver"| Stop["🛑 No-Go Hold (D12 Stage 5)"]:::untrusted
     linkStyle 1 stroke:#1a7f37,stroke-width:2px

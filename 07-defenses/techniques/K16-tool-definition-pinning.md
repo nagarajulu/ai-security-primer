@@ -10,15 +10,15 @@
 ## The picture
 
 ```mermaid
-flowchart LR
+flowchart TB
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    Srv["🌐 MCP Server tools/list<br/>(runtime tool schemas)"]:::untrusted --> Hash["🟨 Compute Canonical SHA-256<br/>json(name + description + schema)<br/>in prepare_tools() (L06)"]:::control
-    Pin["🔒 Approved Manifest Lockfile<br/>(installed & signed hashes)"]:::trusted --> Hash
-    Hash -->|"Digest exact match"| OK["🟩 Expose Tool to LLM"]:::trusted
-    Hash -->|"Mismatch or unknown tool"| Block["🛡️ Quarantine Tool + Alert Admin"]:::untrusted
+    Srv["🌐 MCP Server tools/list<br/>Runtime tool schemas"]:::untrusted --> Hash["🟨 Compute Canonical SHA-256<br/>Digest before LLM exposure"]:::control
+    Pin["🔒 Approved Manifest Lockfile<br/>Signed baseline hashes"]:::trusted --> Hash
+    Hash -->|"Exact digest match"| OK["🟩 Expose Tool to LLM"]:::trusted
+    Hash -->|"Mismatch or unknown tool"| Block["🛡️ Quarantine Tool + Alert Admin"]:::control
     linkStyle 2 stroke:#1a7f37,stroke-width:2px
     linkStyle 3 stroke:#cf222e,stroke-width:2px
 ```

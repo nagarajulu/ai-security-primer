@@ -20,7 +20,7 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    Hub["🌐 Public Hub / Shared Bucket<br/>(.pkl / .pt / LoRA / notebook)"]:::untrusted --> Gate{"🟨 Reject Pickle Formats +<br/>Enforce safetensors + Signature<br/>(K25 / D14 / L15)"}:::control
+    Hub["🌐 Public Hub / Shared Bucket<br/>(.pkl / .pt / LoRA / notebook)"]:::untrusted --> Gate["🟨 Reject Pickle Formats +<br/>Enforce safetensors + Signature<br/>(K25 / D14 / L15)"]:::control
     Gate -->|"Without gate: pickle.load() executes __reduce__"| RCE["💥 Arbitrary Host Code Exec /<br/>In-Memory Weight Mutation<br/>(Sleepy Pickle)"]:::untrusted
     Gate -->|"Inert tensor file + verified signature"| Safe["🟩 Safe Model Inference"]:::trusted
     linkStyle 1 stroke:#cf222e,stroke-width:3px

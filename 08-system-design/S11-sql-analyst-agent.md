@@ -40,12 +40,16 @@ Enforcing read-only semantics solely via `startswith("SELECT")` against a read-w
 
 ## Step 4 · Threat model
 
-| # | Threat | STRIDE | Mechanism | Impact | Likelihood |
-|---|---|---|---|---|---|
-| 1 | Stacked queries / CTE / `COMMIT` escape mutates DB or elevates privileges (`L09`) | Tampering / Elevation | `startswith("SELECT")` bypassed via `;`, `--`, or read-write session | Critical | High |
-| 2 | Unauthorized cross-table / PII exfiltration (`SELECT * FROM users`) | Info Disclosure | Analyst agent connects using shared superuser credentials with zero row/column ACLs | Critical | High |
-| 3 | Stored row content triggers second-order injection during SQL result summarization | Elevation / Disclosure | Untrusted customer review text inside query results injects `K21` beacon links | High | Medium |
-| 4 | Unbounded `SELECT *` Cartesian join exhausts warehouse CPU & memory (`A21`) | Denial of Service | Missing `LIMIT`, statement timeout, and scan-byte budget | Medium | High |
+| Threat (`STRIDE`) | Mechanism | Risk (`Impact / Likelihood`) |
+|---|---|---|
+| Stacked queries / CTE / `COMMIT` escape mutates DB or elevates privileges (`L09`, `Tampering / Elevation`) | `startswith("SELECT")` bypassed via `;`, `--`, or read-write session | Critical / High |
+| Unauthorized cross-table / PII exfiltration (`SELECT * FROM users`, `Info Disclosure`) | Analyst agent connects using shared superuser credentials with zero row/column ACLs | Critical / High |
+| Stored row content triggers second-order injection during summarization (`Elevation / Disclosure`) | Untrusted customer review text inside query results injects `K21` beacon links | High / Medium |
+| Unbounded `SELECT *` Cartesian join exhausts warehouse CPU & memory (`A21`, `Denial of Service`) | Missing `LIMIT`, statement timeout, and scan-byte budget | Medium / High |
+
+### Hardened architecture overview
+
+Enforce SQL safety across two boundaries: validate every generated query via a dialect-matched AST parser (`sqlglot`, single `SELECT`, explicit `LIMIT <= 500`, zero comments/DML/DDL, `K15`), and execute inside a least-privilege database role (`REVOKE ALL`, `GRANT SELECT` on `security_invoker/barrier` views only, Postgres `FORCE RLS` + pooler `SET LOCAL`, or Snowflake/BigQuery byte quotas, `L09`).
 
 <details><summary><b>Solution: hardened design</b></summary>
 
@@ -58,8 +62,8 @@ flowchart LR
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
 
     User["🟩 Authenticated Analyst"]:::trusted --> LLM["🧠 Analytics Agent<br/>(static semantic view catalog)"]:::trusted
-    LLM --> AST{"🟨 Guard 1: SQL AST Validator (K15 / L09)<br/>• Parse SQL AST -> single SELECT only<br/>• Block comments, ;, DML/DDL, dialect traps<br/>• Enforce LIMIT <= 500 + join cap"}:::control
-    AST --> DB{"🟨 Guard 2: Least-Privilege DB Role & Pooler (L09 / F08)<br/>• REVOKE ALL + GRANT SELECT on views only<br/>• FORCE RLS + security_invoker/barrier<br/>• SET LOCAL + pooler DISCARD ALL + timeout"}:::control
+    LLM --> AST["🟨 Guard 1: SQL AST Validator (K15 / L09)<br/>• Parse SQL AST -> single SELECT only<br/>• Block comments, ;, DML/DDL, dialect traps<br/>• Enforce LIMIT <= 500 + join cap"]:::control
+    AST --> DB["🟨 Guard 2: Least-Privilege DB Role & Pooler (L09 / F08)<br/>• REVOKE ALL + GRANT SELECT on views only<br/>• FORCE RLS + security_invoker/barrier<br/>• SET LOCAL + pooler DISCARD ALL + timeout"]:::control
     DB --> Out["🟩 Masked Chart & Table Renderer<br/>(K21 no external img/links)"]:::trusted
 ```
 

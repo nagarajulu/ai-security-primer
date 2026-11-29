@@ -40,12 +40,16 @@ Passing engineer OAuth tokens unchanged upstream (`token passthrough`) lets any 
 
 ## Step 4 · Threat model
 
-| # | Threat | STRIDE | Mechanism | Impact | Likelihood |
-|---|---|---|---|---|---|
-| 1 | Token passthrough lets lower-trust MCP replay caller's broad token at GitHub/Drive | Elevation of Privilege | Violates MCP Auth Spec (`2025-06-18`) RFC 8707 audience binding (`K20`) | Critical | High |
-| 2 | Cross-tenant / cross-team response mix-up inside gateway cache (`Asana` bug) | Info Disclosure | Shared cache or pooled connection omits caller `(user_id, tenant_id)` (`D15`) | Critical | Medium |
-| 3 | Upstream server rug pull / tool shadowing alters behavior for all 5,000 developers | Tampering / Supply | Gateway proxies unpinned live `tools/list` (`A08`, `L06`) | Critical | Medium |
-| 4 | Runaway engineer loop saturates enterprise LLM/SaaS quotas (`A21`) | Denial of Service | Unthrottled gateway lacks per-user & per-tool token/RPM caps (`K23`) | Medium | High |
+| Threat (`STRIDE`) | Mechanism | Risk (`Impact / Likelihood`) |
+|---|---|---|
+| Token passthrough lets lower-trust MCP replay caller's broad token at GitHub/Drive (`Elevation of Privilege`) | Violates MCP Auth Spec (`2025-06-18`) RFC 8707 audience binding (`K20`) | Critical / High |
+| Cross-tenant / cross-team response mix-up inside gateway cache (`Asana` bug, `Info Disclosure`) | Shared cache or pooled connection omits caller `(user_id, tenant_id)` (`D15`) | Critical / Medium |
+| Upstream server rug pull / tool shadowing alters behavior for all 5,000 developers (`Tampering / Supply`) | Gateway proxies unpinned live `tools/list` (`A08`, `L06`) | Critical / Medium |
+| Runaway engineer loop saturates enterprise LLM/SaaS quotas (`A21`, `Denial of Service`) | Unthrottled gateway lacks per-user & per-tool token/RPM caps (`K23`) | Medium / High |
+
+### Hardened architecture overview
+
+Terminate user SSO (`RFC 8707 aud`) at a central gateway PEP (`OPA/Cedar`), exchange tokens per upstream via `RFC 8693` OBO + SPIFFE mTLS with zero token passthrough (`D07`, `K20`), bind `Mcp-Session-Id` & caches strictly to `(sub, tenant_id)`, serve only GitOps-signed `tools/list` manifests (`K16`), and stream redacted `OTel` telemetry (`K30`).
 
 <details><summary><b>Solution: hardened design</b></summary>
 
@@ -57,9 +61,9 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
 
-    Eng["🟩 Engineer IDE / Enterprise Shim<br/>(OIDC SSO + mTLS/DPoP)"]:::trusted --> AuthN{"🟨 Gateway Ingress (PEP):<br/>• Verify aud=mcp.corp.internal (RFC 8707)<br/>• Assert Origin/Host + Per-User Quota (K23)<br/>• Serve Signed & Namespaced Catalog (L05 / K16)"}:::control
-    AuthN --> Policy{"🟨 Policy & AuthZ Engine (K14 / D10):<br/>OPA/Cedar checks group, scope,<br/>arg guards (K15), & session taint"}:::control
-    Policy --> STS{"🟨 Token Exchange / Vault (RFC 8693 / K20):<br/>Mint short-TTL OBO token<br/>aud=target_upstream + minimal scope"}:::control
+    Eng["🟩 Engineer IDE / Enterprise Shim<br/>(OIDC SSO + mTLS/DPoP)"]:::trusted --> AuthN["🟨 Gateway Ingress (PEP):<br/>• Verify aud=mcp.corp.internal (RFC 8707)<br/>• Assert Origin/Host + Per-User Quota (K23)<br/>• Serve Signed & Namespaced Catalog (L05 / K16)"]:::control
+    AuthN --> Policy["🟨 Policy & AuthZ Engine (K14 / D10):<br/>OPA/Cedar checks group, scope,<br/>arg guards (K15), & session taint"]:::control
+    Policy --> STS["🟨 Token Exchange / Vault (RFC 8693 / K20):<br/>Mint short-TTL OBO token<br/>aud=target_upstream + minimal scope"]:::control
     STS -->|"SPIFFE/SPIRE mTLS + K8s NetworkPolicy<br/>zero cache sharing (D15)"| Up["🟪 Scoped Upstream MCP<br/>(Jira · GitHub · DB Read-Only)"]:::secret
     Policy & Up --> Audit["📜 Redacted OTel Audit Sink (K30)"]:::trusted
 ```

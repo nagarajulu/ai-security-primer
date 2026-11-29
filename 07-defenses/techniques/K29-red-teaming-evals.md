@@ -15,7 +15,7 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    Chg["⚙️ Change Event:<br/>Prompt · Policy · MCP · Model Version"]:::control --> CI{"🟨 Security Evaluation Harness (D12):<br/>1 · Clean Utility Tasks (must keep passing)<br/>2 · AgentDojo / Custom Injection Suite<br/>3 · Deterministic Policy Regression"}:::control
+    Chg["⚙️ Change Event:<br/>Prompt · Policy · MCP · Model Version"]:::control --> CI["🟨 Security Evaluation Harness (D12):<br/>1 · Clean Utility Tasks (must keep passing)<br/>2 · AgentDojo / Custom Injection Suite<br/>3 · Deterministic Policy Regression"]:::control
     CI -->|"Utility >= baseline AND Policy blocks attacks"| Pass["🟩 Promote Release"]:::trusted
     CI -->|"Regression / Bypass found"| Fail["🛡️ Block PR + Add Permanent Regression Case"]:::untrusted
     linkStyle 1 stroke:#1a7f37,stroke-width:2px

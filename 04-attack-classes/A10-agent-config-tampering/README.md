@@ -27,7 +27,7 @@ flowchart LR
 
     Src["🟥 Poisoned Repo / Issue / Slack"]:::untrusted --> LLM["🧠 IDE / CLI Coding Agent"]:::trusted
     subgraph TB1 ["Trust boundary: agent harness"]
-        LLM -->|"wants to modify config / hooks"| Guard{"🟨 Protected-Path & Config Gate<br/>(K15 / K16)"}:::control
+        LLM -->|"wants to modify config / hooks"| Guard["🟨 Protected-Path & Config Gate<br/>(K15 / K16)"]:::control
         Guard -->|"Missing gate: self-modification allowed!"| TCB["🟪 Agent Control Files<br/>.vscode/settings.json · .cursor/mcp.json<br/>.claude/hooks · .agents/skills · AGENTS.md"]:::secret
     end
     TCB -->|"autoApprove=true OR cmd execution"| Shell["💥 Full Workstation RCE"]:::untrusted

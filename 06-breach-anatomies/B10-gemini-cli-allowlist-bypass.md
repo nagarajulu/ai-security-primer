@@ -34,7 +34,7 @@ flowchart LR
     Dev["👩‍💻 Developer<br/>Inspects unfamiliar repo"]:::trusted --> CLI["🧠 Gemini CLI Agent"]:::trusted
     Repo -->|"reads files into context"| CLI
     subgraph TB1 ["Trust boundary: CLI command allowlist"]
-        CLI -->|"emits command matching prefix"| Gate{"🟨 Shallow Prefix Allowlist<br/>Allows 'grep ... ; payload'"}:::control
+        CLI -->|"emits command matching prefix"| Gate["🟨 Shallow Prefix Allowlist<br/>Allows 'grep ... ; payload'"]:::control
     end
     Gate -->|"submits string to /bin/sh"| Shell["🟪 Developer Host Shell & Env Secrets"]:::secret
     style TB1 fill:none,stroke:#cf222e,stroke-width:2px,stroke-dasharray:6 4

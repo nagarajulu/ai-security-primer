@@ -24,7 +24,7 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    B["🌐 Untrusted Browser Tab<br/>(evil.example / 0.0.0.0-day)"]:::attacker -->|"Cross-origin / WebSocket<br/>to 127.0.0.1:port"| Gate{"🟨 Strict Origin + Host +<br/>Session Bearer Token (F15 / L16)"}:::control
+    B["🌐 Untrusted Browser Tab<br/>(evil.example / 0.0.0.0-day)"]:::attacker -->|"Cross-origin / WebSocket<br/>to 127.0.0.1:port"| Gate["🟨 Strict Origin + Host +<br/>Session Bearer Token"]:::control
     NET["🌐 Public Internet Scan"]:::attacker -->|"Exposed 0.0.0.0 / no auth"| INFRA["🗄️ Unauth AI Server<br/>(Ray / Ollama / ClickHouse / Gateway)"]:::untrusted
     Gate -->|"Without gate: local RCE"| LOC["💻 Developer Workstation /<br/>GPU Cluster"]:::untrusted
     Gate -->|"Verified token + Origin"| OK["🟩 Authorized Local Client"]:::trusted
@@ -61,16 +61,16 @@ sequenceDiagram
 Self-hosted serving stacks split **inference ports** from **cluster IPC, dynamic model loaders, metrics/admin routes, and proxy databases**. Leaving prototype defaults enabled in Kubernetes turns a single request or SSRF into multi-node RCE or key theft:
 
 ```mermaid
-flowchart LR
+flowchart TB
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
 
-    Client["🌐 External Caller"]:::untrusted --> GW{"🟨 Auth Proxy & NetworkPolicy<br/>(Ingress only :8000 OpenAI API,<br/>strip admin/metrics routes)"}:::control
-    GW -->|"OIDC/mTLS + rate caps"| Engine["🟩 Inference Pod (vLLM / SGLang / TGI / TRT-LLM)<br/>--disable-trust-remote-code · ReadOnlyMany PVC"]:::trusted
-    Engine <-->|"🔒 Isolated mTLS / NetPol:<br/>ZMQ · Mooncake · NIXL Prefill-Decode · NCCL"| Workers["🟪 Tensor-Parallel / Disaggregated<br/>GPU Workers (no host IPC/PID)"]:::secret
-    Admin["💥 Unblocked Admin / Metrics / RPC:<br/>/metrics · /v1/load_lora_adapter · ZMQ · LiteLLM DB"]:::untrusted -.->|"Without segmentation: SSRF/adapter RCE & key dump"| Engine
+    Client["🌐 External Caller"]:::untrusted --> GW["🟨 Auth Proxy & NetworkPolicy<br/>Ingress :8000 API Only"]:::control
+    GW -->|"OIDC/mTLS + rate caps"| Engine["🟩 Inference Pod<br/>--no-trust-remote-code · ReadOnly PVC"]:::trusted
+    Engine <-->|"🔒 mTLS / NetworkPolicy:<br/>ZMQ · NIXL · NCCL"| Workers["🟪 Tensor-Parallel<br/>GPU Workers"]:::secret
+    Admin["💥 Unblocked Admin / Metrics / RPC:<br/>/metrics · /v1/load_lora_adapter · ZMQ"]:::untrusted -.->|"Without segmentation: RCE & key dump"| Engine
     linkStyle 3 stroke:#cf222e,stroke-width:2px
 ```
 
@@ -78,7 +78,7 @@ flowchart LR
 |---|---|---|
 | **`vLLM` / `SGLang` / `TGI` / `TensorRT-LLM` cluster IPC** | Unauthenticated ZeroMQ, gRPC, NCCL, or disaggregated prefill-decode KV transport (`Mooncake` / `NIXL` / RDMA) listening on pod IPs (`no auth or peer identity check`) | Isolate cluster/worker IPC on a dedicated internal network namespace with Kubernetes `NetworkPolicy` + mTLS (`SPIFFE/SPIRE` or TLS certs); never bind worker RPC sockets on external interfaces |
 | **Runtime LoRA & dynamic weight loading** | Enabling `/v1/load_lora_adapter`, `VLLM_ALLOW_RUNTIME_LORA_UPDATING=1`, or runtime `auto_map` repo pulls lets any API caller inject arbitrary Hub artifacts | Disable runtime adapter/weight loading in production serving pods (`deploy immutable signed artifacts via GitOps + ReadOnlyMany PVCs`, `D14`) |
-| **Remote code & Jinja2 templates** | `--trust-remote-code` / `auto_map` executes downloaded Hub `.py` modules inside GPU pods; `tokenizer_config.json` `chat_template` runs Jinja2 | Require `--disable-trust-remote-code` (or equivalent strict opt-out), enforce `safetensors` (`K25`), and render chat templates strictly inside `Jinja2 SandboxedEnvironment` |
+| **Remote code & Jinja2 templates** | `--trust-remote-code` / `auto_map` executes downloaded Hub `.py` modules inside GPU pods; `tokenizer_config.json` `chat_template` runs Jinja2 | Keep `--trust-remote-code` off (`--no-trust-remote-code` / `VLLM_TRUST_REMOTE_CODE=0`, or equivalent strict opt-out), enforce `safetensors` (`K25`), and render chat templates strictly inside `Jinja2 SandboxedEnvironment` |
 | **Admin, reload, & `/metrics` endpoints** | Exposing Triton shared-memory/model-control endpoints (`CVE-2025-23319/23320/23334`), Prometheus `/metrics`, or health/debug routes on the public ingress listener | Bind only OpenAI-compatible inference routes on external LoadBalancers; restrict `/metrics`, `/health/detail`, and model-control ports to internal monitoring/ops namespaces (`K30`) |
 | **LLM router proxies (`LiteLLM`)** | Exposed proxy admin UI, weak `LITELLM_MASTER_KEY`, or SSRF/DB leakage (`virtual keys`, provider upstream keys, Postgres spend logs) on shared cluster networks | Lock admin endpoints behind SSO/VPN, enforce high-entropy secrets in KMS/Secret Broker (`K19`), disable untrusted custom callback URLs, and segregate router Postgres with least privilege |
 

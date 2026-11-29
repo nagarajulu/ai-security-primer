@@ -40,39 +40,31 @@ Classic security principles and AI mechanics intersect at four core failures, wh
 ### 2 · Signature thesis: classic principles → real AI breaches
 
 ```mermaid
-flowchart LR
-    classDef p fill:#dafbe1,stroke:#1a7f37,color:#116329
-    classDef i fill:#ffebe9,stroke:#cf222e,color:#82071e
+flowchart TB
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
 
-    P1["Code / data separation<br/>(SQLi, 2600 Hz)"]:::p
-    P2["Confused deputy<br/>(Hardy 1988)"]:::p
-    P3["Least privilege"]:::p
-    P4["Complete mediation"]:::p
-    P5["Secure defaults"]:::p
-    P6["Safe deserialization"]:::p
-    P7["Self-protection of TCB"]:::p
+    subgraph Core["Classic Security Principles"]
+        C1["Code & Data Separation<br/>+ Complete Mediation"]:::trusted
+        C2["Least Privilege &<br/>Confused-Deputy Control"]:::trusted
+        C3["Secure Defaults &<br/>Safe Deserialization"]:::trusted
+        C4["Tamper-Proof Control<br/>Guardrails Outside Core"]:::trusted
+    end
 
-    I1["EchoLeak"]:::i
-    I2["GitHub MCP toxic flow"]:::i
-    I3["Supabase MCP"]:::i
-    I4["Gemini CLI bypass"]:::i
-    I5["ShadowRay / MCP Inspector"]:::i
-    I6["HF pickle / LangGrinch"]:::i
-    I7["Perplexity Comet"]:::i
-    I8["Copilot YOLO / CurXecute"]:::i
+    subgraph Incidents["Real AI Agent Breaches"]
+        B1["EchoLeak & Perplexity Comet<br/>(Untrusted Text Steals Secrets)"]:::untrusted
+        B2["GitHub MCP & Supabase MCP<br/>(Broad Tokens Abused via Data)"]:::untrusted
+        B3["ShadowRay, MCP Inspector & HF Pickle<br/>(Open Ports & Unsafe Model Loads)"]:::untrusted
+        B4["Copilot YOLO & CurXecute<br/>(Agent Rewrites Own Auto-Approve)"]:::untrusted
+    end
 
-    P1 --> I1 & I2 & I7
-    P2 --> I2 & I3 & I7
-    P3 --> I3
-    P4 --> I4
-    P5 --> I5
-    P6 --> I6
-    P7 --> I8
+    C1 --> B1
+    C2 --> B2
+    C3 --> B3
+    C4 --> B4
 ```
 
-When you trace real-world incidents back to their root cause, the exact same seven Saltzer–Schroeder and Secure-SDLC (Software Development Lifecycle) principles reappear across different vendors and protocols. *(New to these incident names? Don't worry — every one on the right is unpacked step by step in Part 6; for now, focus on the seven principles on the left.)*
-
-> **Plain-English legend for the classic references above:** `SQLi` = SQL injection · `2600 Hz` = 1970s phone-phreaking where audio tones inside the voice line acted as control commands · `Hardy 1988` = the original "confused deputy" compiler bug where a privileged helper abused its own write permissions for an unprivileged caller · `TCB` (Trusted Computing Base) = the core security-enforcing code that must protect its own rules · `IFC` (Information-Flow Control, covered in [F17](../01-security-fundamentals/F17-information-flow-control.md)) = tracking where private or untrusted data is allowed to travel.
+When you trace real-world AI breaches back to their root cause, the exact same seven Saltzer–Schroeder and Secure-SDLC principles reappear across different vendors and protocols — documented incident by incident in Part 6.
 
 ## How it works
 

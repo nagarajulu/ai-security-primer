@@ -31,7 +31,7 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    Tab["🌐 Any Untrusted Browser Tab"]:::attacker -->|"Cross-origin / 0.0.0.0-day / WS<br/>to 127.0.0.1:6277 or gatewayUrl"| Gate{"🟨 Origin + Host Allowlist +<br/>Constant-Time Token Auth (L16)"}:::control
+    Tab["🌐 Any Untrusted Browser Tab"]:::attacker -->|"Cross-origin / 0.0.0.0-day / WS<br/>to 127.0.0.1:6277 or gatewayUrl"| Gate["🟨 Origin + Host Allowlist +<br/>Constant-Time Token Auth (L16)"]:::control
     Scan["🌐 Public Internet Scanner"]:::attacker -->|"0.0.0.0 exposed cluster / gateway"| Dev["⚙️ Unauthenticated AI Service<br/>(Ray / Ollama / Inspector / OpenClaw)"]:::untrusted
     Gate -->|"Without gate: local shell / secrets"| Host["🟪 Workstation Keys & Cloud Creds"]:::secret
     Gate -->|"Authenticated local CLI only"| OK["🟩 Safe Developer Tool"]:::trusted
@@ -85,7 +85,7 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    Req["🟥 HTTP / WebSocket Request"]:::untrusted --> Guard{"🟨 Check 1: Host == 127.0.0.1:port<br/>Check 2: Exact Origin Match<br/>Check 3: Bearer Session Token (L16)"}:::control
+    Req["🟥 HTTP / WebSocket Request"]:::untrusted --> Guard["🟨 Check 1: Host == 127.0.0.1:port<br/>Check 2: Exact Origin Match<br/>Check 3: Bearer Session Token (L16)"]:::control
     Guard -->|"Fail any check -> 403 / 401"| Deny["🛑 Blocked Safely"]:::trusted
     Guard -->|"All pass (or Unix socket 0600)"| Exec["🟩 Authorized Local Call"]:::trusted
 ```

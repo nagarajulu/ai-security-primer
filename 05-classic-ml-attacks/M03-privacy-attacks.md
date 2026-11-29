@@ -21,7 +21,7 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    TR["🟪 Training Set<br/>(records, emails, PII, code)"]:::secret --> Gate{"🟨 Pre-Train Scrub + Dedup +<br/>DP-SGD Noise/Clipping (K28 / D15)"}:::control
+    TR["🟪 Training Set<br/>(records, emails, PII, code)"]:::secret --> Gate["🟨 Pre-Train Scrub + Dedup +<br/>DP-SGD Noise/Clipping (K28 / D15)"]:::control
     Gate -->|"Without DP / scrub"| Mod["🧠 Model Weights<br/>(memorized tail examples)"]:::untrusted
     Atk["⬛ Black-Box Queryer"]:::attacker -->|"confidence / divergence prompts"| Mod
     Mod -->|"MIA bit / verbatim PII"| Leak["💥 Membership or Training Data Leaked"]:::untrusted

@@ -28,7 +28,7 @@ flowchart LR
     User["🟩 User OAuth / Static Admin Key"]:::trusted -->|"Mistake: token passthrough / broad secret"| Host["🧠 Host Agent / Sub-agent"]:::secret
     Atk["⬛ Prompt Injection / Malicious Server"]:::attacker -->|"exploits ambient privilege"| Host
     subgraph TB1 ["Trust boundary: identity & token broker"]
-        Gate{"🟨 Scoped Token Exchange (K20)<br/>RFC 8707 aud + Taint Check?"}:::control
+        Gate["🟨 Scoped Token Exchange (K20)<br/>RFC 8707 aud + Taint Check?"]:::control
     end
     Host --> Gate
     Gate -->|"Without gate: replays to wrong API or tenant"| VictimAPI["🟪 Downstream DB / CI / Cross-Tenant Store"]:::secret

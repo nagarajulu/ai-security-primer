@@ -18,7 +18,7 @@ flowchart LR
 
     Priv["🟪 Data Item A<br/>(C=SECRET, I=TRUSTED)"]:::secret --> Lattice["🟨 FIDES Label Lattice &<br/>Selective Hiding Engine"]:::control
     Web["🟥 Data Item B<br/>(C=PUBLIC, I=UNTRUSTED)"]:::untrusted --> Lattice
-    Lattice -->|"Secrets hidden from untrusted<br/>branches / sinks blocked"| Tool{"🟨 Tool Sink Check<br/>Labels Compatible?"}:::control
+    Lattice -->|"Secrets hidden from untrusted<br/>branches / sinks blocked"| Tool["🟨 Tool Sink Check<br/>Labels Compatible?"]:::control
     Tool -->|"Only compliant flows pass"| Safe["🟩 Safe Verified Action"]:::trusted
     linkStyle 2,3 stroke:#1a7f37,stroke-width:2px
 ```

@@ -27,7 +27,7 @@ flowchart LR
 
     Atk["⬛ Prompt Injection OR Direct Client"]:::attacker -->|"malicious URL / path / flag"| LLM["🧠 LLM / JSON-RPC Caller"]:::neutral
     subgraph TB1 ["Trust boundary: MCP server / tool runtime"]
-        LLM --> Gate{"🟨 Deterministic Tool Guard (K15)<br/>Canonical path · Private-IP block<br/>argv '--' · SQL role · Strict CORS"}:::control
+        LLM --> Gate["🟨 Deterministic Tool Guard (K15)<br/>Canonical path · Private-IP block<br/>argv '--' · SQL role · Strict CORS"]:::control
         Gate -->|"Missing or flawed check"| Handler["🟥 Fragile Wrapper<br/>requests · open · git · subprocess"]:::untrusted
     end
     Handler --> Target["🟪 Cloud IMDS · ~/.ssh · Host Shell · DB"]:::secret

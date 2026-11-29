@@ -27,7 +27,7 @@ flowchart LR
 
     Atk["⬛ Attacker"]:::attacker -->|"plants 5 texts / public wiki / CRM lead"| U["🟥 Poisoned RAG Chunks<br/>(optimized to rank top-k)"]:::untrusted
     U --> VDB["🗄️ Shared Vector Index<br/>(mixes public + private docs)"]:::secret
-    User["🟩 Victim Query"]:::trusted --> Gate{"🟨 Pre-Retrieval ACL +<br/>Provenance Gate (D08)"}:::control
+    User["🟩 Victim Query"]:::trusted --> Gate["🟨 Pre-Retrieval ACL +<br/>Provenance Gate (D08)"]:::control
     VDB --> Gate
     Gate -->|"Without gate: poisoned or cross-ACL text enters LLM"| LLM["🧠 LLM Generates Chosen Wrong Answer / Action"]:::untrusted
     linkStyle 0,4 stroke:#cf222e,stroke-width:3px

@@ -25,8 +25,12 @@
 <!-- At least one original diagram. Use the shared classDefs from diagrams/classdefs.md. -->
 
 ```mermaid
-flowchart LR
-    A["Concept"] --> B["Diagram goes here"]
+flowchart TB
+    classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
+    classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
+    classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
+
+    A["Concept"]:::control --> B["Diagram goes here"]:::trusted
 ```
 
 ## How it works

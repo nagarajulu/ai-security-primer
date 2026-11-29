@@ -19,9 +19,9 @@ flowchart LR
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
 
-    P1["🧱 Classic principle<br/>(Part 1 · F01-F21)"]:::trusted --> P3["💥 AI failure mechanism<br/>(Part 3 · T01-T06)"]:::untrusted
-    P3 --> P6["🔬 Documented breach<br/>(Part 6 · B01-B18)"]:::untrusted
-    P1 -. "inspires" .-> P7["🛡️ Deterministic control & lab<br/>(Part 7 & Part 9)"]:::control
+    P1["🧱 Classic Principle<br/>(Fundamentals)"]:::trusted --> P3["💥 AI Failure Mechanism<br/>(Why AI Breaks)"]:::untrusted
+    P3 --> P6["🔬 Documented Breach<br/>(Real Incidents)"]:::untrusted
+    P1 -. "inspires" .-> P7["🛡️ Deterministic Control & Lab<br/>(Defenses & Practice)"]:::control
     P6 --> P7
 ```
 

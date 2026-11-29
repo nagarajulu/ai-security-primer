@@ -10,30 +10,50 @@
 ## The picture
 
 ```mermaid
-flowchart LR
+flowchart TB
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    Out["🟥 Outbound Request / Image URL<br/>from Agent OR Markdown UI"]:::untrusted --> L1{"🟨 Layer 1: UI Render Gate (K21)<br/>• Strip / proxy external img & unfurl<br/>• Strict active CSP allowlist"}:::control
-    L1 --> L2{"🟨 Layer 2: Network Egress Proxy (L07)<br/>• Resolve DNS -> reject private / IMDS IP<br/>• Deny-by-default host allowlist<br/>• Disable HTTP redirects · block DNS leaks"}:::control
+    Out["🟥 Outbound Request / Image URL<br/>from Agent or Markdown UI"]:::untrusted --> L1["🟨 Layer 1: UI Render Gate<br/>Strip/proxy external img & enforce CSP"]:::control
+    L1 --> L2["🟨 Layer 2: Network Egress Proxy<br/>Resolve DNS · IP check · No redirects"]:::control
     L2 -->|"Approved global host"| OK["🟩 Allowed Vendor / Docs Host"]:::trusted
-    L2 -->|"169.254.169.254 / evil.example / DNS tunnel"| Drop["🛑 Blocked Egress"]:::untrusted
+    L2 -->|"169.254.169.254 / evil.example"| Drop["🛑 Blocked Egress"]:::untrusted
     linkStyle 2 stroke:#1a7f37,stroke-width:2px
     linkStyle 3 stroke:#cf222e,stroke-width:2px
 ```
 
-Notice why **UI rendering (`K21`) and network egress proxies must work together**: `EchoLeak` (`B01`) and `ForcedLeak` (`B11`) leaked secrets **via the user's browser**, bypassing server firewalls completely when expired CSP hosts or proxy image URLs stayed allowlisted.
+Notice why **UI rendering (`K21`) and network egress proxies (`L07`) must work together**: `EchoLeak` (`B01`) and `ForcedLeak` (`B11`) leaked secrets **via the user's browser**, bypassing server firewalls completely when expired CSP hosts or proxy image URLs stayed allowlisted.
 
 ## How it works
 
-1. **Enforce outbound filtering at Layer 3 / network namespace ([K17 · Sandboxing agents](K17-sandboxing.md)):** Never rely solely on environment variables like `HTTP_PROXY` / `HTTPS_PROXY` (tools and binaries ignore env proxies easily). Strip direct internet and raw UDP/DNS (`port 53`) inside agent network namespaces, routing traffic exclusively through an L3-enforced explicit HTTP/CONNECT egress proxy (`S01`, `S03`). In Kubernetes, note standard `NetworkPolicy` restricts **IP/CIDR blocks only**. Do **not** equate DNS-response-snooping **`Cilium toFQDNs` policies** with an explicit L7 egress proxy: `toFQDNs` relies on observed DNS answers and does not block hardcoded IP bypasses, DNS-over-HTTPS (DoH), or **shared CDN IP co-tenancy** (an attacker's endpoint hosted behind the same Cloudflare/Fastly IP as an allowlisted vendor). An explicit CONNECT/HTTP egress proxy that inspects `Host`/SNI + resolved IP with direct port-53 blocked is strictly stronger.
-2. **Enforce scheme, host allowlist, resolved-IP checks, and socket-level IP pinning (`Lab L07`):** Before every `fetch_url` / webhook connect (`F14`, `K15`):
-   - Allow only `http`/`https` (block `file://`, `gopher://`) and forbid `user@host` authority confusion.
-   - Match exact normalized hostname (`trailing-dot normalization`, avoiding `Perplexity Comet B09` bypasses) against an explicit `ALLOWED_HOSTS` set.
-   - Resolve DNS once right before connect and recursively unwrap `ip.ipv4_mapped`; verify `ip.is_global and not any([ip.is_multicast, ip.is_private, ip.is_loopback, ip.is_link_local, ip.is_reserved, ip.is_unspecified])`, **and** explicitly deny **`0.0.0.0/8`**, **CGNAT `100.64.0.0/10`** (which returned `is_global=True` prior to Python `3.11.9` / `3.12.4`, `CVE-2024-4032`), **multicast (`224.0.0.0/4`)**, and **NAT64 prefixes (`64:ff9b::/96`, `64:ff9b:1::/48`)** — remember `ipaddress.ip_address("224.0.0.1").is_global` and `ipaddress.ip_address("64:ff9b::169.254.169.254").is_global` both return `True` even in Python `3.12.7`!
-   - **Connect to the pinned validated IP** via a custom socket/`urllib3`/`httpcore` resolver (standard `requests`/`httpx`/`urllib` re-resolve DNS on connect, re-opening the **DNS-rebinding TOCTOU race**) **and disable automatic HTTP `3xx` redirects**! Pair with cloud-level **IMDSv2 (hop limit 1)**, GCP `Metadata-Flavor: Google`, and Azure `Metadata: true` requirements.
-3. **Lock down CSP & Markdown rendering (`B01`, `B11`, `Lab L03`):** Disable remote image auto-loading, link unfurling, and dynamic external URLs from LLM outputs (`K21`); audit CSP/Trusted URL hostnames continuously so `$5` expired domains cannot revive exfiltration channels (`ForcedLeak`, `B11`).
+1. **Enforce outbound filtering at Layer 3 / network namespace ([K17 · Sandboxing agents](K17-sandboxing.md)):**
+   - Never rely solely on environment variables like `HTTP_PROXY` / `HTTPS_PROXY` (tools and compiled binaries ignore env vars trivially).
+   - Strip direct internet and raw UDP/DNS (`port 53`) inside agent namespaces so traffic flows strictly through an explicit HTTP/CONNECT proxy (`S01`, `S03`).
+   - Do **not** equate Kubernetes `NetworkPolicy` or DNS-snooping `Cilium toFQDNs` with an L7 CONNECT proxy: `toFQDNs` misses hardcoded IP bypasses, DNS-over-HTTPS (`DoH`), and **shared CDN IP co-tenancy** behind Cloudflare/Fastly edges.
+
+2. **Enforce scheme, host allowlist, resolved-IP checks, and socket-level IP pinning (`Lab L07`, `F14`, `K15`):**
+   - Allow only `http`/`https` (block `file://`, `gopher://`), forbid `user@host` authority confusion, and apply **trailing-dot hostname normalization** (`Perplexity Comet B09`) against `ALLOWED_HOSTS`.
+   - Resolve DNS once immediately before connect, recursively unwrap `ip.ipv4_mapped`, and pair `!ip.is_global` with explicit CIDR denials for **`0.0.0.0/8`**, **CGNAT `100.64.0.0/10`** (`CVE-2024-4032`), **multicast (`224.0.0.0/4`)**, and **NAT64 (`64:ff9b::/96`, `64:ff9b:1::/48`)**.
+   - **Connect directly to the pinned validated IP** with preserved TLS `server_hostname` SNI/`Host` (`X09`), **disable HTTP `3xx` redirects**, and enforce cloud IMDSv2 (`hop limit 1`) / GCP `Metadata-Flavor: Google` / Azure `Metadata: true`.
+
+   > [!WARNING]
+   > **Python `ip.is_global` NAT64 & multicast trap:** Even in Python `3.12.7`, `ipaddress.ip_address("224.0.0.1").is_global` and `ipaddress.ip_address("64:ff9b::169.254.169.254").is_global` both return `True`! Always pair `is_global` with explicit non-public CIDR checks and socket IP pinning (`X09`).
+
+   ```python
+   # ❌ VULNERABLE: bare is_global passes NAT64/multicast + requests re-resolves DNS (TOCTOU) + follows 302s
+   ip = ipaddress.ip_address(socket.gethostbyname(urlparse(url).hostname))
+   if ip.is_global:
+       requests.get(url, timeout=5)  # 2nd DNS lookup may rebind to 169.254.169.254
+
+   # ✅ HARDENED: explicit CIDR blocks + single DNS pin preserving TLS SNI & no redirects (details in X09)
+   ips = resolve_and_assert_public(host)        # denies CGNAT/0.0.0.0/8/multicast/NAT64/ipv4_mapped
+   pinned_https_get(url, pinned_ip=ips[0], allow_redirects=False)  # binds IP + passes server_hostname=host
+   ```
+
+3. **Lock down CSP & Markdown rendering (`B01`, `B11`, `Lab L03`):**
+   - Disable remote image auto-loading, link unfurling, and dynamic external URLs from LLM outputs (`K21`).
+   - Audit CSP and trusted proxy hostnames continuously so `$5` expired domains cannot revive exfiltration channels (`ForcedLeak`, `B11`).
 
 ## What it stops — and what it doesn't
 

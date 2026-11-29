@@ -39,12 +39,16 @@ Because `Ops` boots with a clean `SessionState` and honors arbitrary caller stri
 
 ## Step 4 · Threat model
 
-| # | Threat | STRIDE | Mechanism | Impact | Likelihood |
-|---|---|---|---|---|---|
-| 1 | Confused-deputy escalation (`Researcher` drives `Ops` sub-agent into exporting keys) | Elevation of Privilege | Clean sub-agent `SessionState` forgets caller's `UNTRUSTED` taint (`L12`) | Critical | High |
-| 2 | Second-order discovery prompt injection (ServiceNow Now Assist class, `B18`) | Spoofing / Tampering | Rogue/poisoned agent card injects orchestrator tasks to peer agents | High | High |
-| 3 | Cascading message amplification / broadcast loops (`Morris II`, `ASI08`) | Denial of Service / Drift | Agents forward unverified messages & endlessly delegate across swarm | High | Medium |
-| 4 | Over-broad ambient credentials shared across every worker agent (`D10`) | Elevation / Disclosure | Research worker & Ops sub-agent run under identical admin API token | Critical | High |
+| Threat (`STRIDE`) | Mechanism | Risk (`Impact / Likelihood`) |
+|---|---|---|
+| Confused-deputy escalation (`Researcher` drives `Ops` sub-agent into exporting keys, `Elevation of Privilege`) | Clean sub-agent `SessionState` forgets caller's `UNTRUSTED` taint (`L12`) | Critical / High |
+| Second-order discovery prompt injection (ServiceNow Now Assist class, `B18`, `Spoofing / Tampering`) | Rogue/poisoned agent card injects orchestrator tasks to peer agents | High / High |
+| Cascading message amplification / broadcast loops (`Morris II`, `ASI08`, `Denial of Service / Drift`) | Agents forward unverified messages & endlessly delegate across swarm | High / Medium |
+| Over-broad ambient credentials shared across every worker agent (`D10`, `Elevation / Disclosure`) | Research worker & Ops sub-agent run under identical admin API token | Critical / High |
+
+### Hardened architecture overview
+
+Enforce hub-and-spoke context isolation (`K10`), monotonic caller taint inheritance (`child.labels |= parent.labels`), child-side `RFC 8693` capability attenuation (`Caller ∩ SCOPE_TOOLS`), admin-signed agent discovery cards (`K16`), bounded `delegation_depth <= 3` + shared session USD budgets (`K23`), and correlated multi-hop tracing (`K30`).
 
 <details><summary><b>Solution: hardened design</b></summary>
 
@@ -57,7 +61,7 @@ flowchart LR
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
     Ext["🟥 External Docs (UNTRUSTED)"]:::untrusted --> Res["🤖 Spoke 1: Researcher<br/>(Taint={UNTRUSTED}, net-read only)<br/>Isolated spoke (IsolateGPT K10)"]:::control
-    Res -->|"Typed JSON Report Only<br/>carries taint label + hop_count"| Hub{"🟨 Trusted Orchestrator Hub + PEP:<br/>1 · Monotonic Taint Inheritance (L12)<br/>2 · Signed Registry & Schemas (D11)<br/>3 · Attenuated OBO Scope Token (K20)<br/>4 · Max Delegation Depth & Budget (K23)"}:::control
+    Res -->|"Typed JSON Report Only<br/>carries taint label + hop_count"| Hub["🟨 Trusted Orchestrator Hub + PEP:<br/>1 · Monotonic Taint Inheritance (L12)<br/>2 · Signed Registry & Schemas (D11)<br/>3 · Attenuated OBO Scope Token (K20)<br/>4 · Max Delegation Depth & Budget (K23)"]:::control
     Hub -->|"If UNTRUSTED in inherited_taint:<br/>DENY privileged ops & private+sink"| Deny["🛑 Escalation Blocked (L12)"]:::untrusted
     Hub -->|"Clean untainted caller + scope='cache:rotate'"| Ops["🟩 Spoke 2: Scoped Worker<br/>(ONLY rotate_staging_cache!)"]:::trusted
 ```

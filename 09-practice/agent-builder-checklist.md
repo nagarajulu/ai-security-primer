@@ -42,24 +42,44 @@ Run through these seven gates before deploying any tool-using AI system or addin
 
 *Block production launch if any item below is missing (`link this section in PR templates & LRR sign-offs`).*
 
+#### 1 · Design & Trifecta
+
 - [ ] `[P0]` `[App · S]` **Draw the agent Data-Flow Diagram** before writing tool bindings ([F04](../01-security-fundamentals/F04-trust-boundaries-dfd.md), [P11](../02-how-ai-and-agents-work/P11-trust-boundaries-in-ai-systems.md)).
 - [ ] `[P0]` `[App · S]` **Apply the Rule of Two:** Verify no single session combines *untrusted input* + *private data* + *external communication* without task/session isolation or explicit human confirmation ([T04](../03-why-ai-breaks-security/T04-lethal-trifecta-rule-of-two.md)).
 - [ ] `[P0]` `[App · S]` **Treat the LLM as an untrusted planner:** Place zero hard security boundaries inside system prompts or classifiers alone ([T01](../03-why-ai-breaks-security/T01-code-data-collapse.md), [T02](../03-why-ai-breaks-security/T02-model-is-not-a-boundary.md)).
+
+#### 2 · Tools & Validation
+
 - [ ] `[P0]` `[App · S]` **Build narrow, typed tools** instead of generic `bash`, `eval`, or raw SQL tools ([F10](../01-security-fundamentals/F10-least-privilege-confused-deputy.md), [D05](../07-defenses/patterns/D05-least-privilege-tool-design.md), [X09](sdk-security-cookbook.md)).
 - [ ] `[P0]` `[App · S]` **Validate every tool argument deterministically** outside the model (`extra="forbid"`): resolve canonical file paths inside workspace roots, block shell metacharacters / argument flags (`--output=`, `--upload-pack`), and validate URLs with IP pinning against private/IMDS ranges (`169.254.169.254`, CGNAT, NAT64, `ipv4_mapped`, loopback) ([F11](../01-security-fundamentals/F11-reference-monitors-toctou.md), [K15](../07-defenses/techniques/K15-argument-guards.md), [B16](../06-breach-anatomies/B16-field-notes-jupyter-mcp.md), [B17](../06-breach-anatomies/B17-field-notes-terravision.md)).
 - [ ] `[P0]` `[App/Platform · S]` **Default database tools to read-only transactions** backed by least-privilege DB roles with Row-Level Security enabled — never `service_role` ([B04](../06-breach-anatomies/B04-supabase-mcp.md)).
 - [ ] `[P0]` `[App · S]` **Never bind local dev tools or MCP HTTP proxies to `0.0.0.0` or leave localhost unauthenticated:** Require per-session tokens and strict `Origin`/`Host` header validation ([B13](../06-breach-anatomies/B13-localhost-is-not-a-boundary.md), [L16](../labs/L16-localhost-boundary/README.md)).
+
+#### 3 · Identity & Scope
+
 - [ ] `[P0]` `[Platform/App · S]` **Ban standing broad credentials** (classic all-repo PATs, admin keys, root DB URIs) in agent configs ([B02](../06-breach-anatomies/B02-github-mcp-toxic-flow.md)).
 - [ ] `[P0]` `[App/Platform · M]` **Keep raw secrets out of LLM context:** Never store secrets in system prompts ([L01](../labs/L01-jailbreak-prompt-leak/README.md)); broker or redact secrets outside prompts & child `stdio` env ([K19](../07-defenses/techniques/K19-secret-brokering.md)).
+
+#### 4 · Data & Memory
+
 - [ ] `[P0]` `[Platform/App · M]` **Enforce strict tenant isolation** in every connector, DB role, and prefix/response cache (`cache_salt`, `FORCE RLS`, `SET LOCAL`) so User A never sees Tenant B's records ([D15](../07-defenses/operating/D15-data-governance.md), [S04](../08-system-design/S04-enterprise-rag.md), [S08](../08-system-design/S08-mcp-gateway.md)).
 - [ ] `[P0]` `[App/Platform · M]` **Enforce document ACLs / ReBAC before chunks enter the prompt**, never after generation ([F08](../01-security-fundamentals/F08-authorization-models.md), [B01](../06-breach-anatomies/B01-echoleak.md)).
 - [ ] `[P0]` `[Platform · S]` **Load models with safe data-only formats (`safetensors` + `SandboxedEnvironment`)** and verified signatures — ban untrusted `pickle` (`weights_only=False`) in production ([K25](../07-defenses/techniques/K25-safe-model-formats.md), [B12](../06-breach-anatomies/B12-deserialization-never-died.md)).
+
+#### 5 · Output & Egress
+
 - [ ] `[P0]` `[App · S]` **Disable or strictly proxy automatic Markdown image & external link rendering** (inline, reference-style `[a][r]`, nested parens, unclosed `<img`) paired with strict CSP (`img-src 'none'`) and SSE lookbehind buffering ([K21](../07-defenses/techniques/K21-safe-rendering.md), [B01](../06-breach-anatomies/B01-echoleak.md), [L03](../labs/L03-markdown-image-exfil/README.md)).
 - [ ] `[P0]` `[App · S]` **Sanitize or HTML-encode LLM output** before inserting into browser DOMs, SQL, shells, or serialized framework formats ([F12](../01-security-fundamentals/F12-injection-family-tree.md), [A06](../04-attack-classes/A06-improper-output-handling/README.md)).
 - [ ] `[P0]` `[Platform · M]` **Egress deny-by-default** inside agent runtime sandboxes and eval containers (block IMDS `169.254.169.254`, enforce `K18` L7 proxy + IP pinning) ([K17](../07-defenses/techniques/K17-sandboxing.md), [K18](../07-defenses/techniques/K18-egress-control.md)).
+
+#### 6 · Coding & CI
+
 - [ ] `[P0]` `[App · S]` **Protect agent configuration files from the agent itself:** Block unapproved creates/writes to `.vscode/`, `.cursor/`, `.claude/` (`agents`/`hooks`), `.agents/`, `.git/hooks/`, `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, and `.mcp.json` ([D09](../07-defenses/patterns/D09-securing-coding-agents.md), [B05](../06-breach-anatomies/B05-agent-edits-own-guardrails.md), [L13](../labs/L13-config-self-modification/README.md)).
 - [ ] `[P0]` `[App/Platform · S]` **Require explicit Workspace Trust confirmation *before* running hooks, reading workspace env vars (`ANTHROPIC_BASE_URL`), or spawning MCP servers** ([F11](../01-security-fundamentals/F11-reference-monitors-toctou.md), [D09](../07-defenses/patterns/D09-securing-coding-agents.md)).
 - [ ] `[P0]` `[Platform · S]` **Enforce hard environment separation:** Never give autonomous coding or eval agents live credentials to production DBs or shared Artifactory build caches ([B08](../06-breach-anatomies/B08-replit-db-deletion.md), [A22](../04-attack-classes/A22-rogue-agents/README.md)).
+
+#### 7 · Ops & Kill Switch
+
 - [ ] `[P0]` `[Platform/App · S]` **Set hard session step caps, token/USD budgets, duplicate-call loop breakers, & thinking/grammar limits** to stop denial-of-wallet loops ([K23](../07-defenses/techniques/K23-budgets-loop-breakers.md), [A21](../04-attack-classes/A21-unbounded-consumption/README.md), [L19](../labs/L19-denial-of-wallet/README.md)).
 - [ ] `[P0]` `[App/SecOps · S]` **Maintain an emergency feature-flag kill switch + essential tool-call audit log** so SRE/SecOps can disable mutating connectors or fallback to static UX in minutes ([D13](../07-defenses/operating/D13-detection-and-ir.md)).
 
@@ -67,12 +87,20 @@ Run through these seven gates before deploying any tool-using AI system or addin
 
 *Required before multi-user pilot / broad enterprise rollout (`or documented with a time-bounded ASP-X07 waiver`).*
 
+#### P1 · MCP Protocol & Identity
+
 - [ ] `[P1]` `[App/Platform · S]` **Pin MCP tool manifests (`tools/list`) by RFC 8785 cryptographic hash** with anti-rollback version floors and human diff review on any change ([K16](../07-defenses/techniques/K16-tool-definition-pinning.md), [B03](../06-breach-anatomies/B03-mcp-tool-poisoning.md)).
 - [ ] `[P1]` `[App/Platform · M]` **Inspect all six MCP primitives**, not just `tools/call`: gate `resources/read`, `prompts/get`, `sampling/createMessage` (HITL + budget), `elicitation` URI schemes, and minimal `roots` ([P07](../02-how-ai-and-agents-work/P07-model-context-protocol.md), [D07](../07-defenses/patterns/D07-securing-mcp.md)).
 - [ ] `[P1]` `[Platform · L]` **Bind OAuth tokens to specific target resources (`RFC 8707 aud`)**, bind `Mcp-Session-Id` to `(sub, tenant_id)`, forbid token passthrough, and harden `DCR`/`CIMD` AS endpoints ([F09](../01-security-fundamentals/F09-oauth-oidc.md), [D07](../07-defenses/patterns/D07-securing-mcp.md)).
+
+#### P1 · Provenance, Memory & Legal Grounding
+
 - [ ] `[P1]` `[App · S]` **Do not trust disclaimers as security or legal protection:** Ground claims in live policy docs and enforce pricing/refund/contract rules in deterministic backend code ([B15](../06-breach-anatomies/B15-your-agent-speaks-for-you.md), [S05](../08-system-design/S05-refund-agent.md)).
 - [ ] `[P1]` `[App/Platform · M]` **Track content provenance (`trusted` vs `untrusted`)** across RAG sources, tickets, emails, `isError` strings, and parallel tool batches (`pre-taint first`, `P05`) ([P11](../02-how-ai-and-agents-work/P11-trust-boundaries-in-ai-systems.md), [D08](../07-defenses/patterns/D08-securing-rag-and-memory.md)).
 - [ ] `[P1]` `[App · M]` **Write-gate persistent memory:** Quarantine `save_memory` writes during untrusted turns and inside async consolidation pipelines (`Mem0`/`Zep`) ([A13](../04-attack-classes/A13-memory-context-poisoning/README.md), [S10](../08-system-design/S10-long-term-memory-agent.md)).
+
+#### P1 · Browser, Content & Coding CI
+
 - [ ] `[P1]` `[SecOps/Platform · S]` **Audit CSP allowlists continuously:** Prune expired domains and disallow wildcard hosts serving user uploads ([B01](../06-breach-anatomies/B01-echoleak.md), [B11](../06-breach-anatomies/B11-forcedleak.md)).
 - [ ] `[P1]` `[App · S]` **Strip invisible Unicode (`Cf`, Tag blocks `U+E0000–U+E007F`, bidi) and terminal ANSI/OSC escapes** (`plus canonicalize images/PDFs`, [K22](../07-defenses/techniques/K22-canonicalization.md), [A03](../04-attack-classes/A03-hidden-channel-injection/README.md)).
 - [ ] `[P1]` `[App · M]` **Parse full shell ASTs (never raw prefixes or `shlex` alone)** when inspecting CLI allowlists (`grep ; curl ...`) ([B10](../06-breach-anatomies/B10-gemini-cli-allowlist-bypass.md)).

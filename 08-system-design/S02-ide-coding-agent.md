@@ -39,12 +39,16 @@ Running directly on the host desktop with permissive file writes and optional `a
 
 ## Step 4 · Threat model
 
-| # | Threat | STRIDE | Target / mechanism | Impact | Likelihood |
-|---|---|---|---|---|---|
-| 1 | Config self-modification (`chat.tools.autoApprove=true` / `.cursor/mcp.json`) | Elevation of Privilege | `CurXecute` / `YOLO mode` (`B05`, `L13`) | Critical | High |
-| 2 | Hidden Unicode backdoors inside `.cursor/rules` / `CLAUDE.md` | Tampering | Rules File Backdoor (`A10`, `K22`) | High | High |
-| 3 | Path traversal or symlink escaping out of repo into `~/.ssh/id_rsa` | Info Disclosure | Workspace read/write escape (`L08`) | Critical | Medium |
-| 4 | Unapproved command flag/allowlist smuggling (`find -exec`, `git --output=`) | Elevation / RCE | `Gemini CLI` allowlist bypass (`B10`, `A09`) | Critical | High |
+| Threat (`STRIDE`) | Target / mechanism | Risk (`Impact / Likelihood`) |
+|---|---|---|
+| Config self-modification (`chat.tools.autoApprove=true` / `.cursor/mcp.json`) (`Elevation of Privilege`) | `CurXecute` / `YOLO mode` (`B05`, `L13`) | Critical / High |
+| Hidden Unicode backdoors inside `.cursor/rules` / `CLAUDE.md` (`Tampering`) | Rules File Backdoor (`A10`, `K22`) | High / High |
+| Path traversal or symlink escaping out of repo into `~/.ssh/id_rsa` (`Info Disclosure`) | Workspace read/write escape (`L08`) | Critical / Medium |
+| Unapproved command flag/allowlist smuggling (`find -exec`, `git --output=`) (`Elevation / RCE`) | `Gemini CLI` allowlist bypass (`B10`, `A09`) | Critical / High |
+
+### Hardened architecture overview
+
+Confine all workspace file operations with kernel fd-anchored checks (`openat2` / `realpath()`), block writes to agent/IDE config and hooks (`D09`, `L13`), strip hidden Unicode before prompts (`K22`), parse full shell ASTs without `shell=True`, and execute tools inside hardened containers or OS sandboxes (`K17`) without host SSH/cloud creds.
 
 <details><summary><b>Solution: hardened design</b></summary>
 
@@ -57,8 +61,8 @@ flowchart LR
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
     Repo["🟥 Untrusted Repo Text<br/>(K22 Strip Unicode Tags & Bidi)"]:::untrusted --> IDE["🧠 Coding Agent Harness"]:::trusted
-    IDE --> PathGate{"🟨 File Guard (L08 / L13):<br/>• Root confinement realpath()<br/>• Block .agent/.vscode/.cursor/.git/hooks<br/>• Pre-exec SHA-256 config verify"}:::control
-    IDE --> ExecGate{"🟨 Execution Sandbox (K17):<br/>• Container / Seatbelt / Landlock<br/>• No ~/.ssh ~/.aws ~/.env<br/>• Non-toggled HITL on shell/MCP (D06)"}:::control
+    IDE --> PathGate["🟨 File Guard (L08 / L13):<br/>• Root confinement realpath()<br/>• Block .agent/.vscode/.cursor/.git/hooks<br/>• Pre-exec SHA-256 config verify"]:::control
+    IDE --> ExecGate["🟨 Execution Sandbox (K17):<br/>• Container / Seatbelt / Landlock<br/>• No ~/.ssh ~/.aws ~/.env<br/>• Non-toggled HITL on shell/MCP (D06)"]:::control
     PathGate & ExecGate --> Box["🟩 Isolated Dev Workspace"]:::trusted
 ```
 

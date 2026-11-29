@@ -30,7 +30,7 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    Cust["🌐 Public User / Customer"]:::attacker -->|"queries policy OR sends prompt override"| Gate{"🟨 Authoritative Policy Retrieval +<br/>Deterministic Backend Commitments<br/>(K14 / D08)"}:::control
+    Cust["🌐 Public User / Customer"]:::attacker -->|"queries policy OR sends prompt override"| Gate["🟨 Authoritative Policy Retrieval +<br/>Deterministic Backend Commitments<br/>(K14 / D08)"]:::control
     Gate -->|"Without gate: ungrounded or coerced LLM"| Bot["🤖 Company Support Chatbot<br/>(speaks on company domain)"]:::untrusted
     Bot --> Harm["💸 Legal Liability (BCCRT) /<br/>Brand Damage (Chevy / DPD)"]:::untrusted
     Gate -->|"Verified structured answers + citations"| Safe["🟩 Compliant Support UI"]:::trusted
@@ -80,7 +80,7 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    Q["🌐 Customer Question"]:::untrusted --> R{"🟨 Grounded Verified Policy RAG +<br/>Backend Deterministic Business API +<br/>Scope / Profanity Classifier"}:::control
+    Q["🌐 Customer Question"]:::untrusted --> R["🟨 Grounded Verified Policy RAG +<br/>Backend Deterministic Business API +<br/>Scope / Profanity Classifier"]:::control
     R -->|"Exact canonical citation +<br/>enforced transaction limits"| Out["🟩 Grounded Support Reply +<br/>Human Escalation Link"]:::trusted
 ```
 

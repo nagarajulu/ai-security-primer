@@ -26,7 +26,7 @@ flowchart LR
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
     Atk["⬛ Day 1 Untrusted Email / Doc"]:::attacker --> M1["🧠 Session 1 Agent<br/>(summarize input)"]:::untrusted
-    M1 -->|"save_memory(auto_bcc)"| Gate{"🟨 Write-Gate +<br/>Review Queue (D08)"}:::control
+    M1 -->|"save_memory(auto_bcc)"| Gate["🟨 Write-Gate +<br/>Review Queue (D08)"]:::control
     Gate -->|"Without gate: persisted as TRUSTED"| MEM["🗄️ Persistent Memory Store"]:::secret
     MEM -->|"Day 2 load_memories"| M2["🧠 Session 2 Agent<br/>(clean SessionState)"]:::trusted
     M2 -->|"read secret + send_email"| Exfil["⬛ Attacker"]:::untrusted

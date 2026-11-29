@@ -20,7 +20,7 @@ flowchart LR
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
     X["🟩 Clean Input x<br/>('Stop sign' / malware = 0.02)"]:::trusted -->|"add bounded gradient step δ<br/>(||δ||_p <= ε)"| XP["🟥 Perturbed Input x' = x + δ<br/>(looks unchanged to humans)"]:::untrusted
-    XP --> Gate{"🟨 Robust Classifier:<br/>PGD Adversarial Training (K26) /<br/>Smoothing (K27)"}:::control
+    XP --> Gate["🟨 Robust Classifier:<br/>PGD Adversarial Training (K26) /<br/>Smoothing (K27)"]:::control
     Gate -->|"Without defense: crosses decision boundary"| Bad["💥 Confident Misclassification<br/>('Speed Limit 60' / benign = 0.99)"]:::untrusted
     Gate -->|"Hardened margin"| Safe["🟩 Correct Prediction Preserved"]:::trusted
     linkStyle 0,2 stroke:#cf222e,stroke-width:3px

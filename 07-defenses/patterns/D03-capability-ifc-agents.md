@@ -20,7 +20,7 @@ flowchart LR
     Planner --> Interp["🟨 Capability & IFC Runtime<br/>Propagates provenance & C/I labels"]:::control
     Web["🟥 Untrusted Email"]:::untrusted -->|"Quarantined LLM extracts<br/>(C=PUBLIC, I=UNTRUSTED)"| Interp
     Priv["🟪 Private File<br/>(C=SECRET, I=TRUSTED)"]:::secret --> Interp
-    Interp -->|"Check value tags BEFORE sink"| Gate{"🟨 Allows flow to egress<br/>if I=UNTRUSTED or C=SECRET?"}:::control
+    Interp -->|"Check value tags BEFORE sink"| Gate["🟨 Allows flow to egress<br/>if I=UNTRUSTED or C=SECRET?"]:::control
     Gate -->|"Denied unless explicit policy grant"| Safe["🛡️ Blocked / Safe Tool Only"]:::trusted
     linkStyle 4,5 stroke:#1a7f37,stroke-width:2px
 ```

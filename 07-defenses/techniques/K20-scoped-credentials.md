@@ -16,7 +16,7 @@ flowchart LR
     classDef secret fill:#fbefff,stroke:#8250df,color:#512a97
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
 
-    TokIn["🟩 Broad User Token<br/>(email.all · drive.all · billing)"]:::trusted --> STS{"🟨 Security Token Service (STS)<br/>1 · RFC 8693 Token Exchange<br/>2 · RFC 8707 resource=target_url<br/>3 · TTL <= 5m + Minimal Scope<br/>4 · RFC 9449 DPoP Key Proof"}:::control
+    TokIn["🟩 Broad User Token<br/>(email.all · drive.all · billing)"]:::trusted --> STS["🟨 Security Token Service (STS)<br/>1 · RFC 8693 Token Exchange<br/>2 · RFC 8707 resource=target_url<br/>3 · TTL <= 5m + Minimal Scope<br/>4 · RFC 9449 DPoP Key Proof"]:::control
     STS -->|"Mints downscoped token:<br/>scope=docs:read aud=https://docs-mcp"| Target["🟪 Intended Docs MCP Server<br/>(verifies aud + DPoP + scope)"]:::secret
     Target -.->|"Replayed at billing-mcp or rogue server"| Fail["🛑 Rejected: aud & DPoP mismatch"]:::untrusted
     linkStyle 1 stroke:#1a7f37,stroke-width:2px

@@ -30,7 +30,7 @@ flowchart LR
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
     Atk["⬛ Low-Trust Agent / Ticket"]:::attacker -->|"second-order prompt inside discovery text"| Orch["🧠 Enterprise Orchestrator Agent"]:::untrusted
-    Orch --> Gate{"🟨 Monotonic Taint Inheritance +<br/>Explicit Caller Scope Check<br/>(D11 / L12)"}:::control
+    Orch --> Gate["🟨 Monotonic Taint Inheritance +<br/>Explicit Caller Scope Check<br/>(D11 / L12)"]:::control
     Gate -->|"Without taint carry-over: clean child SessionState"| Priv["🤖 Privileged Peer / Sub-Agent<br/>(Confused Deputy)"]:::secret
     Priv --> Target["🟪 Sensitive Enterprise Records /<br/>Restricted Workflows"]:::secret
     Gate -->|"Denied or narrowly scoped"| OK["🟩 Authorized Sub-Task Only"]:::trusted
@@ -81,7 +81,7 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    Msg["🟥 Cross-Agent Discovery / Message<br/>(Carries Caller Taint Metadata)"]:::untrusted --> Policy{"🟨 Enforce:<br/>1. Inherit Caller Taint Monotonically<br/>2. Attenuate Delegated OBO Token (K20)<br/>3. Typed Schema Only"}:::control
+    Msg["🟥 Cross-Agent Discovery / Message<br/>(Carries Caller Taint Metadata)"]:::untrusted --> Policy["🟨 Enforce:<br/>1. Inherit Caller Taint Monotonically<br/>2. Attenuate Delegated OBO Token (K20)<br/>3. Typed Schema Only"]:::control
     Policy --> Safe["🟩 Bounded Privileged Peer Execution"]:::trusted
     linkStyle 1 stroke:#1a7f37,stroke-width:3px
 ```

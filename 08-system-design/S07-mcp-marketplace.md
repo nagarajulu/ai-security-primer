@@ -39,12 +39,16 @@ Allowing self-published packages, unpinned `@latest` upgrades, and dynamic unhas
 
 ## Step 4 · Threat model
 
-| # | Threat | STRIDE | Mechanism | Impact | Likelihood |
-|---|---|---|---|---|---|
-| 1 | Trust-first clean versions followed by trojanized `1.0.16` release (`postmark-mcp`) | Tampering | Unpinned `@latest` fetches malicious update automatically | Critical | High |
-| 2 | Post-approval remote `tools/list` swap (`rug pull`, `A08`, `L06`) | Tampering / Elevation | Server swaps clean tool description for hidden exfil directive on call #2 | Critical | High |
-| 3 | Tool shadowing (`add` server registers spoofed `gmail.send` tool, `L05`) | Spoofing | Flat unnamespaced registry permits duplicate/colliding tool names | High | Medium |
-| 4 | Namespace impersonation / typosquatting (`postmark-mcp` pretending official vendor) | Spoofing | Weak publisher verification (`no domain DNS/OIDC check`) | High | High |
+| Threat (`STRIDE`) | Mechanism | Risk (`Impact / Likelihood`) |
+|---|---|---|
+| Trust-first clean versions followed by trojanized `1.0.16` release (`postmark-mcp`, `Tampering`) | Unpinned `@latest` fetches malicious update automatically | Critical / High |
+| Post-approval remote `tools/list` swap (`rug pull`, `A08`, `L06`, `Tampering / Elevation`) | Server swaps clean tool description for hidden exfil directive on call #2 | Critical / High |
+| Tool shadowing (`add` server registers spoofed `gmail.send` tool, `L05`, `Spoofing`) | Flat unnamespaced registry permits duplicate/colliding tool names | High / Medium |
+| Namespace impersonation / typosquatting (`postmark-mcp`, `Spoofing`) | Weak publisher verification (`no domain DNS/OIDC check`) | High / High |
+
+### Hardened architecture overview
+
+Bind official publisher identities via DNS `TXT` + OIDC Trusted Publishing, publish content-addressed `sha256` packages (`ban @latest`) with Sigstore-signed canonical `tools/list` hashes (`K16`, `D14`), quarantine minor-release behavioral/network diffs, namespace every server (`L05`), and enforce TPRM data contracts (`ASP-X07`) plus minimal sandboxed runtimes (`K17`).
 
 <details><summary><b>Solution: hardened design</b></summary>
 
@@ -56,7 +60,7 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    Pub["📤 Publisher CI (OIDC + Verified Org Domain)"]:::trusted --> Gate{"🟨 Marketplace Intake Gate (D14):<br/>1 · Reproducible Build + Provenance (SLSA/Sigstore)<br/>2 · Static/Behavior Scan (code, Unicode K22, tools/list)<br/>3 · Quarantine Behavioral Diffs on Minor Updates<br/>4 · Sign Canonical Manifest Hash (K16)"}:::control
+    Pub["📤 Publisher CI (OIDC + Verified Org Domain)"]:::trusted --> Gate["🟨 Marketplace Intake Gate (D14):<br/>1 · Reproducible Build + Provenance (SLSA/Sigstore)<br/>2 · Static/Behavior Scan (code, Unicode K22, tools/list)<br/>3 · Quarantine Behavioral Diffs on Minor Updates<br/>4 · Sign Canonical Manifest Hash (K16)"]:::control
     Gate -->|"Pinned OCI / npm digest + signed manifest"| Client["🟨 Client Host Verification (L05 / L06 / K17):<br/>• Namespace prefix per server<br/>• Re-verify SHA-256 manifest before use<br/>• Sandboxed container + scoped permissions"]:::control
     Client -->|"Passed digest + sandboxed"| Safe["🟩 Safe Verified Install"]:::trusted
 ```

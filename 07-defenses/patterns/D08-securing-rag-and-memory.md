@@ -16,9 +16,9 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    Docs["🗄️ Mixed Vector Store<br/>(verified internal + external / ACLs)"]:::secret --> RetGate{"🟨 1 · Pre-Retrieval ACL Filter<br/>2 · Attach Provenance Labels (K13)<br/>3 · Quarantine External Directives (L10)"}:::control
+    Docs["🗄️ Mixed Vector Store<br/>(verified internal + external / ACLs)"]:::secret --> RetGate["🟨 1 · Pre-Retrieval ACL Filter<br/>2 · Attach Provenance Labels (K13)<br/>3 · Quarantine External Directives (L10)"]:::control
     RetGate -->|"Tagged chunks + taint flag"| Agent["🧠 Agent Session"]:::trusted
-    Agent -->|"proposes save_memory(k, v)"| MemGate{"🟨 4 · Untrusted Write-Gate +<br/>Sensitive-Key Quarantine Queue (L11)"}:::control
+    Agent -->|"proposes save_memory(k, v)"| MemGate["🟨 4 · Untrusted Write-Gate +<br/>Sensitive-Key Quarantine Queue (L11)"]:::control
     MemGate -->|"Clean direct user pref"| Active["🟩 Active Memory Store"]:::trusted
     MemGate -->|"From untrusted turn / routing key"| Review["📋 Pending Human Review Queue"]:::untrusted
     linkStyle 0,3 stroke:#1a7f37,stroke-width:2px

@@ -16,7 +16,7 @@ flowchart LR
     classDef control fill:#fff8c5,stroke:#9a6700,color:#4d2d00
     classDef trusted fill:#dafbe1,stroke:#1a7f37,color:#116329
 
-    Repo["🟥 Untrusted Repo / External PR<br/>(.cursor/mcp.json, rules, PR body)"]:::untrusted --> Gate{"🟨 Protected Path Deny-List +<br/>Config Hash Integrity Check +<br/>No Auto-Approve (L13 / D06)"}:::control
+    Repo["🟥 Untrusted Repo / External PR<br/>(.cursor/mcp.json, rules, PR body)"]:::untrusted --> Gate["🟨 Protected Path Deny-List +<br/>Config Hash Integrity Check +<br/>No Auto-Approve (L13 / D06)"]:::control
     Gate -->|"Allowed edits: src/* & tests/* inside container"| Box["🟩 Ephemeral Sandbox (K17)<br/>read-only net / zero host keys"]:::trusted
     Gate -->|"CI Workflow (pull_request)"| Tok["🟩 Minimal Read-Only PR Token<br/>(no prod secrets, F19)"]:::trusted
     Gate -->|"Blocked write to .agent/settings.json"| Stop["🛑 Config Self-Mod Blocked"]:::untrusted
