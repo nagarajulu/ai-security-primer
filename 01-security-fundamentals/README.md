@@ -27,6 +27,7 @@ The refresher track: the vocabulary, principles, and classic mechanisms that eve
 | ASP-F20 | [Logging, detection & incident response](F20-logging-detection-ir.md) | 🟢 101 | ✅ |
 | ASP-F21 | [Human factors & social engineering](F21-human-factors.md) | 🟢 101 | ✅ |
 | ASP-F22 | [Fundamentals → AI cheat sheet](F22-fundamentals-to-ai-cheatsheet.md) | 🟢 101 | ✅ |
+| ASP-F23 | [Post-quantum cryptography & AI](F23-post-quantum-cryptography.md) | 🟡 201 | ✅ |
 <!-- END:INDEX -->
 
 ---

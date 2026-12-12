@@ -91,6 +91,7 @@ Match review rigor to blast radius cleanly across two intake tracks (`D14`):
 | **8 · IP & output indemnity** | Third-party IP/copyright indemnification covering outputs, explicit ban on vendor secondary model reuse, and full customer IP ownership | Asymmetrical customer liability or unclear commercial ownership rights | [D16](../07-defenses/operating/D16-standards-map.md) |
 | **9 · EU AI Act `GPAI` / `Art. 53`** | Chapter V `GPAI` `Art. 53` technical docs, EU copyright-compliance summary, `Art. 55` systemic-risk status, and `Art. 25` modification guardrails | Missing frontier-model disclosures blocking Annex III conformity | [D16](../07-defenses/operating/D16-standards-map.md) |
 | **10 · Offboarding & purge SLA** | Termination deletion SLA (`<= 30 days`) + written **Certificate of Destruction** covering fine-tuned `LoRA` adapters, RAG indices, caches, & logs | Indefinite backup retention or residual customer-trained adapter weights | [D15](../07-defenses/operating/D15-data-governance.md) |
+| **11 · PQC & crypto-agility** | Hybrid `X25519MLKEM768` TLS (`RFC 10024`) on API/PrivateLink endpoints, `AES-256` at-rest KMS (`CMEK`), and documented `ML-DSA` / hardware RoT roadmap before `2030` | Classical-only TLS on long-retention AI corpora or locked non-upgradable HSM/PKI roots | [F23](../01-security-fundamentals/F23-post-quantum-cryptography.md) |
 
 ## Common misconceptions
 

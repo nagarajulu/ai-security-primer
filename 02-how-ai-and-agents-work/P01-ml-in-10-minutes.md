@@ -80,5 +80,5 @@ Use data-only tensor formats such as **`safetensors`** (`K25`) rather than Pytho
 
 ---
 <!-- BEGIN:NAV -->
-[⬅ Prev: F22 · Fundamentals → AI cheat sheet](../01-security-fundamentals/F22-fundamentals-to-ai-cheatsheet.md) · [📚 Part 2](README.md) · [Next: P02 · How LLMs work ➡](P02-how-llms-work.md) · [🏠 Home](../README.md)
+[⬅ Prev: F23 · Post-quantum cryptography & AI](../01-security-fundamentals/F23-post-quantum-cryptography.md) · [📚 Part 2](README.md) · [Next: P02 · How LLMs work ➡](P02-how-llms-work.md) · [🏠 Home](../README.md)
 <!-- END:NAV -->

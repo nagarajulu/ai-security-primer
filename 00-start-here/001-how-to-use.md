@@ -21,7 +21,7 @@ flowchart LR
     classDef untrusted fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef external fill:#ddf4ff,stroke:#0969da,color:#0a3069
 
-    P1["Part 1 · Security fundamentals<br/>(F01-F22)"]:::trusted --> P3["Part 3 · Why AI breaks security<br/>(T01-T06)"]:::untrusted
+    P1["Part 1 · Security fundamentals<br/>(F01-F23)"]:::trusted --> P3["Part 3 · Why AI breaks security<br/>(T01-T06)"]:::untrusted
     P2["Part 2 · How AI & agents work<br/>(P01-P11)"]:::neutral --> P3
     P3 --> P4["Parts 4 & 5 · Attacks<br/>(A01-A23, M01-M06)"]:::untrusted
     P3 --> P6["Part 6 · Breach anatomies<br/>(B01-B18)"]:::untrusted
@@ -92,7 +92,7 @@ Every diagram uses the same color palette (defined in [`diagrams/STYLE.md`](../d
 
 ### Adopt for your engineering team (`drop-in artifacts`)
 
-You don't need to adopt all 160 chapters at once — extract these standalone artifacts straight into your internal handbook or repo (`CC BY 4.0` content / `MIT` code & labs):
+You don't need to adopt all 161 chapters at once — extract these standalone artifacts straight into your internal handbook or repo (`CC BY 4.0` content / `MIT` code & labs):
 
 | Internal engineering workflow | Drop-in primer artifact | How to use |
 |---|---|---|

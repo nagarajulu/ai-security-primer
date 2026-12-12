@@ -45,6 +45,7 @@ flowchart TB
 | **OWASP MCP Top 10 & AI Exchange** | OWASP | Protocol-specific MCP vulnerability list (`MCP01`–`MCP10`) + comprehensive cross-mapped AI security threat & control taxonomy | Auditing MCP deployments (`D07`, `S07`–`S08`) and detailed control traceability |
 | **MITRE ATLAS** | MITRE | Adversarial Threat Landscape for AI Systems — ATT&CK-style **tactics & techniques matrix (`AML.T*`)** plus real case studies | Threat intelligence mapping, SOC detection rules (`D13`), and structured red-team reporting (`K29`) |
 | **Google SAIF** (Secure AI Framework) & **CoSAI** | Google / OASIS CoSAI | Operational cloud/engineering framework (**SAIF**) + open multi-vendor working group specifications (**CoSAI** — supply chain, Defender playbooks) | Translating executive security principles into infrastructure, IAM, and supply-chain engineering teams |
+| **NIST PQC (`FIPS 203–205`, `IR 8547`) & `CNSA 2.0`** | NIST / NSA | Post-quantum standards (`ML-KEM`, `ML-DSA`, `SLH-DSA`) + classical `RSA`/`ECC` deprecation (**after 2030**) and disallowance (**after 2035**) | Protecting long-retention AI corpora (`HNDL` hybrid TLS now) and gating PKI/signing rotation ([`F23`](../../01-security-fundamentals/F23-post-quantum-cryptography.md)) |
 
 ### Monday-Morning Enterprise Security Review Pack
 

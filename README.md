@@ -12,11 +12,11 @@
 **[📖 Web Reader + PDF Export](https://nagarajulu.github.io/ai-security-primer/)** *(interactive sidebar, light/dark toggle, and single-page or whole-Part vector PDF export — or run `python3 scripts/build_site.py --serve 8765` locally)*
 
 <!-- BEGIN:PROGRESS -->
-**Progress:** 160 reviewed · 0 drafts · 160 pages total · 25 / 25 labs ready
+**Progress:** 161 reviewed · 0 drafts · 161 pages total · 25 / 25 labs ready
 <!-- END:PROGRESS -->
 
 > [!NOTE]
-> ✅ **Complete first edition (v1.0): all 160 primer pages and 25 hands-on labs are reviewed, diagram-checked, and source-verified.** Contributions, corrections, and additional lab scenarios are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+> ✅ **Complete first edition (v1.0): all 161 primer pages and 25 hands-on labs are reviewed, diagram-checked, and source-verified.** Contributions, corrections, and additional lab scenarios are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
@@ -122,7 +122,7 @@ The refresher track: the vocabulary, principles, and classic mechanisms that eve
 
 [Browse dedicated Part index →](01-security-fundamentals/README.md)
 
-<details><summary><strong>Part 1 index · 22 pages (Security Fundamentals)</strong> — expand chapter table</summary>
+<details><summary><strong>Part 1 index · 23 pages (Security Fundamentals)</strong> — expand chapter table</summary>
 
 <!-- BEGIN:INDEX:part1 -->
 | ID | Page | Level | Status |
@@ -149,6 +149,7 @@ The refresher track: the vocabulary, principles, and classic mechanisms that eve
 | ASP-F20 | [Logging, detection & incident response](01-security-fundamentals/F20-logging-detection-ir.md) | 🟢 101 | ✅ |
 | ASP-F21 | [Human factors & social engineering](01-security-fundamentals/F21-human-factors.md) | 🟢 101 | ✅ |
 | ASP-F22 | [Fundamentals → AI cheat sheet](01-security-fundamentals/F22-fundamentals-to-ai-cheatsheet.md) | 🟢 101 | ✅ |
+| ASP-F23 | [Post-quantum cryptography & AI](01-security-fundamentals/F23-post-quantum-cryptography.md) | 🟡 201 | ✅ |
 <!-- END:INDEX:part1 -->
 
 </details>

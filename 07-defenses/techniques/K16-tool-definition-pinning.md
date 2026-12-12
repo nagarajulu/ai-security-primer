@@ -34,7 +34,7 @@ Notice the lockfile analogy (`package-lock.json` / `Cargo.lock`): a benign upgra
    - **Anti-rollback monotonicity:** Pin a monotonically increasing `manifest_epoch` / minimum server version inside the signed lockfile (`F11`) so an attacker server cannot downgrade clients by replaying an older valid manifest carrying a retired vulnerable tool.
    - **Per-role / per-tenant RBAC catalogs:** Where `tools/list` varies dynamically by user permissions, pin hashes **per role/capability slice** (or verify signed capability descriptors) so authorized filtering does not break pinning.
    - **Unpinned runtime payloads (`tools/call` `isError`, `resources/read`):** Runtime error strings and parameterized `resources/read` contents cannot be hashed at install time — tag every error payload and dynamic resource body strictly as `UNTRUSTED` (`K13`) and isolate via Spotlighting (`K01`) + Rule of Two (`D04`) instead of letting `isError` steer model execution!
-5. **Upgrade to asymmetric signatures at org scale (`S07`, `S08`):** For enterprise marketplaces (`S07`) or 5,000-developer gateways (`S08`), sign approved manifests with organizational Sigstore/PKI keys so clients verify both digest integrity and publisher identity.
+5. **Upgrade to asymmetric signatures at org scale (`S07`, `S08`):** For enterprise marketplaces (`S07`) or 5,000-developer gateways (`S08`), sign approved manifests with organizational Sigstore/PKI keys so clients verify both digest integrity and publisher identity — keeping signature verification crypto-agile so long-lived marketplace roots can rotate cleanly to **`ML-DSA` / `SLH-DSA`** before 2030 ([`F23`](../../01-security-fundamentals/F23-post-quantum-cryptography.md)).
 
 ## What it stops — and what it doesn't
 
@@ -56,7 +56,7 @@ Notice the lockfile analogy (`package-lock.json` / `Cargo.lock`): a benign upgra
 ## Related techniques
 
 - [A08 · Tool poisoning & rug pulls](../../04-attack-classes/A08-tool-poisoning-rug-pulls/README.md) · [D07 · Securing MCP](../patterns/D07-securing-mcp.md)
-- [K25 · Safe model formats & signing](K25-safe-model-formats.md) · [D14 · AI supply-chain program](../operating/D14-ai-supply-chain-program.md) · [X09 · SDK & framework security cookbook](../../09-practice/sdk-security-cookbook.md)
+- [K25 · Safe model formats & signing](K25-safe-model-formats.md) · [F23 · Post-quantum cryptography & AI](../../01-security-fundamentals/F23-post-quantum-cryptography.md) · [D14 · AI supply-chain program](../operating/D14-ai-supply-chain-program.md) · [X09 · SDK & framework security cookbook](../../09-practice/sdk-security-cookbook.md)
 - **Break-and-Fix lab:** [L06 · Rug pull](../../labs/L06-rug-pull/README.md)
 
 ---

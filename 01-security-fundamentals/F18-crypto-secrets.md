@@ -76,6 +76,7 @@ Putting a deterministic secret broker or KMS proxy between the model and externa
 
 - **Why MCP static secrets hurt twice:** When Cursor + Supabase MCP ran with a static `service_role` admin key (`B04`), one prompt injection bypassed every row-level policy and read private integration tokens directly.
 - **Why signing unlocks TOCTOU defenses (`F11`):** Without cryptographic hashes (`SHA-256`) and publisher signatures pinned before runtime, neither tool definitions (`K16`) nor open-weight artifacts (`K25`) can be verified at execution time.
+- **Post-quantum horizon (`F23`):** Classical asymmetric key exchange and signatures (`RSA`, `ECDSA`, `ECDH`) face future quantum breaks and active *Harvest Now, Decrypt Later* capture — see [F23 · Post-quantum cryptography & AI](F23-post-quantum-cryptography.md) for hybrid TLS (`RFC 10024`), `ML-KEM`/`ML-DSA`, and `2030`/`2035` migration timelines.
 
 ## Common misconceptions
 
@@ -104,6 +105,7 @@ A single accidental repo commit, log leak, or prompt injection gives attackers d
 
 ## Further reading
 
+- [F23 · Post-quantum cryptography & AI](F23-post-quantum-cryptography.md)
 - [Wiz (Sep 2023), *38 Terabytes of Private Data Accidentally Exposed by Microsoft AI Researchers*](https://www.wiz.io/blog/38-terabytes-of-private-data-accidentally-exposed-by-microsoft-ai-researchers)
 - [KrebsOnSecurity (May 2025), *xAI Dev Leaks API Key for Private SpaceX, Tesla LLMs*](https://krebsonsecurity.com/2025/05/xai-dev-leaks-api-key-for-private-spacex-tesla-llms/)
 - [Wiz (Feb 2026), *Exposed Moltbook Database Reveals Millions of API Keys*](https://www.wiz.io/blog/exposed-moltbook-database-reveals-millions-of-api-keys)

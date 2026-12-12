@@ -20,7 +20,7 @@ flowchart LR
     classDef atk fill:#ffebe9,stroke:#cf222e,color:#82071e
     classDef def fill:#fff8c5,stroke:#9a6700,color:#4d2d00
 
-    CL["🧱 Part 1 · Classic analog<br/>(F01-F22)"]:::cls --> ATK["🗡️ Part 4 · Attack class<br/>(A01-A23)"]:::atk
+    CL["🧱 Part 1 · Classic analog<br/>(F01-F23)"]:::cls --> ATK["🗡️ Part 4 · Attack class<br/>(A01-A23)"]:::atk
     ATK <--> OW["🏷️ OWASP LLM / ASI / MCP"]:::std
     ATK <--> AT["🧭 MITRE ATLAS & NIST 100-2"]:::std
     ATK --> BR["🔬 Part 6 · Breaches (B01-B18)"]:::atk

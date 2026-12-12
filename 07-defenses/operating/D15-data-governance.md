@@ -44,6 +44,7 @@ flowchart LR
    - **Telemetry scrubbing & short TTLs:** Never store raw prompt/response dumps or secrets in analytics indices (`DeepSeek`, `Moltbook`) — mask PII/tokens pre-log (`K19`) and enforce short retention TTLs (`7–30 days`).
    - **Snapshot `CMEK` & offline vector risks:** Encrypt vector DB backups and object snapshots (`Qdrant`/`Milvus`/`pgvector`) with dedicated **`CMEK` envelope keys**, enforce explicit cross-account snapshot-sharing IAM denials, and secure CDC/embedding staging queues in transit (`blunting offline dump & Vec2Text inversion`).
    - **Deletion lag SLA:** Account explicitly for CDC sync lag, vector segment compaction / Postgres `VACUUM` reclamation, and backup snapshot TTLs in erasure workflows (`S04`).
+   - **Quantum-resilient transport & `AES-256` custody (`F23`):** Because training corpora, vector stores, and `WORM` forensic vaults hold `5–30+` year retention horizons (`HNDL`), enable hybrid `X25519MLKEM768` TLS ([`RFC 10024`](https://datatracker.ietf.org/doc/rfc10024/)) on ingestion relays / PrivateLink links alongside **`AES-256` `CMEK`** encryption ([F23](../../01-security-fundamentals/F23-post-quantum-cryptography.md)).
 
 ### Four Deployment Topologies: SaaS vs. Single-Tenant VPC vs. Hybrid BYOC vs. Air-Gapped
 
@@ -93,7 +94,7 @@ A global semantic cache keyed solely on question embeddings leaks private answer
 
 ## Further reading
 
-- [A14 · Sensitive information disclosure](../../04-attack-classes/A14-sensitive-information-disclosure/README.md) · [M03 · Privacy attacks](../../05-classic-ml-attacks/M03-privacy-attacks.md)
+- [A14 · Sensitive information disclosure](../../04-attack-classes/A14-sensitive-information-disclosure/README.md) · [M03 · Privacy attacks](../../05-classic-ml-attacks/M03-privacy-attacks.md) · [F23 · Post-quantum cryptography & AI](../../01-security-fundamentals/F23-post-quantum-cryptography.md)
 - [D08 · Securing RAG & memory](../patterns/D08-securing-rag-and-memory.md) · [S04 · Enterprise RAG design](../../08-system-design/S04-enterprise-rag.md) · [S14 · Multi-tenant LLM serving platform](../../08-system-design/S14-llm-serving-platform.md)
 
 ---

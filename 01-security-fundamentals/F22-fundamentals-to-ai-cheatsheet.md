@@ -29,7 +29,7 @@ Use this workflow whenever a new AI CVE drops: locate the classic principle it b
 
 ## How it works
 
-### Master mapping: Part 1 (`F01`–`F21`) → AI Security
+### Master mapping: Part 1 (`F01`–`F21`, `F23`) → AI Security
 
 | Classic page | Core idea | How AI / agents break it | Documented breach / incident | Primary defense & lab |
 |---|---|---|---|---|
@@ -54,10 +54,11 @@ Use this workflow whenever a new AI CVE drops: locate the classic principle it b
 | [F19 · Supply-chain security](F19-supply-chain.md) | Pinning, SBOM, SLSA, CI OIDC | Slopsquatting, sleeper MCP servers (`postmark-mcp`), compromised CI releases | [Nx s1ngularity (`B06`)](../06-breach-anatomies/B06-nx-s1ngularity.md) · [B07](../06-breach-anatomies/B07-amazon-q-extension.md) | [D14 Supply chain](../07-defenses/operating/D14-ai-supply-chain-program.md) · [K25](../07-defenses/techniques/K25-safe-model-formats.md) |
 | [F20 · Logging & IR](F20-logging-detection-ir.md) | Audit trails, SIEM, NIST IR, kill switches | No record of which untrusted doc triggered which tool call (`MCP08`) | [Hugging Face forensics / Replit](../06-breach-anatomies/B08-replit-db-deletion.md) | [D13 IR](../07-defenses/operating/D13-detection-and-ir.md) · [K24](../07-defenses/techniques/K24-canary-tokens.md) · [K30](../07-defenses/techniques/K30-observability.md) · [L21](../labs/L21-canary-detection/README.md) |
 | [F21 · Human factors](F21-human-factors.md) | Approval fatigue, UI deception, authority bias | Modals flooded or tricked via hidden args (`B03`) and confident errors (`B15`) | [Air Canada / WhatsApp MCP (`A20`)](../06-breach-anatomies/B15-your-agent-speaks-for-you.md) | [D06 HITL](../07-defenses/patterns/D06-human-in-the-loop.md) |
+| [F23 · Post-quantum cryptography & AI](F23-post-quantum-cryptography.md) | Shor/Grover, HNDL, `ML-KEM`/`ML-DSA`/`SLH-DSA`, `RFC 10024` hybrid TLS, AI cryptanalysis | Long-retention corpora harvested today; AI breaks newer candidates (`HAWK`) & `DL-SCA` leaks keys | `HAWK` withdrawal (`2026`); `KyberSlash` timing bug | [D15 Data governance](../07-defenses/operating/D15-data-governance.md) · [D16 Standards](../07-defenses/operating/D16-standards-map.md) · [K25 Model signing](../07-defenses/techniques/K25-safe-model-formats.md) · [S14 Serving](../08-system-design/S14-llm-serving-platform.md) |
 
 ## 🤖 Why it matters for AI
 
-Once you recognize these 21 patterns, brand-new AI security advisories stop feeling alien. Nearly every exploit reduces to asking three diagnostic questions:
+Once you recognize these 22 patterns, brand-new AI security advisories stop feeling alien. Nearly every exploit reduces to asking three diagnostic questions:
 
 1. **Where did untrusted data enter without structural separation?** (`F12`, `F13`, `F17`)
 2. **Which authority did the model hold on a caller's behalf?** (`F09`, `F10`, `F18`)
@@ -96,5 +97,5 @@ Once you recognize these 21 patterns, brand-new AI security advisories stop feel
 
 ---
 <!-- BEGIN:NAV -->
-[⬅ Prev: F21 · Human factors & social engineering](F21-human-factors.md) · [📚 Part 1](README.md) · [Next: P01 · Machine learning in 10 minutes ➡](../02-how-ai-and-agents-work/P01-ml-in-10-minutes.md) · [🏠 Home](../README.md)
+[⬅ Prev: F21 · Human factors & social engineering](F21-human-factors.md) · [📚 Part 1](README.md) · [Next: F23 · Post-quantum cryptography & AI ➡](F23-post-quantum-cryptography.md) · [🏠 Home](../README.md)
 <!-- END:NAV -->

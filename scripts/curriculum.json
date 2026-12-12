@@ -37,7 +37,8 @@
         {"id": "F19", "title": "Software supply-chain security", "level": "201", "slug": "F19-supply-chain", "covers": "dependency trees, typosquatting, dependency confusion, pinning & lockfiles, SBOM, SLSA, Sigstore/provenance, CI/CD risks", "diagrams": "dependency attack tree; SLSA levels", "links": "A15, A16, B06, B07"},
         {"id": "F20", "title": "Logging, detection & incident response", "level": "101", "slug": "F20-logging-detection-ir", "covers": "audit trails, SIEM, detection engineering, NIST incident-response lifecycle, containment, kill switches, blameless post-mortems", "diagrams": "incident-response loop", "links": "K30, D13"},
         {"id": "F21", "title": "Human factors & social engineering", "level": "101", "slug": "F21-human-factors", "covers": "phishing, pretexting, approval/alert fatigue, dark patterns, UI deception", "diagrams": "approval-fatigue curve", "links": "A20, D06"},
-        {"id": "F22", "title": "Fundamentals → AI cheat sheet", "level": "101", "slug": "F22-fundamentals-to-ai-cheatsheet", "covers": "one table mapping each fundamentals page to the AI risks it explains", "diagrams": "bridge diagram", "links": "Part 3"}
+        {"id": "F22", "title": "Fundamentals → AI cheat sheet", "level": "101", "slug": "F22-fundamentals-to-ai-cheatsheet", "covers": "one table mapping each fundamentals page to the AI risks it explains", "diagrams": "bridge diagram", "links": "Part 3"},
+        {"id": "F23", "title": "Post-quantum cryptography & AI", "level": "201", "slug": "F23-post-quantum-cryptography", "covers": "Shor vs Grover, HNDL, NIST FIPS 203-206 & HQC, RFC 10024 hybrid TLS, NIST IR 8547 (2030/2035), AI cryptanalysis (SALSA, HAWK, CryptanalysisBench), DL-SCA & KyberSlash, crypto-agility for AI data planes", "diagrams": "quantum threat & PQC families; AI HNDL sequence; AI vs PQC 3-tier map", "links": "F18, D15, D16, K16, K25, S14"}
       ]
     },
     {

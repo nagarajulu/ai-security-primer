@@ -43,7 +43,7 @@ flowchart LR
 ## Costs & trade-offs
 
 - **One-time migration effort:** Legacy scikit-learn (`joblib`), classic PyTorch checkpoints, and older internal weights must be converted to `safetensors` or `ONNX` (`zero runtime penalty — safetensors even memory-maps faster than pickle!`).
-- **Signing workflow integration:** Requires adding a Sigstore signing step at the end of model training pipelines and checking signatures in serving manifests (`D14`).
+- **Signing workflow integration:** Requires adding a Sigstore signing step at the end of model training pipelines and checking signatures in serving manifests (`D14`). Keep root verification policies and artifact bundles **crypto-agile (`F23`)** so long-lived model checkpoints can transition to `ML-DSA` / `SLH-DSA` (`FIPS 204/205`) signatures alongside `SHA-256`/`SHA-384` digests without breaking loader compatibility.
 
 ## Where it comes from
 
@@ -53,7 +53,7 @@ flowchart LR
 ## Related techniques
 
 - [M05 · ML artifact & supply-chain attacks](../../05-classic-ml-attacks/M05-ml-artifact-supply-chain.md) · [B12 · Deserialization never died](../../06-breach-anatomies/B12-deserialization-never-died.md)
-- [D14 · AI supply-chain program](../operating/D14-ai-supply-chain-program.md) · **Break-and-Fix lab:** [L15 · Pickle model code execution](../../labs/L15-pickle-model/README.md)
+- [D14 · AI supply-chain program](../operating/D14-ai-supply-chain-program.md) · [F23 · Post-quantum cryptography & AI](../../01-security-fundamentals/F23-post-quantum-cryptography.md) · **Break-and-Fix lab:** [L15 · Pickle model code execution](../../labs/L15-pickle-model/README.md)
 
 ---
 <!-- BEGIN:NAV -->
